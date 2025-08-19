@@ -2,7 +2,7 @@ import React from 'react';
 import { useStore } from '@nanostores/react';
 import { editorInstance, aiPromptState } from '@/state/editor';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator'; 
+import { Separator } from '@/components/ui/separator';
 import {
   Bold,
   Italic,
@@ -16,7 +16,9 @@ import {
   Type,
   AlignLeft,
   AlignCenter,
-  AlignRight
+  AlignRight,
+  FileText,
+  Table
 } from 'lucide-react';
 
 export const Toolbar: React.FC = () => {
@@ -53,6 +55,23 @@ export const Toolbar: React.FC = () => {
       isActive: false,
       isDisabled: !editor.can().redo(),
       label: 'Redo'
+    },
+    'separator',
+    {
+      icon: FileText,
+      action: () => (editor as any).chain().focus().insertPageBreak().run(),
+      isActive: false,
+      isDisabled: false,
+      label: 'Page Break (Cmd+Enter)',
+      className: 'text-blue-600 hover:text-blue-700'
+    },
+    {
+      icon: Table,
+      action: () => (editor as any).chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+      isActive: false,
+      isDisabled: false,
+      label: 'Insert Table',
+      className: 'text-green-600 hover:text-green-700'
     },
     'separator',
     {
