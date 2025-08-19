@@ -1,0 +1,6 @@
+[install]
+registry = "https://registry.npmjs.org/"
+
+[install.scopes."@tiptap-pro"]
+registry = "https://registry.tiptap.dev/"
+token = "EtnGA7sn77HLO7LL37305dm1N35FEoyF6MULjuaPyuaj32Qn2UWn8xApdNpCGOuh"

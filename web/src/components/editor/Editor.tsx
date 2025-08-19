@@ -1,5 +1,3 @@
-"use client";
-
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -20,23 +18,82 @@ import {
     Trash2,
     Heading1,
     Heading2,
-    Github,
 } from "lucide-react";
 import ListItem from "@tiptap/extension-list-item";
 import {
     PaginationPlus,
-    TableCellPlus,
-    TableHeaderPlus,
     TablePlus,
     TableRowPlus,
+    TableCellPlus,
+    TableHeaderPlus,
 } from "tiptap-pagination-plus";
 import { Button } from "@/components/ui/button";
 import { editorContent } from "@/lib/editor-default-content";
-const TiptapEditor = () => {
+import { Fragment, useState, useEffect } from "react";
+import { Collaboration } from '@tiptap/extension-collaboration';
+import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
+import * as Y from 'yjs';
+import { editorInstance, collaborationState, editorUIState, aiPromptState } from '@/state/editor';
+import { HocuspocusProvider } from "@hocuspocus/provider";
+const TiptapEditor = ({
+    documentId,
+    websocketUrl = 'ws://localhost:1234',
+    className = ''
+}) => {
+    const [yDoc, setYDoc] = useState<Y.Doc | null>(new Y.Doc());
+    const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
+    const [isConnected, setIsConnected] = useState(false);
+    console.log('Initializing WebSocket provider for:', documentId);
+    const hp = new HocuspocusProvider({ url: websocketUrl, name: documentId });
+
+    // useEffect(() => {
+    //     if (!yDoc) return;
+    //     // Initialize provider in a separate useEffect
+    //     console.log('Initializing WebSocket provider for:', documentId);
+    //     const hp = new HocuspocusProvider({ url: websocketUrl, name: documentId });
+    //     const handleError = (error: any) => {
+    //         console.error('WebSocket connection error:', error);
+    //         setIsConnected(false);
+    //     };
+    //     const handleStatus = (event: any) => {
+    //         console.log(event);
+    //         editor.extensionManager.extensions.push(Collaboration.configure({
+    //             document: hp.document,
+    //         }), CollaborationCaret.configure({
+    //             provider: hp,
+    //             user: {
+    //                 name: `User ${Math.random().toString(36).substr(2, 5)}`,
+    //                 color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+    //             },
+    //         }));
+    //     };
+    //     hp.on('connection', handleStatus);
+    //     hp.on('connection-error', handleError);
+
+    //     hp.off('status', handleStatus);
+    //     hp.off('connection-error', handleError);
+
+    //     return () => {
+    //         console.log('Cleaning up HocusPocus provider');
+    //         hp.destroy();
+    //         setYDoc(null);
+    //     };
+    // }, [yDoc, documentId])
     const editor = useEditor({
         immediatelyRender: false,
+        shouldRerenderOnTransaction: false, 
         extensions: [
-            StarterKit,
+            StarterKit.configure({
+                // @ts-ignore
+                history: false,
+
+                // Configure an included extension
+                heading: {
+                    levels: [1, 2],
+                },
+                // Disable an included extension
+                undoRedo: false,
+            }),
             Underline,
             TextStyle,
             Color,
@@ -45,10 +102,21 @@ const TiptapEditor = () => {
             TableCellPlus,
             TableHeaderPlus,
             ListItem,
+            Collaboration.configure({
+                document: hp.document,
+            }), 
+            // CollaborationCaret.configure({
+            //     provider: hp,
+            //     user: {
+            //         id: Math.random(),
+            //         name: `User ${Math.random().toString(36).substr(2, 5)}`,
+            //         color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+            //     },
+            // }),
             PaginationPlus.configure({
                 pageHeight: 842,
                 pageGap: 20,
-                pageBreakBackground: "hsl(var(--background))",
+                pageBreakBackground: "var(--color-neutral-300)",
                 pageHeaderHeight: 25,
                 pageFooterHeight: 25,
                 footerRight: "Made with ❤️ by Romik",
@@ -63,7 +131,6 @@ const TiptapEditor = () => {
                 contentMarginBottom: 30,
             }),
         ],
-        // content: editorContentLong,
         content: editorContent,
         editorProps: {
             attributes: {
@@ -74,7 +141,7 @@ const TiptapEditor = () => {
         onUpdate: ({ editor }) => {
             console.log(editor.getJSON());
         },
-    });
+    }, [provider]); // Add `provider` to the dependency array
 
     if (!editor) {
         return null;
@@ -109,9 +176,9 @@ const TiptapEditor = () => {
     };
 
     return (
-        <div className="">
-            <div className="sticky top-0 z-[10] pt-8">
-                <div className="border rounded-lg shadow-sm p-2 bg-muted/90 flex flex-wrap gap-1 backdrop-blur-md">
+        <Fragment>
+            <div className="sticky top-0 z-[10] -pt-8 px-4">
+                <div className="border border-t-none flex flex-wrap gap-1 backdrop-blur-md">
                     <div className="flex flex-wrap gap-0.5">
                         <Button
                             variant="ghost"
@@ -127,8 +194,6 @@ const TiptapEditor = () => {
                         >
                             <Redo className="h-4 w-4" />
                         </Button>
-
-                        {/* Table Controls */}
                         <div className="border-l mx-1" />
                         <Button
                             variant="ghost"
@@ -223,7 +288,6 @@ const TiptapEditor = () => {
                         <Quote className="h-4 w-4" />
                     </Button>
                     <div className="border-l mx-1" />
-
                     <Button
                         variant="ghost"
                         size="sm"
@@ -278,16 +342,14 @@ const TiptapEditor = () => {
                     )}
                 </div>
             </div>
-            <div className="">
+            <div className="max-w-2xl mx-auto">
                 <EditorContent
                     editor={editor}
-                    className="w-full border mb-5 mt-2"
+                    className="w-full bg-white"
                     id="editor"
                 />
-                {/* <TiptapPageWrapper>
-        </TiptapPageWrapper> */}
             </div>
-        </div>
+        </Fragment>
     );
 };
 
