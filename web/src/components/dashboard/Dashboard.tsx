@@ -18,7 +18,7 @@ export default function Page({ children }: { children: React.ReactNode | React.R
             <AppSidebar variant="inset" />
             <SidebarInset className="overflow-hidden border">
                 <SiteHeader />
-                <div className="overflow-y-auto w-full -scrollbar-hide">
+                <div className="overflow-y-auto w-full h-[calc(100vh-var(--header-height))] -scrollbar-hide">
                     {children}
                 </div>
             </SidebarInset>

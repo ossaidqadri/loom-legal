@@ -1,9 +1,9 @@
 import { useStore } from '@nanostores/react'
-import { IconBell } from "@tabler/icons-react"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSearch } from "@/components/dashboard/app-search"
+import { AccountPopover } from "@/components/dashboard/account-popover"
+import { NotificationsPopover } from "@/components/dashboard/notifications-popover"
+import { MobileNavigation } from "@/components/dashboard/mobile-navigation"
 import { $searchOpen, $isSearching } from '@/state/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
@@ -39,16 +39,16 @@ export function SiteHeader() {
         
         <div className={cn(
           "items-center gap-3 transition-opacity duration-200",
-          searchOpen || isSearching ? "hidden" : "hidden md:flex"
+          searchOpen || isSearching ? "hidden" : "flex"
         )}>
-          <Button variant="ghost" size="sm" className="p-2 rounded-full">
-            <IconBell className="w-5 h-5" />
-          </Button>
-          
-          <Avatar className="w-8 h-8">
-            <AvatarImage src="/avatars/user.jpg" alt="User" />
-            <AvatarFallback>U</AvatarFallback>
-          </Avatar>
+          <div className="hidden md:flex items-center gap-3">
+            <NotificationsPopover />
+            <AccountPopover />
+          </div>
+          <div className="md:hidden flex items-center gap-2">
+            <NotificationsPopover />
+            <MobileNavigation />
+          </div>
         </div>
       </div>
     </header>

@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
-import { IconArrowLeft, IconFolder, IconFile, IconDownload, IconShare, IconTrash, IconEdit, IconEye, IconUsers, IconCalendar, IconTag } from "@tabler/icons-react";
+import { IconArrowLeft, IconFolder, IconFile, IconDownload, IconShare, IconTrash, IconEdit, IconEye, IconUsers, IconCalendar, IconTag, IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { FoldersView } from "./folders-view";
 import { FilesView } from "./files-view";
+import { FileContextMenu, FolderContextMenu } from "./context-menu";
+import { DeleteDialog, ShareDialog, RenameDialog, CreateDialog, MoveDialog } from "./action-modals";
 import type { IFolderItem, IFileItem } from "@/types/Dashboard";
 import { getFolderData, formatFileSize, checkPermission } from "@/lib/folder-data";
 import { getFolderPermissions, getFilePermissions, getUserDisplayName, getAccessLevelDisplay } from "@/lib/permissions";
 import { formatDistanceToNow } from "date-fns";
+import { LoadingCard, ErrorState, EmptyState, FileListSkeleton, HeaderSkeleton } from "@/components/ui/loading-states";
+import { useToast } from "@/components/ui/toast-system";
 
 interface FolderDetailViewProps {
   folderId: string;
@@ -25,6 +29,14 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
   const [folderData, setFolderData] = useState<FolderData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  
+  // Modal states
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: any; type: 'file' | 'folder' }>({ open: false, item: null, type: 'file' });
+  const [shareDialog, setShareDialog] = useState<{ open: boolean; item: any }>({ open: false, item: null });
+  const [renameDialog, setRenameDialog] = useState<{ open: boolean; item: any }>({ open: false, item: null });
+  const [createDialog, setCreateDialog] = useState<{ open: boolean; type: 'file' | 'folder' }>({ open: false, type: 'file' });
+  const [moveDialog, setMoveDialog] = useState<{ open: boolean; item: any }>({ open: false, item: null });
 
   useEffect(() => {
     async function loadData() {
@@ -50,29 +62,32 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">Loading folder...</p>
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
+          <span>/</span>
+          <span className="text-foreground font-medium">Loading...</span>
         </div>
+        <HeaderSkeleton />
+        <FileListSkeleton count={5} />
       </div>
     );
   }
 
   if (error || !folderData) {
     return (
-      <div className="flex items-center justify-center min-h-96">
-        <div className="text-center">
-          <IconFolder className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Folder not found</h3>
-          <p className="text-muted-foreground mb-4">{error || 'The requested folder could not be found.'}</p>
-          <Button asChild>
-            <a href="/dashboard">
-              <IconArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
-            </a>
-          </Button>
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
+          <span>/</span>
+          <span className="text-foreground font-medium">Error</span>
         </div>
+        <ErrorState
+          title="Folder not found"
+          description={error || 'The requested folder could not be found. It may have been moved or deleted.'}
+          onRetry={() => window.location.reload()}
+          showRetry={true}
+        />
       </div>
     );
   }
@@ -81,6 +96,126 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
   const folderPermissions = getFolderPermissions(folder);
   const canWrite = folderPermissions.canWrite;
   const canDelete = folderPermissions.canDelete;
+
+  // Action handlers
+  const handleFileAction = (action: string, file: IFileItem) => {
+    switch (action) {
+      case 'open':
+        window.open(`/file/${file.id}`, '_blank');
+        break;
+      case 'delete':
+        setDeleteDialog({ open: true, item: file, type: 'file' });
+        break;
+      case 'share':
+        setShareDialog({ open: true, item: file });
+        break;
+      case 'rename':
+        setRenameDialog({ open: true, item: file });
+        break;
+      case 'move':
+        setMoveDialog({ open: true, item: file });
+        break;
+      case 'download':
+        // Handle download
+        console.log('Download file:', file.name);
+        break;
+      default:
+        console.log('File action:', action, file.name);
+    }
+  };
+
+  const handleFolderAction = (action: string, folder: IFolderItem) => {
+    switch (action) {
+      case 'open':
+        window.open(`/folder/${folder.id}`, '_blank');
+        break;
+      case 'delete':
+        setDeleteDialog({ open: true, item: folder, type: 'folder' });
+        break;
+      case 'share':
+        setShareDialog({ open: true, item: folder });
+        break;
+      case 'rename':
+        setRenameDialog({ open: true, item: folder });
+        break;
+      case 'move':
+        setMoveDialog({ open: true, item: folder });
+        break;
+      case 'new-file':
+        setCreateDialog({ open: true, type: 'file' });
+        break;
+      case 'new-folder':
+        setCreateDialog({ open: true, type: 'folder' });
+        break;
+      default:
+        console.log('Folder action:', action, folder.name);
+    }
+  };
+
+  const handleDelete = () => {
+    const itemName = deleteDialog.item?.name;
+    const itemType = deleteDialog.type;
+    
+    // Simulate delete operation
+    setTimeout(() => {
+      toast.success(
+        `${itemType === 'file' ? 'File' : 'Folder'} deleted`,
+        `"${itemName}" has been moved to trash.`,
+        {
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              toast.info('Restore feature', 'This would restore the deleted item.');
+            }
+          }
+        }
+      );
+    }, 500);
+    
+    setDeleteDialog({ open: false, item: null, type: 'file' });
+  };
+
+  const handleShare = (users: string[], access: string) => {
+    const itemName = shareDialog.item?.name;
+    
+    toast.success(
+      'Shared successfully',
+      `"${itemName}" has been shared with ${users.length} user${users.length > 1 ? 's' : ''}.`
+    );
+    
+    setShareDialog({ open: false, item: null });
+  };
+
+  const handleRename = (newName: string) => {
+    const oldName = renameDialog.item?.name;
+    
+    toast.success(
+      'Renamed successfully',
+      `"${oldName}" has been renamed to "${newName}".`
+    );
+    
+    setRenameDialog({ open: false, item: null });
+  };
+
+  const handleCreate = (name: string, type: 'file' | 'folder') => {
+    toast.success(
+      `${type === 'file' ? 'File' : 'Folder'} created`,
+      `"${name}" has been created in "${folder.name}".`
+    );
+    
+    setCreateDialog({ open: false, type: 'file' });
+  };
+
+  const handleMove = (targetFolderId: string) => {
+    const itemName = moveDialog.item?.name;
+    
+    toast.success(
+      'Moved successfully',
+      `"${itemName}" has been moved to the selected folder.`
+    );
+    
+    setMoveDialog({ open: false, item: null });
+  };
 
   return (
     <div className="space-y-6">
@@ -122,20 +257,42 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
             </div>
             
             <div className="flex items-center gap-2">
-              {folder.permissions.sharedWith && folder.permissions.sharedWith.length > 0 && (
-                <Button variant="outline" size="sm">
+              {canWrite && (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setCreateDialog({ open: true, type: 'file' })}
+                >
+                  <IconPlus className="h-4 w-4 mr-2" />
+                  New File
+                </Button>
+              )}
+              {folderPermissions.canShare && (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShareDialog({ open: true, item: folder })}
+                >
                   <IconShare className="h-4 w-4 mr-2" />
-                  Shared
+                  Share
                 </Button>
               )}
               {canWrite && (
-                <Button variant="outline" size="sm">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setRenameDialog({ open: true, item: folder })}
+                >
                   <IconEdit className="h-4 w-4 mr-2" />
-                  Edit
+                  Rename
                 </Button>
               )}
               {canDelete && (
-                <Button variant="outline" size="sm">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setDeleteDialog({ open: true, item: folder, type: 'folder' })}
+                >
                   <IconTrash className="h-4 w-4 mr-2" />
                   Delete
                 </Button>
@@ -211,8 +368,9 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
           <h2 className="text-xl font-semibold mb-4">Files</h2>
           <div className="grid gap-4">
             {files.map((file) => (
-              <Card key={file.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
+              <FileContextMenu key={file.id} file={file} onAction={handleFileAction}>
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 min-w-0 flex-grow">
                       {/* File Preview */}
@@ -302,8 +460,9 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                       })()}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </FileContextMenu>
             ))}
           </div>
         </div>
@@ -311,28 +470,55 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
 
       {/* Empty State */}
       {subfolders.length === 0 && files.length === 0 && (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <IconFolder className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">This folder is empty</h3>
-            <p className="text-muted-foreground text-center max-w-md">
-              There are no files or subfolders in this directory yet.
-            </p>
-            {canWrite && (
-              <div className="flex gap-2 mt-4">
-                <Button>
-                  <IconFile className="h-4 w-4 mr-2" />
-                  Upload File
-                </Button>
-                <Button variant="outline">
-                  <IconFolder className="h-4 w-4 mr-2" />
-                  Create Folder
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={IconFolder}
+          title="This folder is empty"
+          description="There are no files or subfolders in this directory yet. Start by uploading a file or creating a new folder."
+          action={canWrite ? {
+            label: "Create New File",
+            onClick: () => setCreateDialog({ open: true, type: 'file' })
+          } : undefined}
+        />
       )}
+
+      {/* Modals */}
+      <DeleteDialog
+        open={deleteDialog.open}
+        onOpenChange={(open) => setDeleteDialog({ open, item: null, type: 'file' })}
+        item={deleteDialog.item}
+        type={deleteDialog.type}
+        onConfirm={handleDelete}
+      />
+
+      <ShareDialog
+        open={shareDialog.open}
+        onOpenChange={(open) => setShareDialog({ open, item: null })}
+        item={shareDialog.item}
+        onShare={handleShare}
+      />
+
+      <RenameDialog
+        open={renameDialog.open}
+        onOpenChange={(open) => setRenameDialog({ open, item: null })}
+        item={renameDialog.item}
+        onRename={handleRename}
+      />
+
+      <CreateDialog
+        open={createDialog.open}
+        onOpenChange={(open) => setCreateDialog({ open, type: 'file' })}
+        type={createDialog.type}
+        parentFolder={folder.name}
+        onCreate={handleCreate}
+      />
+
+      <MoveDialog
+        open={moveDialog.open}
+        onOpenChange={(open) => setMoveDialog({ open, item: null })}
+        item={moveDialog.item}
+        availableFolders={subfolders}
+        onMove={handleMove}
+      />
     </div>
   );
 }
