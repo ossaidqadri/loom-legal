@@ -50,7 +50,7 @@ export function FilesView({
         <CollapsibleContent>
           <div className="bg-neutral-200 rounded-lg overflow-hidden">
               {/* Table Header */}
-              <div className="grid grid-cols-[1fr_200px_200px_150px_48px] gap-4 px-6 py-4 text-sm font-medium text-muted-foreground">
+              <div className="grid grid-cols-[1fr_200px_200px_150px_48px] gap-4 py-4 text-sm font-medium text-muted-foreground">
                 <div>Name</div>
                 <div>Reason suggested</div>
                 <div>Owner</div>
@@ -63,7 +63,7 @@ export function FilesView({
                 <TooltipProvider key={file.id}>
                   <a
                     href={`/file/${file.id}`}
-                    className="group grid grid-cols-[1fr_200px_200px_150px_48px] gap-4 px-6 py-6 hover:bg-white/50 transition-colors cursor-pointer"
+                    className="group grid grid-cols-[1fr_200px_200px_150px_48px] gap-4 px-4  border-t py-2 hover:bg-white/50 transition-colors cursor-pointer"
                   >
                     {/* Name Column */}
                     <div className="flex items-center gap-3 min-w-0">
