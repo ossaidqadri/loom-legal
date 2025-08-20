@@ -48,9 +48,7 @@ export function FilesView({
           {files.map((file) => (
             <a
               key={file.id}
-              href={`/document/${file.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`/file/${file.id}`}
               className="group flex items-center justify-between gap-4 p-4 bg-card border rounded-lg transition-all duration-200 hover:bg-muted/50 hover:border-border-hover cursor-pointer"
             >
               <div className="flex items-center gap-4 min-w-0 flex-grow">

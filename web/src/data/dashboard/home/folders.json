@@ -4,10 +4,31 @@
       "tags": ["work", "project-2024", "important"],
       "category": "work",
       "id": "folder-1",
+      "parentId": null,
       "meta": {
         "fileCount": 12,
         "color": "hsl(142.1 76.2% 36.3%)",
         "icon": "folder"
+      },
+      "permissions": {
+        "owner": "user-a",
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true,
+        "sharedWith": [
+          {
+            "id": "user-b",
+            "access": "editor"
+          },
+          {
+            "id": "user-c",
+            "access": "viewer"
+          }
+        ]
+      },
+      "timestamp": {
+        "createdAt": "2024-01-15T09:00:00Z",
+        "updatedAt": "2024-08-15T14:30:00Z"
       }
     },
     {
@@ -15,10 +36,27 @@
       "tags": ["personal", "vacation", "memories"],
       "category": "personal",
       "id": "folder-2",
+      "parentId": null,
       "meta": {
         "fileCount": 85,
         "color": "hsl(210 40% 96.1%)",
         "icon": "camera"
+      },
+      "permissions": {
+        "owner": "user-a",
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true,
+        "sharedWith": [
+          {
+            "id": "user-family",
+            "access": "viewer"
+          }
+        ]
+      },
+      "timestamp": {
+        "createdAt": "2023-12-01T10:00:00Z",
+        "updatedAt": "2024-08-18T19:20:00Z"
       }
     },
     {
@@ -26,10 +64,31 @@
       "tags": ["work", "design", "ui/ux"],
       "category": "design",
       "id": "folder-3",
+      "parentId": null,
       "meta": {
         "fileCount": 42,
         "color": "hsl(222.2 47.4% 11.2%)",
         "icon": "image"
+      },
+      "permissions": {
+        "owner": "user-c",
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true,
+        "sharedWith": [
+          {
+            "id": "user-a",
+            "access": "editor"
+          },
+          {
+            "id": "user-b",
+            "access": "viewer"
+          }
+        ]
+      },
+      "timestamp": {
+        "createdAt": "2024-02-10T09:30:00Z",
+        "updatedAt": "2024-08-18T17:15:00Z"
       }
     },
     {
@@ -37,10 +96,22 @@
       "tags": ["personal", "finance", "tax"],
       "category": "finance",
       "id": "folder-4",
+      "parentId": null,
       "meta": {
         "fileCount": 15,
         "color": "hsl(346.8 77.2% 49.8%)",
         "icon": "dollar-sign"
+      },
+      "permissions": {
+        "owner": "user-a",
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true,
+        "sharedWith": []
+      },
+      "timestamp": {
+        "createdAt": "2024-01-01T00:00:00Z",
+        "updatedAt": "2024-08-15T11:45:00Z"
       }
     }
   ]

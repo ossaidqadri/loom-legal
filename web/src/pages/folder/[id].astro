@@ -1,21 +1,21 @@
 ---
-import { FoldersView } from "@/components/dashboard/folders-view";
-import { RecentDrafts } from "@/components/dashboard/recent-drafts";
+import { FolderDetailView } from "@/components/dashboard/folder-detail-view";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
-import type { IFolderItem } from "@/types/Dashboard";
 
 const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect("/dashboard");
+}
 ---
 
 <DashboardLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
-        <div class="max-w-7xl mx-auto space-y-8">
-            <FoldersView
-                folders={[]}
-                URLCreator={(folder: IFolderItem) => `/folder/${folder.id}`}
+        <div class="max-w-7xl mx-auto">
+            <FolderDetailView 
+                folderId={id}
                 client:load
             />
-            <RecentDrafts client:load />
         </div>
     </div>
 </DashboardLayout>

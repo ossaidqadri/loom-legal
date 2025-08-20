@@ -3,10 +3,22 @@ export interface IFolderItem {
     tags: string[],
     category: string,
     id: string,
+    parentId?: string,
     meta: {
         fileCount: number,
         color: string,
         icon?: string,
+    },
+    permissions: {
+        owner: string,
+        canRead: boolean,
+        canWrite: boolean,
+        canDelete: boolean,
+        sharedWith?: IFolderSharedWithItem[]
+    },
+    timestamp: {
+        createdAt: Date | string | number,
+        updatedAt: Date | string | number
     }
 }
 interface IFilePreviewImage {
@@ -23,6 +35,11 @@ interface IFileSharedWithItem {
     id: string,
     access: 'editor' | 'viewer' // Currently only viewer is used
 }
+
+interface IFolderSharedWithItem {
+    id: string,
+    access: 'editor' | 'viewer' | 'admin'
+}
 export interface IFileItem {
     name: string,
     tags: string[],
@@ -34,13 +51,21 @@ export interface IFileItem {
     },
     location: IFolderItem['id'], // IFolderItem.id
     timestamp: {
-        createdAt: Date | string | number
+        createdAt: Date | string | number,
+        updatedAt: Date | string | number
     },
+    permissions: {
+        canRead: boolean,
+        canWrite: boolean,
+        canDelete: boolean
+    },
+    size?: number, // in bytes
     meta: {
         showPreview?: boolean,
         preview: IFilePreviewIcon | IFilePreviewImage,
         type: {
             mime: string,
+            extension: string
         }
     }
 }

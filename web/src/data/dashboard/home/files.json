@@ -15,8 +15,15 @@
       },
       "location": "folder-1",
       "timestamp": {
-        "createdAt": "2024-07-25T10:00:00Z"
+        "createdAt": "2024-07-25T10:00:00Z",
+        "updatedAt": "2024-08-01T15:30:00Z"
       },
+      "permissions": {
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true
+      },
+      "size": 2048576,
       "meta": {
         "showPreview": true,
         "preview": {
@@ -25,7 +32,8 @@
           "srcset": []
         },
         "type": {
-          "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "extension": "docx"
         }
       }
     },
@@ -40,8 +48,15 @@
       },
       "location": "folder-2",
       "timestamp": {
-        "createdAt": 1698774000000
+        "createdAt": "2023-10-31T18:20:00Z",
+        "updatedAt": "2023-10-31T18:20:00Z"
       },
+      "permissions": {
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true
+      },
+      "size": 8388608,
       "meta": {
         "showPreview": true,
         "preview": {
@@ -50,7 +65,8 @@
           "srcset": []
         },
         "type": {
-          "mime": "image/jpeg"
+          "mime": "image/jpeg",
+          "extension": "jpg"
         }
       }
     },
@@ -70,8 +86,15 @@
       },
       "location": "folder-3",
       "timestamp": {
-        "createdAt": "2024-08-01T15:30:00Z"
+        "createdAt": "2024-08-01T15:30:00Z",
+        "updatedAt": "2024-08-15T16:45:00Z"
       },
+      "permissions": {
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true
+      },
+      "size": 45678592,
       "meta": {
         "showPreview": true,
         "preview": {
@@ -80,7 +103,8 @@
           "srcset": []
         },
         "type": {
-          "mime": "application/sketch"
+          "mime": "application/sketch",
+          "extension": "sketch"
         }
       }
     },
@@ -95,8 +119,15 @@
       },
       "location": "folder-4",
       "timestamp": {
-        "createdAt": "2024-01-10T11:45:00Z"
+        "createdAt": "2024-01-10T11:45:00Z",
+        "updatedAt": "2024-01-10T11:45:00Z"
       },
+      "permissions": {
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true
+      },
+      "size": 3145728,
       "meta": {
         "showPreview": true,
         "preview": {
@@ -105,7 +136,8 @@
           "srcset": []
         },
         "type": {
-          "mime": "application/pdf"
+          "mime": "application/pdf",
+          "extension": "pdf"
         }
       }
     }
