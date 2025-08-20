@@ -30,7 +30,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Badge } from "@/components/ui/badge"
+// import { Badge } from "@/components/ui/badge"
 
 const data = {
   user: {
@@ -45,12 +45,12 @@ const data = {
       icon: IconHome,
       isActive: true,
     },
-    {
-      title: "Saved",
-      url: "#",
-      icon: IconBookmark,
-      badge: "24",
-    },
+    // {
+    //   title: "Saved",
+    //   url: "#",
+    //   icon: IconBookmark,
+    //   badge: "24",
+    // },
   ],
   lexaEssentials: [
     {
@@ -68,24 +68,24 @@ const data = {
       url: "#",
       icon: IconBook,
     },
-    {
-      title: "Quizzes",
-      url: "#",
-      icon: IconQuestionMark,
-    },
+    // {
+    //   title: "Quizzes",
+    //   url: "#",
+    //   icon: IconQuestionMark,
+    // },
   ],
-  documents: [
-    {
-      name: "Files",
-      url: "#",
-      icon: IconFile,
-    },
-    {
-      name: "Folders",
-      url: "#",
-      icon: IconFolder,
-    },
-  ],
+  // documents: [
+  //   {
+  //     name: "Files",
+  //     url: "#",
+  //     icon: IconFile,
+  //   },
+  //   {
+  //     name: "Folders",
+  //     url: "#",
+  //     icon: IconFolder,
+  //   },
+  // ],
   settings: [
     {
       title: "Account",
@@ -107,14 +107,13 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar 
-      collapsible="icon" 
+    <Sidebar
+      collapsible="offcanvas"
       {...props}
-      style={{ backgroundColor: 'oklch(95.72% 0.011 211.04)' }}
-      className="border-r-0"
+      className="border-r-0 bg-neutral-200"
     >
-      <SidebarHeader style={{ backgroundColor: 'oklch(95.72% 0.011 211.04)' }}>
-        <SidebarMenu> 
+      <SidebarHeader>
+        <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
@@ -127,19 +126,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent 
+      <SidebarContent
         className="flex flex-col overflow-y-auto scrollbar-hide"
-        style={{ backgroundColor: 'oklch(95.72% 0.011 211.04)' }}
       >
         <NavMain items={data.navMain} />
-        
-        <div className="px-3 flex-1">
+
+        <div className="px-2 flex-1">
           <Accordion type="multiple" defaultValue={["essentials", "documents", "settings"]} className="w-full">
             <AccordionItem value="essentials" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
                 Lexa Essentials
               </AccordionTrigger>
-              <AccordionContent className="pb-2">
+              <AccordionContent className="px-0 pb-2">
                 <div className="space-y-1">
                   {data.lexaEssentials.map((item) => (
                     <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
@@ -153,11 +151,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="documents" className="border-none">
+            {/* <AccordionItem value="documents" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
                 Documents
               </AccordionTrigger>
-              <AccordionContent className="pb-2">
+              <AccordionContent className="px-0 pb-2">
                 <div className="space-y-1">
                   {data.documents.map((item) => (
                     <SidebarMenuButton key={item.name} asChild className="w-full justify-start">
@@ -169,13 +167,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   ))}
                 </div>
               </AccordionContent>
-            </AccordionItem>
+            </AccordionItem> */}
 
             <AccordionItem value="settings" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
                 Settings
               </AccordionTrigger>
-              <AccordionContent className="pb-2">
+              <AccordionContent className="px-0 pb-2">
                 <div className="space-y-1">
                   {data.settings.map((item) => (
                     <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
@@ -191,7 +189,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </Accordion>
         </div>
       </SidebarContent>
-      <SidebarFooter style={{ backgroundColor: 'oklch(95.72% 0.011 211.04)' }}>
+      <SidebarFooter>
         <NavUser user={data.user} />
       </SidebarFooter>
     </Sidebar>

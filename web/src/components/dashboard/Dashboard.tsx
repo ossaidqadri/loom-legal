@@ -1,5 +1,5 @@
 import { AppSidebar } from "@/components/dashboard/app-sidebar"
-import { SiteHeader } from "@/components/dashboard/site-header"
+import { SiteHeader } from "@/components/dashboard/header"
 import {
     SidebarInset,
     SidebarProvider,
@@ -16,9 +16,9 @@ export default function Page({ children }: { children: React.ReactNode | React.R
             }
         >
             <AppSidebar variant="inset" />
-            <SidebarInset className="overflow-hidden border-">
+            <SidebarInset className="overflow-hidden border">
                 <SiteHeader />
-                <div className="overflow-y-auto max-h-[calc(100vh-4rem)] scrollbar-hide">
+                <div className="overflow-y-auto w-full -scrollbar-hide">
                     {children}
                 </div>
             </SidebarInset>
