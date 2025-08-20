@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { IconDownload, IconFileText, IconSearch, IconFilter, IconCalendar } from "@tabler/icons-react";
+import { IconDownload, IconFileText, IconFilter, IconCalendar } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardAction } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ContentGrid } from "@/components/ui/content-grid";
+import { useSearchFilter } from "@/hooks/use-search-filter";
 import { formatDistanceToNow } from "date-fns";
 
 interface Judgment {
@@ -182,32 +182,35 @@ const mockJudgments: Judgment[] = [
 ];
 
 export default function JudgmentsView() {
-  const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("date");
 
-  const categories = ["all", "Contract Law", "Criminal Law", "Tax Law", "IP Law", "Administrative Law", "Employment Law"];
+  const categories = ["all", "Constitutional Law", "Criminal Law", "Human Rights", "Administrative Law"];
 
-  const filteredJudgments = mockJudgments
-    .filter(judgment => {
-      const matchesSearch = judgment.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          judgment.court.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          judgment.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-      const matchesCategory = selectedCategory === "all" || judgment.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case "date":
-          return new Date(b.date).getTime() - new Date(a.date).getTime();
-        case "title":
-          return a.title.localeCompare(b.title);
-        case "court":
-          return a.court.localeCompare(b.court);
-        default:
-          return 0;
-      }
-    });
+  const sortConfig = {
+    key: 'date' as keyof Judgment,
+    direction: 'desc' as const,
+    type: 'date' as const
+  };
+
+  if (sortBy === 'title') {
+    sortConfig.key = 'title';
+    sortConfig.type = 'string';
+    sortConfig.direction = 'asc';
+  } else if (sortBy === 'court') {
+    sortConfig.key = 'court';
+    sortConfig.type = 'string';
+    sortConfig.direction = 'asc';
+  }
+
+  const { searchTerm, setSearchTerm, filteredData: filteredJudgments, totalCount, filteredCount } = useSearchFilter({
+    data: mockJudgments,
+    searchFields: ['title', 'court', 'tags'],
+    filterFields: [
+      { key: 'category', value: selectedCategory }
+    ],
+    sortBy: sortConfig
+  });
 
   const handleDownload = (judgment: Judgment) => {
     // In a real app, this would trigger the actual download
@@ -222,55 +225,40 @@ export default function JudgmentsView() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Search and Filter Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative flex-1 max-w-md">
-          <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-          <Input
-            placeholder="Search judgments..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        
-        <div className="flex gap-2">
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-48">
-              <IconFilter className="w-4 h-4 mr-2" />
-              <SelectValue placeholder="Filter by category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map(category => (
-                <SelectItem key={category} value={category}>
-                  {category === "all" ? "All Categories" : category}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="date">Date</SelectItem>
-              <SelectItem value="title">Title</SelectItem>
-              <SelectItem value="court">Court</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Results Summary */}
-      <div className="text-sm text-muted-foreground">
-        Showing {filteredJudgments.length} of {mockJudgments.length} judgments
-      </div>
-
-      {/* Judgments Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredJudgments.map((judgment) => (
+    <ContentGrid
+      totalCount={totalCount}
+      filteredCount={filteredCount}
+      itemName="judgments"
+      gridCols="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+      emptyIcon={<IconFileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />}
+      emptyTitle="No judgments found"
+      emptyDescription="Try adjusting your search terms or filters to find what you're looking for."
+      filters={[
+        {
+          value: selectedCategory,
+          onValueChange: setSelectedCategory,
+          options: categories.map(c => ({ 
+            value: c, 
+            label: c === "all" ? "All Categories" : c 
+          })),
+          placeholder: "Filter by category",
+          icon: <IconFilter className="w-4 h-4 mr-2" />,
+          width: "w-48"
+        },
+        {
+          value: sortBy,
+          onValueChange: setSortBy,
+          options: [
+            { value: "date", label: "Date" },
+            { value: "title", label: "Title" },
+            { value: "court", label: "Court" }
+          ],
+          placeholder: "Sort by",
+          width: "w-40"
+        }
+      ]}
+    >
+      {filteredJudgments.map((judgment) => (
           <Card key={judgment.id} className="h-full">
             <CardHeader>
               <div className="flex items-start gap-3">
@@ -348,17 +336,6 @@ export default function JudgmentsView() {
             </CardContent>
           </Card>
         ))}
-      </div>
-
-      {filteredJudgments.length === 0 && (
-        <div className="text-center py-12">
-          <IconFileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-foreground mb-2">No judgments found</h3>
-          <p className="text-muted-foreground">
-            Try adjusting your search terms or filters to find what you're looking for.
-          </p>
-        </div>
-      )}
-    </div>
+    </ContentGrid>
   );
 }

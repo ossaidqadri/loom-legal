@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { IconDownload, IconBook, IconSearch, IconFilter, IconCalendar, IconScale } from "@tabler/icons-react";
+import { IconDownload, IconBook, IconFilter, IconCalendar, IconScale } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ContentGrid } from "@/components/ui/content-grid";
+import { useSearchFilter } from "@/hooks/use-search-filter";
 
 interface Statute {
   id: string;
@@ -171,34 +171,35 @@ const classifications = ["All Classifications", "General Laws", "Civil Laws", "C
 const categories = ["All Categories", "Property Law", "Housing Law", "Criminal Law", "Constitutional Law", "Disability Rights", "Professional Regulation", "Administrative Law", "Maritime Law", "Education Law", "Agricultural Law", "Banking Law"];
 
 export default function StatutesView() {
-  const [searchTerm, setSearchTerm] = useState("");
   const [selectedClassification, setSelectedClassification] = useState("All Classifications");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [sortBy, setSortBy] = useState("year-desc");
 
-  const filteredStatutes = mockStatutes
-    .filter(statute => {
-      const matchesSearch = statute.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          statute.actNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          statute.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-      const matchesClassification = selectedClassification === "All Classifications" || statute.classification === selectedClassification;
-      const matchesCategory = selectedCategory === "All Categories" || statute.category === selectedCategory;
-      return matchesSearch && matchesClassification && matchesCategory;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case "year-desc":
-          return b.year - a.year;
-        case "year-asc":
-          return a.year - b.year;
-        case "title":
-          return a.title.localeCompare(b.title);
-        case "classification":
-          return a.classification.localeCompare(b.classification);
-        default:
-          return 0;
-      }
-    });
+  const sortConfig = {
+    key: 'year' as keyof Statute,
+    direction: sortBy.includes('desc') ? 'desc' as const : 'asc' as const,
+    type: 'number' as const
+  };
+
+  if (sortBy === 'title') {
+    sortConfig.key = 'title';
+    sortConfig.type = 'string';
+    sortConfig.direction = 'asc';
+  } else if (sortBy === 'classification') {
+    sortConfig.key = 'classification';
+    sortConfig.type = 'string';
+    sortConfig.direction = 'asc';
+  }
+
+  const { searchTerm, setSearchTerm, filteredData: filteredStatutes, totalCount, filteredCount } = useSearchFilter({
+    data: mockStatutes,
+    searchFields: ['title', 'actNumber', 'tags'],
+    filterFields: [
+      { key: 'classification', value: selectedClassification },
+      { key: 'category', value: selectedCategory }
+    ],
+    sortBy: sortConfig
+  });
 
   const handleDownload = (statute: Statute) => {
     console.log(`Downloading: ${statute.title}`);
@@ -222,70 +223,45 @@ export default function StatutesView() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Search and Filter Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative flex-1 max-w-md">
-          <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-          <Input
-            placeholder="Search statutes..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        
-        <div className="flex gap-2 flex-wrap">
-          <Select value={selectedClassification} onValueChange={setSelectedClassification}>
-            <SelectTrigger className="w-48">
-              <IconFilter className="w-4 h-4 mr-2" />
-              <SelectValue placeholder="Filter by classification" />
-            </SelectTrigger>
-            <SelectContent>
-              {classifications.map(classification => (
-                <SelectItem key={classification} value={classification}>
-                  {classification}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-48">
-              <IconScale className="w-4 h-4 mr-2" />
-              <SelectValue placeholder="Filter by category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map(category => (
-                <SelectItem key={category} value={category}>
-                  {category}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="year-desc">Newest First</SelectItem>
-              <SelectItem value="year-asc">Oldest First</SelectItem>
-              <SelectItem value="title">Title A-Z</SelectItem>
-              <SelectItem value="classification">Classification</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Results Summary */}
-      <div className="text-sm text-muted-foreground">
-        Showing {filteredStatutes.length} of {mockStatutes.length} statutes
-      </div>
-
-      {/* Statutes Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredStatutes.map((statute) => (
+    <ContentGrid
+      totalCount={totalCount}
+      filteredCount={filteredCount}
+      itemName="statutes"
+      emptyIcon={<IconBook className="w-12 h-12 text-muted-foreground mx-auto mb-4" />}
+      emptyTitle="No statutes found"
+      emptyDescription="Try adjusting your search terms or filters to find what you're looking for."
+      filters={[
+        {
+          value: selectedClassification,
+          onValueChange: setSelectedClassification,
+          options: classifications.map(c => ({ value: c, label: c })),
+          placeholder: "Filter by classification",
+          icon: <IconFilter className="w-4 h-4 mr-2" />,
+          width: "w-48"
+        },
+        {
+          value: selectedCategory,
+          onValueChange: setSelectedCategory,
+          options: categories.map(c => ({ value: c, label: c })),
+          placeholder: "Filter by category",
+          icon: <IconScale className="w-4 h-4 mr-2" />,
+          width: "w-48"
+        },
+        {
+          value: sortBy,
+          onValueChange: setSortBy,
+          options: [
+            { value: "year-desc", label: "Newest First" },
+            { value: "year-asc", label: "Oldest First" },
+            { value: "title", label: "Title A-Z" },
+            { value: "classification", label: "Classification" }
+          ],
+          placeholder: "Sort by",
+          width: "w-40"
+        }
+      ]}
+    >
+      {filteredStatutes.map((statute) => (
           <Card key={statute.id} className="h-full flex flex-col">
             <CardContent className="p-4 flex-1 flex flex-col">
               {/* Header with Classification Badge */}
@@ -362,17 +338,6 @@ export default function StatutesView() {
             </CardContent>
           </Card>
         ))}
-      </div>
-
-      {filteredStatutes.length === 0 && (
-        <div className="text-center py-12">
-          <IconBook className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-foreground mb-2">No statutes found</h3>
-          <p className="text-muted-foreground">
-            Try adjusting your search terms or filters to find what you're looking for.
-          </p>
-        </div>
-      )}
-    </div>
+    </ContentGrid>
   );
 }
