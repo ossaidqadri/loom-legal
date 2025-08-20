@@ -30,6 +30,11 @@ import files from "@/data/dashboard/home/files.json";
 </DashboardLayout>
 
 <script>
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    searchActions.setCurrentPage('dashboard');
+    
     // import quickAccessData from "@/data/dashboard/quick-access.json";
     // import { $UseQuickAccessCollections } from "@/state/dashboard";
 

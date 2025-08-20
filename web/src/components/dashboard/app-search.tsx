@@ -1,69 +1,130 @@
 import * as React from "react";
-import { Command } from "lucide-react";
+import { useStore } from '@nanostores/react';
+import { Command, File, Folder, FileText, Plus, Image } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-
-interface SearchResult {
-    title: string;
-    subtitle?: string;
-    icon?: React.ReactNode;
-    onClick: () => void;
-}
+import { $searchOpen, $searchQuery, $searchResults, $currentPage, searchActions } from '@/state/search';
+import { performSearch } from '@/lib/search';
+import type { SearchResultType } from '@/state/search';
 
 interface SearchModalProps {
     placeholder?: string;
-    results?: SearchResult[];
-    onSearch?: (query: string) => void;
     shortcut?: string[];
     children?: React.ReactNode;
     className?: string;
 }
 
+const getIconByType = (type: SearchResultType, iconName?: string) => {
+    const iconMap = {
+        'file': File,
+        'folder': Folder,
+        'template': FileText,
+        'action': Plus,
+        'client': File
+    };
+    
+    if (iconName === 'image') return Image;
+    if (iconName === 'file-text') return FileText;
+    if (iconName === 'file-plus') return FileText;
+    if (iconName === 'plus') return Plus;
+    
+    const IconComponent = iconMap[type] || File;
+    return IconComponent;
+};
+
 export function AppSearch({
     placeholder = "Search documents, templates, clients...",
-    results = [],
-    onSearch,
     shortcut = ["⌘", "K"],
     children,
     className,
 }: SearchModalProps) {
-    const [open, setOpen] = React.useState(false);
-    const [query, setQuery] = React.useState("");
+    const open = useStore($searchOpen);
+    const query = useStore($searchQuery);
+    const results = useStore($searchResults);
+    const currentPage = useStore($currentPage);
     const inputRef = React.useRef<HTMLInputElement>(null);
+    const [selectedIndex, setSelectedIndex] = React.useState(0);
 
     // Handle search input change
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setQuery(e.target.value);
-        onSearch?.(e.target.value);
+        const newQuery = e.target.value;
+        searchActions.setQuery(newQuery);
+        const searchResults = performSearch(newQuery, currentPage);
+        searchActions.setResults(searchResults);
+        setSelectedIndex(0);
     };
 
-    // Open on Cmd+K / Ctrl+K
+    // Handle keyboard shortcuts and navigation
     React.useEffect(() => {
         const down = (e: KeyboardEvent) => {
             if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
-                setOpen((open) => !open);
+                if (open) {
+                    searchActions.close();
+                } else {
+                    searchActions.open();
+                    // Load initial results when opening
+                    const initialResults = performSearch('', currentPage);
+                    searchActions.setResults(initialResults);
+                }
+            }
+            
+            if (open) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    searchActions.close();
+                }
+                
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setSelectedIndex(prev => Math.min(prev + 1, results.length - 1));
+                }
+                
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setSelectedIndex(prev => Math.max(prev - 1, 0));
+                }
+                
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (results[selectedIndex]) {
+                        results[selectedIndex].onClick();
+                        searchActions.close();
+                    }
+                }
             }
         };
         document.addEventListener("keydown", down);
         return () => document.removeEventListener("keydown", down);
-    }, []);
+    }, [open, results, selectedIndex, currentPage]);
 
-    // Focus input when popover opens
+    // Focus input when popover opens and load initial results
     React.useEffect(() => {
         if (open && inputRef.current) {
-            // Delay focus to ensure DOM is ready
             const timer = setTimeout(() => {
                 inputRef.current?.focus();
             }, 10);
             return () => clearTimeout(timer);
         }
     }, [open]);
+    
+    // Reset selected index when results change
+    React.useEffect(() => {
+        setSelectedIndex(0);
+    }, [results]);
 
     return (
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={(newOpen) => {
+            if (newOpen) {
+                searchActions.open();
+                const initialResults = performSearch('', currentPage);
+                searchActions.setResults(initialResults);
+            } else {
+                searchActions.close();
+            }
+        }}>
             <PopoverTrigger asChild>
                 {children || (
                     <Button
@@ -89,7 +150,7 @@ export function AppSearch({
                                 tabIndex={0}
                             />
                         </span>
-                        {!open && <kbd className="animate-fade-in pointer-events-none ml-auto hidden h-8 select-none items-center gap-1 rounded border bg-muted px-4 font-mono text-sm font-medium text-muted-foreground sm:flex">
+                        {!open && <kbd className="animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground sm:flex">
                             {shortcut.map((key, index) => (
                                 <React.Fragment key={key}>
                                     {index > 0 && "+"}
@@ -109,32 +170,49 @@ export function AppSearch({
                 {/* 📋 Search Results */}
                 <div className="max-h-96 overflow-y-auto p-1">
                     {results.length > 0 ? (
-                        results.map((item, index) => (
-                            <button
-                                key={index}
-                                onClick={() => {
-                                    item.onClick();
-                                    setOpen(false);
-                                    setQuery("");
-                                }}
-                                className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
-                            >
-                                {item.icon && (
-                                    <span className="text-muted-foreground">{item.icon}</span>
-                                )}
-                                <div>
-                                    <div className="font-medium">{item.title}</div>
-                                    {item.subtitle && (
-                                        <div className="text-xs text-muted-foreground">
-                                            {item.subtitle}
-                                        </div>
+                        results.map((item, index) => {
+                            const IconComponent = getIconByType(item.type, item.icon);
+                            const isSelected = selectedIndex === index;
+                            
+                            return (
+                                <button
+                                    key={item.id}
+                                    onClick={() => {
+                                        item.onClick();
+                                        searchActions.close();
+                                    }}
+                                    className={cn(
+                                        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
+                                        isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground"
                                     )}
-                                </div>
-                            </button>
-                        ))
+                                >
+                                    <span className={cn("flex-shrink-0", isSelected ? "text-accent-foreground" : "text-muted-foreground")}>
+                                        <IconComponent className="h-4 w-4" />
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="font-medium truncate">{item.title}</div>
+                                        {item.subtitle && (
+                                            <div className="text-xs text-muted-foreground truncate">
+                                                {item.subtitle}
+                                            </div>
+                                        )}
+                                        {item.description && (
+                                            <div className="text-xs text-muted-foreground/70 truncate">
+                                                {item.description}
+                                            </div>
+                                        )}
+                                    </div>
+                                    {item.type && (
+                                        <span className="text-xs text-muted-foreground/50 capitalize">
+                                            {item.type}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })
                     ) : (
                         <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-                            {query ? "No results found." : "Start typing to search..."}
+                            {query ? "No results found." : "Type to search documents, folders, templates..."}
                         </div>
                     )}
                 </div>

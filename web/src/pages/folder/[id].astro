@@ -3,6 +3,8 @@ import { FoldersView } from "@/components/dashboard/folders-view";
 import { RecentDrafts } from "@/components/dashboard/recent-drafts";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
 import type { IFolderItem } from "@/types/Dashboard";
+
+const { id } = Astro.params;
 ---
 
 <DashboardLayout>
@@ -21,6 +23,12 @@ import type { IFolderItem } from "@/types/Dashboard";
 <script>
     import quickAccessData from "@/data/dashboard/quick-access.json";
     import { $UseQuickAccessCollections } from "@/state/dashboard";
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    const urlParams = new URLSearchParams(window.location.search);
+    const folderId = window.location.pathname.split('/').pop();
+    searchActions.setCurrentPage(`folder/${folderId}`);
 
     setTimeout(() => {
         $UseQuickAccessCollections.set({ ...quickAccessData, loaded: true });

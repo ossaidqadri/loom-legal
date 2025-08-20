@@ -1,23 +1,46 @@
+import { useStore } from '@nanostores/react'
 import { IconBell } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSearch } from "@/components/dashboard/app-search"
+import { $searchOpen, $isSearching } from '@/state/search'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { cn } from '@/lib/utils'
 
 export function SiteHeader() {
+  const searchOpen = useStore($searchOpen)
+  const isSearching = useStore($isSearching)
+  const isMobile = useIsMobile()
+  
+  // Hide sidebar trigger on mobile when searching
+  const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile
+  
   return (
     <header className="flex h-(--header-height) border-b shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
       <div className="flex w-full items-center gap-4 px-4 lg:px-6">
-        <SidebarTrigger />
+        <SidebarTrigger className={cn(
+          "transition-opacity duration-200",
+          shouldHideSidebarTrigger ? "md:opacity-100 opacity-0 pointer-events-none md:pointer-events-auto" : "opacity-100"
+        )} />
         
-        <div className="flex-1 max-w-xl mx-auto">
+        <div className={cn(
+          "flex-1 transition-all duration-200",
+          searchOpen || isSearching ? "max-w-full" : "max-w-xl mx-auto"
+        )}>
           <AppSearch 
-            placeholder="Search" 
-            className="h-10"
+            placeholder="Search documents, folders, templates..." 
+            className={cn(
+              "transition-all duration-200",
+              searchOpen || isSearching ? "h-12" : "h-10"
+            )}
           />
         </div>
         
-        <div className="hidden md:flex items-center gap-3">
+        <div className={cn(
+          "items-center gap-3 transition-opacity duration-200",
+          searchOpen || isSearching ? "hidden" : "hidden md:flex"
+        )}>
           <Button variant="ghost" size="sm" className="p-2 rounded-full">
             <IconBell className="w-5 h-5" />
           </Button>

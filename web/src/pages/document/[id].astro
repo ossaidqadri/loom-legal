@@ -21,3 +21,11 @@ export const prerender = false;
         <Editor documentId={id} client:load />
     </div>
 </DashboardLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    const documentId = window.location.pathname.split('/').pop();
+    searchActions.setCurrentPage(`document/${documentId}`);
+</script>
