@@ -55,7 +55,7 @@ const data = {
   lexaEssentials: [
     {
       title: "Chatbot",
-      url: "#",
+      url: "/ai",
       icon: IconMessageCircle,
     },
     {

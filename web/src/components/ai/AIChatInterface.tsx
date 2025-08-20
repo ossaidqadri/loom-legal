@@ -1,0 +1,238 @@
+import { useState, useCallback, useRef, useEffect } from 'react';
+import {
+  AIConversation,
+  AIConversationContent,
+  AIConversationScrollButton,
+} from '@/components/ui/shadcn-io/ai/conversation';
+import {
+  AIMessage,
+  AIMessageContent,
+  AIMessageAvatar,
+} from '@/components/ui/shadcn-io/ai/message';
+import {
+  AIInput,
+  AIInputTextarea,
+  AIInputToolbar,
+  AIInputTools,
+  AIInputSubmit,
+  AIInputModelSelect,
+  AIInputModelSelectTrigger,
+  AIInputModelSelectContent,
+  AIInputModelSelectItem,
+  AIInputModelSelectValue,
+} from '@/components/ui/shadcn-io/ai/input';
+import { IconScale } from '@tabler/icons-react';
+
+interface Message {
+  id: string;
+  content: string;
+  from: 'user' | 'assistant';
+  timestamp: Date;
+}
+
+interface AIChatInterfaceProps {
+  initialMessages?: Message[];
+  chatTitle?: string;
+}
+
+export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInterfaceProps) => {
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('gpt-4');
+  const [showWelcome, setShowWelcome] = useState(initialMessages.length === 0);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!inputValue.trim() || isLoading) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      content: inputValue.trim(),
+      from: 'user',
+      timestamp: new Date(),
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+    setShowWelcome(false);
+
+    // Simulate AI response
+    setTimeout(() => {
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: `I received your message: "${userMessage.content}". This is a simulated response. In a real implementation, this would connect to an AI service like OpenAI, Anthropic, or similar.`,
+        from: 'assistant',
+        timestamp: new Date(),
+      };
+
+      setMessages(prev => [...prev, aiMessage]);
+      setIsLoading(false);
+    }, 1000 + Math.random() * 2000);
+  }, [inputValue, isLoading]);
+
+  const handleSuggestionClick = useCallback((suggestion: string) => {
+    setInputValue(suggestion);
+    setShowWelcome(false);
+    
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      content: suggestion,
+      from: 'user',
+      timestamp: new Date(),
+    };
+
+    setMessages([userMessage]);
+    setIsLoading(true);
+
+    // Simulate AI response
+    setTimeout(() => {
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: `I received your message: "${suggestion}". This is a simulated response. In a real implementation, this would connect to an AI service like OpenAI, Anthropic, or similar.`,
+        from: 'assistant',
+        timestamp: new Date(),
+      };
+
+      setMessages(prev => [...prev, aiMessage]);
+      setIsLoading(false);
+    }, 1000 + Math.random() * 2000);
+  }, []);
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInputValue(e.target.value);
+  }, []);
+
+  const getStatus = (): 'ready' | 'submitted' | 'streaming' | 'error' => {
+    if (isLoading) return 'streaming';
+    return 'ready';
+  };
+
+  const suggestionButtons = [
+    'Legal Case Analysis',
+    'Contract Review',
+    'Statute Research',
+    'Document Drafting'
+  ];
+
+  useEffect(() => {
+    // Focus input when component mounts
+    inputRef.current?.focus();
+  }, []);
+
+  const WelcomeScreen = () => (
+    <div className="flex h-full items-center justify-center">
+      <div className="mx-auto max-w-3xl text-center">
+        <div className="mb-8">
+          <div className="mb-4 flex items-center justify-center gap-3">
+            <IconScale className="h-8 w-8 text-orange-500" />
+            <h1 className="text-4xl font-normal text-foreground">
+              How can I help you today, User?
+            </h1>
+          </div>
+        </div>
+        
+        <div className="mb-8">
+          <div className="flex flex-wrap justify-center gap-3">
+            {suggestionButtons.map((suggestion, index) => (
+              <button
+                key={index}
+                onClick={() => handleSuggestionClick(suggestion)}
+                className="rounded-full border border-border bg-background px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-full flex-col">
+      {showWelcome ? (
+        <WelcomeScreen />
+      ) : (
+        <AIConversation className="flex-1 min-h-0">
+          <AIConversationContent className="py-8 px-4">
+            <div className="mx-auto max-w-3xl space-y-8">
+            {messages.map((message) => (
+              <AIMessage key={message.id} from={message.from} className="gap-3">
+                <AIMessageAvatar 
+                  src={message.from === 'user' 
+                    ? "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face"
+                    : "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=32&h=32&fit=crop&crop=face"
+                  }
+                  name={message.from === 'user' ? 'User' : 'Lexa'}
+                  className="size-8 mt-1"
+                />
+                <AIMessageContent className="flex-1">
+                  <div className="text-sm leading-relaxed">
+                    {message.content}
+                  </div>
+                </AIMessageContent>
+              </AIMessage>
+            ))}
+            {isLoading && (
+              <AIMessage from="assistant" className="gap-3">
+                <AIMessageAvatar 
+                  src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=32&h=32&fit=crop&crop=face"
+                  name="Lexa"
+                  className="size-8 mt-1"
+                />
+                <AIMessageContent className="flex-1">
+                  <div className="flex items-center space-x-2 text-sm">
+                    <div className="flex items-center justify-center">
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-orange-500 border-t-transparent"></div>
+                    </div>
+                  </div>
+                </AIMessageContent>
+              </AIMessage>
+            )}
+          </div>
+          </AIConversationContent>
+          <AIConversationScrollButton />
+        </AIConversation>
+      )}
+
+      <div className="border-t bg-background px-4 py-4 pb-8 flex-shrink-0">
+        <div className="mx-auto max-w-3xl">
+          <AIInput onSubmit={handleSubmit}>
+            <AIInputTextarea
+              ref={inputRef}
+              value={inputValue}
+              onChange={handleInputChange}
+              placeholder="Reply to Lexa..."
+              disabled={isLoading}
+              className="min-h-[48px] resize-none border-0 px-4 py-3 text-sm shadow-none outline-none ring-0 focus-visible:ring-0"
+            />
+            <AIInputToolbar className="px-3 py-2">
+              <AIInputTools>
+                <AIInputModelSelect value={selectedModel} onValueChange={setSelectedModel}>
+                  <AIInputModelSelectTrigger className="h-7 w-auto border-0 bg-transparent px-2 text-xs text-muted-foreground shadow-none">
+                    <AIInputModelSelectValue />
+                  </AIInputModelSelectTrigger>
+                  <AIInputModelSelectContent>
+                    <AIInputModelSelectItem value="gpt-4">GPT-4</AIInputModelSelectItem>
+                    <AIInputModelSelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</AIInputModelSelectItem>
+                    <AIInputModelSelectItem value="claude-3">Claude 3</AIInputModelSelectItem>
+                    <AIInputModelSelectItem value="gemini-pro">Gemini Pro</AIInputModelSelectItem>
+                  </AIInputModelSelectContent>
+                </AIInputModelSelect>
+              </AIInputTools>
+              <AIInputSubmit 
+                status={getStatus()}
+                disabled={!inputValue.trim() || isLoading}
+                className="h-7 w-7"
+              />
+            </AIInputToolbar>
+          </AIInput>
+        </div>
+      </div>
+    </div>
+  );
+};
