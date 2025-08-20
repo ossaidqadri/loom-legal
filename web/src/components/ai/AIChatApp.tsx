@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { AIChatSidebar } from './AIChatSidebar';
 import { AIChatInterface } from './AIChatInterface';
+import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
 interface Message {
   id: string;
@@ -236,8 +237,16 @@ export const AIChatApp = () => {
   }, []);
 
   return (
-    <>
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 72)",
+          "--header-height": "calc(var(--spacing) * 12)",
+        } as React.CSSProperties
+      }
+    >
       <AIChatSidebar 
+        variant="inset"
         onNewChat={handleNewChat}
         onSelectChat={handleSelectChat}
         onRenameChat={handleRenameChat}
@@ -245,11 +254,12 @@ export const AIChatApp = () => {
         chats={sidebarChats}
         currentChatId={currentChatId}
       />
-      <div className="flex flex-1 flex-col">
+      <SidebarInset className="overflow-hidden border">
         {/* Header */}
         <div className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
           <div className="flex h-14 items-center justify-between px-6">
             <div className="flex items-center gap-2">
+              <SidebarTrigger className="mr-2" />
               <h1 className="text-lg font-semibold">{getCurrentChatTitle(currentChatId)}</h1>
             </div>
             
@@ -271,7 +281,7 @@ export const AIChatApp = () => {
         </div>
         
         {/* Chat Interface */}
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0 overflow-y-auto w-full h-[calc(100vh-var(--header-height))]">
           <AIChatInterface 
             key={chatKey} 
             initialMessages={mockChatData[currentChatId]?.messages || []}
@@ -279,7 +289,7 @@ export const AIChatApp = () => {
             onFirstMessage={handleFirstMessage(currentChatId)}
           />
         </div>
-      </div>
-    </>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };

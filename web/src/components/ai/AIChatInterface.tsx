@@ -22,6 +22,7 @@ import {
   AIInputModelSelectValue,
 } from '@/components/ui/shadcn-io/ai/input';
 import { IconScale } from '@tabler/icons-react';
+import MDXRenderer from './MDXRenderer';
 
 interface Message {
   id: string;
@@ -73,7 +74,41 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle, onFirstMessag
     setTimeout(() => {
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: `I received your message: "${userMessage.content}". This is a simulated response. In a real implementation, this would connect to an AI service like OpenAI, Anthropic, or similar.`,
+        content: `# AI Response
+
+Thank you for your message: **"${userMessage.content}"**
+
+Here's a sample response with MDX rendering capabilities:
+
+## Features Demonstrated
+
+### Code Blocks
+\`\`\`javascript
+function exampleFunction() {
+  console.log("This is syntax highlighted!");
+  return "MDX rendering is working";
+}
+\`\`\`
+
+### Lists
+- ✅ **Markdown rendering** 
+- ✅ **Syntax highlighting**
+- ✅ **Custom styling**
+- ✅ **Links and formatting**
+
+### Legal Analysis Example
+> **Important Note**: This is a simulated response for demonstration.
+
+| Section | Status | Priority |
+|---------|--------|----------|
+| Contract Terms | ✅ Reviewed | High |
+| Compliance Check | ⏳ Pending | Medium |
+| Risk Assessment | ❌ Not Started | Low |
+
+### Links
+Visit [Legal Resources](https://example.com) for more information.
+
+*This demonstrates MDX rendering in your AI chatbot.*`,
         from: 'assistant',
         timestamp: new Date(),
       };
@@ -109,7 +144,32 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle, onFirstMessag
     setTimeout(() => {
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: `I received your message: "${suggestion}". This is a simulated response. In a real implementation, this would connect to an AI service like OpenAI, Anthropic, or similar.`,
+        content: `# ${suggestion}
+
+Thank you for selecting **"${suggestion}"**. Here's a detailed analysis:
+
+## Key Considerations
+
+### Overview
+This area of law requires careful attention to several factors:
+
+\`\`\`text
+Important: Always consult with qualified legal counsel
+for specific legal advice.
+\`\`\`
+
+### Action Items
+1. **Document Review** - Examine all relevant materials
+2. **Risk Assessment** - Identify potential issues
+3. **Strategy Development** - Plan next steps
+4. **Implementation** - Execute recommended actions
+
+### Resources
+- [Legal Database](https://example.com)
+- [Case Law Search](https://example.com)
+- [Regulatory Updates](https://example.com)
+
+> **Disclaimer**: This is a demonstration of MDX rendering capabilities in the AI chatbot.`,
         from: 'assistant',
         timestamp: new Date(),
       };
@@ -188,9 +248,10 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle, onFirstMessag
                   className="size-8 mt-1"
                 />
                 <AIMessageContent className="flex-1">
-                  <div className="text-sm leading-relaxed">
-                    {message.content}
-                  </div>
+                  <MDXRenderer 
+                    content={message.content}
+                    className="text-sm leading-relaxed"
+                  />
                 </AIMessageContent>
               </AIMessage>
             ))}

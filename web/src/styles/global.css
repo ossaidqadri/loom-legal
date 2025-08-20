@@ -158,3 +158,83 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;  /* Safari and Chrome */
 }
+
+/* Syntax highlighting for code blocks */
+.hljs {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-link {
+  color: #7c3aed !important;
+}
+
+.hljs-function .hljs-keyword {
+  color: #06b6d4 !important;
+}
+
+.hljs-subst {
+  color: #e2e8f0 !important;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-name,
+.hljs-type,
+.hljs-attribute,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition,
+.hljs-variable,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: #10b981 !important;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-deletion,
+.hljs-meta {
+  color: #64748b !important;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-title,
+.hljs-section,
+.hljs-doctag,
+.hljs-type,
+.hljs-name,
+.hljs-strong {
+  font-weight: bold;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-number {
+  color: #f59e0b !important;
+}
+
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #8b5cf6 !important;
+}
+
+.hljs-attr {
+  color: #06b6d4 !important;
+}
+
+.hljs-tag {
+  color: #dc2626 !important;
+}
+
+.hljs-tag .hljs-name {
+  color: #dc2626 !important;
+}
