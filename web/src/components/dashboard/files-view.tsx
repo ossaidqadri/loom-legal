@@ -13,14 +13,12 @@ export interface IFileViewProps {
   showHeadline?: boolean;
   headlineText?: string | ReactNode;
   files: IFileItem[];
-  URLCreator: (file: IFileItem) => string;
 }
 
 export function FilesView({
   showHeadline,
   headlineText,
   files,
-  URLCreator,
 }: IFileViewProps) {
   const [isOpen, setIsOpen] = useState(true);
 
@@ -50,7 +48,7 @@ export function FilesView({
           {files.map((file) => (
             <a
               key={file.id}
-              href={URLCreator(file)}
+              href={`/document/${file.id}`}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center justify-between gap-4 p-4 bg-card border rounded-lg transition-all duration-200 hover:bg-muted/50 hover:border-border-hover cursor-pointer"

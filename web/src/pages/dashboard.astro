@@ -18,12 +18,10 @@ import files from "@/data/dashboard/home/files.json";
             <WelcomeBanner />
             <FoldersView
                 folders={folders}
-                URLCreator={(folder: IFolderItem) => `/folder/${folder.id}`}
                 client:load
             />
             <FilesView
                 files={files}
-                URLCreator={(file: IFileItem) => `/document/${file.id}`}
                 client:load
             />
             <!-- <DocumentsTable data={[]} client:load/> -->

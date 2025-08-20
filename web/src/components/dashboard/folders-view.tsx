@@ -8,10 +8,9 @@ export interface IFolderViewProps {
   headlineText?: string | ReactNode,
   initialFolderCount?: number,
   folders: IFolderItem[],
-  openInNew?: boolean,
-  URLCreator: (folder: IFolderItem) => string
+  openInNew?: boolean
 }
-export function FoldersView({ showHeadline, headlineText, initialFolderCount, folders, openInNew, URLCreator }: IFolderViewProps) {
+export function FoldersView({ showHeadline, headlineText, initialFolderCount, folders, openInNew }: IFolderViewProps) {
   const [showAll, setShowAll] = useState(false);
   // Default to 5 folder's before view-more
   if (!initialFolderCount) initialFolderCount = 5;
@@ -39,7 +38,7 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {displayedFolders.map((folder) => (
-          <a href={URLCreator(folder)} target={!!openInNew ? '_blank' : '_self'} key={folder.id}>
+          <a href={`/folder/${folder.id}`} target={!!openInNew ? '_blank' : '_self'} key={folder.id}>
             <div
               className="flex flex-col items-center p-4 bg-white border rounded-md hover:rounded-xl duration-150 hover:bg-background hover:shadow-md transition-all hover:scale-105 cursor-pointer"
             >
