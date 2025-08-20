@@ -33,9 +33,10 @@ interface Message {
 interface AIChatInterfaceProps {
   initialMessages?: Message[];
   chatTitle?: string;
+  onFirstMessage?: (content: string) => void;
 }
 
-export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInterfaceProps) => {
+export const AIChatInterface = ({ initialMessages = [], chatTitle, onFirstMessage }: AIChatInterfaceProps) => {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -55,10 +56,18 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInter
       timestamp: new Date(),
     };
 
+    // Check if this is the first message
+    const isFirstMessage = messages.length === 0;
+    
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
     setShowWelcome(false);
+
+    // If this is the first message, generate a contextual chat name
+    if (isFirstMessage && onFirstMessage) {
+      onFirstMessage(userMessage.content);
+    }
 
     // Simulate AI response
     setTimeout(() => {
@@ -72,7 +81,7 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInter
       setMessages(prev => [...prev, aiMessage]);
       setIsLoading(false);
     }, 1000 + Math.random() * 2000);
-  }, [inputValue, isLoading]);
+  }, [inputValue, isLoading, messages.length, onFirstMessage]);
 
   const handleSuggestionClick = useCallback((suggestion: string) => {
     setInputValue(suggestion);
@@ -85,8 +94,16 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInter
       timestamp: new Date(),
     };
 
+    // Check if this is the first message (it should be for suggestions)
+    const isFirstMessage = messages.length === 0;
+
     setMessages([userMessage]);
     setIsLoading(true);
+
+    // If this is the first message, generate a contextual chat name
+    if (isFirstMessage && onFirstMessage) {
+      onFirstMessage(suggestion);
+    }
 
     // Simulate AI response
     setTimeout(() => {
@@ -100,7 +117,7 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInter
       setMessages(prev => [...prev, aiMessage]);
       setIsLoading(false);
     }, 1000 + Math.random() * 2000);
-  }, []);
+  }, [messages.length, onFirstMessage]);
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputValue(e.target.value);
@@ -212,7 +229,18 @@ export const AIChatInterface = ({ initialMessages = [], chatTitle }: AIChatInter
             />
             <AIInputToolbar className="px-3 py-2">
               <AIInputTools>
-                <AIInputModelSelect value={selectedModel} onValueChange={setSelectedModel}>
+                <AIInputModelSelect 
+                  value={selectedModel} 
+                  onValueChange={(value) => {
+                    setSelectedModel(value);
+                    // Show brief feedback that model was changed
+                    const toast = document.createElement('div');
+                    toast.textContent = `Switched to ${value}`;
+                    toast.className = 'fixed top-4 right-4 bg-primary text-primary-foreground px-3 py-2 rounded-md text-sm z-50';
+                    document.body.appendChild(toast);
+                    setTimeout(() => document.body.removeChild(toast), 2000);
+                  }}
+                >
                   <AIInputModelSelectTrigger className="h-7 w-auto border-0 bg-transparent px-2 text-xs text-muted-foreground shadow-none">
                     <AIInputModelSelectValue />
                   </AIInputModelSelectTrigger>

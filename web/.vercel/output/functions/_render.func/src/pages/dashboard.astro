@@ -1,0 +1,48 @@
+---
+// Description: Dashboard homepage wrapped in a layout with React hydration
+
+import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
+import { FoldersView } from "@/components/dashboard/folders-view";
+import { FilesView } from "@/components/dashboard/files-view";
+import { RecentDrafts } from "@/components/dashboard/recent-drafts";
+import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import type { IFolderItem, IFileItem } from "@/types/Dashboard";
+// import { DocumentsTable } from "@/components/dashboard/documents-table";
+import folders from "@/data/dashboard/home/folders.json";
+import files from "@/data/dashboard/home/files.json";
+---
+
+<DashboardLayout>
+    <div class="p-4 bg-neutral-200 min-h-screen">
+        <div class="mx-auto space-y-8">
+            <WelcomeBanner />
+            <FoldersView
+                folders={folders}
+                showHeadline={true}
+                headlineText="Folders"
+                client:load
+            />
+            <FilesView
+                files={files}
+                showHeadline={true}
+                headlineText="Recent Files"
+                client:load
+            />
+            <!-- <DocumentsTable data={[]} client:load/> -->
+        </div>
+    </div>
+</DashboardLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    searchActions.setCurrentPage('dashboard');
+    
+    // import quickAccessData from "@/data/dashboard/quick-access.json";
+    // import { $UseQuickAccessCollections } from "@/state/dashboard";
+
+    // setTimeout(() => {
+    //     $UseQuickAccessCollections.set({ ...quickAccessData, loaded: true });
+    // }, 2000);
+</script>

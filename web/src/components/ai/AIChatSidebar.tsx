@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { PlusIcon, MessageCircleIcon, MoreHorizontalIcon, EditIcon, TrashIcon } from 'lucide-react';
@@ -19,84 +19,30 @@ interface ChatItem {
 interface AIChatSidebarProps {
   onNewChat: () => void;
   onSelectChat: (chatId: string) => void;
+  onRenameChat: (chatId: string, newTitle: string) => void;
+  onDeleteChat: (chatId: string) => void;
+  chats: ChatItem[];
   currentChatId?: string;
 }
 
-export const AIChatSidebar = ({ onNewChat, onSelectChat, currentChatId }: AIChatSidebarProps) => {
-  const [chats, setChats] = useState<ChatItem[]>([
-    {
-      id: '1',
-      title: 'Legal Case Analysis',
-      timestamp: new Date(),
-      preview: 'I need help analyzing a contract dispute case...'
-    },
-    {
-      id: '2',
-      title: 'Contract Review Help',
-      timestamp: new Date(Date.now() - 86400000), // 1 day ago
-      preview: 'Can you help me review this employment contract?'
-    },
-    {
-      id: '3',
-      title: 'Statute Research',
-      timestamp: new Date(Date.now() - 172800000), // 2 days ago
-      preview: 'What are the latest updates on data protection laws?'
-    },
-    {
-      id: '4',
-      title: 'Document Drafting',
-      timestamp: new Date(Date.now() - 259200000), // 3 days ago
-      preview: 'Help me draft a non-disclosure agreement...'
-    },
-    {
-      id: '5',
-      title: 'Property Law Query',
-      timestamp: new Date(Date.now() - 345600000), // 4 days ago
-      preview: 'Questions about property transfer regulations'
-    },
-    {
-      id: '6',
-      title: 'Corporate Compliance',
-      timestamp: new Date(Date.now() - 432000000), // 5 days ago
-      preview: 'Need guidance on corporate governance compliance'
-    },
-    {
-      id: '7',
-      title: 'IP Rights Consultation',
-      timestamp: new Date(Date.now() - 518400000), // 6 days ago
-      preview: 'Intellectual property protection strategies'
-    },
-    {
-      id: '8',
-      title: 'Employment Law Issues',
-      timestamp: new Date(Date.now() - 604800000), // 1 week ago
-      preview: 'Workplace harassment policy development'
-    },
-    {
-      id: '9',
-      title: 'Tax Law Research',
-      timestamp: new Date(Date.now() - 1209600000), // 2 weeks ago
-      preview: 'Corporate tax implications for merger'
-    },
-    {
-      id: '10',
-      title: 'Criminal Defense Strategy',
-      timestamp: new Date(Date.now() - 1814400000), // 3 weeks ago
-      preview: 'Defense approach for white-collar crime case'
-    },
-    {
-      id: '11',
-      title: 'Family Law Mediation',
-      timestamp: new Date(Date.now() - 2419200000), // 4 weeks ago
-      preview: 'Child custody arrangement negotiations'
-    },
-    {
-      id: '12',
-      title: 'Immigration Legal Help',
-      timestamp: new Date(Date.now() - 3024000000), // 5 weeks ago
-      preview: 'Visa application process and requirements'
+export const AIChatSidebar = ({ onNewChat, onSelectChat, onRenameChat, onDeleteChat, chats, currentChatId }: AIChatSidebarProps) => {
+  const [localChats, setLocalChats] = useState<ChatItem[]>(chats);
+  
+  // Update local chats when props change
+  useEffect(() => {
+    setLocalChats(chats);
+  }, [chats]);
+
+  const [editingChatId, setEditingChatId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState('');
+  const editInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editingChatId && editInputRef.current) {
+      editInputRef.current.focus();
+      editInputRef.current.select();
     }
-  ]);
+  }, [editingChatId]);
 
   const formatDate = (date: Date) => {
     const now = new Date();
@@ -116,13 +62,45 @@ export const AIChatSidebar = ({ onNewChat, onSelectChat, currentChatId }: AIChat
 
   const handleDeleteChat = (chatId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setChats(prev => prev.filter(chat => chat.id !== chatId));
+    onDeleteChat(chatId);
   };
 
   const handleRenameChat = (chatId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    // For now, just log - in real implementation would open rename dialog
-    console.log('Rename chat:', chatId);
+    const chat = localChats.find(c => c.id === chatId);
+    if (chat) {
+      setEditingChatId(chatId);
+      setEditingTitle(chat.title);
+    }
+  };
+
+  const handleSaveRename = (chatId: string) => {
+    if (editingTitle.trim()) {
+      const newTitle = editingTitle.trim();
+      // Update local state immediately for responsive UI
+      setLocalChats(prev => prev.map(chat => 
+        chat.id === chatId 
+          ? { ...chat, title: newTitle }
+          : chat
+      ));
+      // Notify parent component about the rename
+      onRenameChat(chatId, newTitle);
+    }
+    setEditingChatId(null);
+    setEditingTitle('');
+  };
+
+  const handleCancelRename = () => {
+    setEditingChatId(null);
+    setEditingTitle('');
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent, chatId: string) => {
+    if (e.key === 'Enter') {
+      handleSaveRename(chatId);
+    } else if (e.key === 'Escape') {
+      handleCancelRename();
+    }
   };
 
   return (
@@ -171,42 +149,58 @@ export const AIChatSidebar = ({ onNewChat, onSelectChat, currentChatId }: AIChat
       
       <ScrollArea className="flex-1">
         <div className="px-2 space-y-1">
-          {chats.map((chat) => (
+          {localChats.map((chat) => (
             <div
               key={chat.id}
-              onClick={() => onSelectChat(chat.id)}
+              onClick={() => editingChatId !== chat.id && onSelectChat(chat.id)}
               className={`group relative flex cursor-pointer items-center rounded-md px-2 py-2 text-sm hover:bg-accent transition-colors ${
                 currentChatId === chat.id ? 'bg-accent' : ''
               }`}
             >
-              <div className="flex-1 min-w-0 truncate">
-                {chat.title}
+              <div className="flex-1 min-w-0">
+                {editingChatId === chat.id ? (
+                  <input
+                    ref={editInputRef}
+                    value={editingTitle}
+                    onChange={(e) => setEditingTitle(e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(e, chat.id)}
+                    onBlur={() => handleSaveRename(chat.id)}
+                    className="w-full bg-transparent border-none outline-none text-sm p-0 m-0"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                ) : (
+                  <div className="truncate">
+                    {chat.title}
+                  </div>
+                )}
               </div>
               
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <MoreHorizontalIcon className="h-3 w-3" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={(e) => handleRenameChat(chat.id, e)}>
-                    <EditIcon className="h-4 w-4 mr-2" />
-                    Rename
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={(e) => handleDeleteChat(chat.id, e)}
-                    className="text-destructive"
-                  >
-                    <TrashIcon className="h-4 w-4 mr-2" />
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {editingChatId !== chat.id && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <MoreHorizontalIcon className="h-3 w-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={(e) => handleRenameChat(chat.id, e)}>
+                      <EditIcon className="h-4 w-4 mr-2" />
+                      Rename
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={(e) => handleDeleteChat(chat.id, e)}
+                      className="text-destructive"
+                    >
+                      <TrashIcon className="h-4 w-4 mr-2" />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           ))}
         </div>

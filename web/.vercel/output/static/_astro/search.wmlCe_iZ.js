@@ -1,0 +1,1 @@
+import{a as e}from"./index.3whys8t3.js";const t=e(!1),a=e(""),c=e([]),o=e("dashboard"),r=e(!1),l={open:()=>t.set(!0),close:()=>{t.set(!1),a.set(""),c.set([]),r.set(!1)},setQuery:s=>{a.set(s),r.set(s.length>0)},setResults:s=>c.set(s),setCurrentPage:s=>o.set(s)};export{t as $,r as a,c as b,o as c,a as d,l as s};

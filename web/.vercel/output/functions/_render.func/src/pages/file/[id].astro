@@ -1,0 +1,29 @@
+---
+import { FileDetailView } from "@/components/dashboard/file-detail-view";
+import DashboardLayout from "@/layouts/DashboardLayout.astro";
+
+const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect("/dashboard");
+}
+---
+
+<DashboardLayout>
+    <div class="p-4 bg-neutral-200 min-h-screen">
+        <div class="max-w-7xl mx-auto">
+            <FileDetailView 
+                fileId={id}
+                client:load
+            />
+        </div>
+    </div>
+</DashboardLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    const fileId = window.location.pathname.split('/').pop();
+    searchActions.setCurrentPage(`file/${fileId}`);
+</script>

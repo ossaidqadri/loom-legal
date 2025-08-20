@@ -126,13 +126,42 @@ const mockChatData: Record<string, Chat> = {
   }
 };
 
+interface ChatItem {
+  id: string;
+  title: string;
+  timestamp: Date;
+  preview: string;
+}
+
 export const AIChatApp = () => {
   const [currentChatId, setCurrentChatId] = useState<string>('1');
   const [chatKey, setChatKey] = useState(0); // Force re-render of chat interface
+  const [chatTitles, setChatTitles] = useState<Record<string, string>>({});
+  
+  // Initialize sidebar chat list from mockChatData
+  const [sidebarChats, setSidebarChats] = useState<ChatItem[]>(
+    Object.values(mockChatData).map(chat => ({
+      id: chat.id,
+      title: chat.title,
+      timestamp: chat.messages[0]?.timestamp || new Date(),
+      preview: chat.messages[0]?.content.substring(0, 50) + '...' || 'New chat'
+    }))
+  );
 
   const handleNewChat = useCallback(() => {
     // Create new chat and switch to it
     const newChatId = `chat-${Date.now()}`;
+    const newChatTitle = 'New Chat';
+    
+    // Add to sidebar chat list
+    const newChatItem: ChatItem = {
+      id: newChatId,
+      title: newChatTitle,
+      timestamp: new Date(),
+      preview: 'New chat'
+    };
+    
+    setSidebarChats(prev => [newChatItem, ...prev]);
     setCurrentChatId(newChatId);
     setChatKey(prev => prev + 1); // Force reset chat interface
   }, []);
@@ -142,11 +171,78 @@ export const AIChatApp = () => {
     setChatKey(prev => prev + 1); // Force reset chat interface
   }, []);
 
+  const handleRenameChat = useCallback((chatId: string, newTitle: string) => {
+    setChatTitles(prev => ({ ...prev, [chatId]: newTitle }));
+    // Also update the sidebar chat list
+    setSidebarChats(prev => prev.map(chat => 
+      chat.id === chatId ? { ...chat, title: newTitle } : chat
+    ));
+  }, []);
+  
+  const handleDeleteChat = useCallback((chatId: string) => {
+    setSidebarChats(prev => prev.filter(chat => chat.id !== chatId));
+    // If deleting current chat, switch to first available chat
+    if (chatId === currentChatId) {
+      const remainingChats = sidebarChats.filter(chat => chat.id !== chatId);
+      if (remainingChats.length > 0) {
+        setCurrentChatId(remainingChats[0].id);
+        setChatKey(prev => prev + 1);
+      } else {
+        // Create a new chat if no chats remain
+        handleNewChat();
+      }
+    }
+  }, [currentChatId, sidebarChats, handleNewChat]);
+
+  const getCurrentChatTitle = (chatId: string) => {
+    return chatTitles[chatId] || mockChatData[chatId]?.title || 'New Chat';
+  };
+
+  const generateChatName = (firstMessage: string) => {
+    // Simple algorithm to generate chat names based on content
+    const message = firstMessage.toLowerCase();
+    
+    // Legal keywords and their corresponding names
+    const legalTopics = [
+      { keywords: ['contract', 'agreement', 'terms'], name: 'Contract Review' },
+      { keywords: ['case', 'lawsuit', 'litigation', 'court'], name: 'Legal Case Analysis' },
+      { keywords: ['statute', 'law', 'regulation', 'compliance'], name: 'Legal Research' },
+      { keywords: ['draft', 'document', 'write'], name: 'Document Drafting' },
+      { keywords: ['property', 'real estate', 'lease'], name: 'Property Law' },
+      { keywords: ['employment', 'workplace', 'employee'], name: 'Employment Law' },
+      { keywords: ['corporate', 'business', 'company'], name: 'Corporate Law' },
+      { keywords: ['intellectual property', 'patent', 'trademark', 'copyright'], name: 'IP Rights' },
+      { keywords: ['criminal', 'defense', 'charges'], name: 'Criminal Law' },
+      { keywords: ['family', 'divorce', 'custody'], name: 'Family Law' },
+      { keywords: ['tax', 'taxation', 'irs'], name: 'Tax Law' },
+      { keywords: ['immigration', 'visa', 'citizenship'], name: 'Immigration Law' }
+    ];
+
+    // Find matching topic
+    for (const topic of legalTopics) {
+      if (topic.keywords.some(keyword => message.includes(keyword))) {
+        return topic.name;
+      }
+    }
+
+    // If no legal topic matches, create a generic name from first few words
+    const words = firstMessage.split(' ').slice(0, 3);
+    return words.join(' ').replace(/[^a-zA-Z0-9\s]/g, '') || 'New Chat';
+  };
+  
+  const handleFirstMessage = useCallback((chatId: string) => (content: string) => {
+    const newTitle = generateChatName(content);
+    handleRenameChat(chatId, newTitle);
+  }, []);
+
   return (
     <>
       <AIChatSidebar 
         onNewChat={handleNewChat}
         onSelectChat={handleSelectChat}
+        onRenameChat={handleRenameChat}
+        onDeleteChat={handleDeleteChat}
+        chats={sidebarChats}
         currentChatId={currentChatId}
       />
       <div className="flex flex-1 flex-col">
@@ -154,16 +250,20 @@ export const AIChatApp = () => {
         <div className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
           <div className="flex h-14 items-center justify-between px-6">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold">{mockChatData[currentChatId]?.title || 'New Chat'}</h1>
-              <button className="text-muted-foreground hover:text-foreground">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
+              <h1 className="text-lg font-semibold">{getCurrentChatTitle(currentChatId)}</h1>
             </div>
             
             <div className="flex items-center gap-2">
-              <button className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent">
+              <button 
+                onClick={() => {
+                  const currentChat = mockChatData[currentChatId];
+                  if (currentChat) {
+                    navigator.clipboard.writeText(`Shared conversation: ${currentChat.title}\n\nMessages:\n${currentChat.messages.map(m => `${m.from}: ${m.content}`).join('\n')}`);
+                    alert('Chat copied to clipboard!');
+                  }
+                }}
+                className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent"
+              >
                 Share
               </button>
             </div>
@@ -175,7 +275,8 @@ export const AIChatApp = () => {
           <AIChatInterface 
             key={chatKey} 
             initialMessages={mockChatData[currentChatId]?.messages || []}
-            chatTitle={mockChatData[currentChatId]?.title || 'New Chat'}
+            chatTitle={getCurrentChatTitle(currentChatId)}
+            onFirstMessage={handleFirstMessage(currentChatId)}
           />
         </div>
       </div>
