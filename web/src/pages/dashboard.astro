@@ -2,17 +2,18 @@
 // Description: Dashboard homepage wrapped in a layout with React hydration
 
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
-import { RecentFolders } from "@/components/dashboard/recent-folders";
+import { FoldersView } from "@/components/dashboard/folders-view";
 import { RecentDrafts } from "@/components/dashboard/recent-drafts";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import type { IFolderItem } from "@/types/Dashboard";
 ---
 
 <DashboardLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
         <div class="max-w-7xl mx-auto space-y-8">
             <WelcomeBanner />
-            <RecentFolders client:load/>
-            <RecentDrafts client:load/>
+            <FoldersView folders={[]} URLCreator={(folder: IFolderItem) => `/folder/${folder.id}`} client:load />
+            <RecentDrafts client:load />
         </div>
     </div>
 </DashboardLayout>
