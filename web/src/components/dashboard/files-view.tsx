@@ -1,12 +1,18 @@
-import { IconChevronDown, IconDots } from "@tabler/icons-react";
+import { IconChevronDown, IconDots, IconFolder, IconUsers } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useState, type ReactNode } from "react";
-import type { IFileItem } from "@/types/Dashboard"; // Ensure this path is correct
+import type { IFileItem } from "@/types/Dashboard";
 import { formatDistanceToNow } from "date-fns";
 
 export interface IFileViewProps {
@@ -38,89 +44,114 @@ export function FilesView({
                   }`}
                 />
               </CollapsibleTrigger>
-              <p className="text-sm text-muted-foreground mt-1">
-                Your most recently accessed files and folders.
-              </p>
             </div>
           </div>
         )}
-        <CollapsibleContent className="space-y-3">
-          {files.map((file) => (
-            <a
-              key={file.id}
-              href={`/file/${file.id}`}
-              className="group flex items-center justify-between gap-4 p-4 bg-card border rounded-lg transition-all duration-200 hover:bg-muted/50 hover:border-border-hover cursor-pointer"
-            >
-              <div className="flex items-center gap-4 min-w-0 flex-grow">
-                {/* File Preview */}
-                <div className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center bg-gray-100">
-                  {file.meta.preview.type === "image" ? (
-                    <img
-                      src={file.meta.preview.src}
-                      alt={file.name}
-                      className="object-cover w-full h-full"
-                    />
-                  ) : (
-                    <div
-                      style={{ color: file.meta.preview.color }}
-                      className="p-2"
-                    >
-                      {/* You would need to create a component to render the icon based on the string name */}
-                      {/* For now, a placeholder */}
-                      <span className="text-xl">📄</span>
+        <CollapsibleContent>
+          <div className="bg-neutral-200 rounded-lg overflow-hidden">
+              {/* Table Header */}
+              <div className="grid grid-cols-[1fr_200px_200px_150px_48px] gap-4 px-6 py-4 text-sm font-medium text-muted-foreground">
+                <div>Name</div>
+                <div>Reason suggested</div>
+                <div>Owner</div>
+                <div>Location</div>
+                <div></div>
+              </div>
+              
+              {/* Table Rows */}
+              {files.map((file) => (
+                <TooltipProvider key={file.id}>
+                  <a
+                    href={`/file/${file.id}`}
+                    className="group grid grid-cols-[1fr_200px_200px_150px_48px] gap-4 px-6 py-6 hover:bg-white/50 transition-colors cursor-pointer"
+                  >
+                    {/* Name Column */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                        {file.meta.preview.type === "image" ? (
+                          <img
+                            src={file.meta.preview.src}
+                            alt={file.name}
+                            className="object-cover w-full h-full rounded"
+                          />
+                        ) : (
+                          <div
+                            style={{ color: file.meta.preview.color }}
+                            className="text-lg"
+                          >
+                            📄
+                          </div>
+                        )}
+                      </div>
+                      <span className="font-medium text-foreground truncate">
+                        {file.name}
+                      </span>
+                      {file.sharing?.isShared && (
+                        <IconUsers className="w-4 h-4 text-muted-foreground" />
+                      )}
                     </div>
-                  )}
-                </div>
-                {/* File Details */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-foreground truncate">
-                    {file.name}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                    <span>
-                      {formatDistanceToNow(new Date(file.timestamp.createdAt), {
-                        addSuffix: true,
-                      })}
-                    </span>
-                    <span className="text-xl font-light leading-none">•</span>
-                    <span className="truncate">
-                      {file.sharing?.isShared ? "Shared" : "Private"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              {/* Shared Users & Actions */}
-              <div className="flex-shrink-0 flex items-center gap-2">
-                {file.sharing?.isShared && (
-                  <div className="flex -space-x-2 mr-2">
-                    {file.sharing.sharedWith.slice(0, 3).map((user) => (
-                      <div
-                        key={user.id}
-                        className="w-7 h-7 bg-primary-500 rounded-full border-2 border-background"
+                  
+                    {/* Reason Suggested Column */}
+                    <div className="flex items-center text-sm text-muted-foreground truncate">
+                      You edited • {formatDistanceToNow(new Date(file.timestamp.createdAt), { addSuffix: true })}
+                    </div>
+                    
+                    {/* Owner Column */}
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-xs text-white font-medium">
+                            me
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>You</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <span className="truncate">me</span>
+                    </div>
+                    
+                    {/* Location Column */}
+                    <div className="flex items-center">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            className="flex items-center gap-1 px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 transition-colors cursor-pointer"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              // Navigate to folder
+                              const folderPath = file.sharing?.isShared ? "/shared" : "/drive";
+                              window.location.href = folderPath;
+                            }}
+                          >
+                            <IconFolder className="w-3 h-3" />
+                            <span className="truncate">
+                              {file.sharing?.isShared ? "Shared with me" : "My Drive"}
+                            </span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Go to {file.sharing?.isShared ? "Shared with me" : "My Drive"}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                  
+                    {/* Actions Column */}
+                    <div className="flex items-center justify-center">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="p-1 h-auto text-muted-foreground group-hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={(e) => e.preventDefault()}
                       >
-                        {/* Placeholder for user avatar */}
-                        <div className="w-full h-full bg-gray-300 rounded-full flex items-center justify-center text-xs text-foreground">
-                          {user.id.charAt(0).toUpperCase()}
-                        </div>
-                      </div>
-                    ))}
-                    {file.sharing.sharedWith.length > 3 && (
-                      <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground border-2 border-background">
-                        +{file.sharing.sharedWith.length - 3}
-                      </div>
-                    )}
-                  </div>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="p-2 h-auto text-muted-foreground group-hover:text-foreground"
-                >
-                  <IconDots className="w-5 h-5" />
-                </Button>
-              </div>
-            </a>
-          ))}
+                        <IconDots className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </a>
+                </TooltipProvider>
+              ))}
+            </div>
         </CollapsibleContent>
       </Collapsible>
     </section>
