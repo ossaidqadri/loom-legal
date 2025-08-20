@@ -1,6 +1,6 @@
 import { IconFolder } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
-import { Fragment, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import type { IFolderItem } from "@/types/Dashboard"
 
 export interface IFolderViewProps {
@@ -19,7 +19,7 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
   if (!folders.length || !displayedFolders.length) return null;
 
   return (
-    <Fragment>
+    <section className="mb-8">
       <div className="flex items-center justify-between mb-4">
         {showHeadline && <h2
           className="text-xl font-semibold"
@@ -51,6 +51,6 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
           </a>
         ))}
       </div>
-    </Fragment>
+    </section>
   )
 }

@@ -18,10 +18,14 @@ import files from "@/data/dashboard/home/files.json";
             <WelcomeBanner />
             <FoldersView
                 folders={folders}
+                showHeadline={true}
+                headlineText="Folders"
                 client:load
             />
             <FilesView
                 files={files}
+                showHeadline={true}
+                headlineText="Recent Files"
                 client:load
             />
             <!-- <DocumentsTable data={[]} client:load/> -->
