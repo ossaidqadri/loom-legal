@@ -60,12 +60,12 @@ const data = {
     },
     {
       title: "Judgements",
-      url: "#",
+      url: "/judgments",
       icon: IconScale,
     },
     {
       title: "Statutes",
-      url: "#",
+      url: "/statutes",
       icon: IconBook,
     },
     // {
