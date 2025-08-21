@@ -1,8 +1,17 @@
+import { HocuspocusProvider } from "@hocuspocus/provider";
+
+import { CollaborationCaret } from 'tiptap-collaboration-caret-plus/dist';
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
+import ListItem from "@tiptap/extension-list-item";
+import { Button } from "@/components/ui/button";
+// import { editorContent } from "@/lib/editor-default-content";
+import { Fragment, useState, useEffect } from "react";
+import { Collaboration } from '@tiptap/extension-collaboration';
+import { CollaborationCursor } from '@tiptap/extension-collaboration-cursor';
 import {
     Bold,
     Italic,
@@ -19,79 +28,37 @@ import {
     Heading1,
     Heading2,
 } from "lucide-react";
-import ListItem from "@tiptap/extension-list-item";
+
+
 import {
     PaginationPlus,
     TablePlus,
     TableRowPlus,
     TableCellPlus,
     TableHeaderPlus,
-} from "tiptap-pagination-plus";
-import { Button } from "@/components/ui/button";
-import { editorContent } from "@/lib/editor-default-content";
-import { Fragment, useState, useEffect } from "react";
-import { Collaboration } from '@tiptap/extension-collaboration';
-import { CollaborationCaret } from '@tiptap/extension-collaboration-caret';
+} from "tiptap-pagination-plus/dist/";
 import * as Y from 'yjs';
-import { editorInstance, collaborationState, editorUIState, aiPromptState } from '@/state/editor';
-import { HocuspocusProvider } from "@hocuspocus/provider";
+
+// import { editorInstance, collaborationState, editorUIState, aiPromptState } from '@/state/editor';
 const TiptapEditor = ({
-    documentId,
-    websocketUrl = 'ws://localhost:1234',
-    className = ''
-}) => {
-    const [yDoc, setYDoc] = useState<Y.Doc | null>(new Y.Doc());
+    documentId, hocusPocusHost = 'http://127.0.0.1:1234/',
+}: { documentId: string, hocusPocusHost: string }) => {
     const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
-    const [isConnected, setIsConnected] = useState(false);
     console.log('Initializing WebSocket provider for:', documentId);
-    const hp = new HocuspocusProvider({ url: websocketUrl, name: documentId });
+    useEffect(() => {
 
-    // useEffect(() => {
-    //     if (!yDoc) return;
-    //     // Initialize provider in a separate useEffect
-    //     console.log('Initializing WebSocket provider for:', documentId);
-    //     const hp = new HocuspocusProvider({ url: websocketUrl, name: documentId });
-    //     const handleError = (error: any) => {
-    //         console.error('WebSocket connection error:', error);
-    //         setIsConnected(false);
-    //     };
-    //     const handleStatus = (event: any) => {
-    //         console.log(event);
-    //         editor.extensionManager.extensions.push(Collaboration.configure({
-    //             document: hp.document,
-    //         }), CollaborationCaret.configure({
-    //             provider: hp,
-    //             user: {
-    //                 name: `User ${Math.random().toString(36).substr(2, 5)}`,
-    //                 color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
-    //             },
-    //         }));
-    //     };
-    //     hp.on('connection', handleStatus);
-    //     hp.on('connection-error', handleError);
-
-    //     hp.off('status', handleStatus);
-    //     hp.off('connection-error', handleError);
-
-    //     return () => {
-    //         console.log('Cleaning up HocusPocus provider');
-    //         hp.destroy();
-    //         setYDoc(null);
-    //     };
-    // }, [yDoc, documentId])
+        const hp = new HocuspocusProvider({ url: hocusPocusHost, name: documentId, document: new Y.Doc(), onSynced: () => setProvider(hp) });
+    }, [documentId]);
     const editor = useEditor({
         immediatelyRender: false,
-        shouldRerenderOnTransaction: false, 
+        shouldRerenderOnTransaction: false,
         extensions: [
             StarterKit.configure({
                 // @ts-ignore
                 history: false,
-
-                // Configure an included extension
                 heading: {
                     levels: [1, 2],
                 },
-                // Disable an included extension
                 undoRedo: false,
             }),
             Underline,
@@ -102,18 +69,26 @@ const TiptapEditor = ({
             TableCellPlus,
             TableHeaderPlus,
             ListItem,
-            Collaboration.configure({
-                document: hp.document,
-            }), 
-            // CollaborationCaret.configure({
-            //     provider: hp,
+            // provider ? CollaborationCursor.configure({
+            //     provider: provider,
             //     user: {
             //         id: Math.random(),
             //         name: `User ${Math.random().toString(36).substr(2, 5)}`,
             //         color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
             //     },
-            // }),
-            PaginationPlus.configure({
+            // }) : null,
+            // provider ? CollaborationCaret.configure({
+            //     provider: provider,
+            //     user: {
+            //         id: Math.random(),
+            //         name: `User ${Math.random().toString(36).substr(2, 5)}`,
+            //         color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+            //     },
+            // }) : null,
+            provider ? Collaboration.configure({
+                document: provider.document,
+            }) : null,
+            provider ? PaginationPlus.configure({
                 pageHeight: 842,
                 pageGap: 20,
                 pageBreakBackground: "var(--color-neutral-300)",
@@ -129,23 +104,21 @@ const TiptapEditor = ({
                 marginRight: 70,
                 contentMarginTop: 30,
                 contentMarginBottom: 30,
-            }),
-        ],
-        content: editorContent,
+            }) : null,
+        ].filter(Boolean),
+        content: {},
         editorProps: {
             attributes: {
                 class:
                     "prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none min-h-[200px]",
             },
         },
-        onUpdate: ({ editor }) => {
-            console.log(editor.getJSON());
-        },
     }, [provider]); // Add `provider` to the dependency array
 
     if (!editor) {
         return null;
     }
+    console.log(editor.getHTML())
 
     const insertTable = () => {
         editor

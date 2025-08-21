@@ -1,5 +1,6 @@
 # Based on https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore
 
+bunfig.toml
 # Logs
 
 logs
@@ -11,7 +12,7 @@ lerna-debug.log*
 .pnpm-debug.log*
 
 # Caches
-
+# Replace YOUR_TIPTAP_PRO_TOKEN with your actual token from the Tiptap dashboard
 .cache
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
