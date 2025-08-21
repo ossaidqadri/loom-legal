@@ -1,12 +1,9 @@
 ---
 // Description: Dashboard homepage wrapped in a layout with React hydration
 
-import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { FoldersView } from "@/components/dashboard/folders-view";
 import { FilesView } from "@/components/dashboard/files-view";
-import { RecentDrafts } from "@/components/dashboard/recent-drafts";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
-import type { IFolderItem, IFileItem } from "@/types/Dashboard";
 // import { DocumentsTable } from "@/components/dashboard/documents-table";
 import folders from "@/data/dashboard/home/folders.json";
 import files from "@/data/dashboard/home/files.json";
@@ -15,7 +12,15 @@ import files from "@/data/dashboard/home/files.json";
 <DashboardLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
         <div class="mx-auto flex flex-col gap-y-4">
-            <WelcomeBanner />
+            <div 
+                class="text-white p-8 rounded-lg"
+                style="background-color: oklch(47.16% 0.073 211.70)"
+            >
+                <h2 class="text-2xl font-bold mb-2">Welcome to Lexa.Lawyer</h2>
+                <p class="text-white/90">
+                    Lexa redefines legal aid in Pakistan with 24/7 AI support for experts and students. Get started now!
+                </p>
+            </div>
             <FoldersView
                 folders={folders}
                 showHeadline={true}
