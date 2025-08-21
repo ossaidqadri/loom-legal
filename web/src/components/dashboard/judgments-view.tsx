@@ -259,7 +259,7 @@ export default function JudgmentsView() {
       ]}
     >
       {filteredJudgments.map((judgment) => (
-          <Card key={judgment.id} className="h-full">
+          <Card key={judgment.id} className="h-full rounded-md">
             <CardHeader>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">

@@ -262,7 +262,7 @@ export default function StatutesView() {
       ]}
     >
       {filteredStatutes.map((statute) => (
-          <Card key={statute.id} className="h-full flex flex-col">
+          <Card key={statute.id} className="h-full flex flex-col rounded-md hover:rounded-xl hover:shadow-lg duration-150">
             <CardContent className="p-4 flex-1 flex flex-col">
               {/* Header with Classification Badge */}
               <div className="flex items-start justify-between mb-3">
@@ -329,7 +329,7 @@ export default function StatutesView() {
 
               {/* Download Button */}
               <Button 
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                className="w-full text-white"
                 onClick={() => handleDownload(statute)}
               >
                 <IconDownload className="w-4 h-4 mr-2" />
