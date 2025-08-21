@@ -43,7 +43,6 @@ export const configureTailwind = {
         },
         async function (transform) {
             if (configureTailwind.transpiled || configureTailwind.resolving) return null;
-            // console.log('Transform Triggered');
             const newUtilities = {
                 '.skew-10': {
                     transform: 'skewY(-10deg)',

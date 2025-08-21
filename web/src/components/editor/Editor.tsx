@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 // import { editorContent } from "@/lib/editor-default-content";
 import { Fragment, useState, useEffect } from "react";
 import { Collaboration } from '@tiptap/extension-collaboration';
-import { CollaborationCursor } from '@tiptap/extension-collaboration-cursor';
+// import { CollaborationCursor } from '@tiptap/extension-collaboration-cursor';
 import {
     Bold,
     Italic,
@@ -51,7 +51,7 @@ const TiptapEditor = ({
     }, [documentId]);
     const editor = useEditor({
         immediatelyRender: false,
-        shouldRerenderOnTransaction: false,
+        shouldRerenderOnTransaction: true,
         extensions: [
             StarterKit.configure({
                 // @ts-ignore
@@ -77,14 +77,14 @@ const TiptapEditor = ({
             //         color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
             //     },
             // }) : null,
-            // provider ? CollaborationCaret.configure({
-            //     provider: provider,
-            //     user: {
-            //         id: Math.random(),
-            //         name: `User ${Math.random().toString(36).substr(2, 5)}`,
-            //         color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
-            //     },
-            // }) : null,
+            provider ? CollaborationCaret.configure({
+                provider: provider,
+                user: {
+                    id: Math.random(),
+                    name: `User ${Math.random().toString(36).substr(2, 5)}`,
+                    color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+                },
+            }) : null,
             provider ? Collaboration.configure({
                 document: provider.document,
             }) : null,
@@ -94,10 +94,10 @@ const TiptapEditor = ({
                 pageBreakBackground: "var(--color-neutral-300)",
                 pageHeaderHeight: 25,
                 pageFooterHeight: 25,
-                footerRight: "Made with ❤️ by Romik",
-                footerLeft: "Page {page}",
-                headerLeft: "Header Left",
-                headerRight: "Header Right",
+                // footerRight: "Made with ❤️ by Romik",
+                // footerLeft: "Page {page}",
+                // headerLeft: "Header Left",
+                // headerRight: "Header Right",
                 marginTop: 30,
                 marginBottom: 50,
                 marginLeft: 70,
@@ -150,8 +150,8 @@ const TiptapEditor = ({
 
     return (
         <Fragment>
-            <div className="sticky top-0 z-[10] -pt-8 px-4">
-                <div className="border border-t-none flex flex-wrap gap-1 backdrop-blur-md">
+            <div className="sticky top-0 z-[10] border border-t-none  backdrop-blur-md">
+                <div className=" max-w-2xl mx-auto px-4 flex flex-wrap gap-1">
                     <div className="flex flex-wrap gap-0.5">
                         <Button
                             variant="ghost"
@@ -315,10 +315,10 @@ const TiptapEditor = ({
                     )}
                 </div>
             </div>
-            <div className="max-w-2xl mx-auto">
+            <div className="max-w-2xl mx-auto relative my-4">
                 <EditorContent
                     editor={editor}
-                    className="w-full bg-white"
+                    className="w-full bg-white relative"
                     id="editor"
                 />
             </div>
