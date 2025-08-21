@@ -3,7 +3,7 @@ export interface IFolderItem {
     tags: string[],
     category: string,
     id: string,
-    parentId?: string,
+    parents: string[],
     meta: {
         fileCount: number,
         color: string,

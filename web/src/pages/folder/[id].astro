@@ -1,6 +1,10 @@
 ---
 import { FolderDetailView } from "@/components/dashboard/folder-detail-view";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import folders from "@/data/dashboard/home/folders.json";
+import files from "@/data/dashboard/home/files.json";
+import { FilesView } from "@/components/dashboard/files-view";
+import { FoldersView } from "@/components/dashboard/folders-view";
 
 const { id } = Astro.params;
 
@@ -11,9 +15,18 @@ if (!id) {
 
 <DashboardLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
-        <div class="max-w-7xl mx-auto">
-            <FolderDetailView 
-                folderId={id}
+        <div class="max-w-7xl mx-auto flex flex-col gap-y-4">
+            <FolderDetailView folderId={id} client:load/>
+            <FoldersView
+                folders={folders}
+                showHeadline={true}
+                headlineText="Folders"
+                client:load
+            />
+            <FilesView
+                files={files}
+                showHeadline={true}
+                headlineText="Recent Files"
                 client:load
             />
         </div>

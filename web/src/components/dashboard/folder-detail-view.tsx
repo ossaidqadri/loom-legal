@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
-import { IconArrowLeft, IconFolder, IconFile, IconDownload, IconShare, IconTrash, IconEdit, IconEye, IconUsers, IconCalendar, IconTag, IconPlus } from "@tabler/icons-react";
+import {
+  IconArrowLeft, IconFolder, IconFile,
+  IconDownload, IconShare, IconTrash,
+  IconEdit, IconEye, IconUsers,
+  IconCalendar, IconTag, IconPlus
+} from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,7 +35,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
-  
+
   // Modal states
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item: any; type: 'file' | 'folder' }>({ open: false, item: null, type: 'file' });
   const [shareDialog, setShareDialog] = useState<{ open: boolean; item: any }>({ open: false, item: null });
@@ -155,7 +160,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
   const handleDelete = () => {
     const itemName = deleteDialog.item?.name;
     const itemType = deleteDialog.type;
-    
+
     // Simulate delete operation
     setTimeout(() => {
       toast.success(
@@ -171,29 +176,29 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
         }
       );
     }, 500);
-    
+
     setDeleteDialog({ open: false, item: null, type: 'file' });
   };
 
   const handleShare = (users: string[], access: string) => {
     const itemName = shareDialog.item?.name;
-    
+
     toast.success(
       'Shared successfully',
       `"${itemName}" has been shared with ${users.length} user${users.length > 1 ? 's' : ''}.`
     );
-    
+
     setShareDialog({ open: false, item: null });
   };
 
   const handleRename = (newName: string) => {
     const oldName = renameDialog.item?.name;
-    
+
     toast.success(
       'Renamed successfully',
       `"${oldName}" has been renamed to "${newName}".`
     );
-    
+
     setRenameDialog({ open: false, item: null });
   };
 
@@ -202,18 +207,18 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
       `${type === 'file' ? 'File' : 'Folder'} created`,
       `"${name}" has been created in "${folder.name}".`
     );
-    
+
     setCreateDialog({ open: false, type: 'file' });
   };
 
   const handleMove = (targetFolderId: string) => {
     const itemName = moveDialog.item?.name;
-    
+
     toast.success(
       'Moved successfully',
       `"${itemName}" has been moved to the selected folder.`
     );
-    
+
     setMoveDialog({ open: false, item: null });
   };
 
@@ -227,11 +232,11 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
       </div>
 
       {/* Folder Header */}
-      <Card>
+      <Card className='px-0 m-0 rounded-md'>
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div 
+              <div
                 className="p-4 rounded-lg flex items-center justify-center"
                 style={{ backgroundColor: folder.meta.color }}
               >
@@ -255,11 +260,11 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                 </div>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-2">
               {canWrite && (
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => setCreateDialog({ open: true, type: 'file' })}
                 >
@@ -268,8 +273,8 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                 </Button>
               )}
               {folderPermissions.canShare && (
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => setShareDialog({ open: true, item: folder })}
                 >
@@ -278,8 +283,8 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                 </Button>
               )}
               {canWrite && (
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => setRenameDialog({ open: true, item: folder })}
                 >
@@ -288,8 +293,8 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                 </Button>
               )}
               {canDelete && (
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => setDeleteDialog({ open: true, item: folder, type: 'folder' })}
                 >
@@ -300,7 +305,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
             </div>
           </div>
         </CardHeader>
-        
+
         <CardContent>
           {/* Tags */}
           {folder.tags.length > 0 && (
@@ -349,124 +354,6 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
           )}
         </CardContent>
       </Card>
-
-      {/* Subfolders */}
-      {subfolders.length > 0 && (
-        <div>
-          <FoldersView
-            folders={subfolders}
-            showHeadline={true}
-            headlineText="Subfolders"
-            openInNew={false}
-          />
-        </div>
-      )}
-
-      {/* Files */}
-      {files.length > 0 && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Files</h2>
-          <div className="grid gap-4">
-            {files.map((file) => (
-              <FileContextMenu key={file.id} file={file} onAction={handleFileAction}>
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 min-w-0 flex-grow">
-                      {/* File Preview */}
-                      <div className="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center bg-gray-100">
-                        {file.meta.preview.type === "image" ? (
-                          <img
-                            src={file.meta.preview.src}
-                            alt={file.name}
-                            className="object-cover w-full h-full"
-                          />
-                        ) : (
-                          <div
-                            style={{ color: file.meta.preview.color }}
-                            className="p-2"
-                          >
-                            <IconFile className="w-6 h-6" />
-                          </div>
-                        )}
-                      </div>
-                      
-                      {/* File Details */}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-foreground truncate mb-1">
-                          {file.name}
-                        </h3>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span>{file.size ? formatFileSize(file.size) : 'Unknown size'}</span>
-                          <span>
-                            {formatDistanceToNow(new Date(file.timestamp.updatedAt), { addSuffix: true })}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            {file.sharing?.isShared ? (
-                              <>
-                                <IconUsers className="h-3 w-3" />
-                                Shared
-                              </>
-                            ) : (
-                              <>
-                                <IconEye className="h-3 w-3" />
-                                Private
-                              </>
-                            )}
-                          </span>
-                        </div>
-                        
-                        {/* File Tags */}
-                        {file.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {file.tags.slice(0, 3).map((tag) => (
-                              <Badge key={tag} variant="secondary" className="text-xs">
-                                {tag}
-                              </Badge>
-                            ))}
-                            {file.tags.length > 3 && (
-                              <Badge variant="secondary" className="text-xs">
-                                +{file.tags.length - 3} more
-                              </Badge>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {/* File Actions */}
-                    <div className="flex items-center gap-2">
-                      {(() => {
-                        const filePermissions = getFilePermissions(file);
-                        return (
-                          <>
-                            {filePermissions.canRead && (
-                              <Button asChild variant="ghost" size="sm">
-                                <a href={`/file/${file.id}`}>
-                                  <IconEye className="h-4 w-4" />
-                                </a>
-                              </Button>
-                            )}
-                            <Button variant="ghost" size="sm">
-                              <IconDownload className="h-4 w-4" />
-                            </Button>
-                            {filePermissions.canWrite && (
-                              <Button variant="ghost" size="sm">
-                                <IconEdit className="h-4 w-4" />
-                              </Button>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </div>
-                  </div>
-                  </CardContent>
-                </Card>
-              </FileContextMenu>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Empty State */}
       {subfolders.length === 0 && files.length === 0 && (
