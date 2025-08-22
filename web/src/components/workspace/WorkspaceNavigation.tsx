@@ -31,7 +31,11 @@ const navigationItems = [
   { title: 'Guidance', icon: HelpCircle },
 ];
 
-export const WorkspaceNavigation = () => {
+interface WorkspaceNavigationProps {
+  side?: "left" | "right";
+}
+
+export const WorkspaceNavigation = ({ side = "left" }: WorkspaceNavigationProps) => {
   const chats = getAllChats();
 
   return (

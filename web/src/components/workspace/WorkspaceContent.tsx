@@ -270,7 +270,7 @@ Would you like me to elaborate on any particular aspect of this analysis?
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <div className="mx-auto max-w-4xl space-y-8">
           {/* Title */}
           <div className="text-center">
