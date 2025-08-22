@@ -229,35 +229,11 @@ const searchableTemplates: SearchableItem[] = templatesData.map(template => ({
   meta: template
 }));
 
-const searchableActions: SearchableItem[] = [
-  {
-    id: 'action-new-document',
-    title: 'New Document',
-    subtitle: 'Create a new document',
-    description: 'Start writing with a blank document',
-    type: 'action' as SearchResultType,
-    tags: ['create', 'new', 'document'],
-    category: 'action',
-    path: '/new'
-  },
-  {
-    id: 'action-new-folder',
-    title: 'New Folder',
-    subtitle: 'Create a new folder',
-    description: 'Organize your documents in folders',
-    type: 'action' as SearchResultType,
-    tags: ['create', 'new', 'folder', 'organize'],
-    category: 'action',
-    path: '/dashboard?action=new-folder'
-  }
-];
-
 const getSearchableItems = (currentPage: string): SearchableItem[] => {
   const baseItems = [
     ...searchableFiles,
     ...searchableFolders,
-    ...searchableTemplates,
-    ...searchableActions
+    ...searchableTemplates
   ];
   
   // Include judgments when on judgments page or when searching for legal content
@@ -330,30 +306,8 @@ export const performSearch = (query: string, currentPage: string = 'dashboard'):
 };
 
 const getQuickActions = (currentPage: string): SearchResult[] => {
-  if (currentPage === 'judgments') {
-    // Return empty array for judgments page - no quick actions
-    return [];
-  }
-
-  // Default actions for other pages
-  const quickActions = searchableActions.map(action => ({
-    id: action.id,
-    title: action.title,
-    subtitle: action.subtitle,
-    description: action.description,
-    type: action.type,
-    icon: getSearchIcon(action.type),
-    path: action.path,
-    tags: action.tags,
-    category: action.category,
-    onClick: () => {
-      if (action.path) {
-        window.location.href = action.path;
-      }
-    }
-  }));
-
-  return quickActions;
+  // Return empty array for all pages - no quick actions
+  return [];
 };
 
 const prioritizeResultsByContext = (results: SearchResult[], currentPage: string): SearchResult[] => {
