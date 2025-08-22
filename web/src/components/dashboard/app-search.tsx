@@ -119,7 +119,10 @@ export function AppSearch({
                     e.preventDefault();
                     if (results[selectedIndex]) {
                         results[selectedIndex].onClick();
-                        searchActions.close();
+                        // Don't close search for search-type actions on judgments page
+                        if (!results[selectedIndex].id.startsWith('search-')) {
+                            searchActions.close();
+                        }
                     }
                 }
             }
@@ -220,7 +223,10 @@ export function AppSearch({
                                     id={`search-option-${index}`}
                                     onClick={() => {
                                         item.onClick();
-                                        searchActions.close();
+                                        // Don't close search for search-type actions on judgments page
+                                        if (!item.id.startsWith('search-')) {
+                                            searchActions.close();
+                                        }
                                     }}
                                     className={cn(
                                         "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring",

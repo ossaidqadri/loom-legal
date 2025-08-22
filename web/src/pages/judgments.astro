@@ -13,4 +13,11 @@ import JudgmentsView from "@/components/dashboard/judgments-view";
     </div>
     <JudgmentsView client:load />
   </div>
+  
+  <script>
+    import { searchActions } from '@/state/search';
+    
+    // Set current page to judgments for context-aware search
+    searchActions.setCurrentPage('judgments');
+  </script>
 </DashboardLayout>

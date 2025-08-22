@@ -308,8 +308,7 @@ export default function JudgmentsView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Judgments</h2>
+      <div className="flex justify-end items-center">
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as typeof viewMode)} className="w-auto">
           <TabsList>
             <TabsTrigger value="grid" className="flex items-center gap-2">
