@@ -3,6 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Send, Plus } from 'lucide-react';
 import type { Message } from '@/types/chat';
 import MDXRenderer from '@/components/ai/MDXRenderer';
@@ -78,7 +81,7 @@ export const ChatInterface = ({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-scroll overflow-x-hidden">
+      <ScrollArea className="flex-1">
         <div className="mx-auto max-w-4xl px-6 py-8">
           <div className="space-y-8">
             {messages.map((message) => (
@@ -86,11 +89,12 @@ export const ChatInterface = ({
                 <div className="flex gap-4 px-4 py-3">
                   {/* Avatar */}
                   <div className="flex-shrink-0">
-                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                      <span className="text-xs font-medium">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={message.from === 'user' ? '/avatars/user.png' : '/avatars/lexa.png'} />
+                      <AvatarFallback className="bg-primary/10 text-xs font-medium">
                         {message.from === 'user' ? 'U' : 'L'}
-                      </span>
-                    </div>
+                      </AvatarFallback>
+                    </Avatar>
                   </div>
                   
                   {/* Message Content */}
@@ -123,9 +127,12 @@ export const ChatInterface = ({
               <div className="group">
                 <div className="flex gap-4 px-4 py-3">
                   <div className="flex-shrink-0">
-                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                      <span className="text-xs font-medium">L</span>
-                    </div>
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src="/avatars/lexa.png" />
+                      <AvatarFallback className="bg-primary/10 text-xs font-medium">
+                        L
+                      </AvatarFallback>
+                    </Avatar>
                   </div>
                   <div className="flex-1 space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -137,9 +144,16 @@ export const ChatInterface = ({
                         })}
                       </span>
                     </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-                      <span className="text-muted-foreground">Lexa is thinking...</span>
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2 text-sm">
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                        <span className="text-muted-foreground">Lexa is thinking...</span>
+                      </div>
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-4/5" />
+                        <Skeleton className="h-4 w-3/4" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -149,7 +163,7 @@ export const ChatInterface = ({
             <div ref={messagesEndRef} />
           </div>
         </div>
-      </div>
+      </ScrollArea>
 
       {/* Input */}
       <div className="border-t bg-background px-6 py-4 flex-shrink-0">

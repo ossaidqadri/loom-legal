@@ -65,7 +65,7 @@ export const RecommendedWorkflows = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-medium text-foreground">Recommended workflows</h3>
+          <h3 className="text-lg font-medium text-foreground">Recommended actions</h3>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" className="gap-2">

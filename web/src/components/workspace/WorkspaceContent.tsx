@@ -4,11 +4,13 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { IntegrationPills } from './IntegrationPills';
 import { RecommendedWorkflows } from './RecommendedWorkflows';
 import { ChatInterface } from './ChatInterface';
 import { getChatById } from '@/data/workspace/mock-chats';
 import type { Message, Chat } from '@/types/chat';
+import { toast } from 'sonner';
 import { 
   Clock, 
   Lightbulb,
@@ -16,131 +18,154 @@ import {
   FileText,
   Plus,
   FolderOpen,
-  FileCheck
+  FileCheck,
+  PanelRight,
+  Menu
 } from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 interface WorkspaceContentProps {
   chatId?: string;
-  currentProject: string;
-  currentMatter: string;
-  onProjectChange: (projectId: string) => void;
-  onMatterChange: (matterId: string) => void;
 }
 
-const projects = [
-  { id: 'smith-johnson', name: 'Smith vs. Johnson' },
-  { id: 'techcorp-merger', name: 'TechCorp Merger' },
-  { id: 'employment-review', name: 'Employment Contract Review' },
-  { id: 'property-acquisition', name: 'Property Acquisition Due Diligence' },
-];
 
 export const WorkspaceContent = ({ 
-  chatId,
-  currentProject, 
-  currentMatter,
-  onProjectChange, 
-  onMatterChange 
+  chatId
 }: WorkspaceContentProps) => {
   const [searchValue, setSearchValue] = useState('');
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [isInChatMode, setIsInChatMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   // Load existing chat if chatId is provided
   useEffect(() => {
     console.log('Loading chat with ID:', chatId);
-    if (chatId) {
-      const chat = getChatById(chatId);
-      console.log('Found chat:', chat);
-      if (chat) {
-        setCurrentChat(chat);
-        setIsInChatMode(true);
-        onProjectChange(chat.project || '');
+    setIsInitialLoading(true);
+    
+    // Simulate loading delay
+    setTimeout(() => {
+      if (chatId) {
+        const chat = getChatById(chatId);
+        console.log('Found chat:', chat);
+        if (chat) {
+          setCurrentChat(chat);
+          setIsInChatMode(true);
+          toast.success('Chat loaded successfully');
+        } else {
+          console.warn(`Chat not found for ID: ${chatId}`);
+          setCurrentChat(null);
+          setIsInChatMode(false);
+          toast.error(`Chat not found: ${chatId}`);
+        }
       } else {
-        console.warn(`Chat not found for ID: ${chatId}`);
         setCurrentChat(null);
         setIsInChatMode(false);
       }
-    } else {
-      setCurrentChat(null);
-      setIsInChatMode(false);
-    }
-  }, [chatId, onProjectChange]);
+      setIsInitialLoading(false);
+    }, 500);
+  }, [chatId]);
 
   // Handle starting a new chat
   const handleStartChat = useCallback((initialMessage: string) => {
-    const newChatId = `chat-${Date.now()}`;
-    const newChat: Chat = {
-      id: newChatId,
-      title: generateChatTitle(initialMessage),
-      project: currentProject,
-      matter: currentMatter,
-      messages: [
-        {
-          id: `msg-${Date.now()}`,
-          content: initialMessage,
-          from: 'user',
-          timestamp: new Date(),
-        }
-      ]
-    };
-
-    setCurrentChat(newChat);
-    setIsInChatMode(true);
-    setIsLoading(true);
-
-    // Navigate to new chat URL
-    window.history.pushState({}, '', `/chat/${newChatId}`);
-
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse: Message = {
-        id: `msg-${Date.now() + 1}`,
-        content: generateAIResponse(initialMessage),
-        from: 'assistant',
-        timestamp: new Date(),
+    try {
+      const newChatId = `chat-${Date.now()}`;
+      const newChat: Chat = {
+        id: newChatId,
+        title: generateChatTitle(initialMessage),
+        messages: [
+          {
+            id: `msg-${Date.now()}`,
+            content: initialMessage,
+            from: 'user',
+            timestamp: new Date(),
+          }
+        ]
       };
 
-      setCurrentChat(prev => prev ? {
-        ...prev,
-        messages: [...prev.messages, aiResponse]
-      } : null);
+      setCurrentChat(newChat);
+      setIsInChatMode(true);
+      setIsLoading(true);
+
+      // Navigate to new chat URL
+      window.history.pushState({}, '', `/chat/${newChatId}`);
+      toast.success('New chat started');
+
+      // Simulate AI response
+      setTimeout(() => {
+        try {
+          const aiResponse: Message = {
+            id: `msg-${Date.now() + 1}`,
+            content: generateAIResponse(initialMessage),
+            from: 'assistant',
+            timestamp: new Date(),
+          };
+
+          setCurrentChat(prev => prev ? {
+            ...prev,
+            messages: [...prev.messages, aiResponse]
+          } : null);
+          setIsLoading(false);
+        } catch (error) {
+          console.error('Error generating AI response:', error);
+          toast.error('Failed to get AI response');
+          setIsLoading(false);
+        }
+      }, 1500 + Math.random() * 2000);
+    } catch (error) {
+      console.error('Error starting chat:', error);
+      toast.error('Failed to start chat');
       setIsLoading(false);
-    }, 1500 + Math.random() * 2000);
-  }, [currentProject, currentMatter]);
+    }
+  }, []);
 
   // Handle sending messages in existing chat
   const handleSendMessage = useCallback((content: string) => {
-    if (!currentChat) return;
+    if (!currentChat) {
+      toast.error('No active chat found');
+      return;
+    }
 
-    const userMessage: Message = {
-      id: `msg-${Date.now()}`,
-      content,
-      from: 'user',
-      timestamp: new Date(),
-    };
-
-    setCurrentChat(prev => prev ? {
-      ...prev,
-      messages: [...prev.messages, userMessage]
-    } : null);
-    setIsLoading(true);
-
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse: Message = {
-        id: `msg-${Date.now() + 1}`,
-        content: generateAIResponse(content),
-        from: 'assistant',
+    try {
+      const userMessage: Message = {
+        id: `msg-${Date.now()}`,
+        content,
+        from: 'user',
         timestamp: new Date(),
       };
 
       setCurrentChat(prev => prev ? {
         ...prev,
-        messages: [...prev.messages, aiResponse]
+        messages: [...prev.messages, userMessage]
       } : null);
+      setIsLoading(true);
+
+      // Simulate AI response
+      setTimeout(() => {
+        try {
+          const aiResponse: Message = {
+            id: `msg-${Date.now() + 1}`,
+            content: generateAIResponse(content),
+            from: 'assistant',
+            timestamp: new Date(),
+          };
+
+          setCurrentChat(prev => prev ? {
+            ...prev,
+            messages: [...prev.messages, aiResponse]
+          } : null);
+          setIsLoading(false);
+        } catch (error) {
+          console.error('Error generating AI response:', error);
+          toast.error('Failed to get AI response');
+          setIsLoading(false);
+        }
+      }, 1500 + Math.random() * 2000);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast.error('Failed to send message');
       setIsLoading(false);
-    }, 1500 + Math.random() * 2000);
+    }
   }, [currentChat]);
 
   // Handle going back to workspace
@@ -224,6 +249,60 @@ Would you like me to elaborate on any particular aspect of this analysis?
     }
   };
 
+  // Show skeleton while initially loading
+  if (isInitialLoading) {
+    return (
+      <div className="flex h-full flex-col flex-1 border-r">
+        {/* Top Header */}
+        <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
+          <div className="flex h-14 items-center justify-between px-6">
+            <SidebarTrigger />
+          </div>
+        </div>
+
+        {/* Main Content Skeleton */}
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="mx-auto max-w-4xl space-y-8">
+            {/* Title Skeleton */}
+            <div className="text-center">
+              <Skeleton className="h-12 w-32 mx-auto mb-8" />
+            </div>
+
+            {/* Buttons Skeleton */}
+            <div className="flex justify-center gap-4 mb-8">
+              <Skeleton className="h-10 w-48" />
+              <Skeleton className="h-10 w-48" />
+            </div>
+
+            {/* Search Skeleton */}
+            <Skeleton className="h-12 w-full max-w-2xl mx-auto" />
+
+            {/* Integration Pills Skeleton */}
+            <div className="flex justify-center">
+              <div className="flex gap-2">
+                <Skeleton className="h-8 w-20" />
+                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-8 w-20" />
+                <Skeleton className="h-8 w-28" />
+              </div>
+            </div>
+
+            {/* Workflows Skeleton */}
+            <div className="space-y-4">
+              <Skeleton className="h-6 w-48" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // If in chat mode, show chat interface
   if (isInChatMode && currentChat) {
     return (
@@ -240,32 +319,11 @@ Would you like me to elaborate on any particular aspect of this analysis?
 
   // Otherwise, show workspace interface
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col flex-1 border-r">
       {/* Top Header */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
         <div className="flex h-14 items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search..."
-                className="pl-9"
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-              />
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="gap-2">
-              <Clock className="h-4 w-4" />
-              Recents
-            </Button>
-            <Button variant="ghost" size="sm" className="gap-2">
-              <Lightbulb className="h-4 w-4" />
-              Tips
-            </Button>
-          </div>
+          <SidebarTrigger />
         </div>
       </div>
 
@@ -294,31 +352,6 @@ Would you like me to elaborate on any particular aspect of this analysis?
             </Button>
           </div>
 
-          {/* Project and Matter Selection */}
-          <div className="flex justify-center gap-4 mb-8">
-            <div className="flex items-center gap-2">
-              <FolderOpen className="h-4 w-4 text-muted-foreground" />
-              <Select value={currentProject} onValueChange={onProjectChange}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Choose project" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((project) => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-muted-foreground" />
-              <Button variant="outline" className="w-48 justify-start">
-                Set client matter
-              </Button>
-            </div>
-          </div>
 
           {/* Main Input */}
           <form onSubmit={handleAskLexa} className="relative">
@@ -340,7 +373,7 @@ Would you like me to elaborate on any particular aspect of this analysis?
           {/* Integration Pills */}
           <IntegrationPills />
 
-          {/* Recommended Workflows */}
+          {/* Recommended Actions */}
           <RecommendedWorkflows />
         </div>
       </div>

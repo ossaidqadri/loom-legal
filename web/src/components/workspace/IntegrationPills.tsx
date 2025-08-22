@@ -9,36 +9,7 @@ import {
   Plus
 } from 'lucide-react';
 
-const integrations = [
-  { 
-    id: 'document-search', 
-    name: 'Document Search', 
-    icon: FileSearch, 
-    color: 'bg-blue-100 text-blue-700 hover:bg-blue-200',
-    available: true
-  },
-  { 
-    id: 'legal-research', 
-    name: 'Legal Research', 
-    icon: BookOpen, 
-    color: 'bg-red-100 text-red-700 hover:bg-red-200',
-    available: true
-  },
-  { 
-    id: 'web-search', 
-    name: 'Web search', 
-    icon: Globe, 
-    color: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-    available: true
-  },
-  { 
-    id: 'case-database', 
-    name: 'Case Database', 
-    icon: Scale, 
-    color: 'bg-green-100 text-green-700 hover:bg-green-200',
-    available: true
-  },
-];
+const integrations = [];
 
 const activeProjects = [
   { id: 'smith-johnson', name: 'Smith vs. Johnson' },

@@ -1,6 +1,7 @@
 ---
 // Description: Workspace layout for Harvey-style interface
 import '@/styles/global.css';
+import { Toaster } from '@/components/ui/sonner';
 ---
 
 <html lang="en">
@@ -20,6 +21,7 @@ import '@/styles/global.css';
     <div id="workspace-root" class="h-screen overflow-hidden">
       <slot />
     </div>
+    <Toaster client:load />
     
     <style>
       html, body {

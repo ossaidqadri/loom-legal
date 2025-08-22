@@ -8,6 +8,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -24,11 +25,7 @@ import {
 
 const navigationItems = [
   { title: 'Assistant', icon: MessageSquare, active: true },
-  { title: 'Vault', icon: Vault },
-  { title: 'Workflows', icon: Workflow },
-  { title: 'History', icon: History },
-  { title: 'Library', icon: Library },
-  { title: 'Guidance', icon: HelpCircle },
+  { title: 'Document', icon: Vault },
 ];
 
 interface WorkspaceNavigationProps {
@@ -39,22 +36,33 @@ export const WorkspaceNavigation = ({ side = "left" }: WorkspaceNavigationProps)
   const chats = getAllChats();
 
   return (
-    <Sidebar variant="inset" className="border-r">
-      <SidebarHeader className="border-b p-4">
-        <div className="flex items-center justify-between">
+    <Sidebar variant="inset" className="border-r" collapsible="icon">
+      <SidebarHeader className="px-4 border-b h-14 flex items-center">
+        <div className="flex items-center justify-between w-full">
           <h2 className="text-lg font-semibold text-foreground">Lexa</h2>
         </div>
-        <Button 
-          className="mt-3 w-full justify-start gap-2"
-          variant="outline"
-          onClick={() => window.location.href = '/chat'}
-        >
-          <Plus className="h-4 w-4" />
-          Create
-        </Button>
       </SidebarHeader>
       
       <SidebarContent>
+        {/* Create Button */}
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  asChild
+                  className="w-full justify-start gap-3"
+                >
+                  <button onClick={() => window.location.href = '/chat'}>
+                    <Plus className="h-4 w-4" />
+                    <span>Create</span>
+                  </button>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
         {/* Navigation Items */}
         <SidebarGroup>
           <SidebarGroupContent>
