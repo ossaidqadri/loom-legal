@@ -1,0 +1,16 @@
+---
+// Description: Harvey-style chat workspace (new chat state)
+import WorkspaceLayout from "@/layouts/WorkspaceLayout.astro";
+import { WorkspaceApp } from "@/components/workspace/WorkspaceApp";
+---
+
+<WorkspaceLayout>
+    <WorkspaceApp client:load />
+</WorkspaceLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    searchActions.setCurrentPage('chat');
+</script>

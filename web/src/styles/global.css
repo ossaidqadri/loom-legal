@@ -160,6 +160,26 @@
   display: none;  /* Safari and Chrome */
 }
 
+/* Custom scrollbar utility */
+.scrollbar-visible {
+  scrollbar-width: thin;  /* Firefox */
+  scrollbar-color: #CBD5E1 #F1F5F9;  /* Firefox */
+}
+.scrollbar-visible::-webkit-scrollbar {
+  width: 8px;  /* Safari and Chrome */
+}
+.scrollbar-visible::-webkit-scrollbar-track {
+  background: #F1F5F9;  /* Safari and Chrome */
+  border-radius: 4px;
+}
+.scrollbar-visible::-webkit-scrollbar-thumb {
+  background: #CBD5E1;  /* Safari and Chrome */
+  border-radius: 4px;
+}
+.scrollbar-visible::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;  /* Safari and Chrome */
+}
+
 /* Syntax highlighting for code blocks */
 .hljs {
   background: #1e293b !important;

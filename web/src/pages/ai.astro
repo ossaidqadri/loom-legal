@@ -1,16 +1,4 @@
 ---
-// Description: AI Chatbot page with dedicated chat layout and sidebar
-import AIChatLayout from "@/layouts/AIChatLayout.astro";
-import { AIChatApp } from "@/components/ai/AIChatApp";
+// Description: Redirect to new chat interface
+return Astro.redirect('/chat');
 ---
-
-<AIChatLayout>
-    <AIChatApp client:load />
-</AIChatLayout>
-
-<script>
-    import { searchActions } from "@/state/search";
-    
-    // Set the current page context for search
-    searchActions.setCurrentPage('ai');
-</script>
