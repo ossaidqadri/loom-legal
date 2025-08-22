@@ -36,28 +36,21 @@ export function RecentDrafts() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex-1">
             <CollapsibleTrigger className="flex items-center gap-2 w-full text-left">
-              <h2 
-                className="text-xl font-semibold"
-                style={{ color: 'oklch(47.16% 0.073 211.70)' }}
-              >
+              <h2 className="text-xl font-semibold text-primary">
                 Recent Drafts
               </h2>
               <IconChevronDown 
-                className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${
+                className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${
                   isOpen ? 'transform rotate-180' : ''
                 }`}
               />
             </CollapsibleTrigger>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Lexa redefines legal aid in Pakistan with 24/7 AI support for experts and students. Get started now!
             </p>
           </div>
           <Button 
-            className="px-4 cursor-pointer rounded-full"
-            style={{ 
-              backgroundColor: 'oklch(47.16% 0.073 211.70)',
-              color: 'white'
-            }}
+            className="px-4 cursor-pointer rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
             Create New
           </Button>
@@ -67,25 +60,25 @@ export function RecentDrafts() {
           {drafts.map((draft) => (
             <div
               key={draft.id}
-              className="flex items-center hover:scale-101 cursor-pointer gap-4 p-4 bg-white border rounded-md hover:rounded-xl hover:shadow-sm transition-all duration-150"
+              className="flex items-center hover:scale-101 cursor-pointer gap-4 p-4 bg-card border border-border rounded-md hover:rounded-xl hover:shadow-sm transition-all duration-150"
             >
               <div className="flex-shrink-0">
                 {draft.type === 'file' ? (
-                  <div className="p-2 bg-gray-100 rounded-lg">
-                    <IconFile className="w-5 h-5 text-gray-600" />
+                  <div className="p-2 bg-muted rounded-lg">
+                    <IconFile className="w-5 h-5 text-muted-foreground" />
                   </div>
                 ) : (
-                  <div className="p-2 bg-gray-100 rounded-lg">
-                    <IconFolder className="w-5 h-5 text-gray-600" />
+                  <div className="p-2 bg-muted rounded-lg">
+                    <IconFolder className="w-5 h-5 text-muted-foreground" />
                   </div>
                 )}
               </div>
               
               <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-gray-900 truncate">
+                <h3 className="font-medium text-foreground truncate">
                   {draft.title}
                 </h3>
-                <div className="flex items-center gap-2 mt-1 text-sm text-gray-500">
+                <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                   <span>{draft.date}</span>
                   <span>•</span>
                   <span>{draft.category}</span>
@@ -94,10 +87,10 @@ export function RecentDrafts() {
               
               <div className="flex items-center gap-2">
                 <div className="flex gap-1">
-                  <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
-                  <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
-                  <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
-                  <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
+                  <div className="w-6 h-6 bg-muted rounded-full"></div>
+                  <div className="w-6 h-6 bg-muted rounded-full"></div>
+                  <div className="w-6 h-6 bg-muted rounded-full"></div>
+                  <div className="w-6 h-6 bg-muted rounded-full"></div>
                 </div>
                 <Button variant="ghost" size="sm" className="p-1 rounded-full">
                   <IconDots className="w-4 h-4" />

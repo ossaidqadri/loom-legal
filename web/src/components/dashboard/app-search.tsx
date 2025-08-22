@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useDebounce } from "@/hooks/use-debounce";
 import { $searchOpen, $searchQuery, $searchResults, $currentPage, searchActions } from '@/state/search';
 import { performSearch } from '@/lib/search';
 import type { SearchResultType } from '@/state/search';
@@ -46,14 +47,31 @@ export function AppSearch({
     const currentPage = useStore($currentPage);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [selectedIndex, setSelectedIndex] = React.useState(0);
+    const optionRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+
+    // Debounced search function
+    const performDebouncedSearch = useDebounce((searchQuery: string) => {
+        searchActions.setIsSearching(true);
+        const searchResults = performSearch(searchQuery, currentPage);
+        searchActions.setResults(searchResults);
+        searchActions.setIsSearching(false);
+        setSelectedIndex(0);
+    }, 300);
 
     // Handle search input change
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newQuery = e.target.value;
         searchActions.setQuery(newQuery);
-        const searchResults = performSearch(newQuery, currentPage);
-        searchActions.setResults(searchResults);
-        setSelectedIndex(0);
+        
+        // Use debounced search for non-empty queries
+        if (newQuery.trim()) {
+            performDebouncedSearch(newQuery);
+        } else {
+            // For empty queries, show initial results immediately
+            const initialResults = performSearch('', currentPage);
+            searchActions.setResults(initialResults);
+            setSelectedIndex(0);
+        }
     };
 
     // Handle keyboard shortcuts and navigation
@@ -79,12 +97,22 @@ export function AppSearch({
                 
                 if (e.key === 'ArrowDown') {
                     e.preventDefault();
-                    setSelectedIndex(prev => Math.min(prev + 1, results.length - 1));
+                    setSelectedIndex(prev => {
+                        const newIndex = Math.min(prev + 1, results.length - 1);
+                        // Scroll option into view
+                        optionRefs.current[newIndex]?.scrollIntoView({ block: 'nearest' });
+                        return newIndex;
+                    });
                 }
                 
                 if (e.key === 'ArrowUp') {
                     e.preventDefault();
-                    setSelectedIndex(prev => Math.max(prev - 1, 0));
+                    setSelectedIndex(prev => {
+                        const newIndex = Math.max(prev - 1, 0);
+                        // Scroll option into view
+                        optionRefs.current[newIndex]?.scrollIntoView({ block: 'nearest' });
+                        return newIndex;
+                    });
                 }
                 
                 if (e.key === 'Enter') {
@@ -113,6 +141,7 @@ export function AppSearch({
     // Reset selected index when results change
     React.useEffect(() => {
         setSelectedIndex(0);
+        optionRefs.current = new Array(results.length).fill(null);
     }, [results]);
 
     return (
@@ -139,7 +168,7 @@ export function AppSearch({
                         onMouseDown={(e) => e.preventDefault()} // Prevents focus loss
                     >
                         <span className="flex items-center w-full gap-2 text-muted-foreground" tabIndex={-1}>
-                            <Command className="size-4" />
+                            <Command className="size-4" aria-hidden="true" />
                             <Input
                                 ref={inputRef}
                                 value={query}
@@ -148,6 +177,12 @@ export function AppSearch({
                                 autoFocus
                                 className="border-0 shadow-none w-full focus-visible:ring-0"
                                 tabIndex={0}
+                                aria-label="Search documents, folders, and templates"
+                                aria-expanded={open}
+                                aria-haspopup="listbox"
+                                role="combobox"
+                                aria-autocomplete="list"
+                                aria-activedescendant={results.length > 0 ? `search-option-${selectedIndex}` : undefined}
                             />
                         </span>
                         {!open && <kbd className="animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground sm:flex">
@@ -168,7 +203,11 @@ export function AppSearch({
                 hideCloseButton
             >
                 {/* 📋 Search Results */}
-                <div className="max-h-96 overflow-y-auto p-1">
+                <div 
+                    className="max-h-96 overflow-y-auto p-1"
+                    role="listbox"
+                    aria-label="Search results"
+                >
                     {results.length > 0 ? (
                         results.map((item, index) => {
                             const IconComponent = getIconByType(item.type, item.icon);
@@ -177,17 +216,23 @@ export function AppSearch({
                             return (
                                 <button
                                     key={item.id}
+                                    ref={(el) => (optionRefs.current[index] = el)}
+                                    id={`search-option-${index}`}
                                     onClick={() => {
                                         item.onClick();
                                         searchActions.close();
                                     }}
                                     className={cn(
-                                        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
+                                        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring",
                                         isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground"
                                     )}
+                                    role="option"
+                                    aria-selected={isSelected}
+                                    aria-label={`${item.title} - ${item.type}${item.description ? ` - ${item.description}` : ''}`}
+                                    tabIndex={-1}
                                 >
                                     <span className={cn("flex-shrink-0", isSelected ? "text-accent-foreground" : "text-muted-foreground")}>
-                                        <IconComponent className="h-4 w-4" />
+                                        <IconComponent className="h-4 w-4" aria-hidden="true" />
                                     </span>
                                     <div className="flex-1 min-w-0">
                                         <div className="font-medium truncate">{item.title}</div>

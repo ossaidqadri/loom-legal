@@ -1,5 +1,6 @@
-import { IconChevronDown, IconDots, IconFolder, IconUsers } from "@tabler/icons-react";
+import { IconChevronDown, IconDots, IconFolder, IconUsers, IconShare, IconTrash, IconEdit, IconDownload, IconCopy, IconExternalLink } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -19,6 +20,30 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { fileToasts } from "@/lib/toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, type ReactNode } from "react";
 import type { IFileItem } from "@/types/Dashboard";
 import { formatDistanceToNow } from "date-fns";
@@ -27,14 +52,101 @@ export interface IFileViewProps {
   showHeadline?: boolean;
   headlineText?: string | ReactNode;
   files: IFileItem[];
+  isLoading?: boolean;
 }
 
 export function FilesView({
   showHeadline,
   headlineText,
   files,
+  isLoading,
 }: IFileViewProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; file?: IFileItem }>({ open: false });
+  const [sheetOpen, setSheetOpen] = useState<{ open: boolean; file?: IFileItem }>({ open: false });
+  const isMobile = useIsMobile();
+
+  const handleFileAction = (action: string, file: IFileItem, event?: React.MouseEvent) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    
+    // Close sheet if open
+    if (sheetOpen.open) {
+      setSheetOpen({ open: false });
+    }
+    
+    switch (action) {
+      case 'open':
+        window.location.href = `/file/${file.id}`;
+        break;
+      case 'openInNewTab':
+        window.open(`/file/${file.id}`, '_blank');
+        break;
+      case 'rename':
+        fileToasts.error('rename', file.name, 'Feature not implemented');
+        break;
+      case 'share':
+        fileToasts.shared(file.name);
+        break;
+      case 'copy':
+        fileToasts.copied(file.name);
+        break;
+      case 'download':
+        fileToasts.downloadStarted(file.name);
+        break;
+      case 'delete':
+        setDeleteDialog({ open: true, file });
+        break;
+    }
+  };
+
+  const handleDotsClick = (file: IFileItem, event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    if (isMobile) {
+      setSheetOpen({ open: true, file });
+    }
+  };
+
+  const handleDeleteConfirm = () => {
+    if (deleteDialog.file) {
+      fileToasts.deleted(deleteDialog.file.name);
+      setDeleteDialog({ open: false });
+    }
+  };
+
+  // Skeleton component for loading state
+  const FileRowSkeleton = () => (
+    <TableRow className="border-t border-neutral-400">
+      <TableCell className="p-2 md:p-4">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-6 w-6 rounded" />
+          <div className="flex flex-col gap-1 flex-1">
+            <Skeleton className="h-4 w-32" />
+            <div className="sm:hidden">
+              <Skeleton className="h-3 w-24" />
+            </div>
+          </div>
+        </div>
+      </TableCell>
+      <TableCell className="hidden sm:table-cell p-2 md:p-4">
+        <Skeleton className="h-3 w-24" />
+      </TableCell>
+      <TableCell className="hidden md:table-cell p-2 md:p-4">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-6 w-6 rounded-full" />
+          <Skeleton className="h-3 w-8" />
+        </div>
+      </TableCell>
+      <TableCell className="hidden lg:table-cell p-2 md:p-4">
+        <Skeleton className="h-6 w-20 rounded" />
+      </TableCell>
+      <TableCell className="p-2 md:p-4">
+        <Skeleton className="h-4 w-4" />
+      </TableCell>
+    </TableRow>
+  )
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -42,13 +154,19 @@ export function FilesView({
         <div className="flex items-center justify-between mb-4">
           <div className="flex-1">
             <CollapsibleTrigger className="flex items-center gap-2 w-full text-left">
-              <h2 className="text-xl font-semibold text-primary">
-                {headlineText || "Recent Drafts"}
-              </h2>
-              <IconChevronDown
-                className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""
-                  }`}
-              />
+              {isLoading ? (
+                <Skeleton className="h-7 w-48" />
+              ) : (
+                <>
+                  <h2 className="text-xl font-semibold text-primary">
+                    {headlineText || "Recent Drafts"}
+                  </h2>
+                  <IconChevronDown
+                    className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                      }`}
+                  />
+                </>
+              )}
             </CollapsibleTrigger>
           </div>
         </div>
@@ -66,13 +184,20 @@ export function FilesView({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {files.map((file) => (
-                <TooltipProvider key={file.id}>
-                  <TableRow className="group border-t border-neutral-400 hover:bg-white/50 transition-colors cursor-pointer">
-                    <TableCell 
-                      className="p-0 sm:p-2 md:p-4" 
-                      onClick={() => window.location.href = `/file/${file.id}`}
-                    >
+              {isLoading ? (
+                Array.from({ length: 5 }, (_, i) => (
+                  <FileRowSkeleton key={i} />
+                ))
+              ) : (
+                files.map((file) => (
+                  <TooltipProvider key={file.id}>
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild>
+                        <TableRow className="group border-t border-neutral-400 hover:bg-white/50 transition-colors cursor-pointer">
+                          <TableCell 
+                            className="p-0 sm:p-2 md:p-4" 
+                            onClick={() => handleFileAction('open', file)}
+                          >
                       <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
                         <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
                           {file.meta.preview.type === "image" ? (
@@ -151,23 +276,192 @@ export function FilesView({
                       </Tooltip>
                     </TableCell>
 
-                    <TableCell className="text-center p-2 md:p-4">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="p-1 h-auto text-muted-foreground group-hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={(e) => e.preventDefault()}
-                      >
-                        <IconDots className="w-4 h-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                </TooltipProvider>
-              ))}
+                          <TableCell className="text-center p-2 md:p-4">
+                            {isMobile ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="p-1 h-auto text-muted-foreground group-hover:text-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+                                onClick={(e) => handleDotsClick(file, e)}
+                                aria-label={`More actions for ${file.name}`}
+                              >
+                                <IconDots className="w-4 h-4" />
+                              </Button>
+                            ) : (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="p-1 h-auto text-muted-foreground group-hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    aria-label={`More actions for ${file.name}`}
+                                  >
+                                    <IconDots className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('open', file, e)}>
+                                    <IconExternalLink className="mr-2 h-4 w-4" />
+                                    Open
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
+                                    <IconExternalLink className="mr-2 h-4 w-4" />
+                                    Open in new tab
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
+                                    <IconEdit className="mr-2 h-4 w-4" />
+                                    Rename
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('share', file, e)}>
+                                    <IconShare className="mr-2 h-4 w-4" />
+                                    Share
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
+                                    <IconCopy className="mr-2 h-4 w-4" />
+                                    Make a copy
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('download', file, e)}>
+                                    <IconDownload className="mr-2 h-4 w-4" />
+                                    Download
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem 
+                                    onClick={(e) => handleFileAction('delete', file, e)}
+                                    className="text-destructive focus:text-destructive"
+                                  >
+                                    <IconTrash className="mr-2 h-4 w-4" />
+                                    Delete
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem onClick={(e) => handleFileAction('open', file, e)}>
+                          <IconExternalLink className="mr-2 h-4 w-4" />
+                          Open
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
+                          <IconExternalLink className="mr-2 h-4 w-4" />
+                          Open in new tab
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+                        <ContextMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
+                          <IconEdit className="mr-2 h-4 w-4" />
+                          Rename
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={(e) => handleFileAction('share', file, e)}>
+                          <IconShare className="mr-2 h-4 w-4" />
+                          Share
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
+                          <IconCopy className="mr-2 h-4 w-4" />
+                          Make a copy
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={(e) => handleFileAction('download', file, e)}>
+                          <IconDownload className="mr-2 h-4 w-4" />
+                          Download
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+                        <ContextMenuItem 
+                          onClick={(e) => handleFileAction('delete', file, e)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <IconTrash className="mr-2 h-4 w-4" />
+                          Delete
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  </TooltipProvider>
+                ))
+              )}
             </TableBody>
           </Table>
         </div>
       </CollapsibleContent>
+      
+      <DeleteConfirmationDialog
+        open={deleteDialog.open}
+        onOpenChange={(open) => setDeleteDialog({ open })}
+        itemName={deleteDialog.file?.name || ''}
+        itemType="file"
+        onConfirm={handleDeleteConfirm}
+      />
+      
+      <Sheet open={sheetOpen.open} onOpenChange={(open) => setSheetOpen({ open })}>
+        <SheetContent side="bottom" className="h-auto">
+          <SheetHeader>
+            <SheetTitle className="text-left">
+              Actions for {sheetOpen.file?.name}
+            </SheetTitle>
+          </SheetHeader>
+          <div className="grid gap-2 py-4">
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('open', sheetOpen.file, e)}
+            >
+              <IconExternalLink className="mr-2 h-4 w-4" />
+              Open
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('openInNewTab', sheetOpen.file, e)}
+            >
+              <IconExternalLink className="mr-2 h-4 w-4" />
+              Open in new tab
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('rename', sheetOpen.file, e)}
+            >
+              <IconEdit className="mr-2 h-4 w-4" />
+              Rename
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('share', sheetOpen.file, e)}
+            >
+              <IconShare className="mr-2 h-4 w-4" />
+              Share
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('copy', sheetOpen.file, e)}
+            >
+              <IconCopy className="mr-2 h-4 w-4" />
+              Make a copy
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('download', sheetOpen.file, e)}
+            >
+              <IconDownload className="mr-2 h-4 w-4" />
+              Download
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start text-destructive hover:text-destructive"
+              onClick={(e) => sheetOpen.file && handleFileAction('delete', sheetOpen.file, e)}
+            >
+              <IconTrash className="mr-2 h-4 w-4" />
+              Delete
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </Collapsible>
   );
 }
