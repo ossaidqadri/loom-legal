@@ -13,6 +13,9 @@ export function SiteHeader() {
   const isSearching = useStore($isSearching)
   const isMobile = useIsMobile()
   
+  // Hide search bar only on statutes page
+  const isStatutesPage = typeof window !== 'undefined' && window.location.pathname.includes('/statutes')
+  
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile
   
@@ -24,22 +27,26 @@ export function SiteHeader() {
           shouldHideSidebarTrigger ? "md:opacity-100 opacity-0 pointer-events-none md:pointer-events-auto" : "opacity-100"
         )} />
         
-        <div className={cn(
-          "flex-1 transition-all duration-200",
-          searchOpen || isSearching ? "max-w-full" : "max-w-xl mx-auto"
-        )}>
-          <AppSearch 
-            placeholder="Search documents, folders, templates..." 
-            className={cn(
-              "transition-all duration-200",
-              searchOpen || isSearching ? "h-12" : "h-10"
-            )}
-          />
-        </div>
+        {/* Show search bar on all pages except statutes */}
+        {!isStatutesPage && (
+          <div className={cn(
+            "flex-1 transition-all duration-200",
+            searchOpen || isSearching ? "max-w-full" : "max-w-xl mx-auto"
+          )}>
+            <AppSearch 
+              placeholder="Search documents, folders, templates..." 
+              className={cn(
+                "transition-all duration-200",
+                searchOpen || isSearching ? "h-12" : "h-10"
+              )}
+            />
+          </div>
+        )}
         
         <div className={cn(
           "items-center gap-3 transition-opacity duration-200",
-          searchOpen || isSearching ? "hidden" : "flex"
+          searchOpen || isSearching ? "hidden" : "flex",
+          isStatutesPage ? "ml-auto" : ""
         )}>
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />
