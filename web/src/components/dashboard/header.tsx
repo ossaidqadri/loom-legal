@@ -8,13 +8,14 @@ import { $searchOpen, $isSearching } from '@/state/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  hideSearch?: boolean;
+}
+
+export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
   const searchOpen = useStore($searchOpen)
   const isSearching = useStore($isSearching)
   const isMobile = useIsMobile()
-  
-  // Hide search bar only on statutes page
-  const isStatutesPage = typeof window !== 'undefined' && window.location.pathname.includes('/statutes')
   
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile
@@ -27,8 +28,8 @@ export function SiteHeader() {
           shouldHideSidebarTrigger ? "md:opacity-100 opacity-0 pointer-events-none md:pointer-events-auto" : "opacity-100"
         )} />
         
-        {/* Show search bar on all pages except statutes */}
-        {!isStatutesPage && (
+        {/* Show search bar unless hideSearch prop is true */}
+        {!hideSearch && (
           <div className={cn(
             "flex-1 transition-all duration-200",
             searchOpen || isSearching ? "max-w-full" : "max-w-xl mx-auto"
@@ -46,7 +47,7 @@ export function SiteHeader() {
         <div className={cn(
           "items-center gap-3 transition-opacity duration-200",
           searchOpen || isSearching ? "hidden" : "flex",
-          isStatutesPage ? "ml-auto" : ""
+          hideSearch ? "ml-auto" : ""
         )}>
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />

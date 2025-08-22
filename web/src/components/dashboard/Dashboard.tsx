@@ -5,7 +5,12 @@ import {
     SidebarProvider,
 } from "@/components/ui/sidebar"
 
-export default function Page({ children }: { children: React.ReactNode | React.ReactNode[] }) {
+interface PageProps {
+  children: React.ReactNode | React.ReactNode[];
+  hideSearch?: boolean;
+}
+
+export default function Page({ children, hideSearch = false }: PageProps) {
     return (
         <SidebarProvider
             style={
@@ -17,7 +22,7 @@ export default function Page({ children }: { children: React.ReactNode | React.R
         >
             <AppSidebar variant="inset" />
             <SidebarInset className="overflow-hidden border">
-                <SiteHeader />
+                <SiteHeader hideSearch={hideSearch} />
                 <div className="overflow-y-auto w-full h-[calc(100vh-var(--header-height))] -scrollbar-hide">
                     {children}
                 </div>
