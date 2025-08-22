@@ -43,4 +43,5 @@ export const searchActions = {
   },
   setResults: (results: SearchResult[]) => $searchResults.set(results),
   setCurrentPage: (page: string) => $currentPage.set(page),
+  setIsSearching: (searching: boolean) => $isSearching.set(searching),
 };
