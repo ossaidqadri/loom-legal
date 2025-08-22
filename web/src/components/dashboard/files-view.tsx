@@ -1,4 +1,4 @@
-import { IconChevronDown, IconDots, IconFolder, IconUsers, IconShare, IconTrash, IconEdit, IconDownload, IconCopy, IconExternalLink } from "@tabler/icons-react";
+import { ChevronDown, MoreHorizontal, Folder, Users, Share, Trash, Edit, Download, Copy, ExternalLink, FileText, Image, FileCode, FileSpreadsheet, Presentation, Archive, Music, Video, FileType } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -46,6 +46,67 @@ import { fileToasts } from "@/lib/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, type ReactNode } from "react";
 import type { IFileItem } from "@/types/Dashboard";
+
+// Function to get appropriate icon based on file extension
+function getFileIcon(fileName: string) {
+  const extension = fileName.split('.').pop()?.toLowerCase();
+  
+  switch (extension) {
+    // Documents
+    case 'pdf':
+      return FileType;
+    case 'doc':
+    case 'docx':
+      return FileText;
+    case 'xls':
+    case 'xlsx':
+      return FileSpreadsheet;
+    case 'ppt':
+    case 'pptx':
+      return Presentation;
+    
+    // Images
+    case 'jpg':
+    case 'jpeg':
+    case 'png':
+    case 'gif':
+    case 'svg':
+    case 'webp':
+      return Image;
+    
+    // Design files
+    case 'sketch':
+    case 'fig':
+    case 'ai':
+    case 'psd':
+      return FileCode;
+    
+    // Archives
+    case 'zip':
+    case 'rar':
+    case '7z':
+    case 'tar':
+      return Archive;
+    
+    // Audio
+    case 'mp3':
+    case 'wav':
+    case 'flac':
+    case 'm4a':
+      return Music;
+    
+    // Video
+    case 'mp4':
+    case 'avi':
+    case 'mov':
+    case 'webm':
+      return Video;
+    
+    // Default
+    default:
+      return FileText;
+  }
+}
 import { formatDistanceToNow } from "date-fns";
 
 export interface IFileViewProps {
@@ -161,7 +222,7 @@ export function FilesView({
                   <h2 className="text-xl font-semibold text-primary">
                     {headlineText || "Recent Drafts"}
                   </h2>
-                  <IconChevronDown
+                  <ChevronDown
                     className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""
                       }`}
                   />
@@ -200,20 +261,24 @@ export function FilesView({
                           >
                       <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
                         <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
-                          {file.meta.preview.type === "image" ? (
-                            <img
-                              src={file.meta.preview.src}
-                              alt={file.name}
-                              className="object-cover w-full h-full rounded"
-                            />
-                          ) : (
-                            <div
-                              style={{ color: file.meta.preview.color }}
-                              className="text-lg"
-                            >
-                              📄
-                            </div>
-                          )}
+                          {(() => {
+                            // Check if it's an actual image file, not just a preview type
+                            const extension = file.name.split('.').pop()?.toLowerCase();
+                            const isActualImage = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(extension || '');
+                            
+                            if (isActualImage && file.meta.preview.type === "image") {
+                              return (
+                                <img
+                                  src={file.meta.preview.src}
+                                  alt={file.name}
+                                  className="object-cover w-full h-full rounded"
+                                />
+                              );
+                            } else {
+                              const IconComponent = getFileIcon(file.name);
+                              return <IconComponent className="w-6 h-6 text-muted-foreground" />;
+                            }
+                          })()}
                         </div>
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2">
@@ -221,7 +286,7 @@ export function FilesView({
                               {file.name}
                             </span>
                             {file.sharing?.isShared && (
-                              <IconUsers className="w-4 h-4 text-muted-foreground" />
+                              <Users className="w-4 h-4 text-muted-foreground" />
                             )}
                           </div>
                           {/* Mobile-only info */}
@@ -264,7 +329,7 @@ export function FilesView({
                               window.location.href = folderPath;
                             }}
                           >
-                            <IconFolder className="w-3 h-3" />
+                            <Folder className="w-3 h-3" />
                             <span className="truncate">
                               {file.sharing?.isShared ? "Shared with me" : "My Drive"}
                             </span>
@@ -285,7 +350,7 @@ export function FilesView({
                                 onClick={(e) => handleDotsClick(file, e)}
                                 aria-label={`More actions for ${file.name}`}
                               >
-                                <IconDots className="w-4 h-4" />
+                                <MoreHorizontal className="w-4 h-4" />
                               </Button>
                             ) : (
                               <DropdownMenu>
@@ -300,33 +365,33 @@ export function FilesView({
                                     }}
                                     aria-label={`More actions for ${file.name}`}
                                   >
-                                    <IconDots className="w-4 h-4" />
+                                    <MoreHorizontal className="w-4 h-4" />
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                   <DropdownMenuItem onClick={(e) => handleFileAction('open', file, e)}>
-                                    <IconExternalLink className="mr-2 h-4 w-4" />
+                                    <ExternalLink className="mr-2 h-4 w-4" />
                                     Open
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
-                                    <IconExternalLink className="mr-2 h-4 w-4" />
+                                    <ExternalLink className="mr-2 h-4 w-4" />
                                     Open in new tab
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
-                                    <IconEdit className="mr-2 h-4 w-4" />
+                                    <Edit className="mr-2 h-4 w-4" />
                                     Rename
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={(e) => handleFileAction('share', file, e)}>
-                                    <IconShare className="mr-2 h-4 w-4" />
+                                    <Share className="mr-2 h-4 w-4" />
                                     Share
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
-                                    <IconCopy className="mr-2 h-4 w-4" />
+                                    <Copy className="mr-2 h-4 w-4" />
                                     Make a copy
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={(e) => handleFileAction('download', file, e)}>
-                                    <IconDownload className="mr-2 h-4 w-4" />
+                                    <Download className="mr-2 h-4 w-4" />
                                     Download
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
@@ -334,7 +399,7 @@ export function FilesView({
                                     onClick={(e) => handleFileAction('delete', file, e)}
                                     className="text-destructive focus:text-destructive"
                                   >
-                                    <IconTrash className="mr-2 h-4 w-4" />
+                                    <Trash className="mr-2 h-4 w-4" />
                                     Delete
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -345,28 +410,28 @@ export function FilesView({
                       </ContextMenuTrigger>
                       <ContextMenuContent>
                         <ContextMenuItem onClick={(e) => handleFileAction('open', file, e)}>
-                          <IconExternalLink className="mr-2 h-4 w-4" />
+                          <ExternalLink className="mr-2 h-4 w-4" />
                           Open
                         </ContextMenuItem>
                         <ContextMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
-                          <IconExternalLink className="mr-2 h-4 w-4" />
+                          <ExternalLink className="mr-2 h-4 w-4" />
                           Open in new tab
                         </ContextMenuItem>
                         <ContextMenuSeparator />
                         <ContextMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
-                          <IconEdit className="mr-2 h-4 w-4" />
+                          <Edit className="mr-2 h-4 w-4" />
                           Rename
                         </ContextMenuItem>
                         <ContextMenuItem onClick={(e) => handleFileAction('share', file, e)}>
-                          <IconShare className="mr-2 h-4 w-4" />
+                          <Share className="mr-2 h-4 w-4" />
                           Share
                         </ContextMenuItem>
                         <ContextMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
-                          <IconCopy className="mr-2 h-4 w-4" />
+                          <Copy className="mr-2 h-4 w-4" />
                           Make a copy
                         </ContextMenuItem>
                         <ContextMenuItem onClick={(e) => handleFileAction('download', file, e)}>
-                          <IconDownload className="mr-2 h-4 w-4" />
+                          <Download className="mr-2 h-4 w-4" />
                           Download
                         </ContextMenuItem>
                         <ContextMenuSeparator />
@@ -374,7 +439,7 @@ export function FilesView({
                           onClick={(e) => handleFileAction('delete', file, e)}
                           className="text-destructive focus:text-destructive"
                         >
-                          <IconTrash className="mr-2 h-4 w-4" />
+                          <Trash className="mr-2 h-4 w-4" />
                           Delete
                         </ContextMenuItem>
                       </ContextMenuContent>
@@ -408,7 +473,7 @@ export function FilesView({
               className="justify-start"
               onClick={(e) => sheetOpen.file && handleFileAction('open', sheetOpen.file, e)}
             >
-              <IconExternalLink className="mr-2 h-4 w-4" />
+              <ExternalLink className="mr-2 h-4 w-4" />
               Open
             </Button>
             <Button
@@ -416,7 +481,7 @@ export function FilesView({
               className="justify-start"
               onClick={(e) => sheetOpen.file && handleFileAction('openInNewTab', sheetOpen.file, e)}
             >
-              <IconExternalLink className="mr-2 h-4 w-4" />
+              <ExternalLink className="mr-2 h-4 w-4" />
               Open in new tab
             </Button>
             <Button
@@ -424,7 +489,7 @@ export function FilesView({
               className="justify-start"
               onClick={(e) => sheetOpen.file && handleFileAction('rename', sheetOpen.file, e)}
             >
-              <IconEdit className="mr-2 h-4 w-4" />
+              <Edit className="mr-2 h-4 w-4" />
               Rename
             </Button>
             <Button
@@ -432,7 +497,7 @@ export function FilesView({
               className="justify-start"
               onClick={(e) => sheetOpen.file && handleFileAction('share', sheetOpen.file, e)}
             >
-              <IconShare className="mr-2 h-4 w-4" />
+              <Share className="mr-2 h-4 w-4" />
               Share
             </Button>
             <Button
@@ -440,7 +505,7 @@ export function FilesView({
               className="justify-start"
               onClick={(e) => sheetOpen.file && handleFileAction('copy', sheetOpen.file, e)}
             >
-              <IconCopy className="mr-2 h-4 w-4" />
+              <Copy className="mr-2 h-4 w-4" />
               Make a copy
             </Button>
             <Button
@@ -448,7 +513,7 @@ export function FilesView({
               className="justify-start"
               onClick={(e) => sheetOpen.file && handleFileAction('download', sheetOpen.file, e)}
             >
-              <IconDownload className="mr-2 h-4 w-4" />
+              <Download className="mr-2 h-4 w-4" />
               Download
             </Button>
             <Button
@@ -456,7 +521,7 @@ export function FilesView({
               className="justify-start text-destructive hover:text-destructive"
               onClick={(e) => sheetOpen.file && handleFileAction('delete', sheetOpen.file, e)}
             >
-              <IconTrash className="mr-2 h-4 w-4" />
+              <Trash className="mr-2 h-4 w-4" />
               Delete
             </Button>
           </div>

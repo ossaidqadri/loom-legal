@@ -1,7 +1,7 @@
 import React from "react";
 import { useStore } from "@nanostores/react";
 import { $DocumentCreatorState } from "@/state/dashboard";
-import { FileTextIcon, PlusIcon } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +29,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       <CardContent className="px-0 py-0">
         {/* Template Preview */}
         <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center">
-          <FileTextIcon className="h-8 w-8 text-muted-foreground" />
+          <FileText className="h-8 w-8 text-muted-foreground" />
         </div>
 
         {/* Title */}
@@ -83,7 +83,7 @@ export function Templates() {
             {/* Template Preview */}
             <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center">
             {/* <PlusIcon/> */}
-              <PlusIcon className="h-8 w-8 text-muted-foreground" />
+              <Plus className="h-8 w-8 text-muted-foreground" />
             </div>
 
             {/* Title */}

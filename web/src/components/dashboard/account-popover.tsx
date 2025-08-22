@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconUser, IconSettings, IconBell, IconLogout, IconHelpCircle, IconCreditCard, IconChevronRight, IconShield, IconMoon, IconSun, IconGlobe, IconDatabase } from "@tabler/icons-react";
+import { User, Settings, Bell, LogOut, HelpCircle, CreditCard, ChevronRight, Shield, Moon, Sun, Globe, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -31,37 +31,37 @@ export function AccountPopover() {
 
   const menuItems = [
     {
-      icon: IconUser,
+      icon: User,
       label: 'Profile',
       href: '/profile',
       description: 'Manage your account'
     },
     {
-      icon: IconSettings,
+      icon: Settings,
       label: 'Settings',
       href: '/settings',
       description: 'Preferences and privacy'
     },
     {
-      icon: IconBell,
+      icon: Bell,
       label: 'Notifications',
       href: '/settings/notifications',
       description: 'Manage notifications'
     },
     {
-      icon: IconCreditCard,
+      icon: CreditCard,
       label: 'Billing',
       href: '/settings/billing',
       description: 'Subscription and usage'
     },
     {
-      icon: IconShield,
+      icon: Shield,
       label: 'Privacy & Security',
       href: '/settings/security',
       description: 'Account security'
     },
     {
-      icon: IconHelpCircle,
+      icon: HelpCircle,
       label: 'Help & Support',
       href: '/help',
       description: 'Get help and support'
@@ -131,7 +131,7 @@ export function AccountPopover() {
           {/* Quick Actions */}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <IconGlobe className="h-4 w-4 text-muted-foreground" />
+              <Globe className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">Theme</span>
             </div>
             <Button
@@ -141,9 +141,9 @@ export function AccountPopover() {
               className="h-8 w-8 p-0"
             >
               {theme === 'light' ? (
-                <IconMoon className="h-4 w-4" />
+                <Moon className="h-4 w-4" />
               ) : (
-                <IconSun className="h-4 w-4" />
+                <Sun className="h-4 w-4" />
               )}
             </Button>
           </div>
@@ -164,7 +164,7 @@ export function AccountPopover() {
                   <div className="text-sm font-medium">{item.label}</div>
                   <div className="text-xs text-muted-foreground">{item.description}</div>
                 </div>
-                <IconChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground" />
               </a>
             ))}
           </div>
@@ -185,7 +185,7 @@ export function AccountPopover() {
               // Handle logout
             }}
           >
-            <IconLogout className="h-4 w-4 mr-2" />
+            <LogOut className="h-4 w-4 mr-2" />
             Sign Out
           </Button>
         </div>

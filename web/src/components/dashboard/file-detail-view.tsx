@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { IconArrowLeft, IconFile, IconDownload, IconShare, IconTrash, IconEdit, IconEye, IconUsers, IconCalendar, IconTag, IconFolder } from "@tabler/icons-react";
+import { ArrowLeft, File, Download, Share, Trash, Edit, Eye, Users, Calendar, Tag, Folder } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,12 +46,12 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="text-center">
-          <IconFile className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+          <File className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-semibold mb-2">File not found</h3>
           <p className="text-muted-foreground mb-4">{error || 'The requested file could not be found.'}</p>
           <Button asChild>
             <a href="/dashboard">
-              <IconArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Dashboard
             </a>
           </Button>
@@ -72,7 +72,7 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
         <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
         <span>/</span>
         <a href={`/folder/${file.location}`} className="hover:text-foreground transition-colors">
-          <IconFolder className="h-3 w-3 inline mr-1" />
+          <Folder className="h-3 w-3 inline mr-1" />
           Folder
         </a>
         <span>/</span>
@@ -96,7 +96,7 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
                     style={{ color: file.meta.preview.color }}
                     className="p-2"
                   >
-                    <IconFile className="w-8 h-8" />
+                    <File className="w-8 h-8" />
                   </div>
                 )}
               </div>
@@ -105,11 +105,11 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <span>{file.size ? formatFileSize(file.size) : 'Unknown size'}</span>
                   <span className="flex items-center gap-1">
-                    <IconCalendar className="h-4 w-4" />
+                    <Calendar className="h-4 w-4" />
                     Modified {formatDistanceToNow(new Date(file.timestamp.updatedAt), { addSuffix: true })}
                   </span>
                   <span className="flex items-center gap-1">
-                    <IconUsers className="h-4 w-4" />
+                    <Users className="h-4 w-4" />
                     {file.sharing?.isShared ? `Shared with ${file.sharing.sharedWith.length}` : 'Private'}
                   </span>
                 </div>
@@ -120,30 +120,30 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
               {canRead && (
                 <Button asChild>
                   <a href={`/document/${file.id}`} target="_blank">
-                    <IconEye className="h-4 w-4 mr-2" />
+                    <Eye className="h-4 w-4 mr-2" />
                     Open
                   </a>
                 </Button>
               )}
               <Button variant="outline">
-                <IconDownload className="h-4 w-4 mr-2" />
+                <Download className="h-4 w-4 mr-2" />
                 Download
               </Button>
               {file.sharing?.isShared && (
                 <Button variant="outline">
-                  <IconShare className="h-4 w-4 mr-2" />
+                  <Share className="h-4 w-4 mr-2" />
                   Share
                 </Button>
               )}
               {canWrite && (
                 <Button variant="outline">
-                  <IconEdit className="h-4 w-4 mr-2" />
+                  <Edit className="h-4 w-4 mr-2" />
                   Edit
                 </Button>
               )}
               {canDelete && (
                 <Button variant="outline">
-                  <IconTrash className="h-4 w-4 mr-2" />
+                  <Trash className="h-4 w-4 mr-2" />
                   Delete
                 </Button>
               )}
@@ -155,7 +155,7 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
           {/* Tags */}
           {file.tags.length > 0 && (
             <div className="flex items-center gap-2 mb-4">
-              <IconTag className="h-4 w-4 text-muted-foreground" />
+              <Tag className="h-4 w-4 text-muted-foreground" />
               <div className="flex flex-wrap gap-1">
                 {file.tags.map((tag) => (
                   <Badge key={tag} variant="secondary" className="text-xs">
@@ -234,7 +234,7 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
                 style={{ color: file.meta.preview.color }}
                 className="p-4 mb-4"
               >
-                <IconFile className="w-16 h-16" />
+                <File className="w-16 h-16" />
               </div>
               <p className="text-muted-foreground">
                 Preview not available for this file type
@@ -257,23 +257,23 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
             {canRead && (
               <Button className="justify-start" variant="outline" asChild>
                 <a href={`/document/${file.id}`} target="_blank">
-                  <IconEye className="h-4 w-4 mr-2" />
+                  <Eye className="h-4 w-4 mr-2" />
                   Open File
                 </a>
               </Button>
             )}
             <Button className="justify-start" variant="outline">
-              <IconDownload className="h-4 w-4 mr-2" />
+              <Download className="h-4 w-4 mr-2" />
               Download
             </Button>
             {canWrite && (
               <Button className="justify-start" variant="outline">
-                <IconEdit className="h-4 w-4 mr-2" />
+                <Edit className="h-4 w-4 mr-2" />
                 Edit Properties
               </Button>
             )}
             <Button className="justify-start" variant="outline">
-              <IconShare className="h-4 w-4 mr-2" />
+              <Share className="h-4 w-4 mr-2" />
               Share File
             </Button>
           </div>

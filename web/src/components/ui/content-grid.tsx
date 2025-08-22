@@ -1,5 +1,5 @@
 import React from "react";
-import { IconSearch } from "@tabler/icons-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -52,7 +52,7 @@ export function ContentGrid({
   totalCount,
   filteredCount,
   itemName = "items",
-  emptyIcon = <IconSearch className="w-12 h-12 text-muted-foreground mx-auto mb-4" />,
+  emptyIcon = <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />,
   emptyTitle = "No results found",
   emptyDescription = "Try adjusting your search terms or filters.",
   className = ""
@@ -65,7 +65,7 @@ export function ContentGrid({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         {searchValue !== undefined && onSearchChange && (
           <div className="relative flex-1 max-w-md">
-            <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
               placeholder={searchPlaceholder}
               value={searchValue}

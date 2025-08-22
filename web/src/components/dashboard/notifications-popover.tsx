@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { IconBell, IconCheck, IconX, IconExternalLink, IconSettings, IconTrash } from "@tabler/icons-react";
+import { Bell, Check, X, ExternalLink, Settings, Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
@@ -22,11 +22,11 @@ interface Notification {
 }
 
 const notificationIcons: Record<string, React.ComponentType<any>> = {
-  file_shared: IconExternalLink,
-  folder_updated: IconExternalLink,
-  storage_warning: IconBell,
-  comment: IconExternalLink,
-  system: IconSettings,
+  file_shared: ExternalLink,
+  folder_updated: ExternalLink,
+  storage_warning: Bell,
+  comment: ExternalLink,
+  system: Settings,
 };
 
 const notificationColors: Record<string, string> = {
@@ -74,7 +74,7 @@ export function NotificationsPopover() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm" className="relative p-2 rounded-full">
-          <IconBell className="w-5 h-5" />
+          <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
             <Badge 
               variant="destructive" 
@@ -114,7 +114,7 @@ export function NotificationsPopover() {
                 className="p-1 h-7 w-7"
                 onClick={() => setOpen(false)}
               >
-                <IconSettings className="h-4 w-4" />
+                <Settings className="h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -122,7 +122,7 @@ export function NotificationsPopover() {
           {notifications.length === 0 ? (
             /* Empty State */
             <div className="text-center py-12">
-              <IconBell className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <Bell className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h4 className="font-medium mb-2">No notifications</h4>
               <p className="text-sm text-muted-foreground">
                 You're all caught up! New notifications will appear here.
@@ -133,7 +133,7 @@ export function NotificationsPopover() {
             <ScrollArea className="h-96">
               <div className="space-y-1">
                 {notifications.map((notification, index) => {
-                  const IconComponent = notificationIcons[notification.type] || IconBell;
+                  const IconComponent = notificationIcons[notification.type] || Bell;
                   const iconColor = notificationColors[notification.type] || 'bg-gray-500';
                   
                   return (
@@ -180,7 +180,7 @@ export function NotificationsPopover() {
                                   {formatDistanceToNow(new Date(notification.timestamp), { addSuffix: true })}
                                 </span>
                                 {notification.actionUrl && (
-                                  <IconExternalLink className="h-3 w-3 text-muted-foreground" />
+                                  <ExternalLink className="h-3 w-3 text-muted-foreground" />
                                 )}
                               </div>
                             </div>
@@ -197,7 +197,7 @@ export function NotificationsPopover() {
                                     markAsRead(notification.id);
                                   }}
                                 >
-                                  <IconCheck className="h-3 w-3" />
+                                  <Check className="h-3 w-3" />
                                 </Button>
                               )}
                               <Button
@@ -209,7 +209,7 @@ export function NotificationsPopover() {
                                   deleteNotification(notification.id);
                                 }}
                               >
-                                <IconTrash className="h-3 w-3" />
+                                <Trash className="h-3 w-3" />
                               </Button>
                             </div>
                           </div>

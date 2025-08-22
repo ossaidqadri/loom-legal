@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconMenu2, IconX, IconHome, IconFolder, IconFile, IconBell, IconUser, IconSearch, IconPlus } from "@tabler/icons-react";
+import { Menu, X, Home, Folder, File, Bell, User, Search, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
@@ -19,15 +19,15 @@ export function MobileNavigation({ currentPage = 'dashboard' }: MobileNavigation
   const [open, setOpen] = useState(false);
 
   const mainMenuItems = [
-    { icon: IconHome, label: 'Dashboard', href: '/dashboard', count: 0 },
-    { icon: IconFile, label: 'Recent Files', href: '/files', count: 4 },
-    { icon: IconFolder, label: 'All Folders', href: '/folders', count: folders.length },
+    { icon: Home, label: 'Dashboard', href: '/dashboard', count: 0 },
+    { icon: File, label: 'Recent Files', href: '/files', count: 4 },
+    { icon: Folder, label: 'All Folders', href: '/folders', count: folders.length },
   ];
 
   const quickActions = [
-    { icon: IconPlus, label: 'New File', action: 'new-file' },
-    { icon: IconFolder, label: 'New Folder', action: 'new-folder' },
-    { icon: IconSearch, label: 'Search', action: 'search' },
+    { icon: Plus, label: 'New File', action: 'new-file' },
+    { icon: Folder, label: 'New Folder', action: 'new-folder' },
+    { icon: Search, label: 'Search', action: 'search' },
   ];
 
   return (
@@ -35,7 +35,7 @@ export function MobileNavigation({ currentPage = 'dashboard' }: MobileNavigation
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
           <Button variant="ghost" size="sm" className="p-2">
-            <IconMenu2 className="h-5 w-5" />
+            <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="w-80 p-0">
@@ -54,7 +54,7 @@ export function MobileNavigation({ currentPage = 'dashboard' }: MobileNavigation
                   </div>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-                  <IconX className="h-4 w-4" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
               
@@ -153,7 +153,7 @@ export function MobileNavigation({ currentPage = 'dashboard' }: MobileNavigation
                   className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors"
                   onClick={() => setOpen(false)}
                 >
-                  <IconUser className="h-5 w-5" />
+                  <User className="h-5 w-5" />
                   <span className="font-medium">Profile</span>
                 </a>
                 
@@ -162,7 +162,7 @@ export function MobileNavigation({ currentPage = 'dashboard' }: MobileNavigation
                   className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors"
                   onClick={() => setOpen(false)}
                 >
-                  <IconBell className="h-5 w-5" />
+                  <Bell className="h-5 w-5" />
                   <span className="font-medium">Settings</span>
                 </a>
               </div>
@@ -219,11 +219,11 @@ export function MobileHeader({
 
 export function MobileBottomNav({ currentPage = 'dashboard' }: { currentPage?: string }) {
   const navItems = [
-    { icon: IconHome, label: 'Home', href: '/dashboard', key: 'dashboard' },
-    { icon: IconFolder, label: 'Folders', href: '/folders', key: 'folders' },
-    { icon: IconFile, label: 'Files', href: '/files', key: 'files' },
-    { icon: IconSearch, label: 'Search', href: '/search', key: 'search' },
-    { icon: IconUser, label: 'Profile', href: '/profile', key: 'profile' },
+    { icon: Home, label: 'Home', href: '/dashboard', key: 'dashboard' },
+    { icon: Folder, label: 'Folders', href: '/folders', key: 'folders' },
+    { icon: File, label: 'Files', href: '/files', key: 'files' },
+    { icon: Search, label: 'Search', href: '/search', key: 'search' },
+    { icon: User, label: 'Profile', href: '/profile', key: 'profile' },
   ];
 
   return (

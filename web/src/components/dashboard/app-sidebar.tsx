@@ -1,17 +1,17 @@
 import * as React from "react"
 import {
-  IconHome,
-  IconBookmark,
-  IconMessageCircle,
-  IconScale,
-  IconBook,
-  IconQuestionMark,
-  IconFile,
-  IconFolder,
-  IconUser,
-  IconShield,
-  IconFileText,
-} from "@tabler/icons-react"
+  Home,
+  Bookmark,
+  MessageSquare,
+  Scale,
+  Book,
+  HelpCircle,
+  File,
+  Folder,
+  User,
+  Shield,
+  FileText,
+} from "lucide-react"
 
 import { NavMain } from "@/components/dashboard/nav-main"
 import { NavUser } from "@/components/dashboard/nav-user"
@@ -42,7 +42,7 @@ const data = {
     {
       title: "Home",
       url: "/dashboard",
-      icon: IconHome,
+      icon: Home,
       isActive: true,
     },
     // {
@@ -54,19 +54,19 @@ const data = {
   ],
   lexaEssentials: [
     {
-      title: "Chatbot",
+      title: "Assistant",
       url: "/ai",
-      icon: IconMessageCircle,
+      icon: MessageSquare,
     },
     {
       title: "Judgements",
       url: "/judgments",
-      icon: IconScale,
+      icon: Scale,
     },
     {
       title: "Statutes",
       url: "/statutes",
-      icon: IconBook,
+      icon: Book,
     },
     // {
     //   title: "Quizzes",
@@ -90,17 +90,17 @@ const data = {
     {
       title: "Account",
       url: "#",
-      icon: IconUser,
+      icon: User,
     },
     {
       title: "Privacy Policy",
       url: "#",
-      icon: IconShield,
+      icon: Shield,
     },
     {
       title: "Terms & Conditions",
       url: "#",
-      icon: IconFileText,
+      icon: FileText,
     },
   ],
 }

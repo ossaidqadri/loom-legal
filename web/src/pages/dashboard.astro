@@ -4,7 +4,6 @@
 import { FoldersView } from "@/components/dashboard/folders-view";
 import { FilesView } from "@/components/dashboard/files-view";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
-// import { DocumentsTable } from "@/components/dashboard/documents-table";
 import folders from "@/data/dashboard/home/folders.json";
 import files from "@/data/dashboard/home/files.json";
 ---
@@ -33,7 +32,6 @@ import files from "@/data/dashboard/home/files.json";
                 headlineText="Recent Files"
                 client:load
             />
-            <!-- <DocumentsTable data={[]} client:load/> -->
         </div>
     </div>
 </DashboardLayout>
@@ -44,10 +42,4 @@ import files from "@/data/dashboard/home/files.json";
     // Set the current page context for search
     searchActions.setCurrentPage('dashboard');
     
-    // import quickAccessData from "@/data/dashboard/quick-access.json";
-    // import { $UseQuickAccessCollections } from "@/state/dashboard";
-
-    // setTimeout(() => {
-    //     $UseQuickAccessCollections.set({ ...quickAccessData, loaded: true });
-    // }, 2000);
 </script>

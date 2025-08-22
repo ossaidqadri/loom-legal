@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import {
-  IconArrowLeft, IconFolder, IconFile,
-  IconDownload, IconShare, IconTrash,
-  IconEdit, IconEye, IconUsers,
-  IconCalendar, IconTag, IconPlus
-} from "@tabler/icons-react";
+  ArrowLeft, Folder, File,
+  Download, Share, Trash,
+  Edit, Eye, Users,
+  Calendar, Tag, Plus
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -240,21 +240,21 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                 className="p-4 rounded-lg flex items-center justify-center"
                 style={{ backgroundColor: folder.meta.color }}
               >
-                <IconFolder className="h-8 w-8 text-white" />
+                <Folder className="h-8 w-8 text-white" />
               </div>
               <div>
                 <CardTitle className="text-2xl mb-2">{folder.name}</CardTitle>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
-                    <IconFile className="h-4 w-4" />
+                    <File className="h-4 w-4" />
                     {folder.meta.fileCount} items
                   </span>
                   <span className="flex items-center gap-1">
-                    <IconCalendar className="h-4 w-4" />
+                    <Calendar className="h-4 w-4" />
                     Updated {formatDistanceToNow(new Date(folder.timestamp.updatedAt), { addSuffix: true })}
                   </span>
                   <span className="flex items-center gap-1">
-                    <IconUsers className="h-4 w-4" />
+                    <Users className="h-4 w-4" />
                     {folder.permissions.sharedWith?.length || 0} shared
                   </span>
                 </div>
@@ -268,7 +268,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                   size="sm"
                   onClick={() => setCreateDialog({ open: true, type: 'file' })}
                 >
-                  <IconPlus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4 mr-2" />
                   New File
                 </Button>
               )}
@@ -278,7 +278,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                   size="sm"
                   onClick={() => setShareDialog({ open: true, item: folder })}
                 >
-                  <IconShare className="h-4 w-4 mr-2" />
+                  <Share className="h-4 w-4 mr-2" />
                   Share
                 </Button>
               )}
@@ -288,7 +288,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                   size="sm"
                   onClick={() => setRenameDialog({ open: true, item: folder })}
                 >
-                  <IconEdit className="h-4 w-4 mr-2" />
+                  <Edit className="h-4 w-4 mr-2" />
                   Rename
                 </Button>
               )}
@@ -298,7 +298,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
                   size="sm"
                   onClick={() => setDeleteDialog({ open: true, item: folder, type: 'folder' })}
                 >
-                  <IconTrash className="h-4 w-4 mr-2" />
+                  <Trash className="h-4 w-4 mr-2" />
                   Delete
                 </Button>
               )}
@@ -310,7 +310,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
           {/* Tags */}
           {folder.tags.length > 0 && (
             <div className="flex items-center gap-2 mb-4">
-              <IconTag className="h-4 w-4 text-muted-foreground" />
+              <Tag className="h-4 w-4 text-muted-foreground" />
               <div className="flex flex-wrap gap-1">
                 {folder.tags.map((tag) => (
                   <Badge key={tag} variant="secondary" className="text-xs">
@@ -358,7 +358,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
       {/* Empty State */}
       {subfolders.length === 0 && files.length === 0 && (
         <EmptyState
-          icon={IconFolder}
+          icon={Folder}
           title="This folder is empty"
           description="There are no files or subfolders in this directory yet. Start by uploading a file or creating a new folder."
           action={canWrite ? {

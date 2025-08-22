@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { IconDownload, IconFileText, IconFilter, IconCalendar, IconScale, IconGridDots, IconList, IconTable, IconEye, IconX, IconAdjustmentsHorizontal, IconShare, IconTrash, IconSearch } from "@tabler/icons-react";
+import { Download, FileText, Filter, Calendar, Scale, Grid3X3, List, Table as TableIcon, Eye, X, SlidersHorizontal, Share, Trash, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -455,7 +455,7 @@ export default function JudgmentsView() {
     <Popover open={advancedFiltersOpen} onOpenChange={setAdvancedFiltersOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" className={`hidden lg:flex ${hasAdvancedFilters ? "border-primary" : ""}`}>
-          <IconAdjustmentsHorizontal className="w-4 h-4 mr-2" />
+          <SlidersHorizontal className="w-4 h-4 mr-2" />
           Advanced Filters
           {hasAdvancedFilters && <div className="w-2 h-2 bg-primary rounded-full ml-2" />}
         </Button>
@@ -466,7 +466,7 @@ export default function JudgmentsView() {
             <h4 className="font-medium">Advanced Filters</h4>
             {hasAdvancedFilters && (
               <Button variant="ghost" size="sm" onClick={clearAdvancedFilters}>
-                <IconX className="w-4 h-4" />
+                <X className="w-4 h-4" />
                 Clear
               </Button>
             )}
@@ -556,7 +556,7 @@ export default function JudgmentsView() {
     <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
       <SheetTrigger asChild>
         <Button variant="outline" size="sm" className={`lg:hidden ${hasAdvancedFilters ? "border-primary" : ""}`}>
-          <IconFilter className="w-4 h-4 mr-2" />
+          <Filter className="w-4 h-4 mr-2" />
           Filters
           {hasAdvancedFilters && <div className="w-2 h-2 bg-primary rounded-full ml-2" />}
         </Button>
@@ -566,7 +566,7 @@ export default function JudgmentsView() {
           <SheetTitle>Filter Judgments</SheetTitle>
           {hasAdvancedFilters && (
             <Button variant="outline" size="sm" onClick={clearAdvancedFilters} className="w-fit">
-              <IconX className="w-4 h-4 mr-2" />
+              <X className="w-4 h-4 mr-2" />
               Clear All Filters
             </Button>
           )}
@@ -822,7 +822,7 @@ export default function JudgmentsView() {
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm">
-          <IconEye className="w-4 h-4" />
+          <Eye className="w-4 h-4" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
@@ -859,7 +859,7 @@ export default function JudgmentsView() {
           </div>
           <div className="flex gap-2 pt-4">
             <Button onClick={() => handleDownload(judgment)} className="flex-1">
-              <IconDownload className="w-4 h-4 mr-2" />
+              <Download className="w-4 h-4 mr-2" />
               Download PDF
             </Button>
           </div>
@@ -910,7 +910,7 @@ export default function JudgmentsView() {
               <div className="flex items-center gap-1">
                 <JudgmentPreviewDialog judgment={judgment} />
                 <div className="flex items-center text-xs text-muted-foreground">
-                  <IconCalendar className="w-3 h-3 mr-1" aria-hidden="true" />
+                  <Calendar className="w-3 h-3 mr-1" aria-hidden="true" />
                   <span aria-label={`Date: ${new Date(judgment.date).getFullYear()}`}>{new Date(judgment.date).getFullYear()}</span>
                 </div>
               </div>
@@ -927,7 +927,7 @@ export default function JudgmentsView() {
             {/* Case Information */}
             <div className="space-y-1 mb-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-1">
-                <IconScale className="w-3 h-3" />
+                <Scale className="w-3 h-3" />
                 <span>{judgment.court}</span>
               </div>
               <div>
@@ -970,7 +970,7 @@ export default function JudgmentsView() {
               onClick={() => handleDownload(judgment)}
               aria-label={`Download ${judgment.title} PDF`}
             >
-              <IconDownload className="w-4 h-4 mr-2" aria-hidden="true" />
+              <Download className="w-4 h-4 mr-2" aria-hidden="true" />
               Download PDF
             </Button>
 
@@ -1044,7 +1044,7 @@ export default function JudgmentsView() {
                 <div className="flex gap-1 justify-end">
                   <JudgmentPreviewDialog judgment={judgment} />
                   <Button size="sm" onClick={() => handleDownload(judgment)}>
-                    <IconDownload className="w-4 h-4" />
+                    <Download className="w-4 h-4" />
                   </Button>
                 </div>
               </TableCell>
@@ -1106,7 +1106,7 @@ export default function JudgmentsView() {
               <div className="flex gap-1 ml-4">
                 <JudgmentPreviewDialog judgment={judgment} />
                 <Button size="sm" onClick={() => handleDownload(judgment)}>
-                  <IconDownload className="w-4 h-4" />
+                  <Download className="w-4 h-4" />
                 </Button>
               </div>
             </div>
@@ -1159,7 +1159,7 @@ export default function JudgmentsView() {
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center text-center py-12">
             <div className="rounded-full bg-muted p-4 mb-4">
-              <IconFileText className="w-8 h-8 text-muted-foreground" />
+              <FileText className="w-8 h-8 text-muted-foreground" />
             </div>
             <h3 className="text-lg font-semibold text-foreground mb-2">No judgments found</h3>
             <p className="text-muted-foreground mb-4 max-w-md">
@@ -1202,7 +1202,7 @@ export default function JudgmentsView() {
             <label htmlFor="judgment-search" className="sr-only">
               Search judgments
             </label>
-            <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
               id="judgment-search"
               placeholder="Search by title, case number, court..."
@@ -1223,7 +1223,7 @@ export default function JudgmentsView() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <ToggleGroupItem value="grid" aria-label="Grid view">
-                    <IconGridDots className="h-4 w-4" />
+                    <Grid3X3 className="h-4 w-4" />
                   </ToggleGroupItem>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -1233,7 +1233,7 @@ export default function JudgmentsView() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <ToggleGroupItem value="list" aria-label="List view">
-                    <IconList className="h-4 w-4" />
+                    <List className="h-4 w-4" />
                   </ToggleGroupItem>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -1243,7 +1243,7 @@ export default function JudgmentsView() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <ToggleGroupItem value="table" aria-label="Table view">
-                    <IconTable className="h-4 w-4" />
+                    <TableIcon className="h-4 w-4" />
                   </ToggleGroupItem>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -1302,7 +1302,7 @@ export default function JudgmentsView() {
             <AlertDescription className="flex items-center justify-between">
               <span>{error}</span>
               <Button variant="ghost" size="sm" onClick={() => setError(null)}>
-                <IconX className="w-4 h-4" />
+                <X className="w-4 h-4" />
               </Button>
             </AlertDescription>
           </Alert>
@@ -1330,7 +1330,7 @@ export default function JudgmentsView() {
                   size="sm" 
                   onClick={() => setSelectedJudgments([])}
                 >
-                  <IconX className="w-4 h-4 mr-2" />
+                  <X className="w-4 h-4 mr-2" />
                   Clear Selection
                 </Button>
               </div>
@@ -1338,7 +1338,7 @@ export default function JudgmentsView() {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button size="sm" variant="outline" onClick={handleBulkExport}>
-                      <IconShare className="w-4 h-4 mr-2" />
+                      <Share className="w-4 h-4 mr-2" />
                       Export Selected
                     </Button>
                   </TooltipTrigger>
@@ -1349,7 +1349,7 @@ export default function JudgmentsView() {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button size="sm" onClick={handleBulkDownload}>
-                      <IconDownload className="w-4 h-4 mr-2" />
+                      <Download className="w-4 h-4 mr-2" />
                       Download Selected
                     </Button>
                   </TooltipTrigger>

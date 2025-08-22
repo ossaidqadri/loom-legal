@@ -1,4 +1,4 @@
-import { IconFolder, IconShare, IconTrash, IconEdit, IconDownload, IconCopy } from "@tabler/icons-react"
+import { Folder, Share, Trash, Edit, Download, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -126,7 +126,7 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
                   className="flex flex-col items-center p-4 bg-white border rounded-md hover:rounded-xl duration-150 hover:bg-background hover:shadow-md transition-all hover:scale-105 cursor-pointer"
                 >
                   <div className={`p-3 rounded-lg ${folder.meta.color} mb-3`}>
-                    <IconFolder className="w-6 h-6" aria-hidden="true" />
+                    <Folder className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <span className="text-sm font-medium text-center">{folder.name}</span>
                   <span 
@@ -140,24 +140,24 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
             </ContextMenuTrigger>
             <ContextMenuContent>
               <ContextMenuItem onClick={(e) => handleFolderAction('open', folder, e)}>
-                <IconFolder className="mr-2 h-4 w-4" />
+                <Folder className="mr-2 h-4 w-4" />
                 Open
               </ContextMenuItem>
               <ContextMenuItem onClick={(e) => handleFolderAction('rename', folder, e)}>
-                <IconEdit className="mr-2 h-4 w-4" />
+                <Edit className="mr-2 h-4 w-4" />
                 Rename
               </ContextMenuItem>
               <ContextMenuSeparator />
               <ContextMenuItem onClick={(e) => handleFolderAction('share', folder, e)}>
-                <IconShare className="mr-2 h-4 w-4" />
+                <Share className="mr-2 h-4 w-4" />
                 Share
               </ContextMenuItem>
               <ContextMenuItem onClick={(e) => handleFolderAction('copy', folder, e)}>
-                <IconCopy className="mr-2 h-4 w-4" />
+                <Copy className="mr-2 h-4 w-4" />
                 Make a copy
               </ContextMenuItem>
               <ContextMenuItem onClick={(e) => handleFolderAction('download', folder, e)}>
-                <IconDownload className="mr-2 h-4 w-4" />
+                <Download className="mr-2 h-4 w-4" />
                 Download
               </ContextMenuItem>
               <ContextMenuSeparator />
@@ -165,7 +165,7 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
                 onClick={(e) => handleFolderAction('delete', folder, e)}
                 className="text-destructive focus:text-destructive"
               >
-                <IconTrash className="mr-2 h-4 w-4" />
+                <Trash className="mr-2 h-4 w-4" />
                 Delete
               </ContextMenuItem>
             </ContextMenuContent>

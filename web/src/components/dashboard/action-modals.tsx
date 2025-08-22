@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconTrash, IconShare, IconEdit, IconFolderPlus, IconFilePlus, IconArrowRight, IconAlertTriangle, IconUsers, IconLock, IconGlobe } from "@tabler/icons-react";
+import { Trash, Share, Edit, FolderPlus, FilePlus, ArrowRight, AlertTriangle, Users, Lock, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,7 +79,7 @@ export function DeleteDialog({ open, onOpenChange, item, type, onConfirm }: Dele
         <AlertDialogHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-              <IconTrash className="w-5 h-5 text-red-600" />
+              <Trash className="w-5 h-5 text-red-600" />
             </div>
             <div>
               <AlertDialogTitle>Delete {type}</AlertDialogTitle>
@@ -93,7 +93,7 @@ export function DeleteDialog({ open, onOpenChange, item, type, onConfirm }: Dele
         <div className="py-4">
           {type === 'folder' && itemCount > 0 && (
             <div className="flex items-center gap-2 p-3 bg-orange-50 rounded-lg">
-              <IconAlertTriangle className="w-5 h-5 text-orange-600" />
+              <AlertTriangle className="w-5 h-5 text-orange-600" />
               <div className="text-sm">
                 <p className="font-medium text-orange-800">This folder contains {itemCount} items</p>
                 <p className="text-orange-700">All files and subfolders will be permanently deleted.</p>
@@ -150,7 +150,7 @@ export function ShareDialog({ open, onOpenChange, item, onShare }: ShareDialogPr
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-              <IconShare className="w-5 h-5 text-blue-600" />
+              <Share className="w-5 h-5 text-blue-600" />
             </div>
             <div>
               <DialogTitle>Share "{item.name}"</DialogTitle>
@@ -165,7 +165,7 @@ export function ShareDialog({ open, onOpenChange, item, onShare }: ShareDialogPr
           {/* Public sharing toggle */}
           <div className="flex items-center justify-between p-3 border rounded-lg">
             <div className="flex items-center gap-3">
-              <IconGlobe className="w-5 h-5 text-muted-foreground" />
+              <Globe className="w-5 h-5 text-muted-foreground" />
               <div>
                 <p className="font-medium">Public access</p>
                 <p className="text-sm text-muted-foreground">Anyone with the link can view</p>
@@ -264,7 +264,7 @@ export function RenameDialog({ open, onOpenChange, item, onRename }: RenameDialo
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-              <IconEdit className="w-5 h-5 text-orange-600" />
+              <Edit className="w-5 h-5 text-orange-600" />
             </div>
             <div>
               <DialogTitle>Rename {'meta' in item ? 'folder' : 'file'}</DialogTitle>
@@ -317,7 +317,7 @@ export function CreateDialog({ open, onOpenChange, type, parentFolder, onCreate 
     }
   };
 
-  const Icon = type === 'folder' ? IconFolderPlus : IconFilePlus;
+  const Icon = type === 'folder' ? FolderPlus : FilePlus;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -395,7 +395,7 @@ export function MoveDialog({ open, onOpenChange, item, availableFolders, onMove 
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-              <IconArrowRight className="w-5 h-5 text-purple-600" />
+              <ArrowRight className="w-5 h-5 text-purple-600" />
             </div>
             <div>
               <DialogTitle>Move "{item.name}"</DialogTitle>

@@ -1,4 +1,4 @@
-import { IconLoader2, IconFile, IconFolder, IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
+import { Loader2, File, Folder, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,7 +38,7 @@ export function LoadingSpinner({ size = 'md', className = '' }: LoadingSpinnerPr
   };
 
   return (
-    <IconLoader2 className={`animate-spin ${sizeClasses[size]} ${className}`} />
+    <Loader2 className={`animate-spin ${sizeClasses[size]} ${className}`} />
   );
 }
 
@@ -66,13 +66,13 @@ export function ErrorState({
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-12">
         <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
-          <IconAlertTriangle className="h-6 w-6 text-red-600" />
+          <AlertTriangle className="h-6 w-6 text-red-600" />
         </div>
         <h3 className="text-lg font-semibold mb-2">{title}</h3>
         <p className="text-muted-foreground text-center max-w-md mb-4">{description}</p>
         {showRetry && onRetry && (
           <Button onClick={onRetry} variant="outline">
-            <IconRefresh className="h-4 w-4 mr-2" />
+            <RefreshCw className="h-4 w-4 mr-2" />
             Try Again
           </Button>
         )}
@@ -81,7 +81,7 @@ export function ErrorState({
   );
 }
 
-export function EmptyState({ icon: Icon = IconFolder, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon: Icon = Folder, title, description, action }: EmptyStateProps) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-12">

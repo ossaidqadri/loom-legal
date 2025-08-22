@@ -1,4 +1,4 @@
-import { type Icon } from "@tabler/icons-react"
+import { type LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -15,7 +15,7 @@ export function NavMain({
   items: {
     title: string
     url: string
-    icon?: Icon
+    icon?: LucideIcon
     badge?: string
     isActive?: boolean
   }[]
