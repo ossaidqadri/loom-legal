@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { IconDownload, IconFileText, IconFilter, IconCalendar } from "@tabler/icons-react";
+import { IconDownload, IconFileText, IconFilter, IconCalendar, IconEye, IconGridDots, IconList, IconTable } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardAction } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ContentGrid } from "@/components/ui/content-grid";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Separator } from "@/components/ui/separator";
 import { useSearchFilter } from "@/hooks/use-search-filter";
 import { formatDistanceToNow } from "date-fns";
 
@@ -184,6 +190,8 @@ const mockJudgments: Judgment[] = [
 export default function JudgmentsView() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("date");
+  const [isLoading, setIsLoading] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'table'>('grid');
 
   const categories = ["all", "Constitutional Law", "Criminal Law", "Human Rights", "Administrative Law"];
 
@@ -224,42 +232,144 @@ export default function JudgmentsView() {
     document.body.removeChild(link);
   };
 
+  const JudgmentDetailDialog = ({ judgment }: { judgment: Judgment }) => (
+    <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle className="text-xl">{judgment.title}</DialogTitle>
+        <DialogDescription className="text-lg">{judgment.court}</DialogDescription>
+      </DialogHeader>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <div className="space-y-4">
+          <div>
+            <h4 className="font-semibold mb-2">Case Details</h4>
+            <div className="space-y-2 text-sm">
+              <div><span className="font-medium">Case Number:</span> {judgment.caseNumber}</div>
+              <div><span className="font-medium">Judge:</span> {judgment.judge}</div>
+              <div><span className="font-medium">Date:</span> {new Date(judgment.date).toLocaleDateString()}</div>
+              <div><span className="font-medium">Category:</span> {judgment.category}</div>
+              <div><span className="font-medium">Pages:</span> {judgment.pageCount}</div>
+              <div><span className="font-medium">File Size:</span> {judgment.fileSize}</div>
+            </div>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <div>
+            <h4 className="font-semibold mb-2">Summary</h4>
+            <p className="text-sm text-muted-foreground">{judgment.summary}</p>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-2">Tags</h4>
+            <div className="flex flex-wrap gap-2">
+              {judgment.tags.map((tag) => (
+                <Badge key={tag} variant="outline" className="text-xs">
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <Separator className="my-6" />
+      <div className="flex justify-end">
+        <Button onClick={() => handleDownload(judgment)}>
+          <IconDownload className="w-4 h-4 mr-2" />
+          Download PDF
+        </Button>
+      </div>
+    </DialogContent>
+  );
+
+  const LoadingSkeleton = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {Array(6).fill(0).map((_, i) => (
+        <Card key={i} className="h-full">
+          <CardHeader>
+            <div className="flex items-start gap-3">
+              <Skeleton className="w-10 h-10 rounded-lg" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Skeleton className="h-20 w-full" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-16" />
+              <Skeleton className="h-6 w-16" />
+              <Skeleton className="h-6 w-16" />
+            </div>
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+
   return (
-    <ContentGrid
-      totalCount={totalCount}
-      filteredCount={filteredCount}
-      itemName="judgments"
-      gridCols="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-      emptyIcon={<IconFileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />}
-      emptyTitle="No judgments found"
-      emptyDescription="Try adjusting your search terms or filters to find what you're looking for."
-      filters={[
-        {
-          value: selectedCategory,
-          onValueChange: setSelectedCategory,
-          options: categories.map(c => ({ 
-            value: c, 
-            label: c === "all" ? "All Categories" : c 
-          })),
-          placeholder: "Filter by category",
-          icon: <IconFilter className="w-4 h-4 mr-2" />,
-          width: "w-48"
-        },
-        {
-          value: sortBy,
-          onValueChange: setSortBy,
-          options: [
-            { value: "date", label: "Date" },
-            { value: "title", label: "Title" },
-            { value: "court", label: "Court" }
-          ],
-          placeholder: "Sort by",
-          width: "w-40"
-        }
-      ]}
-    >
-      {filteredJudgments.map((judgment) => (
-          <Card key={judgment.id} className="h-full rounded-md">
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold">Judgments</h2>
+        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as typeof viewMode)} className="w-auto">
+          <TabsList>
+            <TabsTrigger value="grid" className="flex items-center gap-2">
+              <IconGridDots className="w-4 h-4" />
+              Grid
+            </TabsTrigger>
+            <TabsTrigger value="list" className="flex items-center gap-2">
+              <IconList className="w-4 h-4" />
+              List
+            </TabsTrigger>
+            <TabsTrigger value="table" className="flex items-center gap-2">
+              <IconTable className="w-4 h-4" />
+              Table
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+      
+      {isLoading ? (
+        <LoadingSkeleton />
+      ) : (
+        <Tabs value={viewMode} className="w-full">
+          <TabsContent value="grid">
+            <ContentGrid
+              totalCount={totalCount}
+              filteredCount={filteredCount}
+              itemName="judgments"
+              gridCols="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+              emptyIcon={<IconFileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />}
+              emptyTitle="No judgments found"
+              emptyDescription="Try adjusting your search terms or filters to find what you're looking for."
+              filters={[
+                {
+                  value: selectedCategory,
+                  onValueChange: setSelectedCategory,
+                  options: categories.map(c => ({ 
+                    value: c, 
+                    label: c === "all" ? "All Categories" : c 
+                  })),
+                  placeholder: "Filter by category",
+                  icon: <IconFilter className="w-4 h-4 mr-2" />,
+                  width: "w-48"
+                },
+                {
+                  value: sortBy,
+                  onValueChange: setSortBy,
+                  options: [
+                    { value: "date", label: "Date" },
+                    { value: "title", label: "Title" },
+                    { value: "court", label: "Court" }
+                  ],
+                  placeholder: "Sort by",
+                  width: "w-40"
+                }
+              ]}
+            >
+              {filteredJudgments.map((judgment) => (
+                <Dialog key={judgment.id}>
+                  <DialogTrigger asChild>
+                    <Card className="h-full rounded-md cursor-pointer hover:shadow-md transition-shadow">
             <CardHeader>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
@@ -276,14 +386,44 @@ export default function JudgmentsView() {
                 </div>
               </div>
               <CardAction>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDownload(judgment)}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <IconDownload className="w-4 h-4" />
-                </Button>
+                <div className="flex gap-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label="Quick preview"
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <IconEye className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Quick preview</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDownload(judgment)}
+                          aria-label={`Download ${judgment.title} PDF`}
+                          title={`Download ${judgment.title} (${judgment.fileSize})`}
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <IconDownload className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Download {judgment.fileSize}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
               </CardAction>
             </CardHeader>
 
@@ -329,13 +469,184 @@ export default function JudgmentsView() {
               <Button 
                 className="w-full"
                 onClick={() => handleDownload(judgment)}
+                aria-label={`Download ${judgment.title} PDF (${judgment.fileSize})`}
               >
                 <IconDownload className="w-4 h-4 mr-2" />
                 Download PDF
               </Button>
-            </CardContent>
-          </Card>
-        ))}
-    </ContentGrid>
+                    </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <JudgmentDetailDialog judgment={judgment} />
+                </Dialog>
+              ))}
+            </ContentGrid>
+          </TabsContent>
+          
+          <TabsContent value="list">
+            <ContentGrid
+              totalCount={totalCount}
+              filteredCount={filteredCount}
+              itemName="judgments"
+              gridCols="grid-cols-1"
+              emptyIcon={<IconFileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />}
+              emptyTitle="No judgments found"
+              emptyDescription="Try adjusting your search terms or filters to find what you're looking for."
+              filters={[
+                {
+                  value: selectedCategory,
+                  onValueChange: setSelectedCategory,
+                  options: categories.map(c => ({ 
+                    value: c, 
+                    label: c === "all" ? "All Categories" : c 
+                  })),
+                  placeholder: "Filter by category",
+                  icon: <IconFilter className="w-4 h-4 mr-2" />,
+                  width: "w-48"
+                },
+                {
+                  value: sortBy,
+                  onValueChange: setSortBy,
+                  options: [
+                    { value: "date", label: "Date" },
+                    { value: "title", label: "Title" },
+                    { value: "court", label: "Court" }
+                  ],
+                  placeholder: "Sort by",
+                  width: "w-40"
+                }
+              ]}
+            >
+              {filteredJudgments.map((judgment) => (
+                <Dialog key={judgment.id}>
+                  <DialogTrigger asChild>
+                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-4">
+                          <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <IconFileText className="w-6 h-6 text-primary" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-lg line-clamp-1">{judgment.title}</h3>
+                            <p className="text-muted-foreground">{judgment.court}</p>
+                            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                              <span>Case: {judgment.caseNumber}</span>
+                              <span>{formatDistanceToNow(new Date(judgment.date), { addSuffix: true })}</span>
+                              <Badge variant="secondary">{judgment.category}</Badge>
+                            </div>
+                          </div>
+                          <div className="flex-shrink-0 flex items-center gap-2">
+                            <span className="text-sm text-muted-foreground">{judgment.fileSize}</span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDownload(judgment);
+                              }}
+                              aria-label={`Download ${judgment.title} PDF`}
+                            >
+                              <IconDownload className="w-4 h-4 mr-2" />
+                              Download
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <JudgmentDetailDialog judgment={judgment} />
+                </Dialog>
+              ))}
+            </ContentGrid>
+          </TabsContent>
+          
+          <TabsContent value="table">
+            <div className="space-y-4">
+              <ContentGrid
+                totalCount={totalCount}
+                filteredCount={filteredCount}
+                itemName="judgments"
+                gridCols=""
+                emptyIcon={<IconFileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />}
+                emptyTitle="No judgments found"
+                emptyDescription="Try adjusting your search terms or filters to find what you're looking for."
+                filters={[
+                  {
+                    value: selectedCategory,
+                    onValueChange: setSelectedCategory,
+                    options: categories.map(c => ({ 
+                      value: c, 
+                      label: c === "all" ? "All Categories" : c 
+                    })),
+                    placeholder: "Filter by category",
+                    icon: <IconFilter className="w-4 h-4 mr-2" />,
+                    width: "w-48"
+                  },
+                  {
+                    value: sortBy,
+                    onValueChange: setSortBy,
+                    options: [
+                      { value: "date", label: "Date" },
+                      { value: "title", label: "Title" },
+                      { value: "court", label: "Court" }
+                    ],
+                    placeholder: "Sort by",
+                    width: "w-40"
+                  }
+                ]}
+              >
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Title</TableHead>
+                        <TableHead>Court</TableHead>
+                        <TableHead>Case Number</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Size</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredJudgments.map((judgment) => (
+                        <Dialog key={judgment.id}>
+                          <DialogTrigger asChild>
+                            <TableRow className="cursor-pointer hover:bg-muted/50">
+                              <TableCell className="font-medium max-w-xs truncate">{judgment.title}</TableCell>
+                              <TableCell className="max-w-xs truncate">{judgment.court}</TableCell>
+                              <TableCell>{judgment.caseNumber}</TableCell>
+                              <TableCell>{new Date(judgment.date).toLocaleDateString()}</TableCell>
+                              <TableCell>
+                                <Badge variant="secondary" className="text-xs">{judgment.category}</Badge>
+                              </TableCell>
+                              <TableCell>{judgment.fileSize}</TableCell>
+                              <TableCell className="text-right">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDownload(judgment);
+                                  }}
+                                  aria-label={`Download ${judgment.title} PDF`}
+                                >
+                                  <IconDownload className="w-4 h-4" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          </DialogTrigger>
+                          <JudgmentDetailDialog judgment={judgment} />
+                        </Dialog>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </ContentGrid>
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
+    </div>
   );
 }
