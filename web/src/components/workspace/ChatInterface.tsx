@@ -237,15 +237,6 @@ export const ChatInterface = ({
         <div className="mx-auto max-w-4xl">
           <form onSubmit={handleSubmit} className="relative space-y-2" aria-label="Send message to Lexa">
             <div className={`flex items-center gap-3 p-3 border rounded-2xl bg-card shadow-sm ${inputError ? 'border-red-500' : 'border-border'}`}>
-              <Button 
-                type="button" 
-                variant="ghost" 
-                size="sm"
-                className="h-8 w-8 p-0 rounded-lg"
-                aria-label="Add attachment"
-              >
-                <Plus className="h-5 w-5" aria-hidden="true" />
-              </Button>
               <Input
                 ref={inputRef}
                 value={inputValue}

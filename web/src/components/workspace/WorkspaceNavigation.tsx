@@ -15,7 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { getAllChats } from '@/data/workspace/mock-chats';
 import { 
   MessageSquare,
-  Vault,
+  FileText,
   Workflow,
   History,
   Library,
@@ -25,7 +25,7 @@ import {
 
 const navigationItems = [
   { title: 'Assistant', icon: MessageSquare, active: true },
-  { title: 'Document', icon: Vault },
+  { title: 'Document', icon: FileText },
 ];
 
 interface WorkspaceNavigationProps {

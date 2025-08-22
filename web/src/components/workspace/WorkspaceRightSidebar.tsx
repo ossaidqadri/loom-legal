@@ -2,7 +2,6 @@
 
 import { Button } from '@/components/ui/button';
 import { 
-  Upload,
   MessageSquare,
   Library,
   MoreHorizontal,
@@ -68,18 +67,6 @@ export const WorkspaceRightSidebar = () => {
           </div>
         </div>
 
-        {/* Upload a file Section */}
-        <div className="p-6">
-          <h2 className="text-lg font-semibold mb-3">
-            Upload a file
-          </h2>
-          <div className="space-y-3">
-            <Button variant="ghost" className="w-full justify-start gap-3 h-10">
-              <Upload className="h-4 w-4" />
-              Upload File
-            </Button>
-          </div>
-        </div>
       </div>
     </div>
   );

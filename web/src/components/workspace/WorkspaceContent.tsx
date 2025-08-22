@@ -1,26 +1,21 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IntegrationPills } from './IntegrationPills';
-import { RecommendedWorkflows } from './RecommendedWorkflows';
 import { ChatInterface } from './ChatInterface';
 import { getChatById } from '@/data/workspace/mock-chats';
 import type { Message, Chat } from '@/types/chat';
 import { toast } from 'sonner';
 import { 
-  Clock, 
-  Lightbulb,
-  Search,
   FileText,
-  Plus,
-  FolderOpen,
   FileCheck,
-  PanelRight,
-  Menu
+  Scale,
+  Users,
+  Mail,
+  Calendar,
+  FileBarChart,
+  Briefcase
 } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
@@ -32,7 +27,6 @@ interface WorkspaceContentProps {
 export const WorkspaceContent = ({ 
   chatId
 }: WorkspaceContentProps) => {
-  const [searchValue, setSearchValue] = useState('');
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [isInChatMode, setIsInChatMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -313,7 +307,7 @@ Would you like me to elaborate on any particular aspect of this analysis?
         </div>
 
         {/* Main Content Skeleton */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <div className="mx-auto max-w-4xl space-y-8">
             {/* Title Skeleton */}
             <div className="text-center">
@@ -381,7 +375,7 @@ Would you like me to elaborate on any particular aspect of this analysis?
 
       {/* Main Content */}
       <div className="flex-1 overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <div className="mx-auto max-w-4xl space-y-8">
+        <div className="mx-auto max-w-4xl pt-16 space-y-12">
           {/* Title */}
           <div className="text-center">
             <h1 className="text-4xl font-normal text-foreground mb-8">Lexa</h1>
@@ -392,8 +386,8 @@ Would you like me to elaborate on any particular aspect of this analysis?
             )}
           </div>
 
-          {/* Document Creation Buttons */}
-          <div className="flex justify-center gap-4 mb-8">
+          {/* Action Buttons */}
+          <div className="flex flex-wrap justify-center gap-3 mb-8 max-w-4xl mx-auto">
             <Button variant="outline" className="gap-2">
               <FileText className="h-4 w-4" />
               Create draft document
@@ -402,33 +396,60 @@ Would you like me to elaborate on any particular aspect of this analysis?
               <FileCheck className="h-4 w-4" />
               Create review table
             </Button>
+            <Button variant="outline" className="gap-2">
+              <Scale className="h-4 w-4" />
+              Legal analysis
+            </Button>
+            <Button variant="outline" className="gap-2">
+              <Briefcase className="h-4 w-4" />
+              Case summary
+            </Button>
+            <Button variant="outline" className="gap-2">
+              <Users className="h-4 w-4" />
+              Meeting notes
+            </Button>
+            <Button variant="outline" className="gap-2">
+              <Mail className="h-4 w-4" />
+              Draft email
+            </Button>
+            <Button variant="outline" className="gap-2">
+              <Calendar className="h-4 w-4" />
+              Schedule timeline
+            </Button>
+            <Button variant="outline" className="gap-2">
+              <FileBarChart className="h-4 w-4" />
+              Generate report
+            </Button>
           </div>
-
 
           {/* Main Input */}
           <form onSubmit={handleAskLexa} className="relative space-y-2">
-            <div className="relative">
-              <Input
-                ref={searchInputRef}
-                name="message"
-                placeholder="Ask Lexa anything... (Press / or Ctrl+K to focus)"
-                className={`h-12 text-base px-4 pr-24 ${formError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
-                required
-                aria-invalid={formError ? 'true' : 'false'}
-                aria-describedby={formError ? 'message-error' : undefined}
-              />
-              <Button 
-                type="submit"
-                size="sm" 
-                className="absolute right-2 top-1/2 -translate-y-1/2 h-8"
-              >
-                Ask Lexa
-              </Button>
+            <div className="relative max-w-2xl mx-auto">
+              <div className="relative flex items-center bg-white dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-xl transition-shadow duration-200 focus-within:shadow-xl focus-within:border-primary/50">
+                <Input
+                  ref={searchInputRef}
+                  name="message"
+                  placeholder="Ask Lexa anything..."
+                  className={`h-14 text-base px-6 pr-32 border-0 bg-transparent rounded-full shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 ${formError ? 'placeholder:text-red-400' : ''}`}
+                  required
+                  aria-invalid={formError ? 'true' : 'false'}
+                  aria-describedby={formError ? 'message-error' : undefined}
+                />
+                <div className="absolute right-3 flex items-center gap-2">
+                  <Button 
+                    type="submit"
+                    size="sm" 
+                    className="h-8 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+                  >
+                    Ask Lexa
+                  </Button>
+                </div>
+              </div>
             </div>
             {formError && (
               <p 
                 id="message-error" 
-                className="text-sm text-red-600 mt-1" 
+                className="text-sm text-red-600 mt-2 text-center max-w-2xl mx-auto" 
                 role="alert"
                 aria-live="polite"
               >
@@ -439,9 +460,6 @@ Would you like me to elaborate on any particular aspect of this analysis?
 
           {/* Integration Pills */}
           <IntegrationPills />
-
-          {/* Recommended Actions */}
-          <RecommendedWorkflows />
         </div>
       </div>
     </div>
