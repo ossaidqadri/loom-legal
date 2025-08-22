@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -37,6 +37,8 @@ export const WorkspaceContent = ({
   const [isInChatMode, setIsInChatMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [formError, setFormError] = useState<string>('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Load existing chat if chatId is provided
   useEffect(() => {
@@ -65,6 +67,28 @@ export const WorkspaceContent = ({
       setIsInitialLoading(false);
     }, 500);
   }, [chatId]);
+
+  // Keyboard navigation for workspace
+  useEffect(() => {
+    if (!isInChatMode && !isInitialLoading) {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        // Cmd/Ctrl + K to focus search input
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+          e.preventDefault();
+          searchInputRef.current?.focus();
+        }
+        
+        // Forward slash to focus search input
+        if (e.key === '/' && document.activeElement !== searchInputRef.current) {
+          e.preventDefault();
+          searchInputRef.current?.focus();
+        }
+      };
+
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isInChatMode, isInitialLoading]);
 
   // Handle starting a new chat
   const handleStartChat = useCallback((initialMessage: string) => {
@@ -239,13 +263,41 @@ Would you like me to elaborate on any particular aspect of this analysis?
   // Handle "Ask Lexa" input submission
   const handleAskLexa = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log('Form submitted');
+    setFormError('');
+    
     const formData = new FormData(e.currentTarget);
     const message = formData.get('message') as string;
-    console.log('Message:', message);
-    if (message?.trim()) {
+    
+    // Validation
+    if (!message || !message.trim()) {
+      setFormError('Please enter a message');
+      searchInputRef.current?.focus();
+      toast.error('Please enter a message');
+      return;
+    }
+    
+    if (message.trim().length < 3) {
+      setFormError('Message must be at least 3 characters long');
+      searchInputRef.current?.focus();
+      toast.error('Message must be at least 3 characters long');
+      return;
+    }
+    
+    if (message.trim().length > 1000) {
+      setFormError('Message must be less than 1000 characters');
+      searchInputRef.current?.focus();
+      toast.error('Message must be less than 1000 characters');
+      return;
+    }
+    
+    try {
       console.log('Starting chat with message:', message.trim());
       handleStartChat(message.trim());
+      // Clear form on successful submission
+      e.currentTarget.reset();
+    } catch (error) {
+      setFormError('Failed to start chat. Please try again.');
+      toast.error('Failed to start chat. Please try again.');
     }
   };
 
@@ -354,20 +406,35 @@ Would you like me to elaborate on any particular aspect of this analysis?
 
 
           {/* Main Input */}
-          <form onSubmit={handleAskLexa} className="relative">
-            <Input
-              name="message"
-              placeholder="Ask Lexa anything..."
-              className="h-12 text-base px-4 pr-24"
-              required
-            />
-            <Button 
-              type="submit"
-              size="sm" 
-              className="absolute right-2 top-1/2 -translate-y-1/2 h-8"
-            >
-              Ask Lexa
-            </Button>
+          <form onSubmit={handleAskLexa} className="relative space-y-2">
+            <div className="relative">
+              <Input
+                ref={searchInputRef}
+                name="message"
+                placeholder="Ask Lexa anything... (Press / or Ctrl+K to focus)"
+                className={`h-12 text-base px-4 pr-24 ${formError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                required
+                aria-invalid={formError ? 'true' : 'false'}
+                aria-describedby={formError ? 'message-error' : undefined}
+              />
+              <Button 
+                type="submit"
+                size="sm" 
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-8"
+              >
+                Ask Lexa
+              </Button>
+            </div>
+            {formError && (
+              <p 
+                id="message-error" 
+                className="text-sm text-red-600 mt-1" 
+                role="alert"
+                aria-live="polite"
+              >
+                {formError}
+              </p>
+            )}
           </form>
 
           {/* Integration Pills */}
