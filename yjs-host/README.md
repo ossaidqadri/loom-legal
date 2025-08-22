@@ -1,4 +1,5 @@
 # yjs-host
+For testing: bunx @hocuspocus/cli --sqlite
 
 To install dependencies:
 

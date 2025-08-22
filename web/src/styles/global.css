@@ -46,7 +46,8 @@
   --radius: 0.625rem;
 
   /* Neutral 200 as background (light grayish) */
-  --background: oklch(0.96 0.003 50); /* neutral-200 */
+  --background: white;
+  /* oklch(0.96 0.003 50); neutral-200 */
   --foreground: oklch(0.15 0.005 48); /* neutral-900 */
 
   /* Cards & Popovers */
