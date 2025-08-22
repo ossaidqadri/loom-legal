@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { IntegrationPills } from './IntegrationPills';
 import { RecommendedWorkflows } from './RecommendedWorkflows';
 import { ChatInterface } from './ChatInterface';
-import { getChatById, type Message, type Chat } from '@/data/workspace/mock-chats';
+import { getChatById } from '@/data/workspace/mock-chats';
+import type { Message, Chat } from '@/types/chat';
 import { 
   Clock, 
   Lightbulb,

@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Send } from 'lucide-react';
-import { Message } from '@/data/workspace/mock-chats';
+import { ArrowLeft, Send, Plus } from 'lucide-react';
+import type { Message } from '@/types/chat';
 import MDXRenderer from '@/components/ai/MDXRenderer';
 
 interface ChatInterfaceProps {
@@ -49,7 +49,7 @@ export const ChatInterface = ({
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-screen flex-col overflow-x-hidden">
       {/* Header */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
         <div className="flex h-14 items-center justify-between px-6">
@@ -78,39 +78,41 @@ export const ChatInterface = ({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-scroll overflow-x-hidden">
         <div className="mx-auto max-w-4xl px-6 py-8">
           <div className="space-y-8">
             {messages.map((message) => (
-              <div key={message.id} className="flex gap-4">
-                {/* Avatar */}
-                <div className="flex-shrink-0">
-                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <span className="text-xs font-medium">
-                      {message.from === 'user' ? 'U' : 'L'}
-                    </span>
-                  </div>
-                </div>
-                
-                {/* Message Content */}
-                <div className="flex-1 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">
-                      {message.from === 'user' ? 'You' : 'Lexa'}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {message.timestamp.toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </span>
+              <div key={message.id} className="group">
+                <div className="flex gap-4 px-4 py-3">
+                  {/* Avatar */}
+                  <div className="flex-shrink-0">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                      <span className="text-xs font-medium">
+                        {message.from === 'user' ? 'U' : 'L'}
+                      </span>
+                    </div>
                   </div>
                   
-                  <div className="prose prose-sm max-w-none">
-                    <MDXRenderer 
-                      content={message.content}
-                      className="text-sm leading-relaxed"
-                    />
+                  {/* Message Content */}
+                  <div className="flex-1 space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold">
+                        {message.from === 'user' ? 'You' : 'Lexa'}
+                      </span>
+                      <span className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                        {message.timestamp.toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </span>
+                    </div>
+                    
+                    <div className="prose prose-sm max-w-none prose-p:my-2 prose-headings:my-3">
+                      <MDXRenderer 
+                        content={message.content}
+                        className="text-sm leading-relaxed text-foreground/90"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -118,25 +120,27 @@ export const ChatInterface = ({
             
             {/* Loading State */}
             {isLoading && (
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
-                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <span className="text-xs font-medium">L</span>
+              <div className="group">
+                <div className="flex gap-4 px-4 py-3">
+                  <div className="flex-shrink-0">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                      <span className="text-xs font-medium">L</span>
+                    </div>
                   </div>
-                </div>
-                <div className="flex-1 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">Lexa</span>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date().toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2 text-sm">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-                    <span className="text-muted-foreground">Lexa is thinking...</span>
+                  <div className="flex-1 space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold">Lexa</span>
+                      <span className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                        {new Date().toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </span>
+                    </div>
+                    <div className="flex items-center space-x-2 text-sm">
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                      <span className="text-muted-foreground">Lexa is thinking...</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -150,23 +154,34 @@ export const ChatInterface = ({
       {/* Input */}
       <div className="border-t bg-background px-6 py-4 flex-shrink-0">
         <div className="mx-auto max-w-4xl">
-          <form onSubmit={handleSubmit} className="flex gap-3">
-            <Input
-              ref={inputRef}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Reply to Lexa..."
-              disabled={isLoading}
-              className="flex-1"
-            />
-            <Button 
-              type="submit" 
-              disabled={!inputValue.trim() || isLoading}
-              className="gap-2"
-            >
-              <Send className="h-4 w-4" />
-              Send
-            </Button>
+          <form onSubmit={handleSubmit} className="relative">
+            <div className="flex items-center gap-3 p-3 border border-border rounded-2xl bg-card shadow-sm">
+              <Button 
+                type="button" 
+                variant="ghost" 
+                size="sm"
+                className="h-8 w-8 p-0 rounded-lg"
+              >
+                <Plus className="h-5 w-5" />
+              </Button>
+              <Input
+                ref={inputRef}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Reply to Lexa..."
+                disabled={isLoading}
+                className="flex-1 border-0 bg-transparent focus-visible:ring-0 shadow-none px-0"
+              />
+              <Button 
+                type="submit" 
+                disabled={!inputValue.trim() || isLoading}
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 rounded-lg"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
           </form>
         </div>
       </div>
