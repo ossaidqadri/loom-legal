@@ -1,0 +1,13 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { SettingsPage } from "@/components/settings/SettingsPage";
+---
+
+<Layout>
+    <SettingsPage client:load />
+</Layout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    searchActions.setCurrentPage('settings');
+</script>
