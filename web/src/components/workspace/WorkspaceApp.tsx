@@ -13,7 +13,7 @@ export const WorkspaceApp = ({ chatId }: WorkspaceAppProps) => {
 
   return (
     <ErrorBoundary>
-      <div className="flex h-screen bg-background w-full">
+      <div className="flex h-screen bg-[#E5E5E5] w-full">
         <SidebarProvider>
           <WorkspaceNavigation />
           <div className="flex-1 flex">

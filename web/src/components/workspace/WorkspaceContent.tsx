@@ -298,16 +298,16 @@ Would you like me to elaborate on any particular aspect of this analysis?
   // Show skeleton while initially loading
   if (isInitialLoading) {
     return (
-      <div className="flex h-full flex-col flex-1 border-r">
+      <div className="flex h-full flex-col flex-1 border-r border-gray-400">
         {/* Top Header */}
-        <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
-          <div className="flex h-14 items-center justify-between px-6">
+        <div className="border-b border-gray-400 bg-[#E5E5E5] flex-shrink-0">
+          <div className="flex h-14 items-center justify-between px-4">
             <SidebarTrigger />
           </div>
         </div>
 
         {/* Main Content Skeleton */}
-        <div className="flex-1 overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex-1 overflow-y-auto p-6 bg-[#E5E5E5] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <div className="mx-auto max-w-4xl space-y-8">
             {/* Title Skeleton */}
             <div className="text-center">
@@ -365,16 +365,16 @@ Would you like me to elaborate on any particular aspect of this analysis?
 
   // Otherwise, show workspace interface
   return (
-    <div className="flex h-full flex-col flex-1 border-r">
+    <div className="flex h-full flex-col flex-1 border-r border-gray-400">
       {/* Top Header */}
-      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
-        <div className="flex h-14 items-center justify-between px-6">
+      <div className="border-b border-gray-400 bg-[#E5E5E5] flex-shrink-0">
+        <div className="flex h-14 items-center justify-between px-4">
           <SidebarTrigger />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="flex-1 overflow-y-auto p-6 bg-[#E5E5E5] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <div className="mx-auto max-w-4xl pt-16 space-y-12">
           {/* Title */}
           <div className="text-center">

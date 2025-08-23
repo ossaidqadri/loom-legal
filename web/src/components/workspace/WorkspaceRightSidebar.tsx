@@ -34,8 +34,8 @@ const mockChats = [
 
 export const WorkspaceRightSidebar = () => {
   return (
-    <div className="w-80 border-l bg-background flex flex-col">
-      <div className="px-6 border-b h-14 flex items-center">
+    <div className="w-80 border-l border-gray-400 bg-[#E5E5E5] flex flex-col">
+      <div className="px-4 border-b border-gray-400 h-14 flex items-center bg-[#E5E5E5] flex-shrink-0">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold">Source</h2>
         </div>
@@ -43,7 +43,7 @@ export const WorkspaceRightSidebar = () => {
       
       <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {/* Source Section */}
-        <div className="p-6 pb-8 border-b">
+        <div className="p-6 pb-8 border-b border-gray-400">
           <div className="space-y-3">
             <Button variant="ghost" className="w-full justify-start gap-3 h-10">
               <FileText className="h-4 w-4" />

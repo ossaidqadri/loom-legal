@@ -101,9 +101,9 @@ export const ChatInterface = ({
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-x-hidden" role="main" aria-label="Chat interface">
+    <div className="flex h-screen flex-col overflow-x-hidden bg-[#E5E5E5]" role="main" aria-label="Chat interface">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
+      <header className="border-b border-gray-400 bg-[#E5E5E5] flex-shrink-0">
         <div className="flex h-14 items-center justify-between px-6">
           <div className="flex items-center gap-4">
             <Button 

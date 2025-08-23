@@ -1,7 +1,6 @@
 import { 
   Sidebar,
   SidebarContent,
-  SidebarHeader,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -36,12 +35,12 @@ export const WorkspaceNavigation = ({ side = "left" }: WorkspaceNavigationProps)
   const chats = getAllChats();
 
   return (
-    <Sidebar variant="inset" className="border-r" collapsible="icon">
-      <SidebarHeader className="px-4 border-b h-14 flex items-center">
+    <Sidebar variant="sidebar" className="border-r border-gray-400 bg-[#E5E5E5]" collapsible="icon">
+      <div className="px-4 border-b border-gray-400 h-14 flex items-center bg-[#E5E5E5] flex-shrink-0">
         <div className="flex items-center justify-between w-full">
           <h2 className="text-lg font-semibold text-foreground">Lexa</h2>
         </div>
-      </SidebarHeader>
+      </div>
       
       <SidebarContent>
         {/* Create Button */}
