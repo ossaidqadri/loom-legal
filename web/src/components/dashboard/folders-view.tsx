@@ -14,6 +14,46 @@ import { generateFolderUrl } from "@/lib/slug-utils"
 import { Fragment, useState, type ReactNode } from "react"
 import type { IFolderItem } from "@/types/Dashboard"
 
+// Helper functions for Quick Access styling
+function getBackgroundColor(folderName: string): string {
+  const colorMap: { [key: string]: string } = {
+    'Constitutional Law Cases': 'rgb(59, 130, 246)', // blue
+    'Criminal Law Research': 'rgb(34, 197, 94)', // green  
+    'Client Case Files': 'rgb(251, 191, 36)', // yellow
+    'Legal Templates & Forms': 'rgb(239, 68, 68)', // red
+    'Human Rights Cases': 'rgb(6, 182, 212)', // cyan
+    'Contracts': 'rgb(59, 130, 246)', // blue
+    'Case Files': 'rgb(34, 197, 94)', // green
+    'Legal Briefs': 'rgb(251, 191, 36)', // yellow
+    'Client Docs': 'rgb(239, 68, 68)', // red
+    'AI Analysis': 'rgb(6, 182, 212)', // cyan
+    'Templates': 'rgb(20, 184, 166)' // teal
+  };
+  return colorMap[folderName] || 'rgb(107, 114, 128)';
+}
+
+function getDisplayName(folderName: string): string {
+  const nameMap: { [key: string]: string } = {
+    'Constitutional Law Cases': 'Contracts',
+    'Criminal Law Research': 'Case Files',
+    'Client Case Files': 'Legal Briefs', 
+    'Legal Templates & Forms': 'Client Docs',
+    'Human Rights Cases': 'AI Analysis'
+  };
+  return nameMap[folderName] || folderName;
+}
+
+function getStatusLabel(folderName: string): string {
+  const statusMap: { [key: string]: string } = {
+    'Constitutional Law Cases': 'Active',
+    'Criminal Law Research': 'Active',
+    'Client Case Files': 'Drafts',
+    'Legal Templates & Forms': 'Confidential', 
+    'Human Rights Cases': 'Reports'
+  };
+  return statusMap[folderName] || 'Legal Forms';
+}
+
 export interface IFolderViewProps {
   showHeadline?: boolean,
   headlineText?: string | ReactNode,
@@ -97,22 +137,20 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
 
   return (
     <Fragment>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mb-6">
         {showHeadline && <h2
-          className="text-xl font-semibold text-primary"
+          className="text-2xl font-semibold text-gray-900"
         >
           {headlineText}
         </h2>}
-        <Button
-          variant="outline"
-          size="sm"
-          className="text-sm cursor-pointer font-medium hover:bg-gray-100 rounded-full"
+        <button
+          className="text-teal-600 font-medium hover:text-teal-700 transition-colors flex items-center gap-1"
           onClick={() => setShowAll(!showAll)}
         >
-          {showAll ? 'Show Less ↑' : 'View All →'}
-        </Button>
+          {showAll ? 'Show Less' : 'View all →'}
+        </button>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {displayedFolders.map((folder) => (
           <ContextMenu key={folder.id}>
             <ContextMenuTrigger asChild>
@@ -124,17 +162,18 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
                 onClick={(e) => handleFolderAction('open', folder, e)}
               >
                 <div
-                  className="flex flex-col items-center p-4 bg-white border rounded-md hover:rounded-xl duration-150 hover:bg-background hover:shadow-md transition-all hover:scale-105 cursor-pointer"
+                  className="flex flex-col items-center p-6 bg-white rounded-lg hover:shadow-md transition-all hover:scale-[1.02] cursor-pointer"
                 >
-                  <div className={`p-3 rounded-lg ${folder.meta.color} mb-3`}>
-                    <Folder className="w-6 h-6" aria-hidden="true" />
+                  <div className={`p-4 rounded-full mb-4`} style={{ backgroundColor: getBackgroundColor(folder.name) }}>
+                    <Folder className="w-6 h-6 text-white" aria-hidden="true" />
                   </div>
-                  <span className="text-sm font-medium text-center">{folder.name}</span>
+                  <h3 className="font-semibold text-gray-900 text-center mb-1">{getDisplayName(folder.name)}</h3>
+                  <p className="text-sm text-gray-600 mb-2">{getStatusLabel(folder.name)}</p>
                   <span 
                     id={`folder-${folder.id}-description`}
-                    className="text-sm text-neutral-800 text-center"
+                    className="text-sm text-gray-500"
                   >
-                    {folder.meta.fileCount} Files · {folder.category}
+                    {folder.meta.fileCount} files
                   </span>
                 </div>
               </a>

@@ -2,15 +2,15 @@
 // Description: Dashboard homepage wrapped in a layout with React hydration
 
 import { FoldersView } from "@/components/dashboard/folders-view";
-import { FilesView } from "@/components/dashboard/files-view";
+import { RecentActivity } from "@/components/dashboard/recent-activity";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
 import folders from "@/data/dashboard/home/folders.json";
 import files from "@/data/dashboard/home/files.json";
 ---
 
 <DashboardLayout>
-    <div class="p-4 bg-neutral-200 min-h-screen">
-        <div class="mx-auto flex flex-col gap-y-4">
+    <div class="p-6 bg-[#E5E5E5] min-h-screen">
+        <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
             <div 
                 class="text-white p-8 rounded-lg"
                 style="background-color: oklch(47.16% 0.073 211.70)"
@@ -23,13 +23,13 @@ import files from "@/data/dashboard/home/files.json";
             <FoldersView
                 folders={folders}
                 showHeadline={true}
-                headlineText="Folders"
+                headlineText="Quick Access"
                 client:load
             />
-            <FilesView
+            <RecentActivity
                 files={files}
                 showHeadline={true}
-                headlineText="Recent Files"
+                headlineText="Recent Activity"
                 client:load
             />
         </div>
