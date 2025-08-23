@@ -23,7 +23,7 @@ export default function Page({ children, hideSearch = false }: PageProps) {
             <AppSidebar variant="inset" />
             <SidebarInset className="overflow-hidden border">
                 <SiteHeader hideSearch={hideSearch} />
-                <div className="overflow-y-auto w-full h-[calc(100vh-var(--header-height))] -scrollbar-hide">
+                <div className="w-full h-[calc(100vh-var(--header-height))] overflow-y-auto scrollbar-hide">
                     {children}
                 </div>
             </SidebarInset>

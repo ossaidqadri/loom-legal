@@ -10,8 +10,6 @@ import { Separator } from '@/components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Bell } from 'lucide-react';
-import { SettingsAppSidebar } from "./SettingsAppSidebar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 type SettingsTab = 'general' | 'notifications' | 'assistant' | 'privacy' | 'support';
 
@@ -447,16 +445,7 @@ export function SettingsPage() {
   };
 
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
-        } as React.CSSProperties
-      }
-    >
-      <SettingsAppSidebar variant="inset" />
-      <SidebarInset className="overflow-hidden">
-        <div className="flex flex-col h-screen bg-white">
+    <div className="flex flex-col h-full bg-white">
 
             {/* Header */}
             <div className="px-6 py-4 border-b border-gray-200 flex-shrink-0">
@@ -584,8 +573,6 @@ export function SettingsPage() {
                 </Card>
               </div>
             </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+    </div>
   );
 }

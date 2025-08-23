@@ -68,11 +68,16 @@ const data = {
     }
   ],
   otherMenus: [
-    // {
-    //   title: "Settings",
-    //   url: "/settings",
-    //   icon: User,
-    // },
+    {
+      title: "Settings",
+      url: "/settings",
+      icon: User,
+    },
+    {
+      title: "Account",
+      url: "/accounts", 
+      icon: User,
+    },
     {
       title: "Privacy Policy",
       url: "#",
