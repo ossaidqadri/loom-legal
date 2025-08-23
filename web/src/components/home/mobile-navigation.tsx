@@ -9,17 +9,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { AccountPopover } from "./account-popover";
 import { NotificationsPopover } from "./notifications-popover";
 import currentUser from "@/data/users/current-user.json";
-import folders from "@/data/dashboard/home/folders.json";
+import folders from "@/data/home/home/folders.json";
 
 interface MobileNavigationProps {
   currentPage?: string;
 }
 
-export function MobileNavigation({ currentPage = 'dashboard' }: MobileNavigationProps) {
+export function MobileNavigation({ currentPage = 'home' }: MobileNavigationProps) {
   const [open, setOpen] = useState(false);
 
   const mainMenuItems = [
-    { icon: Home, label: 'Dashboard', href: '/dashboard', count: 0 },
+    { icon: Home, label: 'Home', href: '/home', count: 0 },
     { icon: File, label: 'Recent Files', href: '/files', count: 4 },
     { icon: Folder, label: 'All Folders', href: '/folders', count: folders.length },
   ];
@@ -217,9 +217,9 @@ export function MobileHeader({
   );
 }
 
-export function MobileBottomNav({ currentPage = 'dashboard' }: { currentPage?: string }) {
+export function MobileBottomNav({ currentPage = 'home' }: { currentPage?: string }) {
   const navItems = [
-    { icon: Home, label: 'Home', href: '/dashboard', key: 'dashboard' },
+    { icon: Home, label: 'Home', href: '/home', key: 'home' },
     { icon: Folder, label: 'Folders', href: '/folders', key: 'folders' },
     { icon: File, label: 'Files', href: '/files', key: 'files' },
     { icon: Search, label: 'Search', href: '/search', key: 'search' },

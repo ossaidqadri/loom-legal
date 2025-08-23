@@ -1,5 +1,5 @@
-import { AppSidebar } from "@/components/dashboard/app-sidebar"
-import { SiteHeader } from "@/components/dashboard/header"
+import { AppSidebar } from "@/components/home/app-sidebar"
+import { SiteHeader } from "@/components/home/header"
 import {
     SidebarInset,
     SidebarProvider,

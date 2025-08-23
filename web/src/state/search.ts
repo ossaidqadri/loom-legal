@@ -26,7 +26,7 @@ export interface SearchState {
 export const $searchOpen = atom<boolean>(false);
 export const $searchQuery = atom<string>('');
 export const $searchResults = atom<SearchResult[]>([]);
-export const $currentPage = atom<string>('dashboard');
+export const $currentPage = atom<string>('home');
 export const $isSearching = atom<boolean>(false);
 
 export const searchActions = {

@@ -3,13 +3,13 @@ import { ArrowLeft, File, Download, Share, Trash, Edit, Eye, Users, Calendar, Ta
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { IFileItem } from "@/types/Dashboard";
+import type { IFileItem } from "@/types/Home";
 import { formatFileSize, checkPermission } from "@/lib/folder-data";
 import { getFilePermissions, getUserDisplayName, getAccessLevelDisplay, getPermissionSummary } from "@/lib/permissions";
 import { formatDistanceToNow } from "date-fns";
 import { nameToSlug, findFileBySlug, generateFolderUrl } from "@/lib/slug-utils";
-import allFiles from "@/data/dashboard/home/files.json";
-import allFolders from "@/data/dashboard/home/folders.json";
+import allFiles from "@/data/home/home/files.json";
+import allFolders from "@/data/home/home/folders.json";
 
 interface FileDetailViewProps {
   fileId: string;
@@ -52,9 +52,9 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
           <h3 className="text-lg font-semibold mb-2">File not found</h3>
           <p className="text-muted-foreground mb-4">{error || 'The requested file could not be found.'}</p>
           <Button asChild>
-            <a href="/dashboard">
+            <a href="/home">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
+              Back to Home
             </a>
           </Button>
         </div>
@@ -74,7 +74,7 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
     <div className="space-y-6">
       {/* Breadcrumb Navigation */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
+        <a href="/home" className="hover:text-foreground transition-colors">Home</a>
         <span>/</span>
         {parentFolder ? (
           <a href={generateFolderUrl(parentFolder.name)} className="hover:text-foreground transition-colors">

@@ -1,15 +1,15 @@
 ---
-import { FileDetailView } from "@/components/dashboard/file-detail-view";
-import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import { FileDetailView } from "@/components/home/file-detail-view";
+import HomeLayout from "@/layouts/HomeLayout.astro";
 
 const { id } = Astro.params;
 
 if (!id) {
-    return Astro.redirect("/dashboard");
+    return Astro.redirect("/home");
 }
 ---
 
-<DashboardLayout>
+<HomeLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
         <div class="max-w-7xl mx-auto">
             <FileDetailView 
@@ -18,7 +18,7 @@ if (!id) {
             />
         </div>
     </div>
-</DashboardLayout>
+</HomeLayout>
 
 <script>
     import { searchActions } from "@/state/search";

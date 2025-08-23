@@ -1,19 +1,19 @@
 ---
-import { FolderDetailView } from "@/components/dashboard/folder-detail-view";
-import DashboardLayout from "@/layouts/DashboardLayout.astro";
-import folders from "@/data/dashboard/home/folders.json";
-import files from "@/data/dashboard/home/files.json";
-import { FilesView } from "@/components/dashboard/files-view";
-import { FoldersView } from "@/components/dashboard/folders-view";
+import { FolderDetailView } from "@/components/home/folder-detail-view";
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import folders from "@/data/home/home/folders.json";
+import files from "@/data/home/home/files.json";
+import { FilesView } from "@/components/home/files-view";
+import { FoldersView } from "@/components/home/folders-view";
 
 const { id } = Astro.params;
 
 if (!id) {
-    return Astro.redirect("/dashboard");
+    return Astro.redirect("/home");
 }
 ---
 
-<DashboardLayout>
+<HomeLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
         <div class="max-w-7xl mx-auto flex flex-col gap-y-4">
             <FolderDetailView folderId={id} client:load/>
@@ -31,11 +31,11 @@ if (!id) {
             />
         </div>
     </div>
-</DashboardLayout>
+</HomeLayout>
 
 <script>
-    import quickAccessData from "@/data/dashboard/quick-access.json";
-    import { $UseQuickAccessCollections } from "@/state/dashboard";
+    import quickAccessData from "@/data/home/quick-access.json";
+    import { $UseQuickAccessCollections } from "@/state/home";
     import { searchActions } from "@/state/search";
     
     // Set the current page context for search

@@ -1,9 +1,9 @@
 import { useStore } from '@nanostores/react'
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSearch } from "@/components/dashboard/app-search"
-import { AccountPopover } from "@/components/dashboard/account-popover"
-import { NotificationsPopover } from "@/components/dashboard/notifications-popover"
-import { MobileNavigation } from "@/components/dashboard/mobile-navigation"
+import { AppSearch } from "@/components/home/app-search"
+import { AccountPopover } from "@/components/home/account-popover"
+import { NotificationsPopover } from "@/components/home/notifications-popover"
+import { MobileNavigation } from "@/components/home/mobile-navigation"
 import { $searchOpen, $isSearching } from '@/state/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'

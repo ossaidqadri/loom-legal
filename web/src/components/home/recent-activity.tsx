@@ -42,7 +42,7 @@ import { generateFileUrl, nameToSlug } from "@/lib/slug-utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
 import { Fragment, useState } from "react";
-import type { IFileItem } from "@/types/Dashboard";
+import type { IFileItem } from "@/types/Home";
 
 // Helper functions for Recent Activity
 function getFileIcon(fileName: string) {

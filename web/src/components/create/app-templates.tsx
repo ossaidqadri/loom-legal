@@ -1,6 +1,6 @@
 import React from "react";
 import { useStore } from "@nanostores/react";
-import { $DocumentCreatorState } from "@/state/dashboard";
+import { $DocumentCreatorState } from "@/state/home";
 import { FileText, Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";

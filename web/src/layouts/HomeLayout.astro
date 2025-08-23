@@ -1,8 +1,8 @@
 ---
-// src/layouts/DashboardLayout.astro
+// src/layouts/HomeLayout.astro
 import "@/styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import ReactDashboard from "@/components/dashboard/Dashboard";
+import ReactHome from "@/components/home/Home";
 import RE from "@/debugging/re.astro";
 
 const { title, hideSearch = false } = Astro.props;
@@ -15,14 +15,14 @@ const { title, hideSearch = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title ?? "Lexa - Dashboard"}</title>
+    <title>{title ?? "Lexa - Home"}</title>
     <ClientRouter /> 
     <RE />
   </head>
   <body>
-    <ReactDashboard client:load hideSearch={hideSearch}>
+    <ReactHome client:load hideSearch={hideSearch}>
       <slot />
-    </ReactDashboard>
+    </ReactHome>
   </body>
 </html>
 

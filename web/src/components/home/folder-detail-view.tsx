@@ -13,7 +13,7 @@ import { FoldersView } from "./folders-view";
 import { FilesView } from "./files-view";
 import { FileContextMenu, FolderContextMenu } from "./context-menu";
 import { DeleteDialog, ShareDialog, RenameDialog, CreateDialog, MoveDialog } from "./action-modals";
-import type { IFolderItem, IFileItem } from "@/types/Dashboard";
+import type { IFolderItem, IFileItem } from "@/types/Home";
 import { getFolderData, formatFileSize, checkPermission } from "@/lib/folder-data";
 import { getFolderPermissions, getFilePermissions, getUserDisplayName, getAccessLevelDisplay } from "@/lib/permissions";
 import { formatDistanceToNow } from "date-fns";
@@ -70,7 +70,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
+          <a href="/home" className="hover:text-foreground transition-colors">Home</a>
           <span>/</span>
           <span className="text-foreground font-medium">Loading...</span>
         </div>
@@ -84,7 +84,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
+          <a href="/home" className="hover:text-foreground transition-colors">Home</a>
           <span>/</span>
           <span className="text-foreground font-medium">Error</span>
         </div>
@@ -227,7 +227,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
     <div className="space-y-6">
       {/* Breadcrumb Navigation */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
+        <a href="/home" className="hover:text-foreground transition-colors">Home</a>
         <span>/</span>
         <span className="text-foreground font-medium">{folder.name}</span>
       </div>

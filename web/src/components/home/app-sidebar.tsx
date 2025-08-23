@@ -13,8 +13,8 @@ import {
   FileText,
 } from "lucide-react"
 
-import { NavMain } from "@/components/dashboard/nav-main"
-import { NavUser } from "@/components/dashboard/nav-user"
+import { NavMain } from "@/components/home/nav-main"
+import { NavUser } from "@/components/home/nav-user"
 import {
   Sidebar,
   SidebarContent,
@@ -30,7 +30,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-// import { Badge } from "@/components/ui/badge"
 
 const data = {
   user: {
@@ -41,16 +40,10 @@ const data = {
   navMain: [
     {
       title: "Home",
-      url: "/dashboard",
+      url: "/home",
       icon: Home,
       isActive: true,
     },
-    // {
-    //   title: "Saved",
-    //   url: "#",
-    //   icon: IconBookmark,
-    //   badge: "24",
-    // },
   ],
   lexaEssentials: [
     {
@@ -68,24 +61,7 @@ const data = {
       url: "/statutes",
       icon: Book,
     },
-    // {
-    //   title: "Quizzes",
-    //   url: "#",
-    //   icon: IconQuestionMark,
-    // },
   ],
-  // documents: [
-  //   {
-  //     name: "Files",
-  //     url: "#",
-  //     icon: IconFile,
-  //   },
-  //   {
-  //     name: "Folders",
-  //     url: "#",
-  //     icon: IconFolder,
-  //   },
-  // ],
   settings: [
     {
       title: "Account",

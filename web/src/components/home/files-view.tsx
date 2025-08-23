@@ -46,7 +46,7 @@ import { fileToasts } from "@/lib/toast";
 import { generateFileUrl, nameToSlug } from "@/lib/slug-utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, type ReactNode } from "react";
-import type { IFileItem } from "@/types/Dashboard";
+import type { IFileItem } from "@/types/Home";
 
 // Function to get appropriate icon based on file extension
 function getFileIcon(fileName: string) {

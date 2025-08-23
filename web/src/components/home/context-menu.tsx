@@ -10,7 +10,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import type { IFileItem, IFolderItem } from "@/types/Dashboard";
+import type { IFileItem, IFolderItem } from "@/types/Home";
 import { getFilePermissions, getFolderPermissions } from "@/lib/permissions";
 
 interface FileContextMenuProps {

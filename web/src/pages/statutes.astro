@@ -1,15 +1,15 @@
 ---
-import DashboardLayout from "@/layouts/DashboardLayout.astro";
-import StatutesView from "@/components/dashboard/statutes-view";
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import StatutesView from "@/components/home/statutes-view";
 ---
 
-<DashboardLayout title="Statutes Library" hideSearch={true}>
+<HomeLayout title="Statutes Library" hideSearch={true}>
   <div class="p-4 bg-neutral-200">
     <!-- Breadcrumbs -->
     <nav class="mb-4" aria-label="Breadcrumb navigation">
       <ol class="flex items-center space-x-1 text-sm text-muted-foreground" role="list">
         <li role="listitem">
-          <a href="/dashboard" class="hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-1" aria-label="Go to Dashboard">Dashboard</a>
+          <a href="/home" class="hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-1" aria-label="Go to Home">Home</a>
         </li>
         <li aria-hidden="true" role="presentation">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -30,4 +30,4 @@ import StatutesView from "@/components/dashboard/statutes-view";
     </div>
     <StatutesView client:load />
   </div>
-</DashboardLayout>
+</HomeLayout>

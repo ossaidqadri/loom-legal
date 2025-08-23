@@ -26,7 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { IFileItem, IFolderItem } from "@/types/Dashboard";
+import type { IFileItem, IFolderItem } from "@/types/Home";
 import { formatFileSize } from "@/lib/folder-data";
 import { getUserDisplayName } from "@/lib/permissions";
 

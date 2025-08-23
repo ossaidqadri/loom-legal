@@ -2,9 +2,9 @@ import Fuse from 'fuse.js';
 import type { SearchResult, SearchResultType } from '@/state/search';
 import { generateFileUrl, generateFolderUrl } from '@/lib/slug-utils';
 
-import filesData from '@/data/dashboard/home/files.json';
-import foldersData from '@/data/dashboard/home/folders.json';
-import templatesData from '@/data/dashboard/templates.json';
+import filesData from '@/data/home/home/files.json';
+import foldersData from '@/data/home/home/folders.json';
+import templatesData from '@/data/home/templates.json';
 
 // Import judgment data
 const judgmentsData = [
@@ -276,7 +276,7 @@ export const getSearchIcon = (type: SearchResultType, meta?: any): string => {
   }
 };
 
-export const performSearch = (query: string, currentPage: string = 'dashboard'): SearchResult[] => {
+export const performSearch = (query: string, currentPage: string = 'home'): SearchResult[] => {
   const searchableItems = getSearchableItems(currentPage);
   const fuse = new Fuse(searchableItems, fuseOptions);
   
@@ -324,7 +324,7 @@ const prioritizeResultsByContext = (results: SearchResult[], currentPage: string
     });
   }
   
-  if (currentPage === 'dashboard') {
+  if (currentPage === 'home') {
     return results.sort((a, b) => {
       const typeOrder: Record<SearchResultType, number> = {
         action: 0,

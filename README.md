@@ -5,7 +5,7 @@ A modern, full-stack legal document management and collaboration platform built 
 ## 🌟 Features
 
 - **Real-time Document Editor**: Multi-page document editing with live collaboration
-- **Dashboard Management**: Comprehensive document organization and status tracking
+- **Home Management**: Comprehensive document organization and status tracking
 - **Authentication System**: Secure login and user management
 - **Document Templates**: Pre-built legal document templates
 - **Responsive Design**: Works seamlessly across desktop and mobile devices
@@ -42,7 +42,7 @@ web/
 │   │   ├── auth/           # Authentication components
 │   │   ├── chat/           # Chat interface components
 │   │   ├── create/         # Document creation components
-│   │   ├── dashboard/      # Dashboard UI components
+│   │   ├── home/      # Home UI components
 │   │   ├── editor/         # Document editor components
 │   │   ├── typography/     # Typography components
 │   │   └── ui/            # Reusable UI components (shadcn/ui)
@@ -92,7 +92,7 @@ web/
 
 ## 📚 Core Components
 
-### Dashboard
+### Home
 The main interface for document management featuring:
 - Document overview and status tracking
 - Quick access to recent documents
@@ -132,7 +132,7 @@ The platform uses a custom design system built on:
 ## 📱 Pages & Routes
 
 - `/` - Landing page
-- `/dashboard` - Main dashboard
+- `/home` - Main home page
 - `/auth/login` - User authentication
 - `/new` - Document creation
 - `/document/[id]` - Document editor
@@ -204,7 +204,7 @@ The project is configured for deployment on:
 - **Auto-save**: Changes are automatically saved
 - **Export Options**: Multiple export formats supported
 
-### Dashboard
+### Home
 - **Document Overview**: Visual status indicators for all documents
 - **Search & Filter**: Find documents quickly
 - **Template Library**: Access to legal document templates

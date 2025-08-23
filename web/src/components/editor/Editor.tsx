@@ -8,10 +8,8 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { Button } from "@/components/ui/button";
-// import { editorContent } from "@/lib/editor-default-content";
 import { Fragment, useState, useEffect } from "react";
 import { Collaboration } from '@tiptap/extension-collaboration';
-// import { CollaborationCursor } from '@tiptap/extension-collaboration-cursor';
 import {
     Bold,
     Italic,
@@ -39,7 +37,6 @@ import {
 } from "tiptap-pagination-plus/dist/";
 import * as Y from 'yjs';
 
-// import { editorInstance, collaborationState, editorUIState, aiPromptState } from '@/state/editor';
 const TiptapEditor = ({
     documentId, hocusPocusHost = 'http://127.0.0.1:1234/',
 }: { documentId: string, hocusPocusHost: string }) => {
@@ -69,14 +66,6 @@ const TiptapEditor = ({
             TableCellPlus,
             TableHeaderPlus,
             ListItem,
-            // provider ? CollaborationCursor.configure({
-            //     provider: provider,
-            //     user: {
-            //         id: Math.random(),
-            //         name: `User ${Math.random().toString(36).substr(2, 5)}`,
-            //         color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
-            //     },
-            // }) : null,
             provider ? CollaborationCaret.configure({
                 provider: provider,
                 user: {
@@ -94,10 +83,6 @@ const TiptapEditor = ({
                 pageBreakBackground: "var(--color-neutral-300)",
                 pageHeaderHeight: 25,
                 pageFooterHeight: 25,
-                // footerRight: "Made with ❤️ by Romik",
-                // footerLeft: "Page {page}",
-                // headerLeft: "Header Left",
-                // headerRight: "Header Right",
                 marginTop: 30,
                 marginBottom: 50,
                 marginLeft: 70,

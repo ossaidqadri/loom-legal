@@ -1,11 +1,11 @@
 ---
 import { Templates } from "@/components/create/app-templates";
-import { AppSearch } from "@/components/dashboard/app-search";
+import { AppSearch } from "@/components/home/app-search";
 import { Badge } from "@/components/ui/badge";
-import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import HomeLayout from "@/layouts/HomeLayout.astro";
 ---
 
-<DashboardLayout>
+<HomeLayout>
     <div class="pb-4 -border-b">
         <div class="px-4-lg:px-6 max-w-2xl mx-auto text-center py-10">
             <h1 class="text-4xl font-medium">Create New Document</h1>
@@ -36,11 +36,11 @@ import DashboardLayout from "@/layouts/DashboardLayout.astro";
         </div>
     </div>
     <script>
-        import templates from "@/data/dashboard/templates.json";
-        import { $DocumentCreatorState } from "@/state/dashboard";
+        import templates from "@/data/home/templates.json";
+        import { $DocumentCreatorState } from "@/state/home";
 
         setTimeout(() => {
             $DocumentCreatorState.set({ items: templates, loaded: true });
         }, 2000);
     </script>
-</DashboardLayout>
+</HomeLayout>

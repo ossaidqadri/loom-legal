@@ -1,14 +1,14 @@
 ---
-// Description: Dashboard homepage wrapped in a layout with React hydration
+// Description: Home page wrapped in a layout with React hydration
 
-import { FoldersView } from "@/components/dashboard/folders-view";
-import { RecentActivity } from "@/components/dashboard/recent-activity";
-import DashboardLayout from "@/layouts/DashboardLayout.astro";
-import folders from "@/data/dashboard/home/folders.json";
-import files from "@/data/dashboard/home/files.json";
+import { FoldersView } from "@/components/home/folders-view";
+import { RecentActivity } from "@/components/home/recent-activity";
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import folders from "@/data/home/home/folders.json";
+import files from "@/data/home/home/files.json";
 ---
 
-<DashboardLayout>
+<HomeLayout>
     <div class="p-6 bg-[#E5E5E5] min-h-screen">
         <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
             <div 
@@ -35,12 +35,12 @@ import files from "@/data/dashboard/home/files.json";
             />
         </div>
     </div>
-</DashboardLayout>
+</HomeLayout>
 
 <script>
     import { searchActions } from "@/state/search";
     
     // Set the current page context for search
-    searchActions.setCurrentPage('dashboard');
+    searchActions.setCurrentPage('home');
     
 </script>

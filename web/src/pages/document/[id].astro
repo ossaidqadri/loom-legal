@@ -1,20 +1,20 @@
 ---
 import Editor from "@/components/editor/Editor";
-import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import HomeLayout from "@/layouts/HomeLayout.astro";
 import { findFileBySlug } from "@/lib/slug-utils";
-import allFiles from "@/data/dashboard/home/files.json";
+import allFiles from "@/data/home/home/files.json";
 
 const { id } = Astro.params;
 
 if (!id) {
-    return Astro.redirect("/dashboard");
+    return Astro.redirect("/home");
 }
 
 // Find file by slug
 const file = findFileBySlug(allFiles, id);
 
 if (!file) {
-    return Astro.redirect("/dashboard");
+    return Astro.redirect("/home");
 }
 
 // Use the file ID for the editor (collaboration provider needs consistent ID)
@@ -23,7 +23,7 @@ const documentId = file.id;
 export const prerender = false;
 ---
 
-<DashboardLayout>
+<HomeLayout>
     <div
         class="fixed inset-0 z-[999] flex items-center justify-center bg-neutral-200/70 backdrop-blur-sm hidden">
         <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
@@ -38,7 +38,7 @@ export const prerender = false;
     <div class="bg-neutral-300 py-20- h-full max-h-screen overflow-y-scroll">
         <Editor documentId={documentId} client:load />
     </div>
-</DashboardLayout>
+</HomeLayout>
 
 <script>
     import { searchActions } from "@/state/search";
