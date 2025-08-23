@@ -1,75 +1,77 @@
 [
   {
     "id": "notif-1",
-    "type": "file_shared",
-    "title": "File shared with you",
-    "message": "Jane Smith shared 'Q3-Report.docx' with you",
+    "type": "legal_case",
+    "title": "Case document updated",
+    "message": "New evidence added to civil litigation case #CL-2024-0156",
     "timestamp": "2024-08-20T14:30:00Z",
     "read": false,
-    "actionUrl": "/file/file-1",
-    "avatar": "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=40&h=40&fit=crop&crop=face",
+    "actionUrl": "/case/CL-2024-0156",
+    "avatar": null,
     "metadata": {
-      "sharedBy": "user-b",
-      "fileName": "Q3-Report.docx",
-      "access": "editor"
+      "caseId": "CL-2024-0156",
+      "documentType": "evidence",
+      "addedBy": "Ahmad Ali"
     }
   },
   {
     "id": "notif-2",
-    "type": "folder_updated",
-    "title": "Folder updated",
-    "message": "New files added to 'Project Documents'",
+    "type": "legal_research",
+    "title": "New legal precedent found",
+    "message": "Lexa AI found 3 relevant Supreme Court cases for your contract dispute query",
     "timestamp": "2024-08-20T12:15:00Z",
     "read": false,
-    "actionUrl": "/folder/folder-1",
+    "actionUrl": "/research/contract-dispute",
     "avatar": null,
     "metadata": {
-      "folderName": "Project Documents",
-      "filesAdded": 3
+      "queryType": "contract dispute",
+      "precedentsFound": 3,
+      "court": "Supreme Court"
     }
   },
   {
     "id": "notif-3",
-    "type": "storage_warning",
-    "title": "Storage almost full",
-    "message": "You're using 85% of your storage. Consider upgrading your plan.",
+    "type": "deadline_reminder",
+    "title": "Court filing deadline approaching",
+    "message": "Motion for summary judgment due in 3 days for case #CR-2024-0089",
     "timestamp": "2024-08-20T10:00:00Z",
     "read": true,
-    "actionUrl": "/settings/billing",
+    "actionUrl": "/case/CR-2024-0089",
     "avatar": null,
     "metadata": {
-      "usagePercent": 85,
-      "storageUsed": "4.8 GB",
-      "storageLimit": "5 GB"
+      "caseId": "CR-2024-0089",
+      "deadlineType": "motion filing",
+      "daysRemaining": 3
     }
   },
   {
     "id": "notif-4",
-    "type": "comment",
-    "title": "New comment",
-    "message": "Mike Johnson commented on 'UI-Kit-v2.sketch'",
+    "type": "legal_consultation",
+    "title": "Client consultation scheduled",
+    "message": "Family law consultation with Ayesha Ahmed scheduled for tomorrow at 2:00 PM",
     "timestamp": "2024-08-19T16:45:00Z",
     "read": true,
-    "actionUrl": "/file/file-3",
-    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=40&h=40&fit=crop&crop=face",
+    "actionUrl": "/consultation/ayesha-ahmed",
+    "avatar": "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=40&h=40&fit=crop&crop=face",
     "metadata": {
-      "commentBy": "user-c",
-      "fileName": "UI-Kit-v2.sketch",
-      "comment": "Love the new color scheme!"
+      "clientName": "Ayesha Ahmed",
+      "consultationType": "family law",
+      "scheduledTime": "2024-08-21T14:00:00Z"
     }
   },
   {
     "id": "notif-5",
-    "type": "system",
-    "title": "System maintenance",
-    "message": "Scheduled maintenance on Aug 25, 2024 at 2:00 AM UTC",
+    "type": "lexa_update",
+    "title": "Lexa AI system update",
+    "message": "New Pakistan Legal Code database updated with latest amendments",
     "timestamp": "2024-08-18T09:00:00Z",
     "read": true,
     "actionUrl": null,
     "avatar": null,
     "metadata": {
-      "maintenanceDate": "2024-08-25T02:00:00Z",
-      "duration": "2 hours"
+      "updateType": "database",
+      "affectedArea": "Pakistan Legal Code",
+      "version": "2024.8.1"
     }
   }
 ]

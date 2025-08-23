@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Bell, Check, X, ExternalLink, Settings, Trash } from "lucide-react";
+import { Bell, Check, X, ExternalLink, Trash, Scale, BookOpen, Calendar, Users, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
@@ -22,19 +22,19 @@ interface Notification {
 }
 
 const notificationIcons: Record<string, React.ComponentType<any>> = {
-  file_shared: ExternalLink,
-  folder_updated: ExternalLink,
-  storage_warning: Bell,
-  comment: ExternalLink,
-  system: Settings,
+  legal_case: Scale,
+  legal_research: BookOpen,
+  deadline_reminder: Calendar,
+  legal_consultation: Users,
+  lexa_update: Bot,
 };
 
 const notificationColors: Record<string, string> = {
-  file_shared: 'bg-blue-500',
-  folder_updated: 'bg-green-500',
-  storage_warning: 'bg-orange-500',
-  comment: 'bg-purple-500',
-  system: 'bg-gray-500',
+  legal_case: 'bg-blue-600',
+  legal_research: 'bg-green-600',
+  deadline_reminder: 'bg-red-600',
+  legal_consultation: 'bg-purple-600',
+  lexa_update: 'bg-indigo-600',
 };
 
 export function NotificationsPopover() {
@@ -108,14 +108,6 @@ export function NotificationsPopover() {
                   Mark all read
                 </Button>
               )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-1 h-7 w-7"
-                onClick={() => setOpen(false)}
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
             </div>
           </div>
 
@@ -159,9 +151,6 @@ export function NotificationsPopover() {
                             <div className={`w-8 h-8 rounded-full ${iconColor} flex items-center justify-center`}>
                               <IconComponent className="h-4 w-4 text-white" />
                             </div>
-                          )}
-                          {!notification.read && (
-                            <div className="w-2 h-2 bg-blue-500 rounded-full absolute -mt-6 ml-6"></div>
                           )}
                         </div>
 
