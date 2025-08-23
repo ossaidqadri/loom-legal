@@ -8,6 +8,12 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog"
 import { folderToasts } from "@/lib/toast"
 import { generateFolderUrl } from "@/lib/slug-utils"
@@ -63,12 +69,12 @@ export interface IFolderViewProps {
   isLoading?: boolean
 }
 export function FoldersView({ showHeadline, headlineText, initialFolderCount, folders, openInNew, isLoading }: IFolderViewProps) {
-  const [showAll, setShowAll] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; folder?: IFolderItem }>({ open: false });
   
   // Default to 5 folder's before view-more
   if (!initialFolderCount) initialFolderCount = 5;
-  const displayedFolders = showAll ? folders : folders.slice(0, initialFolderCount);
+  const initialFolders = folders.slice(0, initialFolderCount);
+  const additionalFolders = folders.slice(initialFolderCount);
 
   const handleFolderAction = (action: string, folder: IFolderItem, event?: React.MouseEvent) => {
     event?.preventDefault();
@@ -105,6 +111,68 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
     }
   };
 
+  // Helper component to render folder items
+  const renderFolderItem = (folder: IFolderItem) => (
+    <ContextMenu key={folder.id}>
+      <ContextMenuTrigger asChild>
+        <a 
+          href={`/folder/${folder.id}`} 
+          target={!!openInNew ? '_blank' : '_self'} 
+          aria-label={`Open folder ${folder.name} containing ${folder.meta.fileCount} files`}
+          aria-describedby={`folder-${folder.id}-description`}
+          onClick={(e) => handleFolderAction('open', folder, e)}
+        >
+          <div
+            className="flex flex-col items-center p-6 bg-white rounded-lg hover:shadow-md transition-all hover:scale-[1.02] cursor-pointer"
+          >
+            <div className={`p-4 rounded-full mb-4`} style={{ backgroundColor: getBackgroundColor(folder.name) }}>
+              <Folder className="w-6 h-6 text-white" aria-hidden="true" />
+            </div>
+            <h3 className="font-semibold text-gray-900 text-center mb-1">{getDisplayName(folder.name)}</h3>
+            <p className="text-sm text-gray-600 mb-2">{getStatusLabel(folder.name)}</p>
+            <span 
+              id={`folder-${folder.id}-description`}
+              className="text-sm text-gray-500"
+            >
+              {folder.meta.fileCount} files
+            </span>
+          </div>
+        </a>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onClick={(e) => handleFolderAction('open', folder, e)}>
+          <Folder className="mr-2 h-4 w-4" />
+          Open
+        </ContextMenuItem>
+        <ContextMenuItem onClick={(e) => handleFolderAction('rename', folder, e)}>
+          <Edit className="mr-2 h-4 w-4" />
+          Rename
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={(e) => handleFolderAction('share', folder, e)}>
+          <Share className="mr-2 h-4 w-4" />
+          Share
+        </ContextMenuItem>
+        <ContextMenuItem onClick={(e) => handleFolderAction('copy', folder, e)}>
+          <Copy className="mr-2 h-4 w-4" />
+          Make a copy
+        </ContextMenuItem>
+        <ContextMenuItem onClick={(e) => handleFolderAction('download', folder, e)}>
+          <Download className="mr-2 h-4 w-4" />
+          Download
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem 
+          onClick={(e) => handleFolderAction('delete', folder, e)}
+          className="text-destructive focus:text-destructive"
+        >
+          <Trash className="mr-2 h-4 w-4" />
+          Delete
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+
   // Skeleton component for loading state
   const FolderSkeleton = () => (
     <div className="flex flex-col items-center p-4 bg-white border rounded-md">
@@ -118,100 +186,66 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
   if (isLoading) {
     return (
       <Fragment>
-        <div className="flex items-center justify-between">
-          {showHeadline && (
-            <Skeleton className="h-7 w-48" />
-          )}
-          <Skeleton className="h-8 w-24 rounded-full" />
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {showHeadline && (
+          <Skeleton className="h-7 w-48 mb-6" />
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
           {Array.from({ length: initialFolderCount || 5 }, (_, i) => (
             <FolderSkeleton key={i} />
           ))}
         </div>
+        <Skeleton className="h-8 w-40" />
       </Fragment>
     )
   }
 
-  if (!folders.length || !displayedFolders.length) return null;
+  if (!folders.length) return null;
 
   return (
     <Fragment>
-      <div className="flex items-center justify-between mb-6">
-        {showHeadline && <h2
-          className="text-2xl font-semibold text-gray-900"
-        >
-          {headlineText}
-        </h2>}
-        <button
-          className="text-teal-600 font-medium hover:text-teal-700 transition-colors flex items-center gap-1"
-          onClick={() => setShowAll(!showAll)}
-        >
-          {showAll ? 'Show Less' : 'View all →'}
-        </button>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {displayedFolders.map((folder) => (
-          <ContextMenu key={folder.id}>
-            <ContextMenuTrigger asChild>
-              <a 
-                href={`/folder/${folder.id}`} 
-                target={!!openInNew ? '_blank' : '_self'} 
-                aria-label={`Open folder ${folder.name} containing ${folder.meta.fileCount} files`}
-                aria-describedby={`folder-${folder.id}-description`}
-                onClick={(e) => handleFolderAction('open', folder, e)}
-              >
-                <div
-                  className="flex flex-col items-center p-6 bg-white rounded-lg hover:shadow-md transition-all hover:scale-[1.02] cursor-pointer"
-                >
-                  <div className={`p-4 rounded-full mb-4`} style={{ backgroundColor: getBackgroundColor(folder.name) }}>
-                    <Folder className="w-6 h-6 text-white" aria-hidden="true" />
-                  </div>
-                  <h3 className="font-semibold text-gray-900 text-center mb-1">{getDisplayName(folder.name)}</h3>
-                  <p className="text-sm text-gray-600 mb-2">{getStatusLabel(folder.name)}</p>
-                  <span 
-                    id={`folder-${folder.id}-description`}
-                    className="text-sm text-gray-500"
-                  >
-                    {folder.meta.fileCount} files
-                  </span>
-                </div>
-              </a>
-            </ContextMenuTrigger>
-            <ContextMenuContent>
-              <ContextMenuItem onClick={(e) => handleFolderAction('open', folder, e)}>
-                <Folder className="mr-2 h-4 w-4" />
-                Open
-              </ContextMenuItem>
-              <ContextMenuItem onClick={(e) => handleFolderAction('rename', folder, e)}>
-                <Edit className="mr-2 h-4 w-4" />
-                Rename
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem onClick={(e) => handleFolderAction('share', folder, e)}>
-                <Share className="mr-2 h-4 w-4" />
-                Share
-              </ContextMenuItem>
-              <ContextMenuItem onClick={(e) => handleFolderAction('copy', folder, e)}>
-                <Copy className="mr-2 h-4 w-4" />
-                Make a copy
-              </ContextMenuItem>
-              <ContextMenuItem onClick={(e) => handleFolderAction('download', folder, e)}>
-                <Download className="mr-2 h-4 w-4" />
-                Download
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem 
-                onClick={(e) => handleFolderAction('delete', folder, e)}
-                className="text-destructive focus:text-destructive"
-              >
-                <Trash className="mr-2 h-4 w-4" />
-                Delete
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
-        ))}
-      </div>
+      {additionalFolders.length > 0 ? (
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="more-folders" className="border-none">
+            {/* Header with title and accordion trigger */}
+            <div className="flex items-center justify-between mb-6">
+              {showHeadline && (
+                <h2 className="text-2xl font-semibold text-gray-900">
+                  {headlineText}
+                </h2>
+              )}
+              <AccordionTrigger className="hover:no-underline text-teal-600 font-medium hover:text-teal-700 transition-colors justify-center gap-2 px-0 py-0 h-auto [&>svg]:w-4 [&>svg]:h-4">
+                <span className="sr-only">View {additionalFolders.length} more folders</span>
+              </AccordionTrigger>
+            </div>
+            
+            {/* Always show initial folders */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
+              {initialFolders.map(renderFolderItem)}
+            </div>
+            
+            {/* Accordion content for additional folders */}
+            <AccordionContent className="pt-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {additionalFolders.map(renderFolderItem)}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      ) : (
+        <Fragment>
+          {/* Header without accordion when no additional folders */}
+          {showHeadline && (
+            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+              {headlineText}
+            </h2>
+          )}
+          
+          {/* Show all folders when no additional folders */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {initialFolders.map(renderFolderItem)}
+          </div>
+        </Fragment>
+      )}
       
       <DeleteConfirmationDialog
         open={deleteDialog.open}
