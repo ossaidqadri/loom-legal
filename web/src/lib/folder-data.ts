@@ -1,4 +1,6 @@
 import type { IFolderItem, IFileItem } from '@/types/Dashboard';
+import { nameToSlug, findFolderBySlug } from '@/lib/slug-utils';
+import foldersData from '@/data/dashboard/home/folders.json';
 
 interface FolderData {
   folder: IFolderItem;
@@ -6,23 +8,37 @@ interface FolderData {
   files: IFileItem[];
 }
 
+// Map of folder slugs to their data files
 const folderDataMap: Record<string, () => Promise<FolderData>> = {
-  'folder-1': () => import('@/data/dashboard/folders/project-documents.json').then(m => m.default),
-  'folder-2': () => import('@/data/dashboard/folders/holiday-photos.json').then(m => m.default),
-  'folder-3': () => import('@/data/dashboard/folders/design-assets.json').then(m => m.default),
-  'folder-4': () => import('@/data/dashboard/folders/financial-records.json').then(m => m.default),
+  'constitutional-law-cases': () => import('@/data/dashboard/folders/constitutional-law-cases.json').then(m => m.default),
+  'criminal-law-research': () => import('@/data/dashboard/folders/criminal-law-research.json').then(m => m.default),
+  'client-case-files': () => import('@/data/dashboard/folders/client-case-files.json').then(m => m.default),
+  'legal-templates-forms': () => import('@/data/dashboard/folders/legal-templates-forms.json').then(m => m.default),
+  'human-rights-cases': () => import('@/data/dashboard/folders/human-rights-cases.json').then(m => m.default),
 };
 
-export async function getFolderData(folderId: string): Promise<FolderData | null> {
-  const loader = folderDataMap[folderId];
+export async function getFolderData(folderIdentifier: string): Promise<FolderData | null> {
+  // First try to find by slug
+  let loader = folderDataMap[folderIdentifier];
+  
+  // If not found by slug, try to find folder by ID and convert to slug
   if (!loader) {
+    const folder = foldersData.find(f => f.id === folderIdentifier);
+    if (folder) {
+      const slug = nameToSlug(folder.name);
+      loader = folderDataMap[slug];
+    }
+  }
+  
+  if (!loader) {
+    console.warn(`No folder data found for identifier: ${folderIdentifier}`);
     return null;
   }
   
   try {
     return await loader();
   } catch (error) {
-    console.error(`Failed to load folder data for ${folderId}:`, error);
+    console.error(`Failed to load folder data for ${folderIdentifier}:`, error);
     return null;
   }
 }

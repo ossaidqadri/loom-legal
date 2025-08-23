@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/sheet";
 import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { fileToasts } from "@/lib/toast";
+import { generateFileUrl } from "@/lib/slug-utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, type ReactNode } from "react";
 import type { IFileItem } from "@/types/Dashboard";
@@ -138,10 +139,10 @@ export function FilesView({
     
     switch (action) {
       case 'open':
-        window.location.href = `/file/${file.id}`;
+        window.location.href = generateFileUrl(file.name);
         break;
       case 'openInNewTab':
-        window.open(`/file/${file.id}`, '_blank');
+        window.open(generateFileUrl(file.name), '_blank');
         break;
       case 'rename':
         fileToasts.error('rename', file.name, 'Feature not implemented');

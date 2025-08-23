@@ -7,7 +7,9 @@ import type { IFileItem } from "@/types/Dashboard";
 import { formatFileSize, checkPermission } from "@/lib/folder-data";
 import { getFilePermissions, getUserDisplayName, getAccessLevelDisplay, getPermissionSummary } from "@/lib/permissions";
 import { formatDistanceToNow } from "date-fns";
+import { nameToSlug, findFileBySlug, generateFolderUrl } from "@/lib/slug-utils";
 import allFiles from "@/data/dashboard/home/files.json";
+import allFolders from "@/data/dashboard/home/folders.json";
 
 interface FileDetailViewProps {
   fileId: string;
@@ -19,8 +21,13 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Find file in all files data
-    const foundFile = allFiles.find(f => f.id === fileId);
+    // First try to find by slug
+    let foundFile = findFileBySlug(allFiles, fileId);
+    
+    // If not found by slug, try to find by ID (backwards compatibility)
+    if (!foundFile) {
+      foundFile = allFiles.find(f => f.id === fileId);
+    }
     
     if (foundFile) {
       setFile(foundFile);
@@ -64,6 +71,9 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
   const canRead = filePermissions.canRead;
   const canWrite = filePermissions.canWrite;
   const canDelete = filePermissions.canDelete;
+  
+  // Find the folder this file belongs to
+  const parentFolder = allFolders.find(folder => folder.id === file.location);
 
   return (
     <div className="space-y-6">
@@ -71,10 +81,17 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <a href="/dashboard" className="hover:text-foreground transition-colors">Dashboard</a>
         <span>/</span>
-        <a href={`/folder/${file.location}`} className="hover:text-foreground transition-colors">
-          <Folder className="h-3 w-3 inline mr-1" />
-          Folder
-        </a>
+        {parentFolder ? (
+          <a href={generateFolderUrl(parentFolder.name)} className="hover:text-foreground transition-colors">
+            <Folder className="h-3 w-3 inline mr-1" />
+            {parentFolder.name}
+          </a>
+        ) : (
+          <span className="flex items-center">
+            <Folder className="h-3 w-3 inline mr-1" />
+            Unknown Folder
+          </span>
+        )}
         <span>/</span>
         <span className="text-foreground font-medium">{file.name}</span>
       </div>

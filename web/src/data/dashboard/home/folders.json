@@ -1,14 +1,14 @@
 [
     {
-      "name": "Project Documents",
-      "tags": ["work", "project-2024", "important"],
-      "category": "work",
+      "name": "Constitutional Law Cases",
+      "tags": ["constitutional", "supreme-court", "landmark-cases"],
+      "category": "legal",
       "id": "folder-1",
       "parentId": null,
       "meta": {
-        "fileCount": 12,
+        "fileCount": 28,
         "color": "hsl(142.1 76.2% 36.3%)",
-        "icon": "folder"
+        "icon": "scale"
       },
       "permissions": {
         "owner": "user-a",
@@ -17,11 +17,11 @@
         "canDelete": true,
         "sharedWith": [
           {
-            "id": "user-b",
+            "id": "legal-team",
             "access": "editor"
           },
           {
-            "id": "user-c",
+            "id": "associates",
             "access": "viewer"
           }
         ]
@@ -32,15 +32,15 @@
       }
     },
     {
-      "name": "Holiday Photos",
-      "tags": ["personal", "vacation", "memories"],
-      "category": "personal",
+      "name": "Criminal Law Research",
+      "tags": ["criminal", "penal-code", "precedents"],
+      "category": "legal",
       "id": "folder-2",
       "parentId": null,
       "meta": {
-        "fileCount": 85,
-        "color": "hsl(210 40% 96.1%)",
-        "icon": "camera"
+        "fileCount": 64,
+        "color": "hsl(346.8 77.2% 49.8%)",
+        "icon": "gavel"
       },
       "permissions": {
         "owner": "user-a",
@@ -49,8 +49,8 @@
         "canDelete": true,
         "sharedWith": [
           {
-            "id": "user-family",
-            "access": "viewer"
+            "id": "criminal-dept",
+            "access": "editor"
           }
         ]
       },
@@ -60,28 +60,28 @@
       }
     },
     {
-      "name": "Design Assets",
-      "tags": ["work", "design", "ui/ux"],
-      "category": "design",
+      "name": "Client Case Files",
+      "tags": ["clients", "active-cases", "confidential"],
+      "category": "legal",
       "id": "folder-3",
       "parentId": null,
       "meta": {
-        "fileCount": 42,
+        "fileCount": 156,
         "color": "hsl(222.2 47.4% 11.2%)",
-        "icon": "image"
+        "icon": "briefcase"
       },
       "permissions": {
-        "owner": "user-c",
+        "owner": "senior-partner",
         "canRead": true,
         "canWrite": true,
         "canDelete": true,
         "sharedWith": [
           {
-            "id": "user-a",
+            "id": "case-managers",
             "access": "editor"
           },
           {
-            "id": "user-b",
+            "id": "junior-associates",
             "access": "viewer"
           }
         ]
@@ -92,26 +92,59 @@
       }
     },
     {
-      "name": "Financial Records",
-      "tags": ["personal", "finance", "tax"],
-      "category": "finance",
+      "name": "Legal Templates & Forms",
+      "tags": ["templates", "forms", "standard-docs"],
+      "category": "legal",
       "id": "folder-4",
       "parentId": null,
       "meta": {
-        "fileCount": 15,
-        "color": "hsl(346.8 77.2% 49.8%)",
-        "icon": "dollar-sign"
+        "fileCount": 87,
+        "color": "hsl(47.9 95.8% 53.1%)",
+        "icon": "file-text"
       },
       "permissions": {
         "owner": "user-a",
         "canRead": true,
         "canWrite": true,
         "canDelete": true,
-        "sharedWith": []
+        "sharedWith": [
+          {
+            "id": "all-staff",
+            "access": "viewer"
+          }
+        ]
       },
       "timestamp": {
         "createdAt": "2024-01-01T00:00:00Z",
         "updatedAt": "2024-08-15T11:45:00Z"
+      }
+    },
+    {
+      "name": "Human Rights Cases",
+      "tags": ["human-rights", "civil-liberties", "advocacy"],
+      "category": "legal",
+      "id": "folder-5",
+      "parentId": null,
+      "meta": {
+        "fileCount": 43,
+        "color": "hsl(262.1 83.3% 57.8%)",
+        "icon": "users"
+      },
+      "permissions": {
+        "owner": "user-a",
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true,
+        "sharedWith": [
+          {
+            "id": "rights-team",
+            "access": "editor"
+          }
+        ]
+      },
+      "timestamp": {
+        "createdAt": "2024-03-12T14:00:00Z",
+        "updatedAt": "2024-08-20T16:45:00Z"
       }
     }
   ]

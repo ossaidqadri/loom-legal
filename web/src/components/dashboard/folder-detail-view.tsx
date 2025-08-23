@@ -17,6 +17,7 @@ import type { IFolderItem, IFileItem } from "@/types/Dashboard";
 import { getFolderData, formatFileSize, checkPermission } from "@/lib/folder-data";
 import { getFolderPermissions, getFilePermissions, getUserDisplayName, getAccessLevelDisplay } from "@/lib/permissions";
 import { formatDistanceToNow } from "date-fns";
+import { generateFileUrl, generateFolderUrl } from "@/lib/slug-utils";
 import { LoadingCard, ErrorState, EmptyState, FileListSkeleton, HeaderSkeleton } from "@/components/ui/loading-states";
 import { useToast } from "@/components/ui/toast-system";
 
@@ -106,7 +107,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
   const handleFileAction = (action: string, file: IFileItem) => {
     switch (action) {
       case 'open':
-        window.open(`/file/${file.id}`, '_blank');
+        window.open(generateFileUrl(file.name), '_blank');
         break;
       case 'delete':
         setDeleteDialog({ open: true, item: file, type: 'file' });
@@ -132,7 +133,7 @@ export function FolderDetailView({ folderId }: FolderDetailViewProps) {
   const handleFolderAction = (action: string, folder: IFolderItem) => {
     switch (action) {
       case 'open':
-        window.open(`/folder/${folder.id}`, '_blank');
+        window.open(generateFolderUrl(folder.name), '_blank');
         break;
       case 'delete':
         setDeleteDialog({ open: true, item: folder, type: 'folder' });

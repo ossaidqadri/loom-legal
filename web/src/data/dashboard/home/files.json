@@ -1,14 +1,14 @@
 [
     {
-      "name": "Q3-Report.docx",
-      "tags": ["report", "work", "2024"],
+      "name": "Federation-v-Tamizuddin-Khan-Brief.pdf",
+      "tags": ["constitutional", "landmark", "case-brief"],
       "id": "file-1",
       "owner": "user-a",
       "sharing": {
         "isShared": true,
         "sharedWith": [
           {
-            "id": "user-b",
+            "id": "legal-team",
             "access": "editor"
           }
         ]
@@ -23,12 +23,50 @@
         "canWrite": true,
         "canDelete": true
       },
-      "size": 2048576,
+      "size": 3854792,
       "meta": {
         "showPreview": true,
         "preview": {
           "type": "image",
-          "src": "https://placehold.co/100x100?text=DOC",
+          "src": "https://placehold.co/100x100/DC2626/FFFFFF?text=PDF",
+          "srcset": []
+        },
+        "type": {
+          "mime": "application/pdf",
+          "extension": "pdf"
+        }
+      }
+    },
+    {
+      "name": "Pakistan-Penal-Code-Analysis.docx",
+      "tags": ["criminal", "penal-code", "analysis"],
+      "id": "file-2",
+      "owner": "user-a",
+      "sharing": {
+        "isShared": true,
+        "sharedWith": [
+          {
+            "id": "criminal-dept",
+            "access": "viewer"
+          }
+        ]
+      },
+      "location": "folder-2",
+      "timestamp": {
+        "createdAt": "2023-10-31T18:20:00Z",
+        "updatedAt": "2024-08-15T14:20:00Z"
+      },
+      "permissions": {
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true
+      },
+      "size": 5242880,
+      "meta": {
+        "showPreview": true,
+        "preview": {
+          "type": "image",
+          "src": "https://placehold.co/100x100/2563EB/FFFFFF?text=DOC",
           "srcset": []
         },
         "type": {
@@ -38,48 +76,19 @@
       }
     },
     {
-      "name": "Family-Vacation.jpg",
-      "tags": ["photo", "vacation", "2023"],
-      "id": "file-2",
-      "owner": "user-a",
-      "sharing": {
-        "isShared": false,
-        "sharedWith": []
-      },
-      "location": "folder-2",
-      "timestamp": {
-        "createdAt": "2023-10-31T18:20:00Z",
-        "updatedAt": "2023-10-31T18:20:00Z"
-      },
-      "permissions": {
-        "canRead": true,
-        "canWrite": true,
-        "canDelete": true
-      },
-      "size": 8388608,
-      "meta": {
-        "showPreview": true,
-        "preview": {
-          "type": "image",
-          "src": "https://placehold.co/100x100?text=IMG",
-          "srcset": []
-        },
-        "type": {
-          "mime": "image/jpeg",
-          "extension": "jpg"
-        }
-      }
-    },
-    {
-      "name": "UI-Kit-v2.sketch",
-      "tags": ["design", "ui/ux"],
+      "name": "Client-A-Contract-Agreement.pdf",
+      "tags": ["contract", "client-a", "confidential"],
       "id": "file-3",
-      "owner": "user-c",
+      "owner": "senior-partner",
       "sharing": {
         "isShared": true,
         "sharedWith": [
           {
-            "id": "user-d",
+            "id": "case-manager-a",
+            "access": "editor"
+          },
+          {
+            "id": "associate-counsel",
             "access": "viewer"
           }
         ]
@@ -94,45 +103,88 @@
         "canWrite": true,
         "canDelete": true
       },
-      "size": 45678592,
+      "size": 2097152,
       "meta": {
         "showPreview": true,
         "preview": {
           "type": "image",
-          "src": "https://placehold.co/100x100?text=SKETCH",
+          "src": "https://placehold.co/100x100/059669/FFFFFF?text=PDF",
           "srcset": []
         },
         "type": {
-          "mime": "application/sketch",
-          "extension": "sketch"
+          "mime": "application/pdf",
+          "extension": "pdf"
         }
       }
     },
     {
-      "name": "Tax-Receipts-2023.pdf",
-      "tags": ["finance", "tax", "document"],
+      "name": "Standard-Power-of-Attorney-Template.docx",
+      "tags": ["template", "power-of-attorney", "standard-form"],
       "id": "file-4",
       "owner": "user-a",
       "sharing": {
-        "isShared": false,
-        "sharedWith": []
+        "isShared": true,
+        "sharedWith": [
+          {
+            "id": "all-staff",
+            "access": "viewer"
+          }
+        ]
       },
       "location": "folder-4",
       "timestamp": {
         "createdAt": "2024-01-10T11:45:00Z",
-        "updatedAt": "2024-01-10T11:45:00Z"
+        "updatedAt": "2024-07-22T14:30:00Z"
       },
       "permissions": {
         "canRead": true,
         "canWrite": true,
         "canDelete": true
       },
-      "size": 3145728,
+      "size": 524288,
       "meta": {
         "showPreview": true,
         "preview": {
           "type": "image",
-          "src": "https://placehold.co/100x100?text=PDF",
+          "src": "https://placehold.co/100x100/EAB308/FFFFFF?text=DOC",
+          "srcset": []
+        },
+        "type": {
+          "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "extension": "docx"
+        }
+      }
+    },
+    {
+      "name": "Missing-Persons-Case-Research.pdf",
+      "tags": ["human-rights", "missing-persons", "research"],
+      "id": "file-5",
+      "owner": "user-a",
+      "sharing": {
+        "isShared": true,
+        "sharedWith": [
+          {
+            "id": "rights-team",
+            "access": "editor"
+          }
+        ]
+      },
+      "location": "folder-5",
+      "timestamp": {
+        "createdAt": "2024-03-15T09:30:00Z",
+        "updatedAt": "2024-08-18T11:15:00Z"
+      },
+      "permissions": {
+        "canRead": true,
+        "canWrite": true,
+        "canDelete": true
+      },
+      "size": 18874368,
+      "meta": {
+        "showPreview": true,
+        "preview": {
+          "type": "image",
+          "src": "https://placehold.co/100x100/7C3AED/FFFFFF?text=PDF",
           "srcset": []
         },
         "type": {

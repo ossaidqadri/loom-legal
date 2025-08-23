@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/context-menu"
 import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog"
 import { folderToasts } from "@/lib/toast"
+import { generateFolderUrl } from "@/lib/slug-utils"
 import { Fragment, useState, type ReactNode } from "react"
 import type { IFolderItem } from "@/types/Dashboard"
 
@@ -35,7 +36,7 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
     
     switch (action) {
       case 'open':
-        window.open(`/folder/${folder.id}`, openInNew ? '_blank' : '_self');
+        window.open(generateFolderUrl(folder.name), openInNew ? '_blank' : '_self');
         break;
       case 'rename':
         // Placeholder for rename functionality

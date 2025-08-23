@@ -1,5 +1,6 @@
 import Fuse from 'fuse.js';
 import type { SearchResult, SearchResultType } from '@/state/search';
+import { generateFileUrl, generateFolderUrl } from '@/lib/slug-utils';
 
 import filesData from '@/data/dashboard/home/files.json';
 import foldersData from '@/data/dashboard/home/folders.json';
@@ -201,7 +202,7 @@ const searchableFiles: SearchableItem[] = filesData.map(file => ({
   type: 'file' as SearchResultType,
   tags: file.tags,
   category: file.meta.type.mime,
-  path: `/document/${file.id}`,
+  path: generateFileUrl(file.name),
   meta: file
 }));
 
@@ -213,7 +214,7 @@ const searchableFolders: SearchableItem[] = foldersData.map(folder => ({
   type: 'folder' as SearchResultType,
   tags: folder.tags,
   category: folder.category,
-  path: `/folder/${folder.id}`,
+  path: generateFolderUrl(folder.name),
   meta: folder
 }));
 
