@@ -1,4 +1,4 @@
-import { ChevronDown, MoreHorizontal, Folder, Users, Share, Trash, Edit, Download, Copy, ExternalLink, FileText, Image, FileCode, FileSpreadsheet, Presentation, Archive, Music, Video, FileType } from "lucide-react";
+import { ChevronDown, MoreHorizontal, Folder, Users, Share, Trash, Edit, Download, Copy, ExternalLink, FileText, FileType } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/sheet";
 import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { fileToasts } from "@/lib/toast";
-import { generateFileUrl } from "@/lib/slug-utils";
+import { generateFileUrl, nameToSlug } from "@/lib/slug-utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, type ReactNode } from "react";
 import type { IFileItem } from "@/types/Dashboard";
@@ -59,51 +59,7 @@ function getFileIcon(fileName: string) {
     case 'doc':
     case 'docx':
       return FileText;
-    case 'xls':
-    case 'xlsx':
-      return FileSpreadsheet;
-    case 'ppt':
-    case 'pptx':
-      return Presentation;
-    
-    // Images
-    case 'jpg':
-    case 'jpeg':
-    case 'png':
-    case 'gif':
-    case 'svg':
-    case 'webp':
-      return Image;
-    
-    // Design files
-    case 'sketch':
-    case 'fig':
-    case 'ai':
-    case 'psd':
-      return FileCode;
-    
-    // Archives
-    case 'zip':
-    case 'rar':
-    case '7z':
-    case 'tar':
-      return Archive;
-    
-    // Audio
-    case 'mp3':
-    case 'wav':
-    case 'flac':
-    case 'm4a':
-      return Music;
-    
-    // Video
-    case 'mp4':
-    case 'avi':
-    case 'mov':
-    case 'webm':
-      return Video;
-    
-    // Default
+    // Default for any other legal document format
     default:
       return FileText;
   }
@@ -139,10 +95,13 @@ export function FilesView({
     
     switch (action) {
       case 'open':
-        window.location.href = generateFileUrl(file.name);
+        window.location.href = `/document/${nameToSlug(file.name)}`;
         break;
       case 'openInNewTab':
-        window.open(generateFileUrl(file.name), '_blank');
+        window.open(`/document/${nameToSlug(file.name)}`, '_blank');
+        break;
+      case 'showDetails':
+        window.location.href = generateFileUrl(file.name);
         break;
       case 'rename':
         fileToasts.error('rename', file.name, 'Feature not implemented');
@@ -263,22 +222,9 @@ export function FilesView({
                       <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
                         <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
                           {(() => {
-                            // Check if it's an actual image file, not just a preview type
-                            const extension = file.name.split('.').pop()?.toLowerCase();
-                            const isActualImage = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(extension || '');
-                            
-                            if (isActualImage && file.meta.preview.type === "image") {
-                              return (
-                                <img
-                                  src={file.meta.preview.src}
-                                  alt={file.name}
-                                  className="object-cover w-full h-full rounded"
-                                />
-                              );
-                            } else {
-                              const IconComponent = getFileIcon(file.name);
-                              return <IconComponent className="w-6 h-6 text-muted-foreground" />;
-                            }
+                            // For legal documents, always use file icons
+                            const IconComponent = getFileIcon(file.name);
+                            return <IconComponent className="w-6 h-6 text-muted-foreground" />;
                           })()}
                         </div>
                         <div className="flex flex-col min-w-0">
@@ -378,6 +324,10 @@ export function FilesView({
                                     <ExternalLink className="mr-2 h-4 w-4" />
                                     Open in new tab
                                   </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={(e) => handleFileAction('showDetails', file, e)}>
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    Show details
+                                  </DropdownMenuItem>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
                                     <Edit className="mr-2 h-4 w-4" />
@@ -417,6 +367,10 @@ export function FilesView({
                         <ContextMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
                           <ExternalLink className="mr-2 h-4 w-4" />
                           Open in new tab
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={(e) => handleFileAction('showDetails', file, e)}>
+                          <FileText className="mr-2 h-4 w-4" />
+                          Show details
                         </ContextMenuItem>
                         <ContextMenuSeparator />
                         <ContextMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
@@ -484,6 +438,14 @@ export function FilesView({
             >
               <ExternalLink className="mr-2 h-4 w-4" />
               Open in new tab
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={(e) => sheetOpen.file && handleFileAction('showDetails', sheetOpen.file, e)}
+            >
+              <FileText className="mr-2 h-4 w-4" />
+              Show details
             </Button>
             <Button
               variant="ghost"

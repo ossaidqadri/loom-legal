@@ -21,13 +21,8 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // First try to find by slug
-    let foundFile = findFileBySlug(allFiles, fileId);
-    
-    // If not found by slug, try to find by ID (backwards compatibility)
-    if (!foundFile) {
-      foundFile = allFiles.find(f => f.id === fileId);
-    }
+    // Find file by slug
+    const foundFile = findFileBySlug(allFiles, fileId);
     
     if (foundFile) {
       setFile(foundFile);
@@ -136,7 +131,7 @@ export function FileDetailView({ fileId }: FileDetailViewProps) {
             <div className="flex items-center gap-2">
               {canRead && (
                 <Button asChild>
-                  <a href={`/document/${file.id}`} target="_blank">
+                  <a href={`/document/${nameToSlug(file.name)}`} target="_blank">
                     <Eye className="h-4 w-4 mr-2" />
                     Open
                   </a>

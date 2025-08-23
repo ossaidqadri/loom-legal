@@ -1,7 +1,25 @@
 ---
 import Editor from "@/components/editor/Editor";
 import DashboardLayout from "@/layouts/DashboardLayout.astro";
+import { findFileBySlug } from "@/lib/slug-utils";
+import allFiles from "@/data/dashboard/home/files.json";
+
 const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect("/dashboard");
+}
+
+// Find file by slug
+const file = findFileBySlug(allFiles, id);
+
+if (!file) {
+    return Astro.redirect("/dashboard");
+}
+
+// Use the file ID for the editor (collaboration provider needs consistent ID)
+const documentId = file.id;
+
 export const prerender = false;
 ---
 
@@ -18,7 +36,7 @@ export const prerender = false;
         </div>
     </div>
     <div class="bg-neutral-300 py-20- h-full max-h-screen overflow-y-scroll">
-        <Editor documentId={id} client:load />
+        <Editor documentId={documentId} client:load />
     </div>
 </DashboardLayout>
 
