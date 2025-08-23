@@ -48,7 +48,7 @@ const data = {
   lexaEssentials: [
     {
       title: "Assistant",
-      url: "/ai",
+      url: "/chat",
       icon: MessageSquare,
     },
     {
