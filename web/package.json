@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build:tiptap-collaboration-caret-plus": "cd ../packages/tiptap-collaboration-caret-plus && bun install && bun run build && bun link",
     "build:tiptap-pagination-plus": "cd ../packages/tiptap-pagination-plus && bun install && bun run build && bun link",
-    "build": "bun run build:tiptap-collaboration-caret-plus && build:tiptap-pagination-plus && bun link tiptap-collaboration-caret-plus && bun link tiptap-pagination-plus && bun install && bun run build",
+    "build": "bun run build:tiptap-collaboration-caret-plus && bun run build:tiptap-pagination-plus && bun link tiptap-collaboration-caret-plus && bun link tiptap-pagination-plus && bun install && bun run build",
     "preview": "astro preview",
     "astro": "astro"
   },
