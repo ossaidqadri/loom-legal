@@ -1,11 +1,11 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import HomeLayout from "@/layouts/HomeLayout.astro";
 import { SettingsPage } from "@/components/settings/SettingsPage";
 ---
 
-<Layout>
+<HomeLayout title="Settings - Lexa" hideSearch={true}>
     <SettingsPage client:load />
-</Layout>
+</HomeLayout>
 
 <script>
     import { searchActions } from "@/state/search";

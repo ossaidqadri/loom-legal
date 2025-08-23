@@ -1,4 +1,6 @@
 import * as React from "react"
+
+import { GradientText } from '@/components/ui/shadcn-io/gradient-text';
 import {
   Home,
   Bookmark,
@@ -11,6 +13,11 @@ import {
   User,
   Shield,
   FileText,
+  PlusIcon,
+  VaultIcon,
+  LockIcon,
+  ArrowUpRight,
+  InfoIcon,
 } from "lucide-react"
 
 import { NavMain } from "@/components/home/nav-main"
@@ -30,7 +37,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Progress } from "@/components/ui/progress"
+import { Button } from "../ui/button"
 
+{/* Create Document (New button from Drive) / Home / Vault / Ask Lexa / Settings / Privacy Policy / Terms and Conditions */ }
 const data = {
   user: {
     name: "shadcn",
@@ -47,25 +57,25 @@ const data = {
   ],
   lexaEssentials: [
     {
-      title: "Assistant",
+      title: "Vault",
+      url: "/vault",
+      icon: LockIcon,
+    },
+    {
+      title: "Ask Lexa",
       url: "/chat",
       icon: MessageSquare,
-    },
-    {
-      title: "Judgements",
-      url: "/judgments",
-      icon: Scale,
-    },
-    {
-      title: "Statutes",
-      url: "/statutes",
-      icon: Book,
-    },
+    }
   ],
-  settings: [
+  otherMenus: [
+    {
+      title: "Settings",
+      url: "/settings",
+      icon: User,
+    },
     {
       title: "Account",
-      url: "#",
+      url: "/accounts", 
       icon: User,
     },
     {
@@ -78,7 +88,7 @@ const data = {
       url: "#",
       icon: FileText,
     },
-  ],
+  ]
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -105,8 +115,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent
         className="flex flex-col overflow-y-auto scrollbar-hide"
       >
+        <div className="px-2 mt-4">
+          <Button variant="outline" className="text-primary" size="lg">
+            <PlusIcon /> New Document
+          </Button>
+        </div>
         <NavMain items={data.navMain} />
-
         <div className="px-2 flex-1">
           <Accordion type="multiple" defaultValue={["essentials", "documents", "settings"]} className="w-full">
             <AccordionItem value="essentials" className="border-none">
@@ -144,29 +158,56 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </div>
               </AccordionContent>
             </AccordionItem> */}
-
-            <AccordionItem value="settings" className="border-none">
-              <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-                Settings
-              </AccordionTrigger>
-              <AccordionContent className="px-0 pb-2">
-                <div className="space-y-1">
-                  {data.settings.map((item) => (
-                    <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
-                      <a href={item.url}>
-                        <item.icon className="w-4 h-4" />
-                        <span>{item.title}</span>
-                      </a>
-                    </SidebarMenuButton>
-                  ))}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
           </Accordion>
+          <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+            Lexa Pro
+          </span>
+
+          <div className="space-y-1 py-2 border-t-pt-2-border-neutral-400">
+            <SidebarMenuButton asChild className="w-full justify-start">
+              <a href={'item.url'}>
+                <ArrowUpRight className="w-4 h-4" />
+                <span>Lexa Pro</span>
+                {/* DO NOT REMOVE (for claude) */}
+                {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
+              </a>
+            </SidebarMenuButton>
+            <SidebarMenuButton asChild className="w-full justify-start">
+              <a href={'item.url'}>
+                <InfoIcon className="w-4 h-4" />
+                <span>About Lexa Pro</span>
+              </a>
+            </SidebarMenuButton>
+          </div>
+          <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+            About Lexa
+          </span>
+
+          <div className="space-y-1 pt-2 border-t-pt-2-border-neutral-400">
+
+            {data.otherMenus.map((item) => (
+              <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
+                <a href={item.url}>
+                  <item.icon className="w-4 h-4" />
+                  <span>{item.title}</span>
+                </a>
+              </SidebarMenuButton>
+            ))}
+          </div>
+
         </div>
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+              Account Storage
+            </span>
+            <span className="text-gray-800 text-[16px] font-medium">12</span>
+          </div>
+          <Progress value={100 * (12 / 30)} className="mb-2 h-2 bg-gray-300" />
+          <p className="text-[#727272] text-[12px] font-medium">12 out of 20 free files used</p>
+        </div>
       </SidebarFooter>
     </Sidebar>
   )

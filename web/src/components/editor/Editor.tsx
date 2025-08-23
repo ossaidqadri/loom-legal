@@ -44,7 +44,6 @@ const TiptapEditor = ({
     console.log('Initializing WebSocket provider for:', documentId);
     useEffect(() => {
 
-        window.eedi = editor;
         const hp = new HocuspocusProvider({ url: hocusPocusHost, name: documentId, document: new Y.Doc(), onSynced: () => setProvider(hp) });
     }, [documentId]);
     const editor = useEditor({
@@ -106,6 +105,8 @@ const TiptapEditor = ({
     if (!editor) {
         return null;
     }
+    window.editor = editor;
+
 
     const insertTable = () => {
         editor
