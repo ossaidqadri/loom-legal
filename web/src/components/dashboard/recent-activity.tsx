@@ -90,14 +90,18 @@ export interface RecentActivityProps {
   files: IFileItem[];
   showHeadline?: boolean;
   headlineText?: string;
+  initialFileCount?: number;
   isLoading?: boolean;
 }
 
-export function RecentActivity({ files, showHeadline = true, headlineText = "Recent Activity", isLoading }: RecentActivityProps) {
-  // Show only the 3 most recent files to match the design
-  const recentFiles = files.slice(0, 3);
+export function RecentActivity({ files, showHeadline = true, headlineText = "Recent Activity", initialFileCount, isLoading }: RecentActivityProps) {
+  // Default to 3 files before view-more
+  if (!initialFileCount) initialFileCount = 3;
+  const initialFiles = files.slice(0, initialFileCount);
+  const additionalFiles = files.slice(initialFileCount);
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; file?: IFileItem }>({ open: false });
   const [sheetOpen, setSheetOpen] = useState<{ open: boolean; file?: IFileItem }>({ open: false });
+  const [showAllFiles, setShowAllFiles] = useState(false);
   const isMobile = useIsMobile();
 
   const handleFileAction = (action: string, file: IFileItem, event?: React.MouseEvent) => {
@@ -156,6 +160,180 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
     }
   };
 
+  // Helper component to render file rows
+  const renderFileRow = (file: IFileItem) => {
+    const IconComponent = getFileIcon(file.name);
+    const reasonBadge = getReasonBadge(file);
+    
+    return (
+      <TooltipProvider key={file.id}>
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <TableRow 
+              className="group border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+              onClick={() => handleFileAction('open', file)}
+            >
+              <TableCell className="py-4 px-4">
+                <div className="flex items-center gap-3">
+                  <IconComponent className="w-4 h-4 text-red-500" />
+                  <div className="flex flex-col">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-gray-900">
+                        {getDocumentDisplayName(file.name)}
+                      </span>
+                      {file.sharing?.isShared && (
+                        <Users className="w-4 h-4 text-gray-400" />
+                      )}
+                    </div>
+                    <span className="text-xs text-gray-500">
+                      {formatDistanceToNow(new Date(file.timestamp.updatedAt), { addSuffix: true })}
+                    </span>
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell className="py-4 px-4">
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${reasonBadge.color}`}>
+                  {reasonBadge.text}
+                </span>
+              </TableCell>
+              <TableCell className="py-4 px-4">
+                <span className="text-gray-900">{getOwnerName(file.owner)}</span>
+              </TableCell>
+              <TableCell className="py-4 px-4">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      className="text-gray-600 hover:text-gray-900 transition-colors"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const folderPath = file.sharing?.isShared ? "/shared" : "/drive";
+                        window.location.href = folderPath;
+                      }}
+                    >
+                      {getLocationName(file)}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Go to {getLocationName(file)}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TableCell>
+              <TableCell className="py-4 px-4">
+                {isMobile ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-1 h-auto text-gray-400 group-hover:text-gray-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => handleDotsClick(file, e)}
+                    aria-label={`More actions for ${file.name}`}
+                  >
+                    <MoreHorizontal className="w-4 h-4" />
+                  </Button>
+                ) : (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="p-1 h-auto text-gray-400 group-hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        aria-label={`More actions for ${file.name}`}
+                      >
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={(e) => handleFileAction('open', file, e)}>
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        Open
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        Open in new tab
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => handleFileAction('showDetails', file, e)}>
+                        <FileText className="mr-2 h-4 w-4" />
+                        Show details
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Rename
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => handleFileAction('share', file, e)}>
+                        <Share className="mr-2 h-4 w-4" />
+                        Share
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        Make a copy
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => handleFileAction('download', file, e)}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem 
+                        onClick={(e) => handleFileAction('delete', file, e)}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        <Trash className="mr-2 h-4 w-4" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </TableCell>
+            </TableRow>
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem onClick={(e) => handleFileAction('open', file, e)}>
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Open
+            </ContextMenuItem>
+            <ContextMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Open in new tab
+            </ContextMenuItem>
+            <ContextMenuItem onClick={(e) => handleFileAction('showDetails', file, e)}>
+              <FileText className="mr-2 h-4 w-4" />
+              Show details
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
+              <Edit className="mr-2 h-4 w-4" />
+              Rename
+            </ContextMenuItem>
+            <ContextMenuItem onClick={(e) => handleFileAction('share', file, e)}>
+              <Share className="mr-2 h-4 w-4" />
+              Share
+            </ContextMenuItem>
+            <ContextMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
+              <Copy className="mr-2 h-4 w-4" />
+              Make a copy
+            </ContextMenuItem>
+            <ContextMenuItem onClick={(e) => handleFileAction('download', file, e)}>
+              <Download className="mr-2 h-4 w-4" />
+              Download
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem 
+              onClick={(e) => handleFileAction('delete', file, e)}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash className="mr-2 h-4 w-4" />
+              Delete
+            </ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </TooltipProvider>
+    );
+  };
+
   // Skeleton component for loading state
   const FileRowSkeleton = () => (
     <TableRow className="border-b border-gray-100">
@@ -180,219 +358,122 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
     </TableRow>
   );
 
+  // Show loading state
+  if (isLoading) {
+    return (
+      <Fragment>
+        <div className="space-y-4">
+          {showHeadline && (
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-8 w-48" />
+              <Skeleton className="h-6 w-20" />
+            </div>
+          )}
+          
+          <div className="bg-white rounded-lg overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-gray-200">
+                  <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
+                  <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
+                  <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
+                  <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
+                  <TableHead className="w-12 py-3 px-4"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: initialFileCount || 3 }, (_, i) => (
+                  <FileRowSkeleton key={i} />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </Fragment>
+    );
+  }
+
+  if (!files.length) return null;
+
   return (
     <Fragment>
       <div className="space-y-4">
-        {showHeadline && (
-          <div className="flex items-center justify-between">
-            {isLoading ? (
-              <Skeleton className="h-8 w-48" />
-            ) : (
+        {additionalFiles.length > 0 ? (
+          <Fragment>
+            {/* Header with title and chevron trigger */}
+            {showHeadline && (
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-semibold text-gray-900">
+                  {headlineText}
+                </h2>
+                <button
+                  onClick={() => setShowAllFiles(!showAllFiles)}
+                  className="text-teal-600 font-medium hover:text-teal-700 transition-all duration-200 flex items-center gap-1"
+                >
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-200 ${showAllFiles ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                  <span className="sr-only">
+                    {showAllFiles ? 'Show less' : `View ${additionalFiles.length} more files`}
+                  </span>
+                </button>
+              </div>
+            )}
+            
+            {/* Unified table */}
+            <div className="bg-white rounded-lg overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-b border-gray-200">
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
+                    <TableHead className="w-12 py-3 px-4"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {/* Always show initial files */}
+                  {initialFiles.map(renderFileRow)}
+                  {/* Additional files with conditional rendering */}
+                  {showAllFiles && additionalFiles.map(renderFileRow)}
+                </TableBody>
+              </Table>
+            </div>
+          </Fragment>
+        ) : (
+          <Fragment>
+            {/* Header without accordion when no additional files */}
+            {showHeadline && (
               <h2 className="text-2xl font-semibold text-gray-900">
                 {headlineText}
               </h2>
             )}
-            {!isLoading && (
-              <button className="text-teal-600 font-medium hover:text-teal-700 transition-colors flex items-center gap-1">
-                View all →
-              </button>
-            )}
-          </div>
+            
+            {/* Show all files when no additional files */}
+            <div className="bg-white rounded-lg overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-b border-gray-200">
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
+                    <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
+                    <TableHead className="w-12 py-3 px-4"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {initialFiles.map(renderFileRow)}
+                </TableBody>
+              </Table>
+            </div>
+          </Fragment>
         )}
-        
-        <div className="bg-white rounded-lg overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-b border-gray-200">
-                <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
-                <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
-                <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
-                <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
-                <TableHead className="w-12 py-3 px-4"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                Array.from({ length: 3 }, (_, i) => (
-                  <FileRowSkeleton key={i} />
-                ))
-              ) : (
-                recentFiles.map((file) => {
-                  const IconComponent = getFileIcon(file.name);
-                  const reasonBadge = getReasonBadge(file);
-                  
-                  return (
-                    <TooltipProvider key={file.id}>
-                      <ContextMenu>
-                        <ContextMenuTrigger asChild>
-                          <TableRow 
-                            className="group border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
-                            onClick={() => handleFileAction('open', file)}
-                          >
-                            <TableCell className="py-4 px-4">
-                              <div className="flex items-center gap-3">
-                                <IconComponent className="w-4 h-4 text-red-500" />
-                                <div className="flex flex-col">
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-medium text-gray-900">
-                                      {getDocumentDisplayName(file.name)}
-                                    </span>
-                                    {file.sharing?.isShared && (
-                                      <Users className="w-4 h-4 text-gray-400" />
-                                    )}
-                                  </div>
-                                  <span className="text-xs text-gray-500">
-                                    {formatDistanceToNow(new Date(file.timestamp.updatedAt), { addSuffix: true })}
-                                  </span>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell className="py-4 px-4">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${reasonBadge.color}`}>
-                                {reasonBadge.text}
-                              </span>
-                            </TableCell>
-                            <TableCell className="py-4 px-4">
-                              <span className="text-gray-900">{getOwnerName(file.owner)}</span>
-                            </TableCell>
-                            <TableCell className="py-4 px-4">
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <button
-                                    className="text-gray-600 hover:text-gray-900 transition-colors"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      const folderPath = file.sharing?.isShared ? "/shared" : "/drive";
-                                      window.location.href = folderPath;
-                                    }}
-                                  >
-                                    {getLocationName(file)}
-                                  </button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Go to {getLocationName(file)}</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TableCell>
-                            <TableCell className="py-4 px-4">
-                              {isMobile ? (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="p-1 h-auto text-gray-400 group-hover:text-gray-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
-                                  onClick={(e) => handleDotsClick(file, e)}
-                                  aria-label={`More actions for ${file.name}`}
-                                >
-                                  <MoreHorizontal className="w-4 h-4" />
-                                </Button>
-                              ) : (
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      className="p-1 h-auto text-gray-400 group-hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                      }}
-                                      aria-label={`More actions for ${file.name}`}
-                                    >
-                                      <MoreHorizontal className="w-4 h-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('open', file, e)}>
-                                      <ExternalLink className="mr-2 h-4 w-4" />
-                                      Open
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
-                                      <ExternalLink className="mr-2 h-4 w-4" />
-                                      Open in new tab
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('showDetails', file, e)}>
-                                      <FileText className="mr-2 h-4 w-4" />
-                                      Show details
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
-                                      <Edit className="mr-2 h-4 w-4" />
-                                      Rename
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('share', file, e)}>
-                                      <Share className="mr-2 h-4 w-4" />
-                                      Share
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
-                                      <Copy className="mr-2 h-4 w-4" />
-                                      Make a copy
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => handleFileAction('download', file, e)}>
-                                      <Download className="mr-2 h-4 w-4" />
-                                      Download
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem 
-                                      onClick={(e) => handleFileAction('delete', file, e)}
-                                      className="text-destructive focus:text-destructive"
-                                    >
-                                      <Trash className="mr-2 h-4 w-4" />
-                                      Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              )}
-                            </TableCell>
-                          </TableRow>
-                        </ContextMenuTrigger>
-                        <ContextMenuContent>
-                          <ContextMenuItem onClick={(e) => handleFileAction('open', file, e)}>
-                            <ExternalLink className="mr-2 h-4 w-4" />
-                            Open
-                          </ContextMenuItem>
-                          <ContextMenuItem onClick={(e) => handleFileAction('openInNewTab', file, e)}>
-                            <ExternalLink className="mr-2 h-4 w-4" />
-                            Open in new tab
-                          </ContextMenuItem>
-                          <ContextMenuItem onClick={(e) => handleFileAction('showDetails', file, e)}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            Show details
-                          </ContextMenuItem>
-                          <ContextMenuSeparator />
-                          <ContextMenuItem onClick={(e) => handleFileAction('rename', file, e)}>
-                            <Edit className="mr-2 h-4 w-4" />
-                            Rename
-                          </ContextMenuItem>
-                          <ContextMenuItem onClick={(e) => handleFileAction('share', file, e)}>
-                            <Share className="mr-2 h-4 w-4" />
-                            Share
-                          </ContextMenuItem>
-                          <ContextMenuItem onClick={(e) => handleFileAction('copy', file, e)}>
-                            <Copy className="mr-2 h-4 w-4" />
-                            Make a copy
-                          </ContextMenuItem>
-                          <ContextMenuItem onClick={(e) => handleFileAction('download', file, e)}>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download
-                          </ContextMenuItem>
-                          <ContextMenuSeparator />
-                          <ContextMenuItem 
-                            onClick={(e) => handleFileAction('delete', file, e)}
-                            className="text-destructive focus:text-destructive"
-                          >
-                            <Trash className="mr-2 h-4 w-4" />
-                            Delete
-                          </ContextMenuItem>
-                        </ContextMenuContent>
-                      </ContextMenu>
-                    </TooltipProvider>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
       </div>
       
       <DeleteConfirmationDialog
