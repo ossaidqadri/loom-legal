@@ -44,6 +44,7 @@ const TiptapEditor = ({
     console.log('Initializing WebSocket provider for:', documentId);
     useEffect(() => {
 
+        window.eedi = editor;
         const hp = new HocuspocusProvider({ url: hocusPocusHost, name: documentId, document: new Y.Doc(), onSynced: () => setProvider(hp) });
     }, [documentId]);
     const editor = useEditor({
@@ -77,7 +78,9 @@ const TiptapEditor = ({
             provider ? Collaboration.configure({
                 document: provider.document,
             }) : null,
-            provider ? PaginationPlus.configure({
+            // Pagination plus does not require provider / yjs backend to settle. 
+            // TODO: Update the dimentions on this page and link with the dimension selection menu's using nanostores
+            PaginationPlus.configure({
                 pageHeight: 842,
                 pageGap: 20,
                 pageBreakBackground: "var(--color-neutral-300)",
@@ -89,7 +92,7 @@ const TiptapEditor = ({
                 marginRight: 70,
                 contentMarginTop: 30,
                 contentMarginBottom: 30,
-            }) : null,
+            }),
         ].filter(Boolean),
         content: {},
         editorProps: {
@@ -103,7 +106,6 @@ const TiptapEditor = ({
     if (!editor) {
         return null;
     }
-    console.log(editor.getHTML())
 
     const insertTable = () => {
         editor
@@ -132,7 +134,21 @@ const TiptapEditor = ({
     const deleteTable = () => {
         editor.chain().focus().deleteTable().run();
     };
-
+    /** 
+     * Huge TODO
+     *
+     *  Migrate the Editor controls code to another component, 
+     * editor-controls.tsx, make the editor/editor main export.
+     * Use nanostore atoms (state/editor) for buttons and more.
+     * 
+     * Create new component esign-overlay.tsx with nanostores and react-signature-canvas and some math to create Esign feature. 
+     * (Should only be visible on sharing more here: '/documentation/e-signature.md)
+     * 
+     * Fix UI colors of the tables themselves, (they are currently white so not visible on the page. They work though).
+     * 
+     * Integrate Other services / components such as AI prompts: more at /documentation/editor-ai.md
+     * 
+     */
     return (
         <Fragment>
             <div className="sticky top-0 z-[10] border border-t-none  backdrop-blur-md">
