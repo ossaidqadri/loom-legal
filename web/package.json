@@ -4,9 +4,9 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build:tiptap-collaboration-caret-plus": "cd ../packages/tiptap-collaboration-caret-plus && bun install && bun run build && bun link",
-    "build:tiptap-pagination-plus": "cd ../packages/tiptap-pagination-plus && bun install && bun run build && bun link",
-    "build": "bun run build:tiptap-collaboration-caret-plus && bun run build:tiptap-pagination-plus && bun link tiptap-collaboration-caret-plus && bun link tiptap-pagination-plus && bun install && bun run build",
+    "build:caret": "cd ../packages/tiptap-collaboration-caret-plus && bun install && bun run build",
+    "build:pagination": "cd ../packages/tiptap-pagination-plus && bun install && bun run build",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -87,6 +87,8 @@
     "yjs": "^13.6.27"
   },
   "devDependencies": {
-    "tw-animate-css": "^1.3.6"
+    "tw-animate-css": "^1.3.6",
+    "tiptap-collaboration-caret-plus": "file:../packages/tiptap-collaboration-caret-plus",
+    "tiptap-pagination-plus": "file:../packages/tiptap-pagination-plus"
   }
 }
