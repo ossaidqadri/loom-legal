@@ -38,7 +38,9 @@ export const WorkspaceNavigation = ({ side = "left" }: WorkspaceNavigationProps)
     <Sidebar variant="sidebar" className="border-r border-gray-400 bg-[#E5E5E5]" collapsible="icon">
       <div className="px-4 border-b border-gray-400 h-14 flex items-center bg-[#E5E5E5] flex-shrink-0">
         <div className="flex items-center justify-between w-full">
-          <h2 className="text-lg font-semibold text-foreground">Lexa</h2>
+          <a href="/dashboard" className="text-lg font-semibold text-foreground hover:text-primary transition-colors">
+            Lexa
+          </a>
         </div>
       </div>
       
