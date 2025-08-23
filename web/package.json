@@ -6,9 +6,8 @@
     "dev": "astro dev",
     "build:caret": "cd ../packages/tiptap-collaboration-caret-plus && bun install && bun run build",
     "build:pagination": "cd ../packages/tiptap-pagination-plus && bun install && bun run build",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "build": "bun run build:caret && bun run build:pagination && bun install && astro build",
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/react": "^4.3.0",
