@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "cd ../packages/tiptap-collaboration-caret-plus && bun run build && cd ../../web && bun run build",
     "preview": "astro preview",
     "astro": "astro"
   },
