@@ -863,7 +863,7 @@ export function SettingsDialog() {
 
   return (
     <Dialog open={dialogState.isOpen} onOpenChange={closeSettingsDialog}>
-      <DialogContent className="w-full max-w-[95vw] max-h-[85vh] h-[85vh] md:max-w-[1200px] md:w-auto md:min-w-[900px] md:h-[600px] md:max-h-[80vh] p-0 bg-background border border-border shadow-2xl">
+      <DialogContent className="w-full max-w-[95vw] max-h-[70vh] h-[70vh] md:max-w-[1200px] md:w-auto md:min-w-[900px] md:h-[600px] md:max-h-[80vh] p-0 bg-background border border-border shadow-2xl">
         <div className="flex flex-col md:flex-row h-full overflow-hidden">
           {/* Sidebar */}
           <div className="w-full md:w-80 bg-muted/30 border-r md:border-r border-b md:border-b-0 flex flex-col">
@@ -877,7 +877,7 @@ export function SettingsDialog() {
                 </DialogClose>
               </div>
             </DialogHeader> */}
-            <nav className="p-2 flex-1 flex flex-col md:flex-col items-center justify-start pt-16">
+            <nav className="p-2 flex-1 flex flex-col md:flex-col items-center justify-start pt-4">
               <div className="flex flex-row md:flex-col w-full justify-center gap-1 md:gap-0 overflow-x-auto md:overflow-x-visible">
                 {settingsSections.map((section) => {
                   const Icon = section.icon;
