@@ -11,7 +11,7 @@ interface PageProps {
   pathname: string,
 }
 
-export default function Page({ children, pathname, hideSearch = false }: PageProps) {
+export default function HomePage({ children, pathname, hideSearch = false }: PageProps) {
     return (
         <SidebarProvider
             style={
