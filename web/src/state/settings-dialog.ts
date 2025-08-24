@@ -9,6 +9,15 @@ export interface SettingsState {
   spokenLanguage: string;
   voice: 'arbor' | 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
   followUpSuggestions: boolean;
+  customInstructions: boolean;
+  referenceSavedMemories: boolean;
+  referenceChatHistory: boolean;
+  profilePicture: string;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  bio: string;
+  multiFactorAuth: boolean;
 }
 
 export interface DialogState {
@@ -28,6 +37,15 @@ export const $settingsState = atom<SettingsState>({
   spokenLanguage: 'auto-detect',
   voice: 'arbor',
   followUpSuggestions: true,
+  customInstructions: true,
+  referenceSavedMemories: true,
+  referenceChatHistory: true,
+  profilePicture: '',
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  phoneNumber: '',
+  bio: '',
+  multiFactorAuth: false,
 });
 
 // Actions
