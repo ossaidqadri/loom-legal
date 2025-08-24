@@ -34,7 +34,6 @@ const getIconByType = (type: SearchResultType, iconName?: string) => {
     const IconComponent = iconMap[type] || File;
     return IconComponent;
 };
-
 export function AppSearch({
     placeholder = "Search documents, templates, clients...",
     shortcut = ["⌘", "K"],
@@ -45,6 +44,7 @@ export function AppSearch({
     const query = useStore($searchQuery);
     const results = useStore($searchResults);
     const currentPage = useStore($currentPage);
+
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [selectedIndex, setSelectedIndex] = React.useState(0);
     const optionRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
@@ -137,6 +137,7 @@ export function AppSearch({
             const timer = setTimeout(() => {
                 inputRef.current?.focus();
             }, 10);
+
             return () => clearTimeout(timer);
         }
     }, [open]);
@@ -159,27 +160,27 @@ export function AppSearch({
         }}>
             <PopoverTrigger asChild>
                 {children || (
-                    <Button
+                    <Button onKeyUp={(e) => e.preventDefault()}
                         variant="outline"
                         tabIndex={-1}
                         className={cn(
-                            "relative h-16 w-full justify-start text-sm items-center bg-background px-4 duration-150 text-sm text-muted-foreground hover:shadow-sm border-border",
-                            open ? "rounded-2xl rounded-b-none hover:bg-background border-b-0" : "rounded-md hover:rounded-2xl",
+                            "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-sm border-border",
+                            open ? "rounded-2xl rounded-b-none hover: border-b-0" : "rounded-md hover:rounded-2xl",
                             className
                         )}
                         type="button"
                         onMouseDown={(e) => e.preventDefault()} // Prevents focus loss
                     >
                         <span className="flex items-center w-full gap-2 text-muted-foreground" tabIndex={-1}>
-                            <Command className="size-4" aria-hidden="true" />
+                            <Command className="size-4 bg-background" aria-hidden="true" />
                             <Input
                                 ref={inputRef}
                                 value={query}
                                 onChange={handleInputChange}
                                 placeholder={placeholder}
-                                autoFocus
+                                autoFocus={false}
                                 className="border-0 shadow-none w-full focus-visible:ring-0"
-                                tabIndex={0}
+                                tabIndex={-1}
                                 aria-label="Search documents, folders, and templates"
                                 aria-expanded={open}
                                 aria-haspopup="listbox"
@@ -238,7 +239,7 @@ export function AppSearch({
                                     tabIndex={-1}
                                 >
                                     <span className={cn("flex-shrink-0", isSelected ? "text-accent-foreground" : "text-muted-foreground")}>
-                                        <IconComponent className="h-4 w-4" aria-hidden="true" />
+                                        <IconComponent className="h-6 w-6" aria-hidden="true" />
                                     </span>
                                     <div className="flex-1 min-w-0">
                                         <div className="font-medium truncate">{item.title}</div>

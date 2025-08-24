@@ -70,7 +70,7 @@ export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sid
     <Sidebar
       collapsible="offcanvas"
       {...props}
-      className="border-r-0 bg-neutral-200"
+      className="border-r-0 "
     >
       <SidebarHeader>
         <SidebarMenu>

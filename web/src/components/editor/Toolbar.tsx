@@ -129,7 +129,7 @@ export const Toolbar: React.FC = () => {
   ];
 
   return (
-    <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40">
+    <div className="border-b /95 backdrop-blur supports-[backdrop-filter]:/60 sticky top-0 z-40">
       <div className="flex items-center gap-1 p-2">
         {toolbarButtons.map((button, index) => {
           if (button === 'separator') {

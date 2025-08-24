@@ -194,7 +194,7 @@ export function MobileHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="md:hidden flex items-center justify-between p-4 border-b bg-background sticky top-0 z-40">
+    <div className="md:hidden flex items-center justify-between p-4 border-b  sticky top-0 z-40">
       <div className="flex items-center gap-3">
         {showBack && (
           <Button 
@@ -227,7 +227,7 @@ export function MobileBottomNav({ currentPage = 'home' }: { currentPage?: string
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t">
+    <div className="md:hidden fixed bottom-0 left-0 right-0  border-t">
       <div className="grid grid-cols-5">
         {navItems.map((item) => (
           <a

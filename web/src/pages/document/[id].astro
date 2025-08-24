@@ -11,7 +11,7 @@ if (!id) {
 }
 
 // Find file by slug
-const file = findFileBySlug(allFiles, id);
+const file = allFiles.find(a => a.id === id); //findFileBySlug(allFiles, id);
 
 if (!file) {
     return Astro.redirect("/home");
@@ -25,7 +25,7 @@ export const prerender = false;
 
 <HomeLayout>
     <div
-        class="fixed inset-0 z-[999] flex items-center justify-center bg-neutral-200/70 backdrop-blur-sm hidden">
+        class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
         <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
             <h3 class="text-lg font-semibold text-black">Editor Not Available on Mobile</h3>
             <p class="mt-2 text-sm text-neutral-800">

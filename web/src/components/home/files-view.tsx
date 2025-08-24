@@ -197,7 +197,7 @@ export function FilesView({
         </div>
       )}
       <CollapsibleContent>
-        <div className="bg-neutral-200 rounded-lg overflow-hidden">
+        <div className=" rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

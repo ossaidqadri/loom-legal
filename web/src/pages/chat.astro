@@ -1,16 +1,126 @@
 ---
 // Description: Harvey-style chat workspace (new chat state)
-import WorkspaceLayout from "@/layouts/WorkspaceLayout.astro";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { IntegrationPills, WorkspaceContent } from "@/components/workspace";
 import { WorkspaceApp } from "@/components/workspace/WorkspaceApp";
+import ChatLayout from "@/layouts/ChatLayout.astro";
+import { FileText, FileCheck, Scale, Briefcase, Users, Mail, Calendar, FileBarChart } from "lucide-react";
 ---
 
-<WorkspaceLayout>
-    <WorkspaceApp client:load />
-</WorkspaceLayout>
+<ChatLayout>
+    <div className="mx-auto max-w-4xl pt-16 space-y-12">
+        {/* Title */}
+        <div className="text-center">
+            <h1 className="text-4xl font-normal text-foreground mb-8">Lexa</h1>
+            {chatId && <p className="text-sm text-muted-foreground mb-4">Chat ID: {chatId}</p>}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap justify-center gap-3 mb-8 max-w-4xl mx-auto">
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("draft-document")}>
+                <FileText className="h-4 w-4" />
+                Create draft document
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("review-table")}>
+                <FileCheck className="h-4 w-4" />
+                Create review table
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("legal-analysis")}>
+                <Scale className="h-4 w-4" />
+                Legal analysis
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("case-summary")}>
+                <Briefcase className="h-4 w-4" />
+                Case summary
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("meeting-notes")}>
+                <Users className="h-4 w-4" />
+                Meeting notes
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("draft-email")}>
+                <Mail className="h-4 w-4" />
+                Draft email
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("schedule-timeline")}>
+                <Calendar className="h-4 w-4" />
+                Schedule timeline
+            </Button>
+            <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => handleActionButton("generate-report")}>
+                <FileBarChart className="h-4 w-4" />
+                Generate report
+            </Button>
+        </div>
+
+        {/* Main Input */}
+        <form onSubmit={handleAskLexa} className="relative space-y-2">
+            <div className="relative max-w-2xl mx-auto">
+                <div
+                    className="relative flex items-center bg-white dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-xl transition-shadow duration-200 focus-within:shadow-xl focus-within:border-primary/50">
+                    <Input
+                        ref={searchInputRef}
+                        name="message"
+                        placeholder="Ask Lexa anything..."
+                        className={`h-14 text-base px-6 pr-32 border-0 bg-transparent rounded-full shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 ${formError ? "placeholder:text-red-400" : ""}`}
+                        required
+                        aria-invalid={formError ? "true" : "false"}
+                        aria-describedby={formError ? "message-error" : undefined}
+                    />
+                    <div className="absolute right-3 flex items-center gap-2">
+                        <Button
+                            type="submit"
+                            size="sm"
+                            className="h-8 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium">
+                            Ask Lexa
+                        </Button>
+                    </div>
+                </div>
+            </div>
+            {
+                formError && (
+                    <p
+                        id="message-error"
+                        className="text-sm text-red-600 mt-2 text-center max-w-2xl mx-auto"
+                        role="alert"
+                        aria-live="polite">
+                        {formError}
+                    </p>
+                )
+            }
+        </form>
+
+        {/* Integration Pills */}
+        <IntegrationPills />
+    </div>
+</ChatLayout>
 
 <script>
     import { searchActions } from "@/state/search";
-    
+
     // Set the current page context for search
-    searchActions.setCurrentPage('chat');
+    searchActions.setCurrentPage("chat");
 </script>

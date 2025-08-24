@@ -347,7 +347,7 @@ export function ListView({
     if (item.itemType === 'folder') {
       window.location.href = `/folder/${item.id}`;
     } else {
-      window.location.href = `/document/${item.name.replace(/\s+/g, '-').toLowerCase()}`;
+      window.location.href = `/document/${item.id}`;
     }
   };
 
@@ -407,9 +407,9 @@ export function ListView({
 
   const renderItem = (item: IListItem) => {
     const itemElement = (
-      <TableRow className="group border-t-border-neutral-400 hover:bg-white/50 transition-colors cursor-pointer">
+      <TableRow className="group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer">
         <TableCell
-          className="p-0 sm:p-2 md:p-4"
+          className="p-0 sm:p-2 md:p-4 rounded-l-md"
           onClick={() => handleItemClick(item)}
         >
           <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
@@ -493,7 +493,7 @@ export function ListView({
           </Tooltip>
         </TableCell>
 
-        <TableCell className="text-center p-2 md:p-4">
+        <TableCell className="text-center rounded-r-md p-2 md:p-4">
           {isMobile ? (
             <Button
               variant="ghost"
@@ -554,7 +554,7 @@ export function ListView({
   };
 
   const content = (
-    <div className="bg-neutral-200 rounded-lg overflow-hidden">
+    <div className=" rounded-lg overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

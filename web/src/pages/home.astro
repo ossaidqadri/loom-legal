@@ -1,16 +1,10 @@
 ---
-// Description: Home page wrapped in a layout with React hydration
-
 import { FoldersView } from "@/components/home-v2/folders-view";
-import { RecentActivity } from "@/components/home/recent-activity";
 import HomeLayout from "@/layouts/HomeLayout.astro";
 import folders from "@/data/home/home/folders.json";
 import files from "@/data/home/home/files.json";
-import { MeshGradient } from "@paper-design/shaders-react";
-import { Button } from "@/components/ui/button";
-import { Copy, Download, Edit, Share, Trash, XIcon } from "lucide-react";
-import type { IFolderItem } from "@/types/Home";
 import { ListView } from "@/components/home-v2/list-view";
+import { Banner } from "@/components/home/banner";
 
 const folderConfig = {
     openInNew: false,
@@ -21,36 +15,9 @@ const items = [...files.map((f) => ({ ...f, itemType: "file" as const }))];
 ---
 
 <HomeLayout>
-    <div class="p-2 md:p-4 bg-neutral-200">
+    <div class="p-2 md:p-4 min-h-screen">
         <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
-            <div class="relative w-full h-auto rounded-lg bg-primary overflow-hidden">
-                <MeshGradient
-                    style={{ height: 200 }}
-                    distortion={0.29}
-                    swirl={0.53}
-                    offsetX={0}
-                    offsetY={0}
-                    scale={1}
-                    rotation={12}
-                    speed={0.44}
-                    client:load
-                    colors={["hsl(167, 36%, 75%)", "hsl(126, 30%, 31%)"]}
-                />
-                <div class="absolute top-2 right-2">
-                    <Button
-                        variant="ghost"
-                        className="rounded-full cursor-pointer text-white"
-                        size={"icon"}><XIcon /></Button
-                    >
-                </div>
-                <div class="absolute z-10 text-white p-8 rounded-lg top-0 left-0">
-                    <h2 class="text-4xl mb-4">Welcome to <strong>Lexa</strong></h2>
-                    <p class="text-white text-sm max-w-lg">
-                        Lexa redefines legal aid in Pakistan with 24/7 AI support for experts and
-                        students. Get started now!
-                    </p>
-                </div>
-            </div>
+            {!Astro.cookies.get("lx.popups.0152.cl") && <Banner client:load />}
             <FoldersView
                 folders={folders}
                 showHeadline={true}

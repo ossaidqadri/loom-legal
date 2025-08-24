@@ -18,7 +18,7 @@ export function AccountsPage() {
     switch (activeTab) {
       case 'profile':
         return (
-          <div className="space-y-2 p-3 bg-neutral-200 h-full">
+          <div className="space-y-2 p-3  h-full">
             <div className="flex justify-between items-center mb-2">
               <h2 className="text-[24px] font-bold text-black">Profile Information</h2>
               <div className="flex gap-3">
@@ -96,7 +96,7 @@ export function AccountsPage() {
               </div>
             </div>
 
-            <Card className="border border-gray-300 rounded-md bg-neutral-200">
+            <Card className="border border-gray-300 rounded-md ">
               <CardContent className="p-4">
                 <div className="flex justify-between items-center">
                   <div>
@@ -114,7 +114,7 @@ export function AccountsPage() {
 
       case 'security':
         return (
-          <div className="space-y-2 p-3 bg-neutral-200 h-full">
+          <div className="space-y-2 p-3  h-full">
             <h2 className="text-[24px] font-bold text-black mb-2">Login & Security</h2>
             <div className="border-t border-gray-200 mb-2" />
 
@@ -144,7 +144,7 @@ export function AccountsPage() {
 
       case 'billing':
         return (
-          <div className="space-y-2 p-3 bg-neutral-200 h-full">
+          <div className="space-y-2 p-3  h-full">
             <h2 className="text-[24px] font-bold text-black mb-2">Subscription & Billing</h2>
             <div className="border-t border-gray-200 mb-2" />
 
@@ -192,7 +192,7 @@ export function AccountsPage() {
 
       case 'data':
         return (
-          <div className="space-y-2 p-3 bg-neutral-200 h-full">
+          <div className="space-y-2 p-3  h-full">
             <h2 className="text-[24px] font-bold text-black mb-2">Data & Activity</h2>
             <div className="border-t border-gray-200 mb-2" />
 
@@ -220,25 +220,25 @@ export function AccountsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-neutral-200">
+    <div className="flex flex-col h-full ">
       {/* Header */}
-      <div className="flex justify-between items-start p-4 border-b border-gray-200 bg-neutral-200">
+      <div className="flex justify-between items-start p-4 border-b border-gray-200 ">
         <div>
           <h1 className="text-[28px] font-bold text-black mb-1">Accounts</h1>
           <p className="text-muted-foreground text-base">Manage your account details, security, subscription, and data in one place.</p>
         </div>
-        <Button variant="outline" size="icon" className="border-gray-300 bg-neutral-200">
+        <Button variant="outline" size="icon" className="border-gray-300 ">
           <Bell className="w-5 h-5 text-muted-foreground" />
         </Button>
       </div>
 
-      <div className="flex flex-1 bg-neutral-200">
+      <div className="flex flex-1 ">
         {/* Left Profile Card & Navigation */}
         <div className="w-[285px] p-4 space-y-3">
           <p className="text-muted-foreground text-sm">View and update your personal details, contact info, and organization profile with ease.</p>
           
           {/* Profile Card */}
-          <Card className="bg-neutral-200 rounded-md shadow-[0px_2px_8px_0px_rgba(0,0,0,0.15)]">
+          <Card className=" rounded-md shadow-[0px_2px_8px_0px_rgba(0,0,0,0.15)]">
             <div className="relative">
               <div className="h-[60px] bg-gradient-to-r from-blue-500 to-purple-600 rounded-t-md"></div>
               <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2">
@@ -258,7 +258,7 @@ export function AccountsPage() {
           </Card>
 
           {/* Tab Navigation */}
-          <Card className="bg-neutral-200 rounded-md shadow-[0px_2px_8px_0px_rgba(0,0,0,0.15)]">
+          <Card className=" rounded-md shadow-[0px_2px_8px_0px_rgba(0,0,0,0.15)]">
             <div className="p-0">
               {[
                 { id: 'profile', label: 'Profile Information' },
@@ -276,7 +276,7 @@ export function AccountsPage() {
                   } ${
                     activeTab === tab.id 
                       ? 'bg-white text-black' 
-                      : 'bg-neutral-200 text-muted-foreground hover:bg-white hover:bg-opacity-50'
+                      : ' text-muted-foreground hover:bg-white hover:bg-opacity-50'
                   }`}
                 >
                   {tab.label}
@@ -288,7 +288,7 @@ export function AccountsPage() {
 
         {/* Main Content */}
         <div className="flex-1 p-4">
-          <Card className="bg-neutral-200 rounded-md shadow-[0px_2px_8px_0px_rgba(0,0,0,0.15)] h-full">
+          <Card className=" rounded-md shadow-[0px_2px_8px_0px_rgba(0,0,0,0.15)] h-full">
             <CardContent className="p-0 h-full overflow-y-auto">
               {renderTabContent()}
             </CardContent>

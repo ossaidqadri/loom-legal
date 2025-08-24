@@ -170,7 +170,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
         <ContextMenu>
           <ContextMenuTrigger asChild>
             <TableRow
-              className="group border-b hover:bg-neutral-100 transition-colors cursor-pointer"
+              className="group border-b hover:bg-neutral-200 transition-colors cursor-pointer"
               onClick={() => handleFileAction('open', file)}
             >
               <TableCell className="py-4 px-4">

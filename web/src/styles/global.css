@@ -2,9 +2,6 @@
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
 
-/* Custom variant for dark mode */
-@custom-variant dark (&:is(.dark *));
-
 /* Define theme tokens for shadcn/ui */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -46,13 +43,13 @@
   --radius: 0.625rem;
 
   /* Neutral 200 as background (light grayish) */
-  --background: white;
+  --background: var(--color-neutral-100);
   /* oklch(0.96 0.003 50); neutral-200 */
-  --foreground: oklch(0.15 0.005 48); /* neutral-900 */
+  --foreground: black; /* neutral-900 */
 
   /* Cards & Popovers */
-  --card: oklch(0.98 0.002 51); /* neutral-100 */
-  --card-foreground: oklch(0.15 0.005 48);
+  --card: var(--color-neutral-100); /* neutral-100 */
+  --card-foreground: var(--color-neutral-100);
 
   /* Popovers (dropdowns, tooltips) */
   --popover: oklch(1 0 0); /* white */
@@ -84,16 +81,16 @@
   --ring: oklch(0.4 0.03 160); /* Greenish focus ring */
 
   /* Sidebar */
-  --sidebar: var(--background) /* Slightly lighter than background */
+  --sidebar: var(--background); /* Slightly lighter than background */
   /* oklch(0.97 0.002 51);  */
-  --sidebar-foreground: var(--background);
+  --sidebar-foreground: var(--foreground);
   /* oklch(0.2 0.005 48); */
-  --sidebar-primary: oklch(0.3 0.04 160);
+  /* --sidebar-primary: oklch(0.3 0.04 160);
   --sidebar-primary-foreground: oklch(0.95 0.005 160);
   --sidebar-accent: oklch(0.85 0.02 155);
   --sidebar-accent-foreground: oklch(0.18 0.01 155);
   --sidebar-border: oklch(0.88 0.003 49);
-  --sidebar-ring: oklch(0.4 0.03 160);
+  --sidebar-ring: oklch(0.4 0.03 160); */
 
   /* Charts (optional) */
   --chart-1: oklch(0.6 0.12 165);
@@ -102,37 +99,9 @@
   --chart-4: oklch(0.7 0.1 130);
   --chart-5: oklch(0.5 0.06 170);
 }
-
-/* Dark Mode */
-.___dark {
-  --background: oklch(0.12 0.005 48); /* neutral-800 */
-  --foreground: oklch(0.92 0.005 50);
-  --card: oklch(0.16 0.006 49);
-  --card-foreground: oklch(0.92 0.005 50);
-  --popover: oklch(0.14 0.005 48);
-  --popover-foreground: oklch(0.92 0.005 50);
-  --primary: oklch(0.55 0.06 155); /* Lighter green in dark mode */
-  --primary-foreground: oklch(0.1 0.005 155);
-  --secondary: oklch(0.3 0.02 158);
-  --secondary-foreground: oklch(0.85 0.01 158);
-  --muted: oklch(0.2 0.008 50);
-  --muted-foreground: oklch(0.6 0.01 52);
-  --accent: oklch(0.45 0.04 152);
-  --accent-foreground: oklch(0.88 0.01 152);
-  --destructive: oklch(0.65 0.2 30);
-  --border: oklch(0.25 0.005 48);
-  --input: oklch(0.25 0.005 48);
-  --ring: oklch(0.5 0.04 155);
-  --sidebar: oklch(0.1 0.005 47);
-  --sidebar-foreground: oklch(0.88 0.005 50);
-  --sidebar-primary: oklch(0.55 0.06 155);
-  --sidebar-primary-foreground: oklch(0.1 0.005 155);
-  --sidebar-accent: oklch(0.45 0.04 152);
-  --sidebar-accent-foreground: oklch(0.88 0.01 152);
-  --sidebar-border: oklch(0.25 0.005 48);
-  --sidebar-ring: oklch(0.5 0.04 155);
-}
-
+/* .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl {
+  border-radius: 0;
+} */
 /* Base Layer */
 @layer base {
   * {
@@ -141,9 +110,6 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-  }
-  body {
-    background-color: var(--color-neutral-200);
   }
 }
 @keyframes fade-in {

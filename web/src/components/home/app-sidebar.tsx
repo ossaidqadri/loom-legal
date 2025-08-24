@@ -82,7 +82,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
     <Sidebar
       collapsible="offcanvas"
       {...props}
-      className="border-r-0 bg-neutral-200"
+      className="border-r-0 "
     >
       <SidebarHeader>
         <SidebarMenu>
