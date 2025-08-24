@@ -1,12 +1,13 @@
 import { useStore } from '@nanostores/react'
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSearch } from "@/components/home/navigation/app-search"
-import { AccountPopover } from "@/components/home/navigation/account-popover"
+// import { AccountPopover } from "@/components/home/navigation/account-popover"
 import { NotificationsPopover } from "@/components/home/notifications-popover"
-import { MobileNavigation } from "@/components/home/mobile-navigation"
+// import { MobileNavigation } from "@/components/home/mobile-navigation"
 import { $searchOpen, $isSearching } from '@/state/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 
 interface SiteHeaderProps {
   hideSearch?: boolean;
@@ -52,12 +53,15 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
         )}>
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />
-            <AccountPopover />
+            <Avatar>
+              <AvatarImage src="https://github.com/shadcn.png" />
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
           </div>
-          <div className="md:hidden flex items-center gap-2">
+          {/* <div className="md:hidden flex items-center gap-2">
             <NotificationsPopover />
             <MobileNavigation />
-          </div>
+          </div> */}
         </div>}
       </div>
     </header>

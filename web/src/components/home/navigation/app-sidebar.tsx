@@ -1,28 +1,14 @@
 import * as React from "react"
-
-import { GradientText } from '@/components/ui/shadcn-io/gradient-text';
 import {
-  Home,
-  Bookmark,
   MessageSquare,
-  Scale,
-  Book,
-  HelpCircle,
-  File,
-  Folder,
-  User,
   Shield,
   FileText,
   PlusIcon,
-  VaultIcon,
   LockIcon,
   ArrowUpRight,
   InfoIcon,
   HomeIcon,
 } from "lucide-react"
-
-import { NavMain } from "@/components/home/nav-main"
-import { NavUser } from "@/components/home/nav-user"
 import {
   Sidebar,
   SidebarContent,
@@ -40,9 +26,7 @@ import {
 } from "@/components/ui/accordion"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "../../ui/button"
-import { MeshGradient } from "@paper-design/shaders-react";
 
-{/* Create Document (New button from Drive) / Home / Vault / Ask Lexa / Settings / Privacy Policy / Terms and Conditions */ }
 const data = {
   user: {
     name: "shadcn",
