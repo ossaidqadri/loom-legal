@@ -5,6 +5,7 @@ import { ClientRouter } from "astro:transitions";
 import ReactHome from "@/components/home/Home";
 import RE from "@/debugging/re.astro";
 import ReactScan from "@/debugging/react-scan.astro";
+import { SettingsDialog } from "@/components/common/setting-dialog";
 
 const { title, hideSearch = false } = Astro.props;
 ---
@@ -22,6 +23,9 @@ const { title, hideSearch = false } = Astro.props;
     <ReactScan/>
   </head>
   <body>
+
+    <SettingsDialog client:load />
+
     <ReactHome pathname={Astro.url.pathname} client:load hideSearch={hideSearch}>
       <slot />
     </ReactHome>
