@@ -80,15 +80,15 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
           aria-describedby={`folder-${folder.id}-description`} className="group"
           onClick={(e) => handleFolderAction('open', folder, e)}>
           <div
-            className="flex items-center px-4 pr-1 p-2 border space-between bg-white w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-neutral-300 cursor-pointer"
+            className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border space-between bg-white w-full rounded-sm group-hover:rounded-xl transition-all group-hover:bg-neutral-300 cursor-pointer"
           >
             <div className="mr-4"><Folder fill={folder.meta.color} stroke={folder.meta.color} className={`b-none w-6 h-6`} aria-hidden="true" /></div>
-            <div className="w-full">
-              <h3 className="truncate font-semibold text-left">{folder.name}</h3>
-              <p className="text-sm text-neutral-500 capitalize">{folder.category} · {folder.meta.fileCount} Files</p>
+            <div className="w-full relative overflow-hidden">
+              <h3 className="whitespace-nowrap text-ellipsis font-semibold">{folder.name}</h3>
+              <p className="whitespace-nowrap text-ellipsis text-sm text-neutral-500 capitalize">{folder.category} · {folder.meta.fileCount} Files</p>
             </div>
-            <Button variant={'ghost'} className="group-hover:opacity-100 opacity-0 transition-all duration-150 rounded-full p-0 m-0" size={'icon'}>
-              <EllipsisVertical className="p-0 m-0"/>
+            <Button variant={'ghost'} className="hidden md:flex group-hover:opacity-100 opacity-0 transition-all duration-150 rounded-full p-0 m-0" size={'icon'}>
+              <EllipsisVertical className="p-0 m-0" />
             </Button>
           </div>
         </a>
@@ -141,9 +141,9 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
     return (
       <Fragment>
         {showHeadline && (
-          <Skeleton className="h-7 w-48 mb-6" />
+          <Skeleton className="h-12 w-full mb-6" />
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-4 mb-4">
           {Array.from({ length: initialFolderCount || 5 }, (_, i) => (
             <FolderSkeleton key={i} />
           ))}
@@ -161,9 +161,9 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
         <Accordion type="single" collapsible className="w-full">
           <AccordionItem value="more-folders" className="border-none">
             {/* Header with title and accordion trigger */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-4">
               {showHeadline && (
-                <h2 className="text-2xl font-semibold">
+                <h2 className="text-lg font-semibold">
                   {headlineText}
                 </h2>
               )}
@@ -173,32 +173,32 @@ export function FoldersView({ showHeadline, headlineText, initialFolderCount, fo
             </div>
 
             {/* Always show initial folders */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-4">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 mb-4">
               {initialFolders.map(renderFolderItem)}
             </div>
 
             {/* Accordion content for additional folders */}
             <AccordionContent className="pt-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
                 {additionalFolders.map(renderFolderItem)}
               </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
       ) : (
-        <Fragment>
+        <div>
           {/* Header without accordion when no additional folders */}
           {showHeadline && (
-            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+            <h2 className="text-lg font-semibold">
               {headlineText}
             </h2>
           )}
 
           {/* Show all folders when no additional folders */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
             {initialFolders.map(renderFolderItem)}
           </div>
-        </Fragment>
+        </div>
       )}
 
       <DeleteConfirmationDialog

@@ -55,7 +55,7 @@ function getReasonBadge(file: IFileItem) {
   const now = new Date();
   const updatedAt = new Date(file.timestamp.updatedAt);
   const hoursSinceUpdate = (now.getTime() - updatedAt.getTime()) / (1000 * 60 * 60);
-  
+
   if (hoursSinceUpdate < 24) {
     return { text: "Recently accessed", variant: "default" as const, color: "bg-blue-100 text-blue-800" };
   } else if (file.sharing?.isShared) {
@@ -78,7 +78,7 @@ function getLocationName(file: IFileItem): string {
   // Map location folder IDs to display names
   const locationMap: { [key: string]: string } = {
     'folder-1': 'Contracts',
-    'folder-2': 'Case Files', 
+    'folder-2': 'Case Files',
     'folder-3': 'Case Files',
     'folder-4': 'Templates',
     'folder-5': 'Templates'
@@ -110,12 +110,12 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
       event?.preventDefault();
       event?.stopPropagation();
     }
-    
+
     // Close sheet if open
     if (sheetOpen.open) {
       setSheetOpen({ open: false });
     }
-    
+
     switch (action) {
       case 'open':
         window.location.href = `/document/${nameToSlug(file.name)}`;
@@ -147,7 +147,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
   const handleDotsClick = (file: IFileItem, event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    
+
     if (isMobile) {
       setSheetOpen({ open: true, file });
     }
@@ -164,46 +164,46 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
   const renderFileRow = (file: IFileItem) => {
     const IconComponent = getFileIcon(file.name);
     const reasonBadge = getReasonBadge(file);
-    
+
     return (
       <TooltipProvider key={file.id}>
         <ContextMenu>
           <ContextMenuTrigger asChild>
-            <TableRow 
-              className="group border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+            <TableRow
+              className="group border-b hover:bg-neutral-100 transition-colors cursor-pointer"
               onClick={() => handleFileAction('open', file)}
             >
               <TableCell className="py-4 px-4">
                 <div className="flex items-center gap-3">
-                  <IconComponent className="w-4 h-4 text-red-500" />
+                  <IconComponent className="w-6 h-6 text-red-500" />
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-gray-900">
+                      <span className="font-semibold">
                         {getDocumentDisplayName(file.name)}
                       </span>
                       {file.sharing?.isShared && (
-                        <Users className="w-4 h-4 text-gray-400" />
+                        <Users className="w-4 h-4 text-neutral-600" />
                       )}
                     </div>
-                    <span className="text-xs text-gray-500">
+                    <span className="capitalize text-xs text-neutral-600">
                       {formatDistanceToNow(new Date(file.timestamp.updatedAt), { addSuffix: true })}
                     </span>
                   </div>
                 </div>
               </TableCell>
               <TableCell className="py-4 px-4">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${reasonBadge.color}`}>
+                <span className={`inline-flex capitalize items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${reasonBadge.color}`}>
                   {reasonBadge.text}
                 </span>
               </TableCell>
               <TableCell className="py-4 px-4">
-                <span className="text-gray-900">{getOwnerName(file.owner)}</span>
+                <span className="text-neutral-900">{getOwnerName(file.owner)}</span>
               </TableCell>
               <TableCell className="py-4 px-4">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
-                      className="text-gray-600 hover:text-gray-900 transition-colors"
+                      className="text-neutral-600 hover:text-neutral-900 transition-colors"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -224,7 +224,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="p-1 h-auto text-gray-400 group-hover:text-gray-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+                    className="p-1 h-auto text-neutral-400 group-hover:text-neutral-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                     onClick={(e) => handleDotsClick(file, e)}
                     aria-label={`More actions for ${file.name}`}
                   >
@@ -236,7 +236,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="p-1 h-auto text-gray-400 group-hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="p-1 h-auto text-neutral-400 group-hover:text-neutral-600 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -277,7 +277,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
                         Download
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem 
+                      <DropdownMenuItem
                         onClick={(e) => handleFileAction('delete', file, e)}
                         className="text-destructive focus:text-destructive"
                       >
@@ -321,7 +321,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
               Download
             </ContextMenuItem>
             <ContextMenuSeparator />
-            <ContextMenuItem 
+            <ContextMenuItem
               onClick={(e) => handleFileAction('delete', file, e)}
               className="text-destructive focus:text-destructive"
             >
@@ -336,7 +336,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
 
   // Skeleton component for loading state
   const FileRowSkeleton = () => (
-    <TableRow className="border-b border-gray-100">
+    <TableRow className="border-b border-neutral-100">
       <TableCell className="py-4 px-4">
         <div className="flex items-center gap-3">
           <Skeleton className="h-4 w-4 rounded" />
@@ -369,15 +369,15 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
               <Skeleton className="h-6 w-20" />
             </div>
           )}
-          
+
           <div className="bg-white rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-gray-200">
-                  <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
-                  <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
-                  <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
-                  <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
+                <TableRow className="border-b border-neutral-200">
+                  <TableHead className="text-neutral-600 font-medium py-3 px-4">Document</TableHead>
+                  <TableHead className="text-neutral-600 font-medium py-3 px-4">Reason</TableHead>
+                  <TableHead className="text-neutral-600 font-medium py-3 px-4">Owner</TableHead>
+                  <TableHead className="text-neutral-600 font-medium py-3 px-4">Location</TableHead>
                   <TableHead className="w-12 py-3 px-4"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -403,9 +403,11 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
             {/* Header with title and chevron trigger */}
             {showHeadline && (
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-semibold text-gray-900">
-                  {headlineText}
-                </h2>
+                {showHeadline && (
+                  <h2 className="text-lg font-semibold">
+                    {headlineText}
+                  </h2>
+                )}
                 <button
                   onClick={() => setShowAllFiles(!showAllFiles)}
                   className="text-teal-600 font-medium hover:text-teal-700 transition-all duration-200 flex items-center gap-1"
@@ -424,16 +426,16 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
                 </button>
               </div>
             )}
-            
+
             {/* Unified table */}
             <div className="bg-white rounded-lg overflow-hidden">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b border-gray-200">
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
+                  <TableRow className="border-b border-neutral-200">
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Document</TableHead>
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Reason</TableHead>
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Owner</TableHead>
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Location</TableHead>
                     <TableHead className="w-12 py-3 px-4"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -450,20 +452,19 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
           <Fragment>
             {/* Header without accordion when no additional files */}
             {showHeadline && (
-              <h2 className="text-2xl font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold">
                 {headlineText}
               </h2>
             )}
-            
             {/* Show all files when no additional files */}
-            <div className="bg-white rounded-lg overflow-hidden">
+            <div className="bg-white- border rounded-lg overflow-hidden">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b border-gray-200">
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Document</TableHead>
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Reason</TableHead>
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Owner</TableHead>
-                    <TableHead className="text-gray-600 font-medium py-3 px-4">Location</TableHead>
+                  <TableRow className="border-b">
+                    <TableHead className="text-net-600 font-medium py-3 px-4">Document</TableHead>
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Reason</TableHead>
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Owner</TableHead>
+                    <TableHead className="text-neutral-600 font-medium py-3 px-4">Location</TableHead>
                     <TableHead className="w-12 py-3 px-4"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -475,7 +476,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
           </Fragment>
         )}
       </div>
-      
+
       <DeleteConfirmationDialog
         open={deleteDialog.open}
         onOpenChange={(open) => setDeleteDialog({ open })}
@@ -483,7 +484,7 @@ export function RecentActivity({ files, showHeadline = true, headlineText = "Rec
         itemType="file"
         onConfirm={handleDeleteConfirm}
       />
-      
+
       <Sheet open={sheetOpen.open} onOpenChange={(open) => setSheetOpen({ open })}>
         <SheetContent side="bottom" className="h-auto">
           <SheetHeader>

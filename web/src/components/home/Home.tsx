@@ -8,9 +8,10 @@ import {
 interface PageProps {
   children: React.ReactNode | React.ReactNode[];
   hideSearch?: boolean;
+  pathname: string,
 }
 
-export default function Page({ children, hideSearch = false }: PageProps) {
+export default function Page({ children, pathname, hideSearch = false }: PageProps) {
     return (
         <SidebarProvider
             style={
@@ -20,7 +21,7 @@ export default function Page({ children, hideSearch = false }: PageProps) {
                 } as React.CSSProperties
             }
         >
-            <AppSidebar variant="inset" />
+            <AppSidebar pathname={pathname} variant="inset" />
             <SidebarInset className="overflow-hidden border">
                 <SiteHeader hideSearch={hideSearch} />
                 <div className="w-full h-[calc(100vh-var(--header-height))] overflow-y-auto scrollbar-hide">

@@ -20,7 +20,7 @@ const { title, hideSearch = false } = Astro.props;
     <RE />
   </head>
   <body>
-    <ReactHome client:load hideSearch={hideSearch}>
+    <ReactHome pathname={Astro.url.pathname} client:load hideSearch={hideSearch}>
       <slot />
     </ReactHome>
   </body>

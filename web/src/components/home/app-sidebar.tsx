@@ -18,6 +18,7 @@ import {
   LockIcon,
   ArrowUpRight,
   InfoIcon,
+  HomeIcon,
 } from "lucide-react"
 
 import { NavMain } from "@/components/home/nav-main"
@@ -39,6 +40,7 @@ import {
 } from "@/components/ui/accordion"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "../ui/button"
+import { MeshGradient } from "@paper-design/shaders-react";
 
 {/* Create Document (New button from Drive) / Home / Vault / Ask Lexa / Settings / Privacy Policy / Terms and Conditions */ }
 const data = {
@@ -48,12 +50,6 @@ const data = {
     avatar: "/avatars/shadcn.jpg",
   },
   navMain: [
-    {
-      title: "Home",
-      url: "/home",
-      icon: Home,
-      isActive: true,
-    },
   ],
   lexaEssentials: [
     {
@@ -81,7 +77,7 @@ const data = {
   ]
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string }) {
   return (
     <Sidebar
       collapsible="offcanvas"
@@ -106,11 +102,57 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         className="flex flex-col overflow-y-auto scrollbar-hide"
       >
         <div className="px-2 mt-4">
-          <Button variant="outline" className="text-primary" size="lg">
-            <PlusIcon /> New Document
+          <Button
+            variant="outline"
+            className="border shadow-sm hover:shadow-lg tranition-all duration-300 hover:scale-[1.02] cursor-pointer"
+            // className="border-0 relative overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+            size="lg"
+          >
+            {/* <MeshGradient
+            className="hover:brightness-110"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: '100%',
+                width: '100%',
+                zIndex: 0
+              }}
+              distortion={0}
+              swirl={0.6}
+              offsetX={0.1}
+              offsetY={0.1}
+              scale={5}
+              rotation={25}
+              speed={0.3}
+              colors={[
+                "hsl(167, 50%, 65%)",
+                "hsl(126, 45%, 35%)",
+                "hsl(190, 40%, 70%)",
+                "hsl(140, 35%, 40%)"
+              ]}
+            /> */}
+            <div className="relative z-10 flex items-center gap-2 font-medium">
+              <PlusIcon className="w-4 h-4" />
+              New Document
+            </div>
           </Button>
         </div>
-        <NavMain items={data.navMain} />
+        {/* <NavMain items={data.navMain} /> */}
+        <SidebarMenuButton
+          tooltip={'Home'}
+          asChild
+          className={props.pathname === '/home' ? "bg-accent text-accent-foreground" : ""}
+        >
+          <a href={'/home'} className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <HomeIcon className="w-4 h-4" />
+              <span>Home</span>
+            </div>
+          </a>
+        </SidebarMenuButton>
         <div className="px-2 flex-1">
           <Accordion type="multiple" defaultValue={["essentials", "documents", "settings"]} className="w-full">
             <AccordionItem value="essentials" className="border-none">

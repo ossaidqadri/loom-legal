@@ -1,0 +1,27 @@
+---
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import folders from "@/data/home/home/folders.json";
+import files from "@/data/home/home/files.json";
+import { ListView } from "@/components/home-v2/list-view";
+
+const items = [
+    ...files.map((f) => ({ ...f, itemType: "file" as const })),
+    ...folders.map((f) => ({ ...f, itemType: "folder" as const })),
+];
+---
+
+<HomeLayout>
+    <div class="p-4 bg-neutral-200 min-h-screen">
+        <div class="max-w-7xl mx-auto flex flex-col gap-y-4">
+            <div>
+                <ListView
+                    headlineText="Vault"
+                    items={items}
+                    showHeadline={true}
+                    client:load
+                    collapsible={true} sortable={true}
+                />
+            </div>
+        </div>
+    </div>
+</HomeLayout>

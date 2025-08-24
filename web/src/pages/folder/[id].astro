@@ -1,49 +1,27 @@
 ---
-import { FolderDetailView } from "@/components/home/folder-detail-view";
 import HomeLayout from "@/layouts/HomeLayout.astro";
 import folders from "@/data/home/home/folders.json";
 import files from "@/data/home/home/files.json";
-import { FilesView } from "@/components/home/files-view";
-import { FoldersView } from "@/components/home/folders-view";
+import { ListView } from "@/components/home-v2/list-view";
 
-const { id } = Astro.params;
-
-if (!id) {
-    return Astro.redirect("/home");
-}
+const items = [
+    ...files.map((f) => ({ ...f, itemType: "file" as const })),
+    ...folders.map((f) => ({ ...f, itemType: "folder" as const })),
+];
 ---
 
 <HomeLayout>
     <div class="p-4 bg-neutral-200 min-h-screen">
         <div class="max-w-7xl mx-auto flex flex-col gap-y-4">
-            <FolderDetailView folderId={id} client:load/>
-            <FoldersView
-                folders={folders}
-                showHeadline={true}
-                headlineText="Folders"
-                client:load
-            />
-            <FilesView
-                files={files}
-                showHeadline={true}
-                headlineText="Recent Files"
-                client:load
-            />
+            <div>
+                <ListView
+                    headlineText="Vault"
+                    items={items}
+                    showHeadline={false}
+                    client:load
+                    collapsible={true} sortable={true}
+                />
+            </div>
         </div>
     </div>
 </HomeLayout>
-
-<script>
-    import quickAccessData from "@/data/home/quick-access.json";
-    import { $UseQuickAccessCollections } from "@/state/home";
-    import { searchActions } from "@/state/search";
-    
-    // Set the current page context for search
-    const urlParams = new URLSearchParams(window.location.search);
-    const folderId = window.location.pathname.split('/').pop();
-    searchActions.setCurrentPage(`folder/${folderId}`);
-
-    setTimeout(() => {
-        $UseQuickAccessCollections.set({ ...quickAccessData, loaded: true });
-    }, 2000);
-</script>

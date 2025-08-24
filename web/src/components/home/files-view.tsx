@@ -51,7 +51,7 @@ import type { IFileItem } from "@/types/Home";
 // Function to get appropriate icon based on file extension
 function getFileIcon(fileName: string) {
   const extension = fileName.split('.').pop()?.toLowerCase();
-  
+
   switch (extension) {
     // Documents
     case 'pdf':
@@ -87,12 +87,12 @@ export function FilesView({
   const handleFileAction = (action: string, file: IFileItem, event?: React.MouseEvent) => {
     event?.preventDefault();
     event?.stopPropagation();
-    
+
     // Close sheet if open
     if (sheetOpen.open) {
       setSheetOpen({ open: false });
     }
-    
+
     switch (action) {
       case 'open':
         window.location.href = `/document/${nameToSlug(file.name)}`;
@@ -124,7 +124,7 @@ export function FilesView({
   const handleDotsClick = (file: IFileItem, event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    
+
     if (isMobile) {
       setSheetOpen({ open: true, file });
     }
@@ -179,12 +179,16 @@ export function FilesView({
                 <Skeleton className="h-7 w-48" />
               ) : (
                 <>
-                  <h2 className="text-xl font-semibold text-primary">
-                    {headlineText || "Recent Drafts"}
-                  </h2>
+
+                  <div className="flex items-center justify-between mb-4">
+                    {showHeadline && (
+                      <h2 className="text-lg font-semibold">
+                        {headlineText}
+                      </h2>
+                    )}
+                  </div>
                   <ChevronDown
-                    className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""
-                      }`}
+                    className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                   />
                 </>
               )}
@@ -215,78 +219,78 @@ export function FilesView({
                     <ContextMenu>
                       <ContextMenuTrigger asChild>
                         <TableRow className="group border-t border-neutral-400 hover:bg-white/50 transition-colors cursor-pointer">
-                          <TableCell 
-                            className="p-0 sm:p-2 md:p-4" 
+                          <TableCell
+                            className="p-0 sm:p-2 md:p-4"
                             onClick={() => handleFileAction('open', file)}
                           >
-                      <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
-                        <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
-                          {(() => {
-                            // For legal documents, always use file icons
-                            const IconComponent = getFileIcon(file.name);
-                            return <IconComponent className="w-6 h-6 text-muted-foreground" />;
-                          })()}
-                        </div>
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-foreground truncate">
-                              {file.name}
-                            </span>
-                            {file.sharing?.isShared && (
-                              <Users className="w-4 h-4 text-muted-foreground" />
-                            )}
-                          </div>
-                          {/* Mobile-only info */}
-                          <div className="sm:hidden text-sm text-muted-foreground mt-1">
-                            You edited • {formatDistanceToNow(new Date(file.timestamp.createdAt), { addSuffix: true })}
-                          </div>
-                        </div>
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
-                      You edited • {formatDistanceToNow(new Date(file.timestamp.createdAt), { addSuffix: true })}
-                    </TableCell>
-
-                    <TableCell className="hidden md:table-cell p-2 md:p-4">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-xs text-white font-medium">
-                              me
+                            <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
+                              <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                                {(() => {
+                                  // For legal documents, always use file icons
+                                  const IconComponent = getFileIcon(file.name);
+                                  return <IconComponent className="w-6 h-6 text-muted-foreground" />;
+                                })()}
+                              </div>
+                              <div className="flex flex-col min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium text-foreground truncate">
+                                    {file.name}
+                                  </span>
+                                  {file.sharing?.isShared && (
+                                    <Users className="w-4 h-4 text-muted-foreground" />
+                                  )}
+                                </div>
+                                {/* Mobile-only info */}
+                                <div className="sm:hidden text-sm text-muted-foreground mt-1">
+                                  You edited • {formatDistanceToNow(new Date(file.timestamp.createdAt), { addSuffix: true })}
+                                </div>
+                              </div>
                             </div>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>You</p>
-                          </TooltipContent>
-                        </Tooltip>
-                        <span className="truncate">me</span>
-                      </div>
-                    </TableCell>
+                          </TableCell>
 
-                    <TableCell className="hidden lg:table-cell p-2 md:p-4">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            className="flex items-center gap-1 px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 transition-colors cursor-pointer"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              const folderPath = file.sharing?.isShared ? "/shared" : "/drive";
-                              window.location.href = folderPath;
-                            }}
-                          >
-                            <Folder className="w-3 h-3" />
-                            <span className="truncate">
-                              {file.sharing?.isShared ? "Shared with me" : "My Drive"}
-                            </span>
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Go to {file.sharing?.isShared ? "Shared with me" : "My Drive"}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TableCell>
+                          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
+                            You edited • {formatDistanceToNow(new Date(file.timestamp.createdAt), { addSuffix: true })}
+                          </TableCell>
+
+                          <TableCell className="hidden md:table-cell p-2 md:p-4">
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-xs text-white font-medium">
+                                    me
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>You</p>
+                                </TooltipContent>
+                              </Tooltip>
+                              <span className="truncate">me</span>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="hidden lg:table-cell p-2 md:p-4">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  className="flex items-center gap-1 px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-sm text-gray-700 transition-colors cursor-pointer"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const folderPath = file.sharing?.isShared ? "/shared" : "/drive";
+                                    window.location.href = folderPath;
+                                  }}
+                                >
+                                  <Folder className="w-3 h-3" />
+                                  <span className="truncate">
+                                    {file.sharing?.isShared ? "Shared with me" : "My Drive"}
+                                  </span>
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Go to {file.sharing?.isShared ? "Shared with me" : "My Drive"}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TableCell>
 
                           <TableCell className="text-center p-2 md:p-4">
                             {isMobile ? (
@@ -346,7 +350,7 @@ export function FilesView({
                                     Download
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem 
+                                  <DropdownMenuItem
                                     onClick={(e) => handleFileAction('delete', file, e)}
                                     className="text-destructive focus:text-destructive"
                                   >
@@ -390,7 +394,7 @@ export function FilesView({
                           Download
                         </ContextMenuItem>
                         <ContextMenuSeparator />
-                        <ContextMenuItem 
+                        <ContextMenuItem
                           onClick={(e) => handleFileAction('delete', file, e)}
                           className="text-destructive focus:text-destructive"
                         >
@@ -406,7 +410,7 @@ export function FilesView({
           </Table>
         </div>
       </CollapsibleContent>
-      
+
       <DeleteConfirmationDialog
         open={deleteDialog.open}
         onOpenChange={(open) => setDeleteDialog({ open })}
@@ -414,7 +418,7 @@ export function FilesView({
         itemType="file"
         onConfirm={handleDeleteConfirm}
       />
-      
+
       <Sheet open={sheetOpen.open} onOpenChange={(open) => setSheetOpen({ open })}>
         <SheetContent side="bottom" className="h-auto">
           <SheetHeader>
