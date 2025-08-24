@@ -46,7 +46,7 @@ function GeneralSettings() {
   const [editValue, setEditValue] = React.useState('');
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-4 md:space-y-6 p-3 md:p-6">
       <div className="space-y-6">
         {/* Profile Picture */}
         <div className="space-y-3">
@@ -94,7 +94,7 @@ function GeneralSettings() {
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">Name</Label>
               {editingField === 'name' ? (
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-1">
                   <Input 
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
@@ -145,7 +145,7 @@ function GeneralSettings() {
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">Email</Label>
               {editingField === 'email' ? (
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-1">
                   <Input 
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
@@ -197,7 +197,7 @@ function GeneralSettings() {
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">Phone number</Label>
               {editingField === 'phone' ? (
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-1">
                   <Input 
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
@@ -259,7 +259,7 @@ function GeneralSettings() {
                     rows={3}
                     autoFocus
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button 
                       variant="outline" 
                       size="sm"
@@ -310,7 +310,7 @@ function AccountSettings() {
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-4 md:space-y-6 p-3 md:p-6">
         <div className="space-y-6">
         {/* Get Lexa Plus */}
         <div className="space-y-2 py-3 border-b border-border/50">
@@ -321,7 +321,7 @@ function AccountSettings() {
               {confirmAction === 'upgrade' && (
                 <div className="mt-3 p-3 bg-primary/10 rounded-lg border border-primary/20">
                   <p className="text-sm text-foreground/80 mb-3">Ready to upgrade to Lexa Plus?</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button 
                       variant="default" 
                       size="sm"
@@ -390,7 +390,7 @@ function AccountSettings() {
                       }}>Select</Button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button 
                       variant="outline" 
                       size="sm"
@@ -446,7 +446,7 @@ function AccountSettings() {
                       }}>Select</Button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button 
                       variant="outline" 
                       size="sm"
@@ -579,7 +579,7 @@ function SecuritySettings() {
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-4 md:space-y-6 p-3 md:p-6">
       <div className="space-y-6">
         {/* Change password */}
         <div className="space-y-2 py-3 border-b border-border/50">
@@ -677,7 +677,7 @@ function SecuritySettings() {
               {confirmAction === 'logout-device' && (
                 <div className="mt-3 p-3 bg-muted/50 rounded-lg border">
                   <p className="text-sm text-foreground/80 mb-3">Are you sure you want to log out of this device?</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button 
                       variant="outline" 
                       size="sm"
@@ -726,7 +726,7 @@ function SecuritySettings() {
               {confirmAction === 'logout-all' && (
                 <div className="mt-3 p-3 bg-destructive/10 rounded-lg border border-destructive/20">
                   <p className="text-sm text-foreground/80 mb-3">Are you sure you want to log out of all devices? This action cannot be undone and will log you out of your current session as well.</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button 
                       variant="outline" 
                       size="sm"
@@ -863,10 +863,10 @@ export function SettingsDialog() {
 
   return (
     <Dialog open={dialogState.isOpen} onOpenChange={closeSettingsDialog}>
-      <DialogContent className="!max-w-[90vw] !w-[90vw] h-[85vh] max-h-[700px] p-0 bg-background border border-border shadow-2xl sm:!max-w-[90vw]">
-        <div className="flex h-full overflow-hidden">
+      <DialogContent className="w-full max-w-[95vw] max-h-[85vh] h-[85vh] md:max-w-[1200px] md:w-auto md:min-w-[900px] md:h-[600px] md:max-h-[80vh] p-0 bg-background border border-border shadow-2xl">
+        <div className="flex flex-col md:flex-row h-full overflow-hidden">
           {/* Sidebar */}
-          <div className="w-80 bg-muted/30 border-r">
+          <div className="w-full md:w-80 bg-muted/30 border-r md:border-r border-b md:border-b-0 flex flex-col">
             {/* <DialogHeader className="p-4 pb-2">
               <div className="flex items-center justify-between">
                 <DialogTitle className="text-lg font-semibold">Settings</DialogTitle>
@@ -877,19 +877,19 @@ export function SettingsDialog() {
                 </DialogClose>
               </div>
             </DialogHeader> */}
-            <nav className="p-2 flex items-center justify-start">
-              <div>
+            <nav className="p-2 flex-1 flex flex-col md:flex-col items-center justify-start pt-16">
+              <div className="flex flex-row md:flex-col w-full justify-center gap-1 md:gap-0 overflow-x-auto md:overflow-x-visible">
                 {settingsSections.map((section) => {
                   const Icon = section.icon;
                   return (
                     <Button
                       key={section.id}
                       variant={dialogState.activeSection === section.id ? "secondary" : "ghost"}
-                      className="w-full justify-start mb-1 h-10"
+                      className="flex-shrink-0 justify-center md:justify-start mb-1 md:mb-1 h-10 w-12 md:w-full px-2 md:px-4"
                       onClick={() => setActiveSection(section.id)}
                     >
-                      <Icon className="mr-3 h-4 w-4" />
-                      {section.label}
+                      <Icon className="h-4 w-4 md:mr-3 flex-shrink-0" />
+                      <span className="hidden md:inline ml-0 md:ml-0">{section.label}</span>
                     </Button>
                   );
                 })}
@@ -899,10 +899,10 @@ export function SettingsDialog() {
 
           {/* Main content */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="p-6 pb-2 border-b flex-shrink-0">
-              <h2 className="text-xl font-semibold">{activeSection?.label}</h2>
+            <div className="p-3 md:p-6 pb-2 border-b flex-shrink-0">
+              <h2 className="text-lg md:text-xl font-semibold">{activeSection?.label}</h2>
             </div>
-            <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 scrollbar-track-transparent">
+            <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 scrollbar-track-transparent px-2 md:px-0">
               <div className="min-h-full">
                 {renderContent()}
               </div>
