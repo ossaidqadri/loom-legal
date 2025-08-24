@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSearch } from "@/components/home/app-search"
-import { AccountPopover } from "@/components/home/account-popover"
+import { AppSearch } from "@/components/home/navigation/app-search"
+import { AccountPopover } from "@/components/home/navigation/account-popover"
 import { NotificationsPopover } from "@/components/home/notifications-popover"
 import { MobileNavigation } from "@/components/home/mobile-navigation"
 import { $searchOpen, $isSearching } from '@/state/search'
@@ -16,26 +16,29 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
   const searchOpen = useStore($searchOpen)
   const isSearching = useStore($isSearching)
   const isMobile = useIsMobile()
-  
+
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile
-  
+
   return (
-    <header className=" flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-      <div className="flex w-full items-center gap-4 px-4 lg:px-6">
-        <SidebarTrigger className={cn(
+    <header className="justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+      <div className={cn(
+        "px-4 lg:px-4 flex w-full items-center gap-4",
+        shouldHideSidebarTrigger ? 'px-2' : ''
+      )}>
+        {!shouldHideSidebarTrigger && <SidebarTrigger className={cn(
           "transition-opacity duration-200",
-          shouldHideSidebarTrigger ? "md:opacity-100 opacity-0 pointer-events-none md:pointer-events-auto" : "opacity-100"
-        )} />
-        
+          "opacity-100"
+        )} />}
+
         {/* Show search bar unless hideSearch prop is true */}
         {!hideSearch && (
           <div className={cn(
             "flex-1 transition-all duration-200",
-            searchOpen || isSearching ? "max-w-full" : "max-w-xl mx-auto"
+            (isMobile && searchOpen || isSearching) ? "max-w-full" : "max-w-xl mx-auto"
           )}>
-            <AppSearch 
-              placeholder="Search documents, folders, templates..." 
+            <AppSearch
+              placeholder="Search documents, folders, templates..."
               className={cn(
                 "transition-all duration-200",
                 searchOpen || isSearching ? "h-12" : "h-10"
@@ -43,11 +46,9 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             />
           </div>
         )}
-        
-        <div className={cn(
+
+        {!shouldHideSidebarTrigger && <div className={cn(
           "items-center gap-3 transition-opacity duration-200",
-          searchOpen || isSearching ? "hidden" : "flex",
-          hideSearch ? "ml-auto" : ""
         )}>
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />
@@ -57,7 +58,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             <NotificationsPopover />
             <MobileNavigation />
           </div>
-        </div>
+        </div>}
       </div>
     </header>
   )

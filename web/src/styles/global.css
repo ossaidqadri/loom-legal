@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
 
+* {
+  /* outline: red solid 1px; */
+}
 /* Define theme tokens for shadcn/ui */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);

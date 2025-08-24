@@ -39,7 +39,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Progress } from "@/components/ui/progress"
-import { Button } from "../ui/button"
+import { Button } from "../../ui/button"
 import { MeshGradient } from "@paper-design/shaders-react";
 
 {/* Create Document (New button from Drive) / Home / Vault / Ask Lexa / Settings / Privacy Policy / Terms and Conditions */ }

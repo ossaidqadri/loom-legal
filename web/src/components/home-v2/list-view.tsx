@@ -345,9 +345,9 @@ export function ListView({
 
   const handleItemClick = (item: IListItem) => {
     if (item.itemType === 'folder') {
-      window.location.href = `/folder/${item.id}`;
+      window.open(`/folder/${item.id}`, '_blank');
     } else {
-      window.location.href = `/document/${item.id}`;
+      window.open(`/document/${item.id}`, '_blank');
     }
   };
 
@@ -478,7 +478,8 @@ export function ListView({
                   e.preventDefault();
                   e.stopPropagation();
                   const folderPath = item.sharing?.isShared ? "/shared" : "/drive";
-                  window.location.href = folderPath;
+                  window.open(folderPath, '_blank');
+                  // window.location.href = folderPath;
                 }}
               >
                 <Folder className="w-3 h-3" />

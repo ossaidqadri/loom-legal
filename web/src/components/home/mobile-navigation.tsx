@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AccountPopover } from "./account-popover";
+import { AccountPopover } from "./navigation/account-popover";
 import { NotificationsPopover } from "./notifications-popover";
 import currentUser from "@/data/users/current-user.json";
 import folders from "@/data/home/home/folders.json";
