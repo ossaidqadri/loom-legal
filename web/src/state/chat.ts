@@ -1,4 +1,5 @@
 import { atom } from 'nanostores';
+import { useChat } from 'ai/react';
 import type { ChatState, Conversation, ChatMessage, NewMessage } from '@/types/Chat';
 import mockConversationsData from '@/data/chat/mock-conversations.json';
 import aiResponsesData from '@/data/chat/ai-responses.json';
@@ -103,7 +104,7 @@ export function loadDemoConversation(conversationId: string) {
   });
 }
 
-// Send a message from user
+// Send a message from user with AI integration
 export async function sendMessage(content: string) {
   const currentState = chatState.get();
   
@@ -129,17 +130,107 @@ export async function sendMessage(content: string) {
     updateConversationTitle(generateTitle(content));
   }
 
-  // Simulate AI thinking
+  // Set loading state for AI response
   chatState.set({
     ...chatState.get(),
-    isTyping: true,
+    isLoading: true,
+    isGenerating: true,
   });
 
-  // Generate AI response with streaming simulation
-  setTimeout(async () => {
-    const aiResponse = generateAIResponse(content);
-    await streamAIMessage(aiResponse);
-  }, 1000 + Math.random() * 2000); // 1-3 second delay
+  try {
+    // Call AI API endpoint
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        messages: [
+          {
+            role: 'user',
+            content: content,
+          },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to get AI response');
+    }
+
+    // Handle streaming response
+    const reader = response.body?.getReader();
+    if (!reader) {
+      throw new Error('No reader available');
+    }
+
+    const decoder = new TextDecoder();
+    let aiResponseContent = '';
+    
+    // Create initial AI message
+    const aiMessage: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      from: 'assistant',
+      content: '',
+      timestamp: new Date().toISOString(),
+    };
+    
+    addMessageToCurrentConversation(aiMessage);
+
+    // Process streaming chunks
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+      
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6);
+          if (data === '[DONE]') break;
+          
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.choices?.[0]?.delta?.content) {
+              aiResponseContent += parsed.choices[0].delta.content;
+              
+              // Update message in real-time
+              const updatedMessage = {
+                ...aiMessage,
+                content: aiResponseContent,
+              };
+              updateMessageInCurrentConversation(aiMessage.id, updatedMessage);
+              
+              // Update streaming state
+              chatState.set({
+                ...chatState.get(),
+                streamingMessage: updatedMessage,
+              });
+            }
+          } catch (e) {
+            // Ignore parsing errors for non-JSON chunks
+          }
+        }
+      }
+    }
+
+    // Complete the streaming
+    chatState.set({
+      ...chatState.get(),
+      isLoading: false,
+      isGenerating: false,
+      streamingMessage: null,
+    });
+
+  } catch (error) {
+    console.error('Error sending message:', error);
+    // Fallback to mock response on error
+    setTimeout(async () => {
+      const aiResponse = generateAIResponse(content);
+      await streamAIMessage(aiResponse);
+    }, 1000);
+  }
 }
 
 // Send AI message
