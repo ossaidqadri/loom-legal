@@ -1,0 +1,102 @@
+[
+    {
+        "id": "contract-review-demo",
+        "title": "Employment Contract Review",
+        "category": "Contract Analysis",
+        "messages": [
+            {
+                "id": "msg-1",
+                "from": "user",
+                "content": "Can you review this employment contract and check if it complies with Pakistani labor law?",
+                "timestamp": "2025-01-25T10:30:00Z"
+            },
+            {
+                "id": "msg-2", 
+                "from": "assistant",
+                "content": "I'll review your employment contract for Pakistani labor law compliance. Here are the key areas I'll examine:\n\nKey Compliance Areas:\n- Notice period requirements (Section 12, Industrial Relations Act 2012)\n- Working hours limits (48 hours/week max)\n- Overtime compensation provisions\n- Annual leave entitlements (14 days minimum)\n- Termination clause legality\n\nUpload your contract and I'll provide a detailed analysis with specific recommendations for Pakistani law compliance.",
+                "timestamp": "2025-01-25T10:30:15Z"
+            },
+            {
+                "id": "msg-3",
+                "from": "user", 
+                "content": "The contract has a 3-month notice period and 60-hour work week. Is this legal?",
+                "timestamp": "2025-01-25T10:32:00Z"
+            },
+            {
+                "id": "msg-4",
+                "from": "assistant",
+                "content": "Legal Issues Identified:\n\n1. Working Hours Violation:\n- 60 hours/week exceeds legal limit\n- Pakistani Labor Law: Maximum 48 hours/week\n- Overtime after 48 hours requires 2x pay rate\n\n2. Notice Period Assessment:\n- 3 months notice is legally acceptable\n- Complies with Industrial Relations Act 2012\n- Standard for senior positions in Pakistan\n\nRecommended Changes:\nReplace: \"60 hours per week\"\nWith: \"48 hours per week, with overtime compensation at double rate for additional hours\"\n\nLegal Risk: Current 60-hour clause violates Section 34 of Factories Act 1934 and could lead to labor disputes.\n\nWould you like me to draft the corrected working hours clause?",
+                "timestamp": "2025-01-25T10:32:30Z"
+            }
+        ]
+    },
+    {
+        "id": "legal-notice-draft",
+        "title": "Legal Notice Drafting",
+        "category": "Document Drafting",
+        "messages": [
+            {
+                "id": "msg-5",
+                "from": "user",
+                "content": "I need to draft a legal notice for recovery of money. The debtor owes Rs. 500,000 for 6 months.",
+                "timestamp": "2025-01-25T11:15:00Z"
+            },
+            {
+                "id": "msg-6",
+                "from": "assistant", 
+                "content": "I'll help you draft a legal notice for money recovery. Let me gather the essential details:\n\nRequired Information:\n- Creditor Details: Your name and address\n- Debtor Details: Their name and address  \n- Debt Details: Original agreement date\n- Amount: Rs. 500,000 (confirmed)\n- Purpose: What was the money for?\n- Payment Terms: Original due date\n- Previous Demands: Any prior requests for payment?\n\nLegal Framework:\nThis notice will be drafted under Section 8 of Limitation Act 1908 to preserve your right to legal action.\n\nTimeline: Once served, debtor gets 30 days to respond before legal action.\n\nPlease provide the missing details and I'll draft a comprehensive legal notice following Pakistani legal standards.",
+                "timestamp": "2025-01-25T11:15:20Z"
+            },
+            {
+                "id": "msg-7",
+                "from": "user",
+                "content": "The money was a business loan given on 15th July 2024, due for repayment on 15th January 2025. I've called twice but no response.",
+                "timestamp": "2025-01-25T11:17:00Z"
+            },
+            {
+                "id": "msg-8",
+                "from": "assistant",
+                "content": "Perfect! I now have sufficient details. Here's your Legal Notice for Money Recovery:\n\n---\n\nLEGAL NOTICE\n\nTO: [Debtor Name & Address]\n\nNOTICE UNDER SECTION 8, LIMITATION ACT 1908\n\nSubject: Demand for Recovery of Money - Rs. 500,000/-\n\nDear Sir/Madam,\n\n1. FACTS OF THE CASE:\nOn 15th July 2024, you borrowed Rs. 500,000/- as a business loan with agreed repayment on 15th January 2025.\n\n2. DEFAULT & DEMAND:\nDespite the due date passing and our verbal demands, you have failed to repay the amount.\n\n3. LEGAL DEMAND:\nYou are hereby called upon to pay Rs. 500,000/- within 30 days of receipt of this notice.\n\n4. CONSEQUENCES:\nFailure to comply will result in legal proceedings under Order 37 CPC for summary judgment.\n\nDate: [Current Date]\nPlace: [Your City]\n\n---\n\nNext Steps:\n1. Add complete addresses\n2. Send via registered post\n3. Keep delivery receipt\n4. File suit after 30 days if unpaid\n\nWould you like me to explain the legal filing process?",
+                "timestamp": "2025-01-25T11:17:45Z"
+            }
+        ]
+    },
+    {
+        "id": "court-procedure-query",
+        "title": "Court Filing Procedure",
+        "category": "Legal Procedure",
+        "messages": [
+            {
+                "id": "msg-9",
+                "from": "user",
+                "content": "What documents do I need to file a civil suit in Lahore High Court?",
+                "timestamp": "2025-01-25T14:20:00Z"
+            },
+            {
+                "id": "msg-10",
+                "from": "assistant",
+                "content": "For filing a civil suit in Lahore High Court, here are the required documents:\n\nMANDATORY DOCUMENTS:\n\n1. Plaint (Main Application):\n- Original + 4 copies\n- Properly stamped with court fee\n- Signed by plaintiff or advocate\n\n2. Supporting Documents:\n- Vakalatnama (if filing through lawyer)\n- Affidavit verifying plaint contents\n- Original cause documents (contracts, agreements)\n- Certified copies of all documents\n\n3. Court Fees:\n- Suit valuation stamp on plaint\n- Process fee for summons service\n- Filing fee receipt\n\n4. Jurisdictional Requirements:\n- Residence proof (if jurisdiction based on defendant's residence)\n- Cause of action proof (if claim arose in Lahore)\n\nPROCEDURE:\n1. File at Reception - Scrutiny counter\n2. Defect removal (if any issues)\n3. Number assignment\n4. Judge allocation\n5. First hearing date\n\nTimeline: Usually takes 2-3 weeks for first hearing date.\n\nTip: File early morning to avoid rush and ensure same-day processing.\n\nNeed help with any specific document preparation?",
+                "timestamp": "2025-01-25T14:20:25Z"
+            }
+        ]
+    },
+    {
+        "id": "property-documentation",
+        "title": "Property Purchase Documentation", 
+        "category": "Property Law",
+        "messages": [
+            {
+                "id": "msg-11",
+                "from": "user",
+                "content": "I'm buying a house in DHA Lahore. What legal documents should I verify before finalizing?",
+                "timestamp": "2025-01-25T16:45:00Z"
+            },
+            {
+                "id": "msg-12",
+                "from": "assistant",
+                "content": "DHA Lahore Property Purchase - Legal Checklist:\n\nESSENTIAL DOCUMENTS TO VERIFY:\n\n1. Title Documents:\n- Original Allotment Letter from DHA\n- Transfer Letter (if resale property)\n- Possession Letter from DHA\n- Approved Building Plans\n\n2. DHA Clearances:\n- NOC for Construction\n- Completion Certificate\n- DHA Dues Clearance\n- Property Tax Clearance\n\n3. Legal Verification:\n- Chain of Title (ownership history)\n- Mutation in Revenue Records\n- Encumbrance Certificate (15-year search)\n- Court Case Search (civil & revenue courts)\n\n4. Financial Clearances:\n- Bank NOC (if mortgaged)\n- Utility Bills Clearance\n- Capital Gains Tax Payment\n\nDHA-SPECIFIC RISKS:\n- Verify plot is not disputed\n- Check building violations\n- Confirm DHA membership transfer\n\nProfessional Recommendation:\nHire a property lawyer for Rs. 15,000-25,000 to conduct due diligence. It's worth it for a DHA property investment.\n\nNext Steps:\n1. Get lawyer to verify documents\n2. Physical survey of property boundaries\n3. Final agreement drafting\n\nWant help with the sale agreement terms?",
+                "timestamp": "2025-01-25T16:45:30Z"
+            }
+        ]
+    }
+]

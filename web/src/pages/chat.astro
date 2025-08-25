@@ -1,0 +1,41 @@
+---
+// Ask Lexa Chat Page - Legal AI Assistant
+import "@/styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import { ChatInterface } from "@/components/chat/ChatInterface";
+import RE from "@/debugging/re.astro";
+import ReactScan from "@/debugging/react-scan.astro";
+import { SettingsDialog } from "@/components/common/setting-dialog";
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title ?? "Ask Lexa - Legal AI Assistant | Lexa"}</title>
+    <meta name="description" content="Get instant legal assistance from Lexa AI. Pakistani law expertise, document drafting, and legal guidance." />
+    <ClientRouter /> 
+    <RE />
+    <ReactScan/>
+  </head>
+  <body class="min-h-screen font-sans antialiased">
+    <SettingsDialog client:load />
+    <ChatInterface client:load />
+  </body>
+</html>
+
+<style>
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+</style>

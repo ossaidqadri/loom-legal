@@ -46,13 +46,12 @@
   --radius: 0.625rem;
 
   /* Neutral 200 as background (light grayish) */
-  --background: var(--color-neutral-100);
-  /* oklch(0.96 0.003 50); neutral-200 */
-  --foreground: black; /* neutral-900 */
+  --background: oklch(0.98 0.002 50); /* Very light gray background */
+  --foreground: oklch(0.1 0.005 48); /* Very dark gray/black text */
 
   /* Cards & Popovers */
-  --card: var(--color-neutral-100); /* neutral-100 */
-  --card-foreground: var(--color-neutral-100);
+  --card: oklch(1 0 0); /* Pure white cards */
+  --card-foreground: oklch(0.1 0.005 48); /* Dark text on cards */
 
   /* Popovers (dropdowns, tooltips) */
   --popover: oklch(1 0 0); /* white */
@@ -63,12 +62,12 @@
   --primary-foreground: oklch(0.95 0.005 160); /* Light green-50 */
 
   /* Secondary (subtle actions, toggles) */
-  --secondary: oklch(0.9 0.008 160); /* Soft green */
-  --secondary-foreground: oklch(0.2 0.01 160);
+  --secondary: oklch(0.92 0.008 160); /* Light gray-green */
+  --secondary-foreground: oklch(0.1 0.01 160); /* Dark green text */
 
   /* Muted (backgrounds, subtle borders) */
-  --muted: oklch(0.92 0.004 50); /* neutral-300 */
-  --muted-foreground: oklch(0.5 0.01 52); /* neutral-600 */
+  --muted: oklch(0.95 0.002 50); /* Very light gray for muted backgrounds */
+  --muted-foreground: oklch(0.4 0.01 52); /* Darker gray for muted text */
 
   /* Accent (your main brand color - muted green) */
   --accent: oklch(0.85 0.02 155); /* Softer green, calm */
@@ -79,8 +78,8 @@
   --destructive-foreground: oklch(0.95 0.01 25);
 
   /* Borders & Inputs */
-  --border: oklch(0.88 0.003 49); /* neutral-300 */
-  --input: oklch(0.88 0.003 49);
+  --border: oklch(0.85 0.003 49); /* Darker border for better visibility */
+  --input: oklch(0.98 0.002 49); /* Light input background */
   --ring: oklch(0.4 0.03 160); /* Greenish focus ring */
 
   /* Sidebar */
@@ -132,21 +131,113 @@
 /* Custom scrollbar utility */
 .scrollbar-visible {
   scrollbar-width: thin;  /* Firefox */
-  scrollbar-color: #CBD5E1 #F1F5F9;  /* Firefox */
+  scrollbar-color: oklch(0.4 0.03 160) oklch(0.92 0.004 50);  /* Firefox - using design tokens */
 }
 .scrollbar-visible::-webkit-scrollbar {
-  width: 8px;  /* Safari and Chrome */
+  width: 6px;  /* Safari and Chrome - thinner for modern look */
 }
 .scrollbar-visible::-webkit-scrollbar-track {
-  background: #F1F5F9;  /* Safari and Chrome */
-  border-radius: 4px;
+  background: oklch(0.95 0.002 51);  /* Safari and Chrome - light background */
+  border-radius: 3px;
 }
 .scrollbar-visible::-webkit-scrollbar-thumb {
-  background: #CBD5E1;  /* Safari and Chrome */
-  border-radius: 4px;
+  background: oklch(0.4 0.03 160);  /* Safari and Chrome - primary color */
+  border-radius: 3px;
+  transition: background 0.2s ease;
 }
 .scrollbar-visible::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;  /* Safari and Chrome */
+  background: oklch(0.3 0.04 160);  /* Safari and Chrome - darker on hover */
+}
+
+/* Chat-specific scrollbar styling */
+.scrollbar-chat {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.4 0.03 160) transparent;
+}
+.scrollbar-chat::-webkit-scrollbar {
+  width: 8px;
+}
+.scrollbar-chat::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-chat::-webkit-scrollbar-thumb {
+  background: oklch(0.4 0.03 160);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.scrollbar-chat::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.3 0.04 160);
+  background-clip: padding-box;
+}
+
+/* Smooth scrolling utility */
+.scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+/* Mobile-optimized scrolling */
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch; /* iOS momentum scrolling */
+  overscroll-behavior: contain; /* Prevent overscroll bounce */
+}
+
+/* Chat mobile optimizations */
+@media (max-width: 768px) {
+  .scrollbar-chat {
+    scrollbar-width: none; /* Hide scrollbar on mobile */
+  }
+  .scrollbar-chat::-webkit-scrollbar {
+    display: none; /* Hide scrollbar on mobile webkit */
+  }
+  
+  /* Ensure touch scrolling works well */
+  .chat-mobile {
+    touch-action: pan-y; /* Allow vertical scrolling */
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Jump to bottom button mobile positioning */
+@media (max-width: 768px) {
+  .jump-to-bottom {
+    bottom: 80px !important; /* Account for mobile keyboards */
+    right: 16px !important;
+  }
+}
+
+/* Ensure high contrast for chat components */
+.chat-button {
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+.chat-button:hover {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* Chat component contrast improvements */
+.chat-interface {
+  color: var(--foreground);
+}
+
+.chat-interface .text-muted-foreground {
+  color: var(--muted-foreground) !important;
+}
+
+/* Ensure buttons are always visible */
+button[variant="outline"],
+button[variant="secondary"] {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+}
+
+button[variant="outline"]:hover,
+button[variant="secondary"]:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 /* Syntax highlighting for code blocks */
