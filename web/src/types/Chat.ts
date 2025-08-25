@@ -41,6 +41,8 @@ export interface ChatState {
   inputValue: string;
   isGenerating?: boolean;
   streamingMessage?: ChatMessage | null;
+  error?: string | null;
+  retryCount?: number;
 }
 
 export interface NewMessage {

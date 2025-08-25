@@ -3,15 +3,16 @@ import { useStore } from '@nanostores/react';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { chatState, startNewConversation, saveScrollPosition, getSavedScrollPosition } from '@/state/chat';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { chatState, startNewConversation, saveScrollPosition, getSavedScrollPosition, retryLastMessage, clearError } from '@/state/chat';
 import { MessageBubble } from './MessageBubble';
 import { TypingIndicator } from './TypingIndicator';
 import { DemoConversations } from './DemoConversations';
 import { SuggestedPrompts } from './SuggestedPrompts';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, AlertTriangle, RefreshCw, X } from 'lucide-react';
 
 export function ChatContainer() {
-  const { currentConversation, isTyping, isGenerating, streamingMessage } = useStore(chatState);
+  const { currentConversation, isTyping, isGenerating, streamingMessage, error, retryCount } = useStore(chatState);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = React.useState(false);
@@ -111,6 +112,36 @@ export function ChatContainer() {
               <MessageBubble key={message.id} message={message} />
             ))}
             {isTyping && <TypingIndicator />}
+            
+            {/* Error Alert */}
+            {error && (
+              <Alert className="border-destructive/50 bg-destructive/10">
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+                <AlertDescription className="flex items-center justify-between">
+                  <span className="text-destructive">{error}</span>
+                  <div className="flex items-center gap-2 ml-4">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={retryLastMessage}
+                      className="h-7 text-xs"
+                    >
+                      <RefreshCw className="h-3 w-3 mr-1" />
+                      Retry
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={clearError}
+                      className="h-7 w-7 p-0"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
+            
             {/* Invisible div to scroll to */}
             <div ref={messagesEndRef} className="h-1" />
           </div>

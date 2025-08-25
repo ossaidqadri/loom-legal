@@ -48,6 +48,8 @@ export function MessageBubble({ message }: MessageBubbleProps) {
       className={`flex gap-4 w-full ${isUser ? 'justify-end' : 'justify-start'} group`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      role="article"
+      aria-label={`Message from ${isUser ? 'you' : 'Lexa'} at ${timestamp.toLocaleString()}`}
     >
       <div className={`flex gap-3 max-w-[85%] md:max-w-[75%] ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
         {!isUser && (

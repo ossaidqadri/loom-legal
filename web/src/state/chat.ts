@@ -1,5 +1,4 @@
 import { atom } from 'nanostores';
-import { useChat } from 'ai/react';
 import type { ChatState, Conversation, ChatMessage, NewMessage } from '@/types/Chat';
 import mockConversationsData from '@/data/chat/mock-conversations.json';
 import aiResponsesData from '@/data/chat/ai-responses.json';
@@ -23,6 +22,8 @@ const initialState: ChatState = {
   inputValue: '',
   isGenerating: false,
   streamingMessage: null,
+  error: null,
+  retryCount: 0,
 };
 
 // Main chat state atom
@@ -135,6 +136,7 @@ export async function sendMessage(content: string) {
     ...chatState.get(),
     isLoading: true,
     isGenerating: true,
+    error: null,
   });
 
   try {
@@ -225,11 +227,26 @@ export async function sendMessage(content: string) {
 
   } catch (error) {
     console.error('Error sending message:', error);
-    // Fallback to mock response on error
-    setTimeout(async () => {
-      const aiResponse = generateAIResponse(content);
-      await streamAIMessage(aiResponse);
-    }, 1000);
+    
+    // Update error state
+    const currentState = chatState.get();
+    chatState.set({
+      ...currentState,
+      isLoading: false,
+      isGenerating: false,
+      error: 'Failed to get AI response. Please try again.',
+      retryCount: (currentState.retryCount || 0) + 1,
+    });
+
+    // Show error message in chat
+    const errorMessage: ChatMessage = {
+      id: `msg-error-${Date.now()}`,
+      from: 'assistant',
+      content: 'I apologize, but I encountered an error while processing your request. Please try again or check your connection.',
+      timestamp: new Date().toISOString(),
+    };
+    
+    addMessageToCurrentConversation(errorMessage);
   }
 }
 
@@ -490,6 +507,58 @@ export function stopGeneration() {
     ...chatState.get(),
     isGenerating: false,
     isTyping: false,
+  });
+}
+
+// Retry last message
+export function retryLastMessage() {
+  const currentState = chatState.get();
+  const conversation = currentState.currentConversation;
+  
+  if (!conversation || conversation.messages.length === 0) return;
+  
+  // Find the last user message
+  const lastUserMessage = conversation.messages
+    .slice()
+    .reverse()
+    .find(msg => msg.from === 'user');
+    
+  if (lastUserMessage) {
+    // Remove the last AI response if it was an error
+    const lastMessage = conversation.messages[conversation.messages.length - 1];
+    if (lastMessage?.from === 'assistant' && lastMessage.id.includes('error')) {
+      const updatedMessages = conversation.messages.slice(0, -1);
+      const updatedConversation = {
+        ...conversation,
+        messages: updatedMessages,
+      };
+      
+      const updatedConversations = currentState.conversations.map(conv =>
+        conv.id === conversation.id ? updatedConversation : conv
+      );
+      
+      chatState.set({
+        ...currentState,
+        currentConversation: updatedConversation,
+        conversations: updatedConversations,
+        error: null,
+        retryCount: 0,
+      });
+      
+      saveConversations(updatedConversations);
+    }
+    
+    // Resend the message
+    sendMessage(lastUserMessage.content);
+  }
+}
+
+// Clear error state
+export function clearError() {
+  chatState.set({
+    ...chatState.get(),
+    error: null,
+    retryCount: 0,
   });
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChatContainer } from './ChatContainer';
 import { ChatInput } from './ChatInput';
 import { ConversationHistory } from './ConversationHistory';
@@ -6,10 +6,13 @@ import { QuickActions } from './QuickActions';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { initializeChat } from '@/state/chat';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, Sparkles, Menu, History } from 'lucide-react';
 
 export function ChatInterface() {
+  const [isMobileHistoryOpen, setIsMobileHistoryOpen] = useState(false);
+
   useEffect(() => {
     // Initialize chat state on component mount
     initializeChat();
@@ -48,6 +51,22 @@ export function ChatInterface() {
                 </Badge>
               </div>
             </div>
+            
+            {/* Mobile History Button */}
+            <Sheet open={isMobileHistoryOpen} onOpenChange={setIsMobileHistoryOpen}>
+              <SheetTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="lg:hidden"
+                >
+                  <History className="h-4 w-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80 p-0">
+                <ConversationHistory />
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>
@@ -56,8 +75,8 @@ export function ChatInterface() {
       <main className="flex-1 flex min-h-0">
         <div className="flex-1 flex container mx-auto max-w-7xl min-h-0">
           {/* Chat Area */}
-          <div className="flex-1 flex flex-col min-h-0 px-4 py-6">
-            <div className="flex-1 max-w-4xl mx-auto w-full flex flex-col gap-4 min-h-0">
+          <div className="flex-1 flex flex-col min-h-0 px-2 sm:px-4 py-4 sm:py-6">
+            <div className="flex-1 max-w-4xl mx-auto w-full flex flex-col gap-2 sm:gap-4 min-h-0">
               {/* Quick Actions */}
               <div className="flex-shrink-0">
                 <QuickActions />
