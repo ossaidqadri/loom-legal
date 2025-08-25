@@ -3,7 +3,7 @@ export interface IUser {
     email: string | null;
     photoURL: string | null;
     id: string;
-    '@meta': {
+    '@meta': { 
         isPremium: boolean,
     } 
 }
