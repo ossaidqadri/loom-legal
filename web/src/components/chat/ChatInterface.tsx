@@ -3,7 +3,11 @@ import { ChatContainer } from './ChatContainer';
 import { ChatInput } from './ChatInput';
 import { ConversationHistory } from './ConversationHistory';
 import { QuickActions } from './QuickActions';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 import { initializeChat } from '@/state/chat';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 
 export function ChatInterface() {
   useEffect(() => {
@@ -12,45 +16,71 @@ export function ChatInterface() {
   }, []);
 
   return (
-    <div className="h-screen flex flex-col bg-background overflow-hidden chat-interface">
-      {/* Header */}
-      <div className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-background to-muted/20 overflow-hidden">
+      {/* Modern Header */}
+      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <a 
-                href="/home" 
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title="Back to Home"
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost" 
+                size="sm"
+                asChild
+                className="text-muted-foreground hover:text-foreground"
               >
-                ← Back to Home
-              </a>
-              <div className="border-l pl-4">
-                <h1 className="text-2xl font-bold">Ask Lexa</h1>
-                <p className="text-muted-foreground text-sm">Legal AI Assistant</p>
+                <a href="/home" className="flex items-center gap-2">
+                  <ArrowLeft className="h-4 w-4" />
+                  Home
+                </a>
+              </Button>
+              <Separator orientation="vertical" className="h-6" />
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="h-8 w-8 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
+                    <Sparkles className="h-4 w-4 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-lg font-semibold">Ask Lexa</h1>
+                  </div>
+                </div>
+                <Badge variant="secondary" className="text-xs">
+                  Pakistani Legal AI
+                </Badge>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Chat Area */}
-      <div className="flex-1 flex container mx-auto px-2 md:px-4 py-4 md:py-6 gap-2 md:gap-4 max-w-7xl min-h-0">
-        <div className="flex-1 flex flex-col gap-2 md:gap-4 max-w-4xl mx-auto min-h-0">
-          <div className="flex-shrink-0">
-            <QuickActions />
+      {/* Main Chat Layout */}
+      <main className="flex-1 flex min-h-0">
+        <div className="flex-1 flex container mx-auto max-w-7xl min-h-0">
+          {/* Chat Area */}
+          <div className="flex-1 flex flex-col min-h-0 px-4 py-6">
+            <div className="flex-1 max-w-4xl mx-auto w-full flex flex-col gap-4 min-h-0">
+              {/* Quick Actions */}
+              <div className="flex-shrink-0">
+                <QuickActions />
+              </div>
+              
+              {/* Messages Container */}
+              <div className="flex-1 min-h-0 overflow-hidden">
+                <ChatContainer />
+              </div>
+              
+              {/* Input Area */}
+              <div className="flex-shrink-0">
+                <ChatInput />
+              </div>
+            </div>
           </div>
-          <div className="flex-1 min-h-0 overflow-hidden">
-            <ChatContainer />
-          </div>
-          <div className="flex-shrink-0">
-            <ChatInput />
+          
+          {/* Sidebar */}
+          <div className="w-80 border-l bg-muted/10 hidden lg:block">
+            <ConversationHistory />
           </div>
         </div>
-        <div className="flex-shrink-0">
-          <ConversationHistory />
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
