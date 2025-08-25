@@ -1,0 +1,68 @@
+---
+export interface Props {
+  title?: string;
+  description?: string;
+  placeholder?: string;
+  buttonText?: string;
+  fullWidth?: boolean;
+}
+
+const { 
+  title = "Stay updated",
+  description = "Get the latest updates on new features and legal industry insights.",
+  placeholder = "Enter your email",
+  buttonText = "Subscribe",
+  fullWidth = true
+} = Astro.props;
+---
+
+<section class={`px-6 py-12 ${fullWidth ? 'bg-gray-50 border-t border-gray-100' : ''}`}>
+  <div class={`mx-auto flex flex-col gap-4 lg:flex-row lg:justify-between ${fullWidth ? 'container max-w-6xl' : 'max-w-4xl'}`}>
+    <div class="flex flex-1 flex-col items-start gap-1">
+      <h5 class="text-xl font-medium lg:text-2xl text-gray-900">{title}</h5>
+      <p class="text-gray-600 lg:text-lg">
+        {description}
+      </p>
+    </div>
+
+    <form class="newsletter-form flex flex-col sm:flex-row gap-2">
+      <input
+        type="email"
+        name="email"
+        placeholder={placeholder}
+        required
+        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent min-w-[250px]"
+      />
+      <button
+        type="submit"
+        class="px-6 py-2 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 transition-colors whitespace-nowrap"
+      >
+        {buttonText}
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('.newsletter-form');
+    forms.forEach(form => {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const emailInput = form.querySelector('input[type="email"]') as HTMLInputElement;
+        const email = emailInput?.value;
+        
+        if (email) {
+          // Simple email validation
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (emailRegex.test(email)) {
+            alert('Thank you for subscribing! (This is a demo - no actual subscription was created)');
+            form.reset();
+          } else {
+            alert('Please enter a valid email address.');
+          }
+        }
+      });
+    });
+  });
+</script>
