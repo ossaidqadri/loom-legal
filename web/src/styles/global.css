@@ -319,3 +319,7 @@ button[variant="secondary"]:hover {
 .hljs-tag .hljs-name {
   color: #dc2626 !important;
 }
+
+.tiptap-collaboration-caret__caret {
+  @apply caret-blink
+}
