@@ -1,0 +1,165 @@
+---
+export interface Props {
+  heading?: {
+    title: string;
+    subtitle?: string;
+    align?: 'left' | 'center' | 'right' | 'none';
+  };
+  testimonials?: Array<{
+    id: string;
+    name: string;
+    role: string;
+    company?: string;
+    quote: string;
+    avatar?: string;
+  }>;
+  layout?: 'grid' | 'slider';
+}
+
+const { 
+  heading = {
+    title: "",
+    subtitle: "",
+    align: "center"
+  },
+  testimonials = [
+    {
+      id: "1",
+      name: "Ahmed Ali",
+      role: "Senior Partner",
+      company: "Ali & Associates",
+      quote: "Reduced contract turnaround from days to hours."
+    },
+    {
+      id: "2", 
+      name: "Sana Khan",
+      role: "Legal Counsel",
+      company: "Karachi Tech",
+      quote: "Perfect for distributed teams. So much simpler than legacy tools."
+    },
+    {
+      id: "3",
+      name: "Muhammad Hassan", 
+      role: "Head of Legal",
+      company: "IBG",
+      quote: "Enterprise security with the usability we actually want."
+    }
+  ],
+  layout = "grid"
+} = Astro.props;
+
+const alignmentClasses = {
+  left: "text-left",
+  center: "text-center", 
+  right: "text-right",
+  none: ""
+};
+
+const getInitials = (name: string) => {
+  return name.split(' ').map(n => n[0]).join('');
+};
+
+const generateGradient = (index: number) => {
+  const gradients = [
+    "from-blue-400 to-purple-600",
+    "from-green-400 to-blue-600", 
+    "from-purple-400 to-pink-600",
+    "from-pink-400 to-red-600",
+    "from-yellow-400 to-orange-600",
+    "from-indigo-400 to-purple-600"
+  ];
+  return gradients[index % gradients.length];
+};
+---
+
+<section class="px-6 py-16 max-w-6xl mx-auto">
+  <!-- Heading -->
+  {heading.align !== "none" && (
+    <div class={`mb-12 ${alignmentClasses[heading.align || 'center']}`}>
+      <h2 class="text-2xl font-medium text-gray-900">
+        {heading.title}
+      </h2>
+      {heading.subtitle && (
+        <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+          {heading.subtitle}
+        </p>
+      )}
+    </div>
+  )}
+  
+  <!-- Testimonials -->
+  {layout === "grid" && (
+    <div class="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+      {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
+        <blockquote key={id} class="text-sm text-gray-700 border-l-2 border-gray-200 pl-4 italic">
+          "{quote}"
+          <footer class="mt-3">
+            <div class="flex items-center gap-3">
+              {avatar ? (
+                <img src={avatar} alt={name} class="w-8 h-8 rounded-full object-cover" />
+              ) : (
+                <div class={`w-8 h-8 rounded-full bg-gradient-to-br ${generateGradient(index)} flex items-center justify-center text-white text-xs font-medium`}>
+                  {getInitials(name)}
+                </div>
+              )}
+              <div>
+                <strong class="block text-gray-900 not-italic">{name}</strong>
+                <span class="text-gray-600 not-italic">
+                  {role}{company && `, ${company}`}
+                </span>
+              </div>
+            </div>
+          </footer>
+        </blockquote>
+      ))}
+    </div>
+  )}
+  
+  {layout === "slider" && (
+    <div class="relative overflow-hidden">
+      <div class="flex space-x-6 animate-slide">
+        {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
+          <div key={id} class="flex-shrink-0 w-80">
+            <blockquote class="text-sm text-gray-700 p-6 bg-white rounded-lg border border-gray-200 shadow-sm">
+              <p class="mb-4 italic">"{quote}"</p>
+              <footer class="flex items-center gap-3">
+                {avatar ? (
+                  <img src={avatar} alt={name} class="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div class={`w-10 h-10 rounded-full bg-gradient-to-br ${generateGradient(index)} flex items-center justify-center text-white text-sm font-medium`}>
+                    {getInitials(name)}
+                  </div>
+                )}
+                <div>
+                  <strong class="block text-gray-900">{name}</strong>
+                  <span class="text-gray-600 text-sm">
+                    {role}{company && `, ${company}`}
+                  </span>
+                </div>
+              </footer>
+            </blockquote>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+</section>
+
+<style>
+  @keyframes slide {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+  
+  .animate-slide {
+    animation: slide 20s linear infinite;
+  }
+  
+  .animate-slide:hover {
+    animation-play-state: paused;
+  }
+</style>

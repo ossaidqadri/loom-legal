@@ -1,0 +1,123 @@
+---
+export interface Props {
+  heading?: {
+    title: string;
+    subtitle?: string;
+    tag?: string;
+  };
+  features?: Array<{
+    id: string;
+    title: string;
+    description: string;
+    image: {
+      src: string;
+      alt: string;
+    };
+    characteristics: Array<{
+      id: string;
+      title: string;
+    }>;
+  }>;
+}
+
+const { 
+  heading = {
+    title: "Complete feature overview",
+    subtitle: "Everything you need in one platform",
+    tag: "Features"
+  },
+  features = [
+    {
+      id: "1",
+      title: "Advanced Document Editor",
+      description: "Rich text editing with real-time collaboration, comments, and version control built specifically for legal documents.",
+      image: { src: "/favicon.svg", alt: "Document Editor" },
+      characteristics: [
+        { id: "1", title: "Real-time collaboration" },
+        { id: "2", title: "Version control" },
+        { id: "3", title: "Comment system" },
+        { id: "4", title: "Legal templates" }
+      ]
+    },
+    {
+      id: "2", 
+      title: "E-Signature Workflow",
+      description: "Complete e-signature solution with audit trails, custom workflows, and legal compliance built in.",
+      image: { src: "/favicon.svg", alt: "E-Signature Workflow" },
+      characteristics: [
+        { id: "1", title: "Legally binding signatures" },
+        { id: "2", title: "Audit trail tracking" },
+        { id: "3", title: "Custom workflows" },
+        { id: "4", title: "Mobile signing" }
+      ]
+    }
+  ]
+} = Astro.props;
+---
+
+<section class="px-6 py-20 max-w-6xl mx-auto">
+  <!-- Heading -->
+  <div class="text-center mb-16">
+    {heading.tag && (
+      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+        {heading.tag}
+      </span>
+    )}
+    <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
+      {heading.title}
+    </h2>
+    {heading.subtitle && (
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        {heading.subtitle}
+      </p>
+    )}
+  </div>
+  
+  <!-- Features List -->
+  <div class="flex flex-col gap-6">
+    {features.map((item, index) => (
+      <article
+        key={item.id}
+        class={`flex min-h-96 w-full flex-col rounded-lg border border-gray-200 bg-gray-50 p-1 sm:max-w-full md:w-full md:flex-row ${
+          index % 2 === 1 ? 'md:flex-row-reverse' : ''
+        } xl:gap-16`}
+      >
+        <figure class="p-2 md:h-auto md:w-[360px] lg:w-[480px] xl:w-[560px]">
+          <img
+            src={item.image.src}
+            alt={item.image.alt}
+            class="block aspect-video h-[200px] w-full rounded-lg border border-gray-200 object-cover md:h-full"
+            width="560"
+            height="374"
+            loading="lazy"
+          />
+        </figure>
+        <div class="flex flex-col gap-8 p-5 pt-6 md:flex-1 md:p-10">
+          <div class="flex flex-col items-start gap-2">
+            <h5 class="text-2xl font-medium text-gray-900 md:text-3xl">
+              {item.title}
+            </h5>
+            <p class="font-normal text-gray-700 md:text-lg">
+              {item.description}
+            </p>
+          </div>
+          <ul class="flex flex-col items-start gap-3 pl-2 md:text-lg">
+            {item.characteristics.map(({ id, title }) => (
+              <li
+                key={id}
+                class="flex items-center gap-4 font-normal text-gray-700"
+              >
+                <span class="flex size-6 items-center justify-center rounded-full bg-gray-200">
+                  <svg class="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </span>
+                {title}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,263 @@
+---
+export interface Props {
+  heading?: {
+    title: string;
+    subtitle?: string;
+    align?: 'left' | 'center' | 'right';
+  };
+  testimonials?: Array<{
+    id: string;
+    name: string;
+    role: string;
+    company?: string;
+    quote: string;
+    avatar?: string;
+    rating?: number;
+  }>;
+  columns?: 2 | 3 | 4;
+}
+
+const { 
+  heading = {
+    title: "What our customers say",
+    subtitle: "Trusted by legal professionals worldwide",
+    align: "center"
+  },
+  testimonials = [
+    {
+      id: "1",
+      name: "Sarah Johnson",
+      role: "Managing Partner",
+      company: "Johnson & Associates",
+      quote: "Lexa has completely transformed our document workflow. We're saving 10+ hours per week on contract reviews.",
+      rating: 5
+    },
+    {
+      id: "2",
+      name: "Michael Chen", 
+      role: "Legal Counsel",
+      company: "Tech Corp",
+      quote: "The real-time collaboration features are game-changing. Our distributed team works seamlessly now.",
+      rating: 5
+    },
+    {
+      id: "3",
+      name: "Emily Rodriguez",
+      role: "Senior Attorney",
+      company: "Rodriguez Law Group", 
+      quote: "Security and compliance were our main concerns. Lexa exceeded all our expectations.",
+      rating: 5
+    },
+    {
+      id: "4",
+      name: "David Park",
+      role: "General Counsel",
+      company: "StartupCo",
+      quote: "Finally, a legal tech solution that actually makes sense. Intuitive and powerful.",
+      rating: 5
+    },
+    {
+      id: "5",
+      name: "Lisa Thompson",
+      role: "Partner",
+      company: "Thompson Legal",
+      quote: "Client collaboration has never been easier. They love the transparency and speed.",
+      rating: 5
+    },
+    {
+      id: "6",
+      name: "Robert Kim",
+      role: "Head of Legal",
+      company: "Enterprise Inc",
+      quote: "The audit trail and compliance features give us complete confidence in our processes.",
+      rating: 5
+    }
+  ],
+  columns = 3
+} = Astro.props;
+
+const alignmentClasses = {
+  left: "text-left",
+  center: "text-center", 
+  right: "text-right"
+};
+
+const getInitials = (name: string) => {
+  return name.split(' ').map(n => n[0]).join('');
+};
+
+const generateGradient = (index: number) => {
+  const gradients = [
+    "from-blue-400 to-purple-600",
+    "from-green-400 to-blue-600", 
+    "from-purple-400 to-pink-600",
+    "from-pink-400 to-red-600",
+    "from-yellow-400 to-orange-600",
+    "from-indigo-400 to-purple-600"
+  ];
+  return gradients[index % gradients.length];
+};
+
+const gridClasses = {
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-2 lg:grid-cols-3",
+  4: "md:grid-cols-2 lg:grid-cols-4"
+};
+---
+
+<section class="py-14 md:py-[72px] flex flex-col items-center gap-10 relative container mx-auto px-6">
+  <!-- Heading -->
+  <div class="text-center">
+    <h4 class="text-3xl md:text-4xl font-medium text-gray-900 mb-4">
+      {heading.title}
+    </h4>
+    {heading.subtitle && (
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        {heading.subtitle}
+      </p>
+    )}
+  </div>
+  
+  <!-- Testimonials Slider -->
+  <div class="relative w-full max-w-4xl mx-auto">
+    <!-- Navigation arrows (desktop only) -->
+    <button 
+      id="prev-btn"
+      class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors z-10"
+      aria-label="Previous testimonial"
+    >
+      <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    
+    <button 
+      id="next-btn"
+      class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors z-10"
+      aria-label="Next testimonial"
+    >
+      <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+    
+    <!-- Slider container -->
+    <div class="overflow-hidden rounded-xl">
+      <div id="slider-track" class="flex transition-transform duration-300 ease-in-out" data-total-slides={testimonials.length}>
+        {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
+          <article key={id} class="w-full flex-shrink-0 px-2">
+            <div class="overflow-hidden rounded-xl border border-gray-200">
+              <!-- Quote Section -->
+              <div class="p-5 border-b border-gray-200">
+                <blockquote class="text-base font-light md:text-lg text-gray-600 text-pretty">
+                  "{quote}"
+                </blockquote>
+              </div>
+              
+              <!-- Author Section -->
+              <div class="bg-gray-50 px-4 py-3 flex items-center justify-between">
+                <div class="flex-1">
+                  <div class="text-xs font-medium md:text-sm text-gray-500">{name}</div>
+                  <div class="text-xs md:text-sm text-gray-500">
+                    {role}{company && ` at ${company}`}
+                  </div>
+                </div>
+                <div class="ml-3">
+                  {avatar ? (
+                    <img src={avatar} alt={name} class="size-8 rounded-full object-cover" />
+                  ) : (
+                    <div class={`size-8 rounded-full bg-gradient-to-br ${generateGradient(index)} flex items-center justify-center text-white text-xs font-medium`}>
+                      {getInitials(name)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+    
+    <!-- Dots navigation (mobile) -->
+    <div class="flex justify-center mt-6 gap-2 md:hidden">
+      {testimonials.map((_, index) => (
+        <button
+          key={index}
+          class="dot w-2 h-2 rounded-full transition-colors duration-200"
+          data-slide={index}
+          aria-label={`Go to testimonial ${index + 1}`}
+        >
+        </button>
+      ))}
+    </div>
+  </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const track = document.getElementById('slider-track');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const dots = document.querySelectorAll('.dot');
+    
+    if (!track || !prevBtn || !nextBtn) return;
+    
+    let currentSlide = 0;
+    const totalSlides = parseInt(track.dataset.totalSlides) || 0;
+    
+    function updateSlider() {
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      
+      // Update dots
+      dots.forEach((dot, index) => {
+        if (index === currentSlide) {
+          dot.classList.add('bg-gray-900');
+          dot.classList.remove('bg-gray-300');
+        } else {
+          dot.classList.add('bg-gray-300');
+          dot.classList.remove('bg-gray-900');
+        }
+      });
+    }
+    
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      updateSlider();
+    }
+    
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      updateSlider();
+    }
+    
+    // Button event listeners
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+    
+    // Dot navigation
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        currentSlide = index;
+        updateSlider();
+      });
+    });
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'ArrowRight') nextSlide();
+    });
+    
+    // Auto-play (optional)
+    let autoplay = setInterval(nextSlide, 5000);
+    
+    // Pause on hover
+    track.addEventListener('mouseenter', () => clearInterval(autoplay));
+    track.addEventListener('mouseleave', () => {
+      autoplay = setInterval(nextSlide, 5000);
+    });
+    
+    // Initialize
+    updateSlider();
+  });
+</script>
+</section>
