@@ -50,6 +50,7 @@ export interface IFileItem {
         sharedWith: IFileSharedWithItem[]
     },
     location: IFolderItem['id'], // IFolderItem.id
+    parents: string[],
     timestamp: {
         createdAt: Date | string | number,
         updatedAt: Date | string | number

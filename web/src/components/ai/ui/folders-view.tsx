@@ -18,7 +18,7 @@ import {
 import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog"
 import { Fragment, useState, type ReactNode } from "react"
 import type { IFolderItem } from "@/types/Home"
-import { Button } from "../ui/button"
+import { Button } from "../../ui/button"
 
 export interface IMenuAction {
   id: string

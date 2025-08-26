@@ -46,7 +46,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, useMemo, type ReactNode } from "react";
 import type { IFileItem, IFolderItem } from "@/types/Home";
 import { formatDistanceToNow } from "date-fns";
-import { Avatar } from "../ui/avatar";
+import { Avatar } from "../../ui/avatar";
 
 export interface IListItem extends IFileItem {
   // Extend with folder-specific properties when it's a folder

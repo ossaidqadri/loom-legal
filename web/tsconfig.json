@@ -4,7 +4,7 @@
     ".astro/types.d.ts",
     "**/*"
   ],
-  "exclude": [
+  "exclude": [ 
     "dist"
   ],
   "compilerOptions": {
@@ -12,6 +12,9 @@
     "allowJs": true,
     "skipLibCheck": true,
     "paths": {
+      "@repo/shadcn-ui/*": [
+        "src/*"
+      ],
       "@/*": [
         "src/*"
       ]

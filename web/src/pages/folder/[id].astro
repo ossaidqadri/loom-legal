@@ -2,7 +2,7 @@
 import HomeLayout from "@/layouts/HomeLayout.astro";
 import folders from "@/data/home/home/folders.json";
 import files from "@/data/home/home/files.json";
-import { ListView } from "@/components/home-v2/list-view";
+import { ListView } from "@/components/home/ui/list-view";
 
 const items = [
     ...files.map((f) => ({ ...f, itemType: "file" as const })),

@@ -1,0 +1,19 @@
+---
+import AILayout from "@/layouts/AILayout.astro";
+import AI from "@/components/ai/ai";
+---
+
+<AILayout>
+    <div class="p-2 md:p-4 min-h-screen">
+        <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
+            <AI/>
+        </div>
+    </div>
+</AILayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+
+    // Set the current page context for search
+    searchActions.setCurrentPage("home");
+</script>
