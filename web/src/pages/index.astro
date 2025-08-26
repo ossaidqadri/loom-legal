@@ -1,227 +1,52 @@
 ---
-import "@/styles/global.css";
+import Layout from "@/layouts/Layout.astro";
 import Hero from "@/components/landing/Hero.astro";
+import FeaturesList from "@/components/landing/FeaturesList.astro";
 import FeaturesGrid from "@/components/landing/FeaturesGrid.astro";
-import FeatureHero from "@/components/landing/FeatureHero.astro";
-import Pricing from "@/components/landing/Pricing.astro";
-import Testimonials from "@/components/landing/Testimonials.astro";
-import FAQ from "@/components/landing/FAQ.astro";
+import Companies from "@/components/landing/Companies.astro";
+import BigFeature from "@/components/landing/BigFeature.astro";
+import SideFeatures from "@/components/landing/SideFeatures.astro";
 import Callout from "@/components/landing/Callout.astro";
-import Newsletter from "@/components/landing/Newsletter.astro";
+import Callout2 from "@/components/landing/Callout2.astro";
+import Testimonials from "@/components/landing/Testimonials.astro";
+import TestimonialsGrid from "@/components/landing/TestimonialsGrid.astro";
+import Pricing from "@/components/landing/Pricing.astro";
+import FAQ from "@/components/landing/FAQ.astro";
+import PricingComparison from "@/components/landing/PricingComparison.astro";
+import FeatureHero from "@/components/landing/FeatureHero.astro";
 ---
 
-<!doctype html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-	<meta name="generator" content={Astro.generator} />
-	<title>Lexa - Legal Collaboration Reimagined</title>
-	<meta name="description" content="A minimalist platform built for lawyers. Collaborate in real time, manage e-signatures, and stay compliant — without complexity.">
-</head>
-<body class="bg-white">
-	<!-- Skip to content -->
-	<a
-		href="#main-content"
-		class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-gray-900 text-white px-4 py-2 rounded text-sm z-50">
-		Skip to main content
-	</a>
-
-	<main id="main-content">
-		<!-- Hero Section -->
-		<Hero 
-			title="Draft, review, and sign legal documents together."
-			subtitle="A minimalist platform built for lawyers. Collaborate in real time, manage e-signatures, and stay compliant — without complexity."
-			customerSatisfactionText="Loved by 1000+ legal professionals"
-			actions={[
-				{ href: "/home", label: "Get Started Free", type: "primary" },
-				{ href: "#features", label: "Learn More", type: "secondary" }
-			]}
-		/>
-
-		<!-- Features Grid -->
-		<FeaturesGrid 
-			heading={{
-				title: "Built for legal clarity",
-				subtitle: "Everything you need — nothing you don't.",
-				align: "center"
-			}}
-			features={[
-				{
-					id: "1",
-					title: "Real-time Editing", 
-					description: "Collaborate with your team or clients — no version chaos.",
-					iconPath: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-				},
-				{
-					id: "2",
-					title: "E-Signatures",
-					description: "Legally binding, audit-tracked, and easy to send.",
-					iconPath: "M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-				},
-				{
-					id: "3", 
-					title: "Compliance",
-					description: "GDPR, SOC2, and legal-grade data protection.",
-					iconPath: "M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16l3-1m-3 1l-3-1"
-				}
-			]}
-			actions={[
-				{ href: "/home", label: "Get Started", type: "primary" }
-			]}
-		/>
-
-		<!-- Feature Hero Section -->
-		<FeatureHero
-			layout="image-right"
-			heading={{
-				title: "Powerful features for modern legal work",
-				subtitle: "Everything you need to collaborate, sign, and manage legal documents efficiently.",
-				align: "left"
-			}}
-			image={{
-				src: "/favicon.svg",
-				alt: "Lexa Dashboard Preview",
-				width: 400,
-				height: 300
-			}}
-			actions={[
-				{ href: "/home", label: "Try It Free", type: "primary" },
-				{ href: "#pricing", label: "See Pricing", type: "secondary" }
-			]}
-		/>
-
-		<!-- Product Preview -->
-		<section class="px-6 py-20 max-w-3xl mx-auto">
-			<div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-				<div class="bg-gray-50 px-4 py-2 border-b border-gray-200 text-xs text-gray-600 flex items-center gap-1">
-					<div class="w-2 h-2 bg-red-400 rounded-full"></div>
-					<div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
-					<div class="w-2 h-2 bg-green-400 rounded-full"></div>
-					<span class="ml-2">dashboard.lexa.pk</span>
-				</div>
-				<div class="p-6 bg-gray-50">
-					<h3 class="font-medium text-gray-900 mb-4">Your Documents</h3>
-					<div class="space-y-3">
-						<div class="bg-white p-3 rounded text-sm border">
-							<div class="flex justify-between">
-								<span>Client NDA – Final</span>
-								<span class="text-green-700 bg-green-100 px-2 py-0.5 rounded text-xs">Signed</span>
-							</div>
-						</div>
-						<div class="bg-white p-3 rounded text-sm border">
-							<div class="flex justify-between">
-								<span>Service Agreement v3</span>
-								<span class="text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded text-xs">Pending</span>
-							</div>
-						</div>
-						<div class="bg-white p-3 rounded text-sm border">
-							<div class="flex justify-between">
-								<span>Employment Contract</span>
-								<span class="text-gray-600 bg-gray-100 px-2 py-0.5 rounded text-xs">Draft</span>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<p class="mt-4 text-center text-sm text-gray-500">
-				Simple. Secure. Built for legal work.
-			</p>
-		</section>
-
-		<!-- Trust & Compliance -->
-		<section class="px-6 py-16 max-w-4xl mx-auto text-center">
-			<h2 class="text-2xl font-medium text-gray-900 mb-4">Trusted with your data</h2>
-			<p class="text-gray-600 mb-8 max-w-xl mx-auto">
-				Enterprise-grade security, without the enterprise complexity.
-			</p>
-			<div class="flex flex-wrap justify-center gap-8 text-sm">
-				{
-					[
-						{
-							name: "SSL Encrypted",
-							icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
-						},
-						{
-							name: "SOC2 Compliant",
-							icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
-						},
-						{
-							name: "GDPR Ready",
-							icon: "M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-						},
-						{
-							name: "Legal-Grade",
-							icon: "M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16l3-1m-3 1l-3-1",
-						},
-					].map(({ name, icon }) => (
-						<div class="flex items-center gap-2 text-gray-700">
-							<svg
-								class="w-4 h-4 text-gray-500"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24">
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									stroke-width="2"
-									d={icon}
-								/>
-							</svg>
-							<span>{name}</span>
-						</div>
-					))
-				}
-			</div>
-		</section>
-
-		<!-- Pricing Section -->
-		<Pricing />
-
-		<!-- Testimonials Section -->
-		<Testimonials 
-			layout="grid"
-			testimonials={[
-				{
-					id: "1",
-					name: "Ahmed Ali",
-					role: "Senior Partner",
-					company: "Ali & Associates",
-					quote: "Reduced contract turnaround from days to hours."
-				},
-				{
-					id: "2",
-					name: "Sana Khan", 
-					role: "Legal Counsel",
-					company: "Karachi Tech",
-					quote: "Perfect for distributed teams. So much simpler than legacy tools."
-				},
-				{
-					id: "3",
-					name: "Muhammad Hassan",
-					role: "Head of Legal", 
-					company: "IBG",
-					quote: "Enterprise security with the usability we actually want."
-				}
-			]}
-		/>
-
-		<!-- FAQ Section -->
-		<FAQ layout="grid" />
-
-		<!-- Newsletter Section -->
-		<Newsletter />
-
-		<!-- Final CTA -->
-		<Callout 
-			title="Start drafting smarter today."
-			subtitle="Join hundreds of legal professionals using Lexa to simplify their workflow."
-			actions={[
-				{ href: "/home", label: "Get Started Free", type: "primary" },
-				{ href: "#", label: "Book a Demo", type: "secondary" }
-			]}
-		/>
-	</main>
-</body>
-</html>
+<Layout title="Lexa - Legal Document Platform">
+  <!-- Hero Section -->
+  <Hero />
+  
+  <!-- Feature Hero (Powerful features for modern legal work) -->
+  <FeatureHero />
+  
+  <!-- Features List (Advanced Document Editor) -->
+  <FeaturesList />
+  
+  <!-- Features Grid -->
+  <FeaturesGrid />
+  
+  <!-- Callout 2 (Ready to transform your legal workflow?) -->
+  <Callout2 />
+  
+  <!-- Big Feature (Powerful features designed for legal professionals) -->
+  <BigFeature />
+  
+  <!-- Side Features -->
+  <SideFeatures />
+  
+  <!-- Callout 1 -->
+  <Callout />
+  
+  <!-- Testimonials Grid (What our customers say) -->
+  <TestimonialsGrid />
+  
+  <!-- Pricing Cards -->
+  <Pricing />
+  
+  <!-- FAQ (Box Layout) -->
+  <FAQ />
+</Layout>

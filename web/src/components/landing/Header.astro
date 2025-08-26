@@ -1,0 +1,114 @@
+---
+export interface Props {
+  logo?: {
+    src: string;
+    alt: string;
+  };
+  navigation?: Array<{
+    title: string;
+    url: string;
+  }>;
+  showCTA?: boolean;
+}
+
+const { 
+  logo = {
+    src: "/favicon.svg",
+    alt: "Lexa"
+  },
+  navigation = [
+    { title: "Features", url: "#features" },
+    { title: "Pricing", url: "#pricing" },
+    { title: "About", url: "#about" },
+    { title: "Contact", url: "#contact" }
+  ],
+  showCTA = true
+} = Astro.props;
+---
+
+<header class="sticky left-0 top-0 z-[110] flex w-full flex-col border-b border-gray-200 bg-white">
+  <div class="flex h-16 bg-white">
+    <div class="container mx-auto grid w-full grid-cols-[1fr_max-content_1fr] place-items-center content-center items-center px-6">
+      <!-- Logo -->
+      <a href="/" class="flex items-center justify-self-start">
+        <img src={logo.src} alt={logo.alt} class="h-8 w-auto" />
+      </a>
+      
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center space-x-8">
+        {navigation.map((item) => (
+          <a 
+            href={item.url}
+            class="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+          >
+            {item.title}
+          </a>
+        ))}
+      </nav>
+      
+      <!-- CTA and Mobile Menu -->
+      <div class="flex items-center gap-3 justify-self-end">
+        {showCTA && (
+          <a 
+            href="/sign-up"
+            class="hidden sm:inline-flex px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+          >
+            Get Started
+          </a>
+        )}
+        
+        <!-- Mobile Menu Button -->
+        <button 
+          class="md:hidden p-2 text-gray-700 hover:text-gray-900"
+          id="mobile-menu-button"
+          aria-label="Toggle menu"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Mobile Navigation -->
+  <div class="hidden md:hidden bg-white border-t border-gray-200" id="mobile-menu">
+    <div class="container mx-auto px-6 py-4 space-y-3">
+      {navigation.map((item) => (
+        <a 
+          href={item.url}
+          class="block text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+        >
+          {item.title}
+        </a>
+      ))}
+      {showCTA && (
+        <a 
+          href="/sign-up"
+          class="block w-full px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors text-center mt-4"
+        >
+          Get Started
+        </a>
+      )}
+    </div>
+  </div>
+</header>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const button = document.getElementById('mobile-menu-button');
+    const menu = document.getElementById('mobile-menu');
+    
+    if (button && menu) {
+      button.addEventListener('click', function() {
+        menu.classList.toggle('hidden');
+      });
+    }
+  });
+</script>
+
+<style>
+  :root {
+    --header-height: 4rem;
+  }
+</style>
