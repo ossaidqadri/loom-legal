@@ -1,13 +1,11 @@
 ---
 import AILayout from "@/layouts/AILayout.astro";
-import AI from "@/components/ai/ai";
+import AI from "@/components/ai/ai.tsx";
 ---
 
 <AILayout>
-    <div class="p-2 md:p-4 min-h-screen">
-        <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
-            <AI/>
-        </div>
+    <div class="relative w-full">
+        <AI client:load/>
     </div>
 </AILayout>
 
