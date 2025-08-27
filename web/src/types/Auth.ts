@@ -7,3 +7,5 @@ export interface IUser {
         isPremium: boolean,
     } 
 }
+
+export { IUser as default };

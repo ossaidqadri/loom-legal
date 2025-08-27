@@ -25,7 +25,9 @@ import {
     Trash2,
     Heading1,
     Heading2,
+    Sparkles,
 } from "lucide-react";
+import { EditorAIChatPanel } from './editor-ai-chat-panel';
 
 
 import {
@@ -41,6 +43,7 @@ const TiptapEditor = ({
     documentId, hocusPocusHost = 'http://127.0.0.1:1234/',
 }: { documentId: string, hocusPocusHost: string }) => {
     const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
+    const [isAIPanelOpen, setIsAIPanelOpen] = useState(false);
     console.log('Initializing WebSocket provider for:', documentId);
     useEffect(() => {
 
@@ -315,6 +318,15 @@ const TiptapEditor = ({
                             </Button>
                         </>
                     )}
+                    <div className="border-l mx-1" />
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIsAIPanelOpen(!isAIPanelOpen)}
+                        className={isAIPanelOpen ? "bg-muted" : ""}
+                    >
+                        <Sparkles className="h-4 w-4" />
+                    </Button>
                 </div>
             </div>
             <div className="max-w-2xl mx-auto relative my-4">
@@ -324,6 +336,12 @@ const TiptapEditor = ({
                     id="editor"
                 />
             </div>
+            
+            {/* AI Chat Panel */}
+            <EditorAIChatPanel
+                isOpen={isAIPanelOpen}
+                onClose={() => setIsAIPanelOpen(false)}
+            />
         </Fragment>
     );
 };

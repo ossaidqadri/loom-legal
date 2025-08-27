@@ -1,32 +1,36 @@
 ---
 import { LoginForm } from "@/components/auth/login-form";
-import Layout from "@/layouts/HomeLayout.astro";
+import AuthLayout from "@/layouts/AuthLayout.astro";
 ---
 
-<Layout>
+<AuthLayout>
     <div class="grid min-h-svh lg:grid-cols-2">
         <div class="flex flex-col gap-4 p-6 md:p-10">
             <div class="flex justify-center gap-2 md:justify-start">
-                <a href="#" class="flex items-center gap-2 font-medium">
-                    <div
-                        class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-                        <!-- <GalleryVerticalEnd class="size-4" /> -->
+                <a href="/" class="flex items-center gap-3 text-gray-900">
+                    <div class="w-8 h-8 bg-gray-900 text-white flex items-center justify-center rounded-md font-semibold text-sm">
+                        L
                     </div>
-                    Acme Inc.
+                    <span class="text-xl font-semibold">Lexa</span>
                 </a>
             </div>
             <div class="flex flex-1 items-center justify-center">
-                <div class="w-full max-w-xs">
-                    <LoginForm />
+                <div class="w-full max-w-sm">
+                    <LoginForm client:load />
                 </div>
             </div>
         </div>
-        <div class="bg-muted relative hidden lg:block">
-            <img
-                src="/placeholder.svg"
-                alt="Image"
-                class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-            />
+        <div class="bg-gray-50 relative hidden lg:block">
+            <div class="h-full flex items-center justify-center p-12">
+                <div class="max-w-sm text-center">
+                    <h2 class="text-2xl font-medium text-gray-900 mb-3">
+                        Welcome back
+                    </h2>
+                    <p class="text-gray-600 text-base leading-relaxed">
+                        Sign in to continue to your workspace
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
-</Layout>
+</AuthLayout>

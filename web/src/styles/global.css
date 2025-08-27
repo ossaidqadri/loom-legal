@@ -2,9 +2,6 @@
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
 
-.debug-outline {
-  border: red solid 1px;
-}
 * {
   /* outline: red solid 1px; */
 }
@@ -46,38 +43,63 @@
 
 /* Color Palette */
 :root {
-  --radius: 0.5rem;
-  --header-height: 64px;
+  --radius: 0.625rem;
 
-  /* shadcn/ui theme variables - Light Mode */
-  --background: 0 0% 100%;
-  --foreground: 0 0% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 3.9%;
-  --primary: 0 0% 9%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 96.1%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 96.1%;
-  --muted-foreground: 0 0% 45.1%;
-  --accent: 213 94% 68%;
-  --accent-foreground: 0 0% 9%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 89.8%;
-  --input: 0 0% 89.8%;
-  --ring: 0 0% 3.9%;
-  
-  /* ACME theme semantic colors */
-  --text-primary: hsl(0 0% 3.9%);
-  --text-secondary: hsl(0 0% 45.1%);
-  --text-tertiary: hsl(0 0% 55%);
-  --surface-primary: hsl(0 0% 100%);
-  --surface-secondary: hsl(0 0% 96.1%);
-  --surface-tertiary: hsl(0 0% 89.8%);
-  --accent-500-40: hsl(213 94% 68% / 0.4);
+  /* Neutral 200 as background (light grayish) */
+  --background: oklch(0.98 0.002 50); /* Very light gray background */
+  --foreground: oklch(0.1 0.005 48); /* Very dark gray/black text */
+
+  /* Cards & Popovers */
+  --card: oklch(1 0 0); /* Pure white cards */
+  --card-foreground: oklch(0.1 0.005 48); /* Dark text on cards */
+
+  /* Popovers (dropdowns, tooltips) */
+  --popover: oklch(1 0 0); /* white */
+  --popover-foreground: oklch(0.15 0.005 48);
+
+  /* Primary (used for buttons, links, active states) */
+  --primary: oklch(47.16% 0.073 211.70); /* Muted Teal-Green */
+  --primary-foreground: oklch(0.95 0.005 160); /* Light green-50 */
+
+  /* Secondary (subtle actions, toggles) */
+  --secondary: oklch(0.92 0.008 160); /* Light gray-green */
+  --secondary-foreground: oklch(0.1 0.01 160); /* Dark green text */
+
+  /* Muted (backgrounds, subtle borders) */
+  --muted: oklch(0.95 0.002 50); /* Very light gray for muted backgrounds */
+  --muted-foreground: oklch(0.4 0.01 52); /* Darker gray for muted text */
+
+  /* Accent (your main brand color - muted green) */
+  --accent: oklch(0.85 0.02 155); /* Softer green, calm */
+  --accent-foreground: oklch(0.18 0.01 155);
+
+  /* Destructive (errors, delete) */
+  --destructive: oklch(0.6 0.18 25); /* Warm red */
+  --destructive-foreground: oklch(0.95 0.01 25);
+
+  /* Borders & Inputs */
+  --border: oklch(0.85 0.003 49); /* Darker border for better visibility */
+  --input: oklch(0.98 0.002 49); /* Light input background */
+  --ring: oklch(0.4 0.03 160); /* Greenish focus ring */
+
+  /* Sidebar */
+  --sidebar: var(--background); /* Slightly lighter than background */
+  /* oklch(0.97 0.002 51);  */
+  --sidebar-foreground: var(--foreground);
+  /* oklch(0.2 0.005 48); */
+  --sidebar-primary: oklch(0.3 0.04 160);
+  --sidebar-primary-foreground: oklch(0.95 0.005 160);
+  --sidebar-accent: oklch(0.85 0.02 155);
+  --sidebar-accent-foreground: oklch(0.18 0.01 155);
+  --sidebar-border: oklch(0.88 0.003 49);
+  --sidebar-ring: oklch(0.4 0.03 160);
+
+  /* Charts (optional) */
+  --chart-1: oklch(0.6 0.12 165);
+  --chart-2: oklch(0.65 0.1 145);
+  --chart-3: oklch(0.55 0.08 180);
+  --chart-4: oklch(0.7 0.1 130);
+  --chart-5: oklch(0.5 0.06 170);
 }
 /* .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl {
   border-radius: 0;

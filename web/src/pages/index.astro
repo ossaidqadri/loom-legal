@@ -1,5 +1,6 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+// Changed names, to avoid ambiguity
+import LandingLayout from "@/layouts/LandingLayout.astro";
 import Hero from "@/components/landing/Hero.astro";
 import FeaturesList from "@/components/landing/FeaturesList.astro";
 import FeaturesGrid from "@/components/landing/FeaturesGrid.astro";
@@ -14,7 +15,7 @@ import FAQ from "@/components/landing/FAQ.astro";
 import FeatureHero from "@/components/landing/FeatureHero.astro";
 ---
 
-<Layout title="Acme">
+<LandingLayout title="Acme">
   <!-- 1. Hero Section -->
   <Hero />
   
@@ -47,4 +48,4 @@ import FeatureHero from "@/components/landing/FeatureHero.astro";
   
   <!-- 11. FAQ Section -->
   <FAQ />
-</Layout>
+</LandingLayout>
