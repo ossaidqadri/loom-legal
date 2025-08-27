@@ -8,10 +8,10 @@ export interface Props {
 }
 
 const { 
-  title = "Stay updated",
-  description = "Get the latest updates on new features and legal industry insights.",
-  placeholder = "Enter your email",
-  buttonText = "Subscribe",
+  title = "Stay Ahead of the AI Curve",
+  description = "Join our newsletter for exclusive insights and updates on the latest AI trends.",
+  placeholder = "john@gmail.com",
+  buttonText = "submit",
   fullWidth = true
 } = Astro.props;
 ---
@@ -31,11 +31,11 @@ const {
         name="email"
         placeholder={placeholder}
         required
-        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent min-w-[250px]"
+        class="px-4 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent min-w-[250px] h-9"
       />
       <button
         type="submit"
-        class="px-6 py-2 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 transition-colors whitespace-nowrap"
+        class="px-6 py-1.5 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 transition-colors whitespace-nowrap h-9"
       >
         {buttonText}
       </button>
