@@ -122,3 +122,43 @@
 .tiptap-collaboration-caret__caret {
   /* @apply caret-blink */
 }
+
+/* TipTap Editor Table Styles */
+.ProseMirror {
+  outline: none;
+}
+
+.ProseMirror table {
+  @apply border-collapse border-border border-2 my-4 w-full bg-card;
+}
+
+.ProseMirror table td,
+.ProseMirror table th {
+  @apply border border-border px-3 py-2 text-left bg-card text-card-foreground min-w-[100px] relative;
+}
+
+.ProseMirror table th {
+  @apply bg-muted font-semibold text-muted-foreground;
+}
+
+.ProseMirror table .selectedCell {
+  @apply bg-primary/10 border-primary;
+}
+
+.ProseMirror table .column-resize-handle {
+  @apply absolute right-[-2px] top-0 bottom-0 w-1 bg-primary/20 hover:bg-primary/40 cursor-col-resize;
+}
+
+.ProseMirror table .tableWrapper {
+  @apply overflow-x-auto;
+}
+
+.ProseMirror table .resize-cursor {
+  @apply cursor-ew-resize;
+}
+
+/* Better table cell selection */
+.ProseMirror table .selectedCell:after {
+  content: '';
+  @apply absolute inset-0 pointer-events-none bg-primary/10 border border-primary/50;
+}
