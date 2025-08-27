@@ -11,17 +11,17 @@ export interface Props {
 }
 
 const { 
-  title = "Draft, review, and sign legal documents together.",
-  subtitle = "A minimalist platform built for lawyers. Collaborate in real time, manage e-signatures, and stay compliant — without complexity.",
-  customerSatisfactionText = "Loved by 1000+ legal professionals",
+  title = "Streamlined Communication for Iterating Fast",
+  subtitle = "Acme is an installable, self-hosted team chat system. You can have several paragraphs in here and the thing will wrap gracefully.",
+  customerSatisfactionText = "1,254 happy customers",
   actions = [
-    { href: "/home", label: "Get Started Free", type: "primary" },
-    { href: "#features", label: "Learn More", type: "secondary" }
+    { href: "/home", label: "Request Demo", type: "primary" },
+    { href: "#features", label: "Get Started for Free", type: "secondary" }
   ]
 } = Astro.props;
 ---
 
-<section class="relative min-h-[calc(630px-var(--header-height))] overflow-hidden pb-10">
+<section class="relative min-h-[calc(630px-var(--header-height,64px))] overflow-hidden pb-10 bg-white">
   <!-- Decorative grid background -->
   <div class="absolute left-0 top-0 z-0 grid h-full w-full grid-cols-[clamp(28px,10vw,120px)_auto_clamp(28px,10vw,120px)] border-b border-gray-200">
     <div class="col-span-1 flex h-full items-center justify-center" />
@@ -30,19 +30,30 @@ const {
   </div>
   
   <!-- Background blur effects -->
-  <figure class="pointer-events-none absolute -bottom-[70%] left-1/2 z-0 block aspect-square w-[520px] -translate-x-1/2 rounded-full bg-blue-500/10 blur-[200px]" />
-  <figure class="pointer-events-none absolute left-[4vw] top-[64px] z-20 hidden aspect-square w-[32vw] rounded-full bg-gray-100 opacity-50 blur-[100px] md:block" />
-  <figure class="pointer-events-none absolute bottom-[-50px] right-[7vw] z-20 hidden aspect-square w-[30vw] rounded-full bg-gray-100 opacity-50 blur-[100px] md:block" />
+  <figure class="pointer-events-none absolute -bottom-[70%] left-1/2 z-0 block aspect-square w-[520px] -translate-x-1/2 rounded-full bg-blue-500/40 blur-[200px]" />
+  <figure class="pointer-events-none absolute left-[4vw] top-[64px] z-20 hidden aspect-square w-[32vw] rounded-full bg-white opacity-50 blur-[100px] md:block" />
+  <figure class="pointer-events-none absolute bottom-[-50px] right-[7vw] z-20 hidden aspect-square w-[30vw] rounded-full bg-white opacity-50 blur-[100px] md:block" />
   
   <div class="relative z-10 flex flex-col divide-y divide-gray-200 pt-[35px]">
     <!-- Customer satisfaction banner -->
     <div class="flex flex-col items-center justify-end">
-      <div class="flex items-center gap-2 !border !border-b-0 border-gray-200 px-4 py-2">
+      <div class="flex items-center gap-2 !border !border-b-0 border-gray-200 px-4 py-2 bg-white">
         <div class="flex -space-x-2">
-          <div class="inline-block h-6 w-6 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 ring-2 ring-white"></div>
-          <div class="inline-block h-6 w-6 rounded-full bg-gradient-to-br from-green-400 to-green-600 ring-2 ring-white"></div>
-          <div class="inline-block h-6 w-6 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 ring-2 ring-white"></div>
-          <div class="inline-block h-6 w-6 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 ring-2 ring-white"></div>
+          <img 
+            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face&auto=format&q=80" 
+            alt="Customer avatar" 
+            class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" 
+          />
+          <img 
+            src="https://images.unsplash.com/photo-1494790108755-2616b612b123?w=32&h=32&fit=crop&crop=face&auto=format&q=80" 
+            alt="Customer avatar" 
+            class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" 
+          />
+          <img 
+            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face&auto=format&q=80" 
+            alt="Customer avatar" 
+            class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" 
+          />
         </div>
         <p class="text-sm tracking-tight text-gray-600">
           {customerSatisfactionText}

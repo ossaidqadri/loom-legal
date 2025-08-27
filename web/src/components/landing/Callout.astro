@@ -10,11 +10,11 @@ export interface Props {
 }
 
 const { 
-  title = "Start drafting smarter today.",
-  subtitle = "Join hundreds of legal professionals using Lexa to simplify their workflow.",
+  title = "Enhance your team's productivity with Acme",
+  subtitle = "Write in threads, focus, and collaborate without video calls",
   actions = [
     { href: "/home", label: "Get Started Free", type: "primary" },
-    { href: "#", label: "Book a Demo", type: "secondary" }
+    { href: "#", label: "Request Demo", type: "secondary" }
   ]
 } = Astro.props;
 ---
@@ -30,8 +30,8 @@ const {
     <div class="absolute left-0 top-0 z-10 h-full w-full bg-gray-50 blur-3xl filter"></div>
     
     <!-- Content -->
-    <div class="relative z-20 flex flex-col items-center gap-2 text-center">
-      <h4 class="text-center text-3xl font-medium tracking-tighter text-gray-900 sm:max-w-full sm:px-0 md:text-4xl">
+    <div class="relative z-20 flex flex-col items-start gap-2 text-left">
+      <h4 class="text-left text-3xl font-medium tracking-tighter text-gray-900 sm:max-w-full sm:px-0 md:text-4xl">
         {title}
       </h4>
       <p class="text-lg text-gray-600 md:text-xl">

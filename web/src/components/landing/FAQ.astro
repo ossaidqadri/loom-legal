@@ -3,6 +3,7 @@ export interface Props {
   heading?: {
     title: string;
     subtitle?: string;
+    tag?: string;
     align?: 'left' | 'center' | 'right';
   };
   questions?: Array<{
@@ -15,40 +16,36 @@ export interface Props {
 
 const { 
   heading = {
-    title: "Frequently Asked Questions",
-    subtitle: "Everything you need to know about Lexa",
+    title: "Frequently asked questions",
+    subtitle: "Advice and answers from the our team.",
+    tag: "FAQs",
     align: "center"
   },
   questions = [
     {
       id: "1",
-      question: "Is Lexa legally compliant?",
-      answer: "Yes, Lexa is built with legal compliance in mind. We follow GDPR, SOC2, and other data protection standards to ensure your documents are secure and legally binding."
+      question: "What industries can benefit from your AI solutions?",
+      answer: "Our AI solutions are applicable across various industries, including healthcare, finance, retail, and manufacturing."
     },
     {
       id: "2",
-      question: "Can multiple people edit documents simultaneously?",
-      answer: "Absolutely! Lexa supports real-time collaboration with live cursors, comments, and change tracking, just like Google Docs but built specifically for legal documents."
+      question: "How do you ensure data privacy and security?",
+      answer: "We adhere to strict data privacy regulations and implement robust security measures to protect sensitive information."
     },
     {
       id: "3",
-      question: "How do e-signatures work?",
-      answer: "Our e-signature feature allows you to send documents for signature, track signing progress, and maintain complete audit trails. All signatures are legally binding and compliant with electronic signature laws."
+      question: "Can your AI solutions be customized to fit specific business needs?",
+      answer: "Automate repetitive tasks and free up valuable time for strategic initiatives."
     },
     {
       id: "4",
-      question: "What file formats are supported?",
-      answer: "Lexa works natively with legal document formats and can import/export to common formats like PDF, Word, and more. No conversion headaches."
+      question: "Do you provide ongoing support and maintenance for your AI solutions?",
+      answer: "Absolutely, we offer comprehensive support and maintenance services to ensure the smooth operation of our AI solutions."
     },
     {
       id: "5",
-      question: "Is there a free plan?",
-      answer: "Yes! Our free plan includes up to 3 documents with basic collaboration features. Perfect for trying out Lexa or small legal practices."
-    },
-    {
-      id: "6",
-      question: "How secure is my data?",
-      answer: "Security is our top priority. We use enterprise-grade encryption, regular security audits, and follow legal industry standards for data protection and privacy."
+      question: "How can I get started with your AI solutions?",
+      answer: "Simply reach out to our team to schedule a consultation and explore how our AI solutions can benefit your business."
     }
   ],
   layout = "grid"
@@ -64,6 +61,11 @@ const alignmentClasses = {
 <section class="py-14 md:py-[72px] flex flex-col items-center gap-10 relative container mx-auto px-6">
   <!-- Heading -->
   <div class="text-center">
+    {heading.tag && (
+      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+        {heading.tag}
+      </span>
+    )}
     <h4 class="text-3xl md:text-4xl font-medium text-gray-900 mb-4">
       {heading.title}
     </h4>

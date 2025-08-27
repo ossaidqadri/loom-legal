@@ -8,45 +8,43 @@ import BigFeature from "@/components/landing/BigFeature.astro";
 import SideFeatures from "@/components/landing/SideFeatures.astro";
 import Callout from "@/components/landing/Callout.astro";
 import Callout2 from "@/components/landing/Callout2.astro";
-import Testimonials from "@/components/landing/Testimonials.astro";
 import TestimonialsGrid from "@/components/landing/TestimonialsGrid.astro";
 import Pricing from "@/components/landing/Pricing.astro";
 import FAQ from "@/components/landing/FAQ.astro";
-import PricingComparison from "@/components/landing/PricingComparison.astro";
 import FeatureHero from "@/components/landing/FeatureHero.astro";
 ---
 
-<Layout title="Lexa - Legal Document Platform">
-  <!-- Hero Section -->
+<Layout title="Acme">
+  <!-- 1. Hero Section -->
   <Hero />
   
-  <!-- Feature Hero (Powerful features for modern legal work) -->
-  <FeatureHero />
+  <!-- 2. Companies Section -->
+  <Companies />
   
-  <!-- Features List (Advanced Document Editor) -->
+  <!-- 3. Communication Features Section (Enhanced Team Communication) -->
   <FeaturesList />
   
-  <!-- Features Grid -->
+  <!-- 4. Management Features Section (Agile Project Planning) -->
   <FeaturesGrid />
   
-  <!-- Callout 2 (Ready to transform your legal workflow?) -->
-  <Callout2 />
-  
-  <!-- Big Feature (Powerful features designed for legal professionals) -->
-  <BigFeature />
-  
-  <!-- Side Features -->
-  <SideFeatures />
-  
-  <!-- Callout 1 -->
+  <!-- 5. First Callout Section (Enhance your team's productivity with Acme) -->
   <Callout />
   
-  <!-- Testimonials Grid (What our customers say) -->
+  <!-- 6. Collaboration Section (Seamless Collaboration, Enhanced Productivity) -->
+  <BigFeature />
+  
+  <!-- 7. Productivity Section (Supercharge Team Productivity) -->
+  <SideFeatures />
+  
+  <!-- 8. Second Callout Section -->
+  <Callout2 />
+  
+  <!-- 9. Testimonials Slider Section (What our clients say) -->
   <TestimonialsGrid />
   
-  <!-- Pricing Cards -->
+  <!-- 10. Pricing Section -->
   <Pricing />
   
-  <!-- FAQ (Box Layout) -->
+  <!-- 11. FAQ Section -->
   <FAQ />
 </Layout>

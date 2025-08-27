@@ -3,6 +3,7 @@ export interface Props {
   heading?: {
     title: string;
     subtitle?: string;
+    tag?: string;
     align?: 'left' | 'center' | 'right';
   };
   plans?: Array<{
@@ -20,48 +21,52 @@ export interface Props {
 
 const { 
   heading = {
-    title: "Simple, transparent pricing",
-    subtitle: "Choose the plan that works for you",
+    title: "Simple pricing for your team",
+    subtitle: "Check out our different pricing plans.",
+    tag: "Pricing",
     align: "center"
   },
   plans = [
     {
       id: "1",
-      title: "Free",
-      price: "$0",
-      billed: "Forever free",
+      title: "Basic",
+      price: "$10/mo",
+      billed: "Billed annually",
       isMostPopular: false,
       features: [
-        { id: "1", title: "Up to 3 documents" },
-        { id: "2", title: "Basic collaboration" },
-        { id: "3", title: "Standard support" }
+        { id: "1", title: "Basic AI model access." },
+        { id: "2", title: "Limited usage quota per month." },
+        { id: "3", title: "Standard email support included." },
+        { id: "4", title: "Basic analytics dashboard access." },
+        { id: "5", title: "Entry-level integration options available." }
       ]
     },
     {
       id: "2",
-      title: "Professional",
-      price: "$19",
-      billed: "Per user, per month",
+      title: "Pro",
+      price: "$20/mo",
+      billed: "Billed annually",
       isMostPopular: true,
       features: [
-        { id: "1", title: "Unlimited documents" },
-        { id: "2", title: "Advanced collaboration" },
-        { id: "3", title: "E-signature workflows" },
-        { id: "4", title: "Priority support" },
-        { id: "5", title: "Advanced security" }
+        { id: "1", title: "Advanced AI model access." },
+        { id: "2", title: "Generous usage quota per month." },
+        { id: "3", title: "Priority email and chat support." },
+        { id: "4", title: "Enhanced analytics dashboard with insights." },
+        { id: "5", title: "Expanded range of integration options." }
       ]
     },
     {
       id: "3",
-      title: "Enterprise",
-      price: "Custom",
-      billed: "Contact us for pricing",
+      title: "Premium",
+      price: "$30/mo",
+      billed: "Billed annually",
       isMostPopular: false,
       features: [
-        { id: "1", title: "Everything in Professional" },
-        { id: "2", title: "Custom integrations" },
-        { id: "3", title: "Dedicated support" },
-        { id: "4", title: "SLA guarantee" }
+        { id: "1", title: "Premium AI models with customization." },
+        { id: "2", title: "Unlimited usage quota per month." },
+        { id: "3", title: "Dedicated account manager support." },
+        { id: "4", title: "Comprehensive analytics with predictive features." },
+        { id: "5", title: "Advanced integration with APIs and platforms." }
       ]
     }
   ]
@@ -104,6 +109,11 @@ const shadowSvg = `
 <section class="px-6 py-20 max-w-6xl mx-auto" id="pricing">
   <!-- Heading -->
   <div class={`mb-16 ${alignmentClasses[heading.align || 'center']}`}>
+    {heading.tag && (
+      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+        {heading.tag}
+      </span>
+    )}
     <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
       {heading.title}
     </h2>
