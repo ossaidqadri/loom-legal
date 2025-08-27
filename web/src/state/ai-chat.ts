@@ -36,7 +36,7 @@ const initialMessage: ChatMessage = {
 };
 
 // Atoms
-export const $messages = atom<ChatMessage[]>([initialMessage]);
+export const $messages = atom<ChatMessage[]>([]);
 export const $inputValue = atom<string>('');
 export const $selectedModel = atom<string>(models[0].id);
 export const $isTyping = atom<boolean>(false);

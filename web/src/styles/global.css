@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
 
+.debug-outline {
+  border: red solid 1px;
+}
 * {
   /* outline: red solid 1px; */
 }

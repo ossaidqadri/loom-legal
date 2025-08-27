@@ -1,0 +1,17 @@
+---
+import AILayout from "@/layouts/AILayout.astro";
+import AI from "@/components/ai/ai.tsx";
+---
+
+<AILayout>
+    <div class="relative w-full debug-outline-">
+        <AI client:load/>
+    </div>
+</AILayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+
+    // Set the current page context for search
+    searchActions.setCurrentPage("home");
+</script>

@@ -45,6 +45,7 @@ const data = {
       title: "Ask Lexa",
       url: "/chat",
       icon: MessageSquare,
+      isActive: true,
     }
   ],
   otherMenus: [
@@ -68,12 +69,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       {...props}
       className="border-r-0 "
     >
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
+      <SidebarHeader className="p-0">
+        <SidebarMenu className="p-0">
+          <SidebarMenuItem className="p-0">
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <a href="#">
                 <span className="text-lg font-semibold">Lexa</span>
@@ -120,7 +120,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
             /> */}
             <div className="relative z-10 flex items-center gap-2 font-medium">
               <PlusIcon className="w-4 h-4" />
-              New Document
+              New Conversation
             </div>
           </Button>
         </div>
@@ -146,7 +146,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
               <AccordionContent className="px-0 pb-2">
                 <div className="space-y-1">
                   {data.lexaEssentials.map((item) => (
-                    <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
+                    <SidebarMenuButton key={item.title} isActive={item.isActive} asChild className="w-full justify-start">
                       <a href={item.url}>
                         <item.icon className="w-4 h-4" />
                         <span>{item.title}</span>

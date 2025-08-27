@@ -68,12 +68,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       {...props}
       className="border-r-0 "
     >
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
+      <SidebarHeader className="p-0">
+        <SidebarMenu className="p-0">
+          <SidebarMenuItem className="p-0">
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <a href="#">
                 <span className="text-lg font-semibold">Lexa</span>
@@ -82,6 +81,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
+
       <SidebarContent
         className="flex flex-col overflow-y-auto scrollbar-hide"
       >

@@ -1,17 +1,4 @@
 ---
-import AILayout from "@/layouts/AILayout.astro";
-import AI from "@/components/ai/ai.tsx";
+return Astro.redirect('/chat/id')
 ---
-
-<AILayout>
-    <div class="relative w-full">
-        <AI client:load/>
-    </div>
-</AILayout>
-
-<script>
-    import { searchActions } from "@/state/search";
-
-    // Set the current page context for search
-    searchActions.setCurrentPage("home");
-</script>
+<div/>
