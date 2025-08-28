@@ -240,3 +240,6 @@
 .ProseMirror p:last-child {
   @apply mb-0;
 }
+.ProseMirror p a {
+  @apply text-primary underline cursor-pointer
+}

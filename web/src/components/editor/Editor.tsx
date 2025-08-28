@@ -1,8 +1,7 @@
-import { HocuspocusProvider } from "@hocuspocus/provider";
-
 import { CollaborationCaret } from 'tiptap-collaboration-caret-plus/dist';
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import type { HocuspocusProvider } from "@hocuspocus/provider";
 import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
@@ -30,10 +29,15 @@ const TiptapEditor = ({
 }: { documentId: string, hocusPocusHost: string }) => {
     const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
     const uiState = useStore(editorUIState);
-    console.log('Initializing WebSocket provider for:', documentId);
     useEffect(() => {
-
-        const hp = new HocuspocusProvider({ url: hocusPocusHost, name: documentId, document: new Y.Doc(), onSynced: () => setProvider(hp) });
+        console.log('Initializing WebSocket provider for:', documentId);
+        let hp: HocuspocusProvider | null;
+        import("@hocuspocus/provider").then(({ HocuspocusProvider }) => {
+            hp = new HocuspocusProvider({ url: hocusPocusHost, name: documentId, document: new Y.Doc(), onSynced: () => setProvider(hp) })
+        })
+        return () => {
+            if (hp) hp.destroy();
+        }
     }, [documentId]);
     const editor = useEditor({
         immediatelyRender: false,
@@ -104,37 +108,36 @@ const TiptapEditor = ({
         };
     }, [editor]);
 
-    if (!editor) {
-        return null;
-    }
 
     return (
-        <Fragment>
+        <div className='relative min-h-screen'>
             {/* Editor Controls Toolbar */}
             <EditorControls />
-            <div className="max-w-2xl mx-auto relative my-4">
-                <EditorContent
+            <div className="max-w-2xl flex-1 mx-auto relative my-4">
+                {editor && <EditorContent
                     editor={editor}
                     className="w-full bg-white relative"
                     id="editor"
-                />
+                />}
             </div>
-            
+
             {/* Editor Status Bar */}
-            <EditorStatusBar />
-            
+            <div className="sticky bottom-0 right-0 w-full">
+                <EditorStatusBar />
+            </div>
+
             {/* AI Floating Action Button */}
             <AIFab
                 isOpen={uiState.isAIPanelOpen}
                 onClick={editorActions.toggleAIPanel}
             />
-            
+
             {/* AI Chat Panel */}
             <EditorAIChatPanel
                 isOpen={uiState.isAIPanelOpen}
                 onClose={() => editorActions.setAIPanelOpen(false)}
             />
-        </Fragment>
+        </div>
     );
 };
 
