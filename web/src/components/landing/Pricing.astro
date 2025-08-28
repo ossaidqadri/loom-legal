@@ -132,7 +132,7 @@ const shadowSvg = `
         class={`
           pricing-card relative flex flex-1 flex-col overflow-hidden rounded-2xl border p-8
           ${plan.isMostPopular 
-            ? "border-gray-900 shadow-lg" 
+            ? "border-gray-900" 
             : "border-gray-200"
           }
         `}
@@ -174,13 +174,10 @@ const shadowSvg = `
         
         <!-- Footer -->
         <footer class="relative flex w-full items-center self-stretch">
-          {plan.isMostPopular && (
-            <div set:html={shadowSvg}></div>
-          )}
           <a
             href="/sign-up"
             class={`
-              z-10 w-full px-6 py-3 font-medium rounded-lg transition-colors text-center
+              w-full px-6 py-3 font-medium rounded-lg transition-colors text-center
               ${plan.isMostPopular 
                 ? "bg-gray-900 text-white hover:bg-gray-800" 
                 : "border border-gray-300 text-gray-700 hover:bg-gray-50"
@@ -197,6 +194,6 @@ const shadowSvg = `
 
 <style>
   .pricing-card {
-    box-shadow: -100px 50px 200px 0px rgba(255, 255, 255, 0.02) inset;
+    /* Removed box-shadow for cleaner appearance */
   }
 </style>
