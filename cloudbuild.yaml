@@ -1,0 +1,88 @@
+steps:
+  - name: gcr.io/cloud-builders/gcloud
+    entrypoint: bash
+    args:
+      - -lc
+      - |
+        echo "[DEBUG] Listing /workspace" && ls -la /workspace || true
+        echo "[DEBUG] Listing /workspace/packages" && ls -la /workspace/packages || true
+        echo "[DEBUG] Top-level dirs:" && find /workspace -maxdepth 2 -type d | sed -n '1,200p'
+        echo "[DEBUG] Creating packages.tar" \
+          && cd /workspace \
+          && tar -cf packages.tar packages \
+          && ls -la /workspace/packages.tar
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - web/Dockerfile
+      - -t
+      - us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/draft-web:$BUILD_ID
+      - /workspace
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - yjs-host/Dockerfile
+      - -t
+      - us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/yjs-host:$BUILD_ID
+      - /workspace/yjs-host
+
+  # Push images before deploying (Cloud Build's automatic push via 'images:' happens after build ends)
+  - name: gcr.io/cloud-builders/docker
+    id: Push yjs-host image
+    args:
+      - push
+      - us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/yjs-host:$BUILD_ID
+
+  - name: gcr.io/cloud-builders/docker
+    id: Push web image
+    args:
+      - push
+      - us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/draft-web:$BUILD_ID
+
+  - name: gcr.io/cloud-builders/gcloud
+    id: Deploy YJS Host
+    args:
+      - run
+      - deploy
+      - yjs-host
+      - --image=us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/yjs-host:$BUILD_ID
+      - --region=us-central1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --port=8080
+
+  - name: gcr.io/cloud-builders/gcloud
+    entrypoint: bash
+    id: Deploy Web (with YJS URL)
+    args:
+      - -lc
+      - |
+        YJS_URL=$(gcloud run services describe yjs-host --region=us-central1 --platform=managed --format='value(status.url)'); \
+        echo "Using YJS_URL=$$YJS_URL"; \
+        WSS_URL=$(echo $$YJS_URL | sed -e 's#^https:#wss:#'); \
+        echo "Using WSS_URL=$$WSS_URL"; \
+        gcloud run deploy draft-web \
+          --image=us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/draft-web:$BUILD_ID \
+          --region=us-central1 \
+          --platform=managed \
+          --allow-unauthenticated \
+          --max-instances=3 \
+          --port=8080 \
+          --set-env-vars=PUBLIC_COLLABORATION_URL=$$WSS_URL
+
+
+
+images:
+  - us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/draft-web:$BUILD_ID
+  - us-central1-docker.pkg.dev/$PROJECT_ID/$_AR_REPO/yjs-host:$BUILD_ID
+
+options:
+  logging: GCS_ONLY
+  substitutionOption: ALLOW_LOOSE
+
+substitutions:
+  _AR_REPO: draft-repo
+
