@@ -116,27 +116,50 @@ const {
   </div>
   
   <div class="w-full flex-1 shrink-0 lg:w-1/2 lg:flex-1 mt-16 lg:mt-0">
-    <div class="no-scrollbar flex gap-8 overflow-auto lg:flex-col lg:px-0">
-      {features.map(({ id, title, iconName, subtitle }) => (
-        <article
-          key={id}
-          class="flex w-[280px] shrink-0 flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-6 lg:w-full lg:flex-row lg:p-8"
-        >
-          <figure class="flex size-12 shrink-0 items-center justify-center rounded-full bg-gray-200 p-3">
-            <LucideIcon 
-              name={iconName} 
-              className="h-6 w-6 text-gray-700"
-              client:load
-            />
-          </figure>
-          <div class="flex flex-col items-start gap-1">
-            <h5 class="text-lg font-medium text-gray-900">{title}</h5>
-            <p class="text-pretty text-gray-600">
-              {subtitle}
-            </p>
+    <div class="relative">
+      <div class="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory lg:flex-col lg:gap-8 lg:overflow-visible lg:px-0">
+        {Array.from({ length: Math.ceil(features.length / 2) }).map((_, pageIndex) => (
+          <div
+            key={`page-${pageIndex}`}
+            class="grid grid-cols-1 grid-rows-2 gap-4 w-full shrink-0 snap-center lg:contents"
+          >
+            {features.slice(pageIndex * 2, (pageIndex + 1) * 2).map(({ id, title, iconName, subtitle }) => (
+              <article
+                key={id}
+                class="flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 lg:w-full lg:flex-row lg:p-8"
+              >
+                <figure class="flex size-12 shrink-0 items-center justify-center rounded-full bg-gray-200 p-3">
+                  <LucideIcon 
+                    name={iconName} 
+                    className="h-6 w-6 text-gray-700"
+                    client:load
+                  />
+                </figure>
+                <div class="flex flex-col items-start gap-1">
+                  <h5 class="text-lg font-medium text-gray-900">{title}</h5>
+                  <p class="text-pretty text-gray-600">
+                    {subtitle}
+                  </p>
+                </div>
+              </article>
+            ))}
           </div>
-        </article>
-      ))}
+        ))}
+      </div>
+      
+      <!-- Scroll indicator dots -->
+      <div class="flex justify-center gap-2 mt-4 lg:hidden">
+        {Array.from({ length: Math.ceil(features.length / 2) }).map((_, index) => (
+          <div
+            key={`dot-${index}`}
+            class="w-2 h-2 rounded-full bg-gray-300 scroll-indicator-dot"
+            data-index={index}
+          />
+        ))}
+      </div>
+      
+      <!-- Next page hint (right edge peek) -->
+      <div class="absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-16 bg-gradient-to-r from-transparent to-white/50 pointer-events-none lg:hidden next-hint opacity-60" />
     </div>
   </div>
 </section>
@@ -154,4 +177,45 @@ const {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+  
+  .scroll-indicator-dot.active {
+    background-color: rgb(13 148 136);
+  }
+  
+  .next-hint {
+    animation: pulse-hint 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulse-hint {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+  }
 </style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const scrollContainer = document.querySelector('.no-scrollbar');
+    const indicators = document.querySelectorAll('.scroll-indicator-dot');
+    const nextHint = document.querySelector('.next-hint');
+    
+    if (!scrollContainer || !indicators.length) return;
+    
+    function updateActiveIndicator() {
+      const scrollLeft = scrollContainer.scrollLeft;
+      const containerWidth = scrollContainer.clientWidth;
+      const currentPage = Math.round(scrollLeft / containerWidth);
+      
+      indicators.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentPage);
+      });
+      
+      // Hide hint after first scroll
+      if (nextHint && scrollLeft > 10) {
+        nextHint.style.display = 'none';
+      }
+    }
+    
+    scrollContainer.addEventListener('scroll', updateActiveIndicator);
+    updateActiveIndicator(); // Set initial active state
+  });
+</script>
