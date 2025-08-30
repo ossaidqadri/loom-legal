@@ -68,7 +68,7 @@ const tripleCompanies = companies.concat(companies, companies);
       <div class="absolute left-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to right, #FAF8F7, transparent);"></div>
       <div class="absolute right-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to left, #FAF8F7, transparent);"></div>
       
-      <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4">
+      <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4" style="transform: translateZ(0); will-change: transform;">
         {tripleCompanies.map((company, index) => (
           <figure key={`${company.id}-${index}`} class="flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 sm:hover:opacity-100 transition-opacity mx-2 sm:mx-4 flex-shrink-0">
             <img
@@ -92,11 +92,18 @@ const tripleCompanies = companies.concat(companies, companies);
   if (container) {
     let animation: ReturnType<typeof animate> | null = null;
     
+    // Force hardware acceleration for iOS
+    container.style.transform = 'translateZ(0)';
+    container.style.willChange = 'transform';
+    container.style.backfaceVisibility = 'hidden';
+    container.style.webkitBackfaceVisibility = 'hidden';
+    
     const startAnimation = () => {
       if (container) {
         const containerWidth = container.scrollWidth;
         const singleSetWidth = containerWidth / 3;
-        const duration = Math.max(15, singleSetWidth / 50);
+        // Slower animation for better iOS performance
+        const duration = Math.max(20, singleSetWidth / 40);
         
         animation = animate(
           container,
@@ -111,9 +118,10 @@ const tripleCompanies = companies.concat(companies, companies);
     };
 
     const initializeAnimation = () => {
+      // Longer delay for iOS to finish rendering
       setTimeout(() => {
         startAnimation();
-      }, 100);
+      }, 300);
     };
 
     initializeAnimation();
@@ -134,7 +142,10 @@ const tripleCompanies = companies.concat(companies, companies);
       if (animation) {
         animation.cancel();
       }
-      initializeAnimation();
+      // Debounce resize for better performance
+      setTimeout(() => {
+        initializeAnimation();
+      }, 250);
     });
   }
 </script>
