@@ -59,34 +59,29 @@ const AnimatedCompanies: React.FC<AnimatedCompaniesProps> = ({
   ]
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isClient, setIsClient] = useState(false);
   const [animationDistance, setAnimationDistance] = useState(0);
   
   useEffect(() => {
+    setIsClient(true);
+    
     const calculateDistance = () => {
-      if (containerRef.current) {
-        // Calculate the width of one complete set of companies (1/3 of total since we have triple duplication)
+      if (containerRef.current && isClient) {
         const containerWidth = containerRef.current.scrollWidth;
         const singleSetWidth = containerWidth / 3;
-        console.log('Animation Debug:', {
-          containerWidth,
-          singleSetWidth,
-          totalCompanies: companies.length,
-          expectedWidth: singleSetWidth,
-          companiesInView: Math.floor(singleSetWidth / 200) // Rough estimate assuming ~200px per logo
-        });
-        // Use exact 1/3 distance for perfect seamless loop
         setAnimationDistance(singleSetWidth);
       }
     };
     
-    // Multiple measurements to ensure images are loaded
-    setTimeout(calculateDistance, 100);
-    setTimeout(calculateDistance, 500);
-    setTimeout(calculateDistance, 1000);
-    
-    window.addEventListener('resize', calculateDistance);
-    return () => window.removeEventListener('resize', calculateDistance);
-  }, [companies]);
+    if (isClient) {
+      const timer = setTimeout(calculateDistance, 100);
+      window.addEventListener('resize', calculateDistance);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('resize', calculateDistance);
+      };
+    }
+  }, [companies, isClient]);
   
   const CompanyLogo = ({ company }: { company: Company }) => (
     <figure className="flex h-24 lg:h-28 items-center justify-center px-8 py-3 lg:px-12 lg:py-6 opacity-60 hover:opacity-100 transition-opacity mx-4">
@@ -113,19 +108,23 @@ const AnimatedCompanies: React.FC<AnimatedCompaniesProps> = ({
           <motion.div 
             ref={containerRef}
             className="flex items-center gap-8 py-4"
-            animate={animationDistance > 0 ? {
+            animate={isClient && animationDistance > 0 ? {
               x: [0, -animationDistance]
             } : {}}
             transition={{
               x: {
                 repeat: Infinity,
                 repeatType: "loop",
-                duration: 8,
+                duration: animationDistance > 0 ? Math.max(15, animationDistance / 50) : 15,
                 ease: "linear"
               }
             }}
             whileHover={{ animationPlayState: "paused" }}
-            style={{ display: "flex" }}
+            style={{ 
+              display: "flex",
+              opacity: isClient ? 1 : 0,
+              transition: "opacity 0.3s ease"
+            }}
           >
             {companies.concat(companies, companies).map((company, index) => (
               <CompanyLogo key={`${company.id}-${index}`} company={company} />
