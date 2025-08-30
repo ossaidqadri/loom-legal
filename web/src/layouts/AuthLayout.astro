@@ -17,9 +17,11 @@ const { title } = Astro.props;
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen max-w-full bg-background text-foreground">
-    <main class="min-h-[calc(100vh-var(--header-height))]">
-      <slot />
+  <body class="min-h-screen bg-background text-foreground">
+    <main class="min-h-[calc(100vh-var(--header-height))] px-4 sm:px-6 lg:px-8">
+      <div class="container mx-auto max-w-md">
+        <slot />
+      </div>
     </main>
   </body>
 </html>

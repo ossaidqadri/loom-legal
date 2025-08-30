@@ -84,10 +84,10 @@ const AnimatedCompanies: React.FC<AnimatedCompaniesProps> = ({
   }, [companies, isClient]);
   
   const CompanyLogo = ({ company }: { company: Company }) => (
-    <figure className="flex h-24 lg:h-28 items-center justify-center px-8 py-3 lg:px-12 lg:py-6 opacity-60 hover:opacity-100 transition-opacity mx-4">
+    <figure className="flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 hover:opacity-100 transition-opacity mx-2 sm:mx-4">
       <img
         alt={company.name}
-        className="max-w-32 lg:max-w-40 max-h-20 lg:max-h-24 w-auto h-auto object-contain grayscale hover:grayscale-0 transition-all"
+        className="max-w-20 sm:max-w-28 lg:max-w-40 max-h-12 sm:max-h-16 lg:max-h-24 w-auto h-auto object-contain grayscale hover:grayscale-0 transition-all"
         src={company.logo}
         loading="lazy"
       />
@@ -95,19 +95,19 @@ const AnimatedCompanies: React.FC<AnimatedCompaniesProps> = ({
   );
 
   return (
-    <section className="w-full px-6 py-16">
+    <section className="w-full px-4 py-12 sm:px-6 sm:py-16">
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-center tracking-tight text-gray-500 opacity-75 mb-8">
+        <h2 className="text-center text-sm sm:text-base tracking-tight text-gray-500 opacity-75 mb-8 px-4">
           {subtitle}
         </h2>
         
         <div className="relative overflow-hidden">
-          <div className="absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+          <div className="absolute left-0 top-0 h-full w-12 sm:w-20 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 h-full w-12 sm:w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
           
           <motion.div 
             ref={containerRef}
-            className="flex items-center gap-8 py-4"
+            className="flex items-center gap-4 sm:gap-8 py-4"
             animate={isClient && animationDistance > 0 ? {
               x: [0, -animationDistance]
             } : {}}

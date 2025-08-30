@@ -21,13 +21,17 @@ const { title } = Astro.props;
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen max-w-full bg-background text-foreground">
+  <body class="min-h-screen bg-background text-foreground">
     <Header />
-    <main class="min-h-[calc(100vh-var(--header-height))]">
-      <slot />
+    <main class="min-h-[calc(100vh-var(--header-height))] px-4 sm:px-6 lg:px-8">
+      <div class="container mx-auto max-w-7xl">
+        <slot />
+      </div>
     </main>
-    <Newsletter />
-    <Footer />
+    <div class="px-4 sm:px-6 lg:px-8">
+      <Newsletter />
+      <Footer />
+    </div>
   </body>
 </html>
 
