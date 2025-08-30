@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import react from '@astrojs/react';
-import vercel from '@astrojs/vercel/serverless'; // Updated to use the serverless adapter
+import vercel from '@astrojs/vercel'; // Updated to use the serverless adapter
 import node from '@astrojs/node'; // Import the node adapter for GCP
 
 // https://astro.build/config
@@ -20,5 +20,5 @@ export default defineConfig({
   adapter: process.env.GOOGLE_CLOUD_PROJECT ? node({
     // Optional: You can configure the node adapter here if needed.
     // For example, to set a specific port or host.
-  }) : vercel()
+  }) : vercel({})
 });
