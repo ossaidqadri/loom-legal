@@ -17,10 +17,10 @@ const {
     alt: "Lexa"
   },
   navigation = [
-    { title: "Features", url: "#features" },
+    { title: "Features", url: "#" },
     { title: "Pricing", url: "#pricing" },
-    { title: "Blog", url: "#blog" },
-    { title: "Changelog", url: "#changelog" }
+    { title: "About", url: "#" },
+    { title: "Contact", url: "#newsletter" }
   ],
   showCTA = true
 } = Astro.props;
@@ -57,13 +57,13 @@ const {
         {showCTA && (
           <>
             <a 
-              href="/sign-in"
+              href="/auth/login"
               class="hidden sm:inline-flex px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
             >
               Log In
             </a>
             <a 
-              href="/sign-up"
+              href="/auth/login"
               class="hidden sm:inline-flex px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors"
             >
               Get Started Today
@@ -99,13 +99,13 @@ const {
       {showCTA && (
         <>
           <a 
-            href="/sign-in"
+            href="/auth/login"
             class="block w-full px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors text-center mt-4 border border-gray-300 rounded-lg"
           >
             Log In
           </a>
           <a 
-            href="/sign-up"
+            href="/auth/login"
             class="block w-full px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors text-center mt-2"
           >
             Get Started Today
