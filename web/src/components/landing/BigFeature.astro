@@ -60,7 +60,7 @@ const alignmentClasses = {
 };
 ---
 
-<section class="py-14 md:py-[72px] flex flex-col items-center gap-10 relative container mx-auto px-6">
+<section class="py-16 md:py-20 flex flex-col items-center gap-8 relative max-w-6xl mx-auto px-6">
   <!-- Heading (order-1 on desktop) -->
   <div class="text-center">
     <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
@@ -74,7 +74,7 @@ const alignmentClasses = {
   </div>
   
   <!-- Features Grid (order-2 on desktop) -->
-  <div class="flex w-full flex-col items-start gap-4 md:order-2 md:grid md:grid-cols-3 md:gap-16">
+  <div class="flex w-full flex-col items-start gap-4 md:order-2 md:grid md:grid-cols-3 md:gap-8">
     {features.map(({ id, title, description, iconPath }) => (
       <article key={id} class="flex flex-col gap-4">
         <figure class="flex size-9 items-center justify-center rounded-full border border-gray-200 bg-gray-50 p-2">
