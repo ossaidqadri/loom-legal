@@ -58,22 +58,22 @@ const {
 const tripleCompanies = companies.concat(companies, companies);
 ---
 
-<section class="w-full px-4 py-12 sm:px-6 sm:py-16">
+<section class="w-full px-4 py-12 sm:px-6 sm:py-16" style="background-color: #FAF8F7;">
   <div class="max-w-6xl mx-auto">
     <h2 class="text-center text-sm sm:text-base tracking-tight text-gray-500 opacity-75 mb-8 px-4">
       {subtitle}
     </h2>
     
     <div class="relative overflow-hidden">
-      <div class="absolute left-0 top-0 h-full w-12 sm:w-20 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-      <div class="absolute right-0 top-0 h-full w-12 sm:w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
+      <div class="absolute left-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to right, #FAF8F7, transparent);"></div>
+      <div class="absolute right-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to left, #FAF8F7, transparent);"></div>
       
       <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4">
         {tripleCompanies.map((company, index) => (
-          <figure key={`${company.id}-${index}`} class="flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 hover:opacity-100 transition-opacity mx-2 sm:mx-4 flex-shrink-0">
+          <figure key={`${company.id}-${index}`} class="flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 sm:hover:opacity-100 transition-opacity mx-2 sm:mx-4 flex-shrink-0">
             <img
               alt={company.name}
-              class="max-w-20 sm:max-w-28 lg:max-w-40 max-h-12 sm:max-h-16 lg:max-h-24 w-auto h-auto object-contain grayscale hover:grayscale-0 transition-all"
+              class="max-w-20 sm:max-w-28 lg:max-w-40 max-h-12 sm:max-h-16 lg:max-h-24 w-auto h-auto object-contain sm:grayscale sm:hover:grayscale-0 transition-all"
               src={company.logo}
               loading="lazy"
             />
