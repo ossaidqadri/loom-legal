@@ -1,4 +1,7 @@
 ---
+import CyclingLanguageText from './CyclingLanguageText.tsx';
+import { GradientText } from '@/components/ui/shadcn-io/gradient-text';
+
 export interface Props {
   title?: string;
   subtitle?: string;
@@ -11,9 +14,9 @@ export interface Props {
 }
 
 const { 
-  title = "Streamlined Communication for Iterating Fast",
-  subtitle = "Acme is an installable, self-hosted team chat system. You can have several paragraphs in here and the thing will wrap gracefully.",
-  customerSatisfactionText = "1,254 happy customers",
+  title = "Draft, Share and Store your contracts in Any language",
+  subtitle = "Create, translate, sign, and manage contracts autonomously — powered by AI intelligence designed for SMEs and small law firms.",
+  customerSatisfactionText = "Trusted by 1000's of legal professionals and SMEs across Asia and the Middle East.",
   actions = [
     { href: "/home", label: "Request Demo", type: "primary" },
     { href: "#features", label: "Get Started for Free", type: "secondary" }
@@ -35,27 +38,41 @@ const {
   <figure class="pointer-events-none absolute bottom-[-50px] right-[7vw] z-20 hidden aspect-square w-[30vw] rounded-full bg-white opacity-50 blur-[100px] md:block" />
   
   <div class="relative z-10 flex flex-col divide-y divide-gray-200 pt-[35px]">
+    <!-- Why Lexa heading -->
+    <div class="flex flex-col items-center justify-center pb-6">
+      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+        Legal Innovation
+      </span>
+      <h2 class="text-3xl sm:text-4xl font-medium mb-2">
+        <GradientText 
+          text="Why Lexa" 
+          gradient="linear-gradient(90deg, #1f2937 0%, #3b82f6 30%, #8b5cf6 50%, #3b82f6 70%, #1f2937 100%)"
+          client:load 
+        />
+      </h2>
+    </div>
+    
     <!-- Customer satisfaction banner -->
     <div class="flex flex-col items-center justify-end">
-      <div class="flex items-center gap-2 !border !border-b-0 border-gray-200 px-4 py-2 bg-white">
-        <div class="flex -space-x-2">
+      <div class="flex flex-col items-center gap-3 !border !border-b-0 border-gray-200 px-4 py-3 bg-white sm:flex-row sm:gap-2 sm:py-2">
+        <div class="flex -space-x-1 flex-shrink-0">
           <img 
-            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face&auto=format&q=80" 
-            alt="Customer avatar" 
-            class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" 
+            src="/avatars/avatar-1.png" 
+            alt="Customer avatar - Ezra" 
+            class="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover sm:h-8 sm:w-8" 
           />
           <img 
-            src="https://images.unsplash.com/photo-1494790108755-2616b612b123?w=32&h=32&fit=crop&crop=face&auto=format&q=80" 
-            alt="Customer avatar" 
-            class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" 
+            src="/avatars/avatar-2.png" 
+            alt="Customer avatar - Donald" 
+            class="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover sm:h-8 sm:w-8" 
           />
           <img 
-            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face&auto=format&q=80" 
-            alt="Customer avatar" 
-            class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" 
+            src="/avatars/avatar-3.png" 
+            alt="Customer avatar - Karim" 
+            class="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover sm:h-8 sm:w-8" 
           />
         </div>
-        <p class="text-sm tracking-tight text-gray-600">
+        <p class="text-xs text-center tracking-tight text-gray-600 max-w-[280px] leading-relaxed sm:text-sm sm:text-left sm:max-w-none sm:leading-tight">
           {customerSatisfactionText}
         </p>
       </div>
@@ -63,11 +80,11 @@ const {
     
     <!-- Main content -->
     <div>
-      <div class="mx-auto flex min-h-[288px] max-w-[80vw] shrink-0 flex-col items-center justify-center gap-2 px-2 py-4 sm:px-16 lg:px-24">
+      <div class="mx-auto flex min-h-[288px] max-w-[80vw] shrink-0 flex-col items-center justify-center gap-6 px-2 py-4 sm:px-16 lg:px-24">
         <h1 class="!max-w-screen-lg text-pretty text-center text-[clamp(32px,7vw,64px)] font-medium leading-none tracking-[-1.44px] text-gray-900 md:tracking-[-2.16px]">
-          {title}
+          Draft, Share and Store your contracts in <CyclingLanguageText client:load />
         </h1>
-        <h2 class="text-md max-w-2xl text-pretty text-center text-gray-600 md:text-lg">
+        <h2 class="text-md max-w-2xl text-pretty text-center text-gray-600 md:text-lg mt-2">
           {subtitle}
         </h2>
       </div>

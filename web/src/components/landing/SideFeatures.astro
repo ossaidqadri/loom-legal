@@ -1,4 +1,6 @@
 ---
+import { LucideIcon } from '@/components/ui/LucideIcon';
+
 export interface Props {
   heading?: {
     title: string;
@@ -10,7 +12,7 @@ export interface Props {
     id: string;
     title: string;
     subtitle: string;
-    iconPath: string;
+    iconName: 'document' | 'form' | 'translation' | 'security' | 'voice' | 'library' | 'compliance';
   }>;
   actions?: Array<{
     href: string;
@@ -29,39 +31,45 @@ const {
   features = [
     {
       id: "1",
-      title: "Real-time Messaging",
-      subtitle: "Instantly communicate with your team, ensuring swift decision-making and seamless collaboration on project tasks and updates.",
-      iconPath: "M3 8l4 4 2-2m6-4a9 9 0 11-18 0 9 9 0 0118 0z"
+      title: "AI-Powered Contract Creation",
+      subtitle: "Craft binding legal documents instantly using pre-designed templates and smart prompts tailored for your jurisdiction.",
+      iconName: "document" as const
     },
     {
       id: "2",
-      title: "Task Management",
-      subtitle: "Organize and prioritize tasks effectively, assigning responsibilities and tracking progress to keep projects on schedule and within scope.",
-      iconPath: "M13 10V3L4 14h7v7l9-11h-7z"
+      title: "Form-Based Drafting with Contextual Input",
+      subtitle: "Upload any contract template, and Lexa turns it into a guided, fillable form—no legal expertise needed.",
+      iconName: "form" as const
     },
     {
       id: "3",
-      title: "File Sharing",
-      subtitle: "Share documents, images, and other files effortlessly within your team, enabling easy access to project resources and materials.",
-      iconPath: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+      title: "Live Translation & Jargon Decoder",
+      subtitle: "Translate entire contracts in real-time and get clear, plain-English explanations of complex legal terms for better understanding.",
+      iconName: "translation" as const
     },
     {
       id: "4",
-      title: "Real-time Insights",
-      subtitle: "Gain actionable insights instantly with real-time data analysis and visualization.",
-      iconPath: "M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h8m-9-4a9 9 0 118 0 9 9 0 01-8 0z"
+      title: "Secure E-Signing & Sharing",
+      subtitle: "E-sign documents swiftly and share them securely with built-in encryption, audit logs, and file tracking.",
+      iconName: "security" as const
     },
     {
       id: "5",
-      title: "Smart Notifications",
-      subtitle: "Stay informed about project updates and important discussions without being overwhelmed, thanks to customizable notification settings.",
-      iconPath: "M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+      title: "Voice & Meeting Intelligence",
+      subtitle: "Lexa listens in on negotiations, provides real-time legal advice, flags risks, and suggests clauses live—just like a legal co-pilot.",
+      iconName: "voice" as const
     },
     {
       id: "6",
-      title: "Team Analytics",
-      subtitle: "Gain insights into team performance and communication trends with built-in analytics, empowering you to optimize workflows and enhance productivity.",
-      iconPath: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+      title: "Legal Research & Judgment Library",
+      subtitle: "Access over 200K digitized judgments and 10K+ legal documents instantly to inform your drafting and review process.",
+      iconName: "library" as const
+    },
+    {
+      id: "7",
+      title: "Compliance & Risk Dashboard",
+      subtitle: "Stay ahead of liabilities with automated compliance checks, risk alerts, and renewal reminders.",
+      iconName: "compliance" as const
     }
   ],
   actions = [
@@ -109,25 +117,17 @@ const {
   
   <div class="w-full flex-1 shrink-0 lg:w-1/2 lg:flex-1 mt-16 lg:mt-0">
     <div class="no-scrollbar flex gap-10 overflow-auto px-6 lg:flex-col lg:px-0">
-      {features.map(({ id, title, iconPath, subtitle }) => (
+      {features.map(({ id, title, iconName, subtitle }) => (
         <article
           key={id}
           class="flex w-[280px] shrink-0 flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 lg:w-full lg:flex-row lg:p-5"
         >
           <figure class="flex size-12 shrink-0 items-center justify-center rounded-full bg-gray-200 p-3">
-            <svg
-              class="h-6 w-6 text-gray-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d={iconPath}
-              />
-            </svg>
+            <LucideIcon 
+              name={iconName} 
+              className="h-6 w-6 text-gray-700"
+              client:load
+            />
           </figure>
           <div class="flex flex-col items-start gap-1">
             <h5 class="text-lg font-medium text-gray-900">{title}</h5>

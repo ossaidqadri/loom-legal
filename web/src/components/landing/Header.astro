@@ -13,8 +13,8 @@ export interface Props {
 
 const { 
   logo = {
-    src: "https://assets.basehub.com/fa068a12/rQw1U1msPTzxcRvl58hU7/logo-black.svg",
-    alt: "Acme"
+    src: "/logo-black.svg",
+    alt: "Lexa"
   },
   navigation = [
     { title: "Features", url: "#features" },
@@ -28,10 +28,16 @@ const {
 
 <header class="sticky left-0 top-0 z-[110] flex w-full flex-col border-b border-gray-200 bg-white">
   <div class="flex h-16 bg-white">
-    <div class="container mx-auto grid w-full grid-cols-[1fr_max-content_1fr] place-items-center content-center items-center px-6">
+    <div class="container mx-auto flex justify-between items-center w-full px-4 sm:px-6 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
       <!-- Logo -->
-      <a href="/" class="flex items-center justify-self-start">
-        <img src={logo.src} alt={logo.alt} class="h-8 w-auto" />
+      <a href="/" class="flex items-center md:justify-self-start pr-2">
+        <img 
+          src={logo.src} 
+          alt={logo.alt} 
+          class="h-6 w-auto sm:h-8" 
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <span class="hidden text-lg sm:text-xl font-bold text-gray-900">{logo.alt}</span>
       </a>
       
       <!-- Desktop Navigation -->
@@ -47,7 +53,7 @@ const {
       </nav>
       
       <!-- CTA and Mobile Menu -->
-      <div class="flex items-center gap-3 justify-self-end">
+      <div class="flex items-center gap-3 md:justify-self-end">
         {showCTA && (
           <>
             <a 
@@ -67,7 +73,7 @@ const {
         
         <!-- Mobile Menu Button -->
         <button 
-          class="md:hidden p-2 text-gray-700 hover:text-gray-900"
+          class="md:hidden p-2 text-gray-700 hover:text-gray-900 ml-2"
           id="mobile-menu-button"
           aria-label="Toggle menu"
         >

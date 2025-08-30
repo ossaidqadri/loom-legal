@@ -1,4 +1,5 @@
 ---
+
 export interface Props {
   heading?: {
     title: string;
@@ -26,34 +27,50 @@ const {
   testimonials = [
     {
       id: "1",
-      name: "Emily Rodriguez",
-      role: "Product Developer",
+      name: "Arslana Nawaz",
+      role: "Adv. High Court",
       company: "PinPoint",
-      quote: "Our team's productivity soared with this messaging tool. Its simplicity fosters quick decision-making and seamless collaboration, essential for our fast-paced product development.",
+      quote: "Lexa has been a game-changer for my legal practice. Its AI-powered insights and extensive database of judgments have saved me countless hours of research, allowing me to focus more on client needs. Highly recommend!",
       rating: 5
     },
     {
       id: "2",
-      name: "David Patel", 
-      role: "Marketing Director",
+      name: "Adeel Nawaz", 
+      role: "Law Student",
       company: "Hues",
-      quote: "With this tool, our team's workflow has become more efficient and organized. We spend less time navigating complex interfaces and more time focusing on what matters: delivering quality products to our customers.",
+      quote: "As a law student, Lexa's MCQ platform has been invaluable in preparing for exams. It's like having a personal tutor guiding me through the complexities of legal principles. A must-have for anyone serious about their legal studies.",
       rating: 5
     },
     {
       id: "3",
-      name: "Rachel Kim",
-      role: "HR Manager",
+      name: "Sarah Haqdad",
+      role: "Legal Consultant",
       company: "Greenish",
-      quote: "We've seen remarkable results since integrating AI solutions from this company into our workflows. Their computer vision technology has enabled us to automate tasks and extract valuable insights from visual data.",
+      quote: "Lexa's drafting feature is a lifesaver in my hectic schedule. It streamlines the process of creating legal documents, ensuring accuracy and compliance. Couldn't imagine managing my caseload without",
       rating: 5
     },
     {
       id: "4",
-      name: "David Patel",
-      role: "Marketing Director", 
+      name: "Arsla Sidique",
+      role: "Corporate Lawyer", 
       company: "Hues",
-      quote: "With this tool, our team's workflow has become more efficient and organized. We spend less time navigating complex interfaces and more time focusing on what matters: delivering quality products to our customers.",
+      quote: "Impressed by Lexa's quick responses to my legal queries. Its AI-driven interface delivers clear and authoritative answers, making it my go-to tool for navigating legal complexities with confidence. Highly recommend!",
+      rating: 5
+    },
+    {
+      id: "5",
+      name: "Fatima Akhtar",
+      role: "Adv. High Court", 
+      company: "Hues",
+      quote: "Lexa has transformed how I approach legal research. Its comprehensive database of precedents and analyses provides me with critical insights for formulating winning legal strategies. Exceptional tool!",
+      rating: 5
+    },
+    {
+      id: "6",
+      name: "Ahsan Haq",
+      role: "Adv. High Court", 
+      company: "Hues",
+      quote: "Lexa is more than just a chatbot—it's a visionary tool reshaping legal consultation in Pakistan. Its accessibility and affordability make it an indispensable asset for lawyers and law students alike. Truly revolutionary!",
       rating: 5
     }
   ],
@@ -104,7 +121,7 @@ const gridClasses = {
   
   <!-- Testimonials Grid -->
   <div class="relative overflow-hidden">
-    <div class="animate-scroll-horizontal flex gap-8 w-max">
+    <div id="testimonials-container" class="flex gap-8 w-max">
       {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
       <article
         key={id}
@@ -151,21 +168,29 @@ const gridClasses = {
   </div>
 </section>
 
-<style>
-  @keyframes scroll-horizontal {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
+<script>
+  import { animate } from 'motion';
 
-  .animate-scroll-horizontal {
-    animation: scroll-horizontal 30s linear infinite;
-  }
+  const container = document.getElementById('testimonials-container');
+  
+  if (container) {
+    let animation = animate(
+      container,
+      { x: [0, "-50%"] },
+      { 
+        duration: 30, 
+        easing: "linear",
+        repeat: Infinity
+      }
+    );
 
-  .animate-scroll-horizontal:hover {
-    animation-play-state: paused;
+    container.addEventListener('mouseenter', () => {
+      animation.pause();
+    });
+
+    container.addEventListener('mouseleave', () => {
+      animation.play();
+    });
   }
-</style>
+</script>
+

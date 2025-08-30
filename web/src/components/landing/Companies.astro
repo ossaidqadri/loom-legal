@@ -1,4 +1,6 @@
 ---
+import AnimatedCompanies from './AnimatedCompanies';
+
 export interface Props {
   subtitle?: string;
   companies?: Array<{
@@ -9,105 +11,7 @@ export interface Props {
   }>;
 }
 
-const { 
-  subtitle = "Join 4,000+ companies already growing",
-  companies = [
-    {
-      id: "1",
-      name: "ProLine",
-      logo: "https://assets.basehub.com/fa068a12/oXE9rw_Z1LUOAZGIy26Xv/logocompany6.svg",
-      url: "#"
-    },
-    {
-      id: "2",
-      name: "Hues",
-      logo: "https://assets.basehub.com/fa068a12/znAQM6z290JP21p-qyZXG/logocompany.svg",
-      url: "#"
-    },
-    {
-      id: "3",
-      name: "Greenish",
-      logo: "https://assets.basehub.com/fa068a12/l59ewb-4QkOUj6-Wjiqsa/logocompany-1.svg",
-      url: "#"
-    },
-    {
-      id: "4",
-      name: "Cloud",
-      logo: "https://assets.basehub.com/fa068a12/u1uMzl8OgIqZMFc9cgXuI/logocompany-2.svg",
-      url: "#"
-    },
-    {
-      id: "5",
-      name: "Volume",
-      logo: "https://assets.basehub.com/fa068a12/d3iMafbTPYxVPQpJ6ONEm/logocompany-3.svg",
-      url: "#"
-    },
-    {
-      id: "6",
-      name: "PinPoint",
-      logo: "https://assets.basehub.com/fa068a12/skqkUDVY7YAfOIaQqRUDK/logocompany-4.svg",
-      url: "#"
-    }
-  ]
-} = Astro.props;
+const props = Astro.props;
 ---
 
-<section class="w-full px-6 py-16">
-  <div class="max-w-6xl mx-auto">
-    <h2 class="text-center tracking-tight text-gray-500 opacity-75 mb-8">
-      {subtitle}
-    </h2>
-    <div class="no-scrollbar flex max-w-full justify-center overflow-auto relative">
-      <!-- Gradient overlays for mobile -->
-      <div class="pointer-events-none absolute left-0 top-0 h-full w-[30vw] bg-gradient-to-r from-white to-transparent xl:hidden z-10" />
-      <div class="pointer-events-none absolute right-0 top-0 h-full w-[30vw] bg-gradient-to-l from-white to-transparent xl:hidden z-10" />
-      
-      <div class="companies-scroll flex shrink-0 items-center gap-4 px-6 lg:gap-6 lg:px-12">
-        {companies.map((company) => (
-          <figure
-            key={company.id}
-            class="flex h-16 items-center px-2 py-3 lg:p-4 opacity-60 hover:opacity-100 transition-opacity"
-          >
-            {company.url ? (
-              <a href={company.url} target="_blank" rel="noopener noreferrer">
-                <img
-                  alt={company.name}
-                  class="w-24 lg:w-32 h-auto object-contain grayscale hover:grayscale-0 transition-all"
-                  src={company.logo}
-                  loading="lazy"
-                />
-              </a>
-            ) : (
-              <img
-                alt={company.name}
-                class="w-24 lg:w-32 h-auto object-contain grayscale hover:grayscale-0 transition-all"
-                src={company.logo}
-                loading="lazy"
-              />
-            )}
-          </figure>
-        ))}
-      </div>
-    </div>
-  </div>
-</section>
-
-<style>
-  .companies-scroll::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .companies-scroll {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-</style>
+<AnimatedCompanies {...props} client:load />

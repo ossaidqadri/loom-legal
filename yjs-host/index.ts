@@ -9,18 +9,24 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true })
 }
 
+const PORT = parseInt(process.env.PORT ?? '1234', 10)
+const ADDRESS = process.env.HOST ?? '0.0.0.0'
+
 const server = new Server({
-  port: 1234,
+  port: PORT,
+  address: ADDRESS as any,
   quiet: false,
 
   // Load document from file if exists
-  async onLoadDocument(data) {
+  async onLoadDocument(data: any) {
     const filePath = path.join(DATA_DIR, `${data.documentName}.bin`)
     if (fs.existsSync(filePath)) {
       console.log(`📂 Loading document: ${data.documentName}`)
       const content = fs.readFileSync(filePath)
+      // Ensure Uint8Array for Yjs typings compatibility
+      const update = new Uint8Array(content.buffer, content.byteOffset, content.byteLength)
       const doc = new Y.Doc()
-      Y.applyUpdate(doc, content)
+      Y.applyUpdate(doc, update)
       return doc
     }
     console.log(`📄 Creating new document: ${data.documentName}`)
@@ -28,7 +34,7 @@ const server = new Server({
   },
 
   // Save document whenever it changes
-  async onStoreDocument(data) {
+  async onStoreDocument(data: any) {
     const filePath = path.join(DATA_DIR, `${data.documentName}.bin`)
     const update = Y.encodeStateAsUpdate(data.document)
     fs.writeFileSync(filePath, update)
@@ -36,20 +42,16 @@ const server = new Server({
   },
 
   // Debug connections
-  async onConnect({ documentName }) {
+  async onConnect({ documentName }: any) {
     console.log(`🔌 Client connected: ${documentName}`)
   },
 
-  async onDisconnect({ documentName }) {
+  async onDisconnect({ documentName }: any) {
     console.log(`❌ Client disconnected: ${documentName}`)
-  },
-
-  async onUpdate({ documentName }) {
-    console.log(`✏️ Document updated: ${documentName}`)
   },
 })
 
-console.log("🚀 Starting Hocuspocus server on port 1234...")
+console.log(`🚀 Starting Hocuspocus server on ${ADDRESS}:${PORT}...`)
 server.listen().then(() => {
-  console.log("✅ Hocuspocus server is running at ws://localhost:1234")
+  console.log(`✅ Hocuspocus server is running.`)
 })
