@@ -1,5 +1,4 @@
 ---
-import CyclingLanguageText from './CyclingLanguageText.tsx';
 import { GradientText } from '@/components/ui/shadcn-io/gradient-text';
 
 export interface Props {
@@ -18,8 +17,8 @@ const {
   subtitle = "Create, translate, sign, and manage contracts autonomously — powered by AI intelligence designed for SMEs and small law firms.",
   customerSatisfactionText = "Trusted by 1000's of legal professionals and SMEs across Asia and the Middle East.",
   actions = [
-    { href: "/home", label: "Request Demo", type: "primary" },
-    { href: "#features", label: "Get Started for Free", type: "secondary" }
+    { href: "#newsletter", label: "Request Demo", type: "primary" },
+    { href: "/auth/login", label: "Get Started for Free", type: "secondary" }
   ]
 } = Astro.props;
 ---
@@ -92,7 +91,24 @@ const {
     <div class="px-4">
       <div class="mx-auto flex min-h-[288px] max-w-6xl shrink-0 flex-col items-center justify-center gap-6 px-2 py-6 sm:px-6 sm:py-8">
         <h1 class="!max-w-5xl text-pretty text-center text-[clamp(28px,5.5vw,56px)] font-medium leading-tight tracking-[-1.2px] text-gray-900 md:leading-none md:tracking-[-1.8px] px-4">
-          Draft, Share and Store your contracts in <CyclingLanguageText client:load />
+          Draft, Share and Store your contracts in 
+          <span 
+            id="cycling-text"
+            class="inline-block whitespace-nowrap"
+            style="
+              min-width: clamp(100px, 12vw, 180px);
+              text-align: center;
+              font-feature-settings: 'kern' 1, 'liga' 1;
+              text-rendering: optimizeLegibility;
+              -webkit-font-smoothing: antialiased;
+              -moz-osx-font-smoothing: grayscale;
+              padding-top: 0.1em;
+              padding-bottom: 0.1em;
+              opacity: 1;
+            "
+          >
+            English
+          </span>
         </h1>
         <h2 class="text-base max-w-2xl text-pretty text-center text-gray-600 md:text-lg mt-2 px-4 leading-relaxed">
           {subtitle}
@@ -121,6 +137,69 @@ const {
     </div>
   </div>
 </section>
+
+<script>
+  import { animate } from 'motion';
+  import { $cyclingTextState, cyclingTextActions, languages } from '@/state/cycling-text';
+
+  const cyclingTextElement = document.getElementById('cycling-text');
+  
+  if (cyclingTextElement) {
+    let currentAnimation = null;
+    let lastIndex = 0;
+    
+    // Subscribe to state changes
+    const unsubscribe = $cyclingTextState.subscribe((state) => {
+      // Only animate if the index actually changed
+      if (state.currentIndex === lastIndex) {
+        return;
+      }
+      
+      lastIndex = state.currentIndex;
+      const currentLanguage = languages[state.currentIndex];
+      
+      if (currentAnimation) {
+        currentAnimation.cancel();
+      }
+      
+      // Animate out, change text, then animate in
+      currentAnimation = animate(
+        cyclingTextElement,
+        { opacity: 0, scale: 0.9 },
+        {
+          duration: 0.2,
+          easing: [0.23, 1, 0.32, 1]
+        }
+      );
+      
+      // Change text and animate back in
+      setTimeout(() => {
+        cyclingTextElement.textContent = currentLanguage.native;
+        
+        currentAnimation = animate(
+          cyclingTextElement,
+          { opacity: 1, scale: 1 },
+          {
+            duration: 0.4,
+            easing: [0.23, 1, 0.32, 1]
+          }
+        );
+      }, 200);
+    });
+    
+    // Start cycling immediately
+    cyclingTextActions.startCycling(2800);
+    
+    // Cleanup function for when page unloads
+    window.addEventListener('beforeunload', () => {
+      cyclingTextActions.stopCycling();
+      unsubscribe();
+      if (currentAnimation) {
+        currentAnimation.cancel();
+      }
+    });
+  }
+</script>
 
 <style>
   :root {
