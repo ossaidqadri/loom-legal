@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEXA AI - Frontend Integration Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .header-content {
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .nav {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+        
+        .nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .section {
+            background: white;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        h3 {
+            color: #764ba2;
+            font-size: 1.4rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+        
+        h4 {
+            color: #555;
+            font-size: 1.2rem;
+            margin: 1rem 0 0.5rem 0;
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        pre {
+            margin: 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+        
+        .alert-info {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+        
+        .alert-warning {
+            background: #fff3e0;
+            border-color: #ff9800;
+            color: #e65100;
+        }
+        
+        .alert-success {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d2e;
+        }
+        
+        .alert-danger {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+        
+        .endpoint-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .endpoint-header {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .endpoint-method {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-right: 1rem;
+        }
+        
+        .method-ws {
+            background: #9c27b0;
+            color: white;
+        }
+        
+        .method-get {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .method-post {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .method-delete {
+            background: #f44336;
+            color: white;
+        }
+        
+        .endpoint-url {
+            font-family: monospace;
+            font-weight: 500;
+        }
+        
+        .endpoint-body {
+            padding: 1rem;
+        }
+        
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        .param-table th,
+        .param-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .param-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        
+        .param-type {
+            color: #9c27b0;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-sent { background: #e8f5e8; color: #2e7d2e; }
+        .status-pending { background: #fff3e0; color: #e65100; }
+        .status-uploaded { background: #e3f2fd; color: #0d47a1; }
+        .status-processing { background: #f3e5f5; color: #4a148c; }
+        .status-completed { background: #e8f5e8; color: #2e7d2e; }
+        .status-failed { background: #ffebee; color: #c62828; }
+        
+        .workflow-step {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            .nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>LEXA AI</h1>
+                <p class="subtitle">Frontend Integration Guide - WebSocket API & File Upload Documentation</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="nav">
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#websocket">WebSocket API</a></li>
+                <li><a href="#file-upload">File Upload</a></li>
+                <li><a href="#jwt-tokens">JWT Tokens</a></li>
+                <li><a href="#chat-history">Chat History</a></li>
+                <li><a href="#database">Database Schema</a></li>
+                <li><a href="#examples">Code Examples</a></li>
+                <li><a href="#security">Security</a></li>
+            </ul>
+        </nav>
+
+        <section id="overview" class="section">
+            <h2>🚀 Overview</h2>
+            <p>LEXA AI is a Pakistani legal assistant API providing AI-powered legal consultation, document analysis, and real-time chat capabilities. This documentation covers the WebSocket API integration and file upload workflow for frontend developers.</p>
+            
+            <div class="alert alert-info">
+                <strong>📡 Base URL:</strong> <code>ws://localhost:8000</code> (WebSocket) | <code>http://localhost:8000</code> (REST)
+            </div>
+
+            <h3>Key Features</h3>
+            <ul>
+                <li>✅ Real-time WebSocket chat with AI legal assistant</li>
+                <li>📄 PDF document upload and analysis</li>
+                <li>⚖️ Access to Pakistani legal judgements database</li>
+                <li>💬 Persistent chat history management</li>
+                <li>🔐 Secure JWT-based file upload workflow</li>
+                <li>🔍 Vector search through legal documents</li>
+            </ul>
+        </section>
+
+        <section id="websocket" class="section">
+            <h2>🔌 WebSocket API</h2>
+            
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-ws">WEBSOCKET</span>
+                    <span class="endpoint-url">ws://localhost:8000/ws/chat/test</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Primary WebSocket endpoint for real-time chat communication with LEXA AI.</p>
+                </div>
+            </div>
+
+            <h3>Available Commands</h3>
+            
+            <h4>1. Send Message (new_message)</h4>
+            <p>Send a regular chat message to the AI assistant.</p>
+            
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "command": "new_message",
+  "user_id": 123,
+  "chat_id": 456,
+  "message": "What are the property rights in Pakistan?"
+}</pre>
+            </div>
+
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>command</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>Must be "new_message"</td>
+                    </tr>
+                    <tr>
+                        <td>user_id</td>
+                        <td><span class="param-type">integer</span></td>
+                        <td>✅</td>
+                        <td>External user ID from your system</td>
+                    </tr>
+                    <tr>
+                        <td>chat_id</td>
+                        <td><span class="param-type">integer</span></td>
+                        <td>❌</td>
+                        <td>Existing chat ID (omit for new chat)</td>
+                    </tr>
+                    <tr>
+                        <td>message</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>User's message content</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>2. Prepare File Upload (prepare_message_with_file)</h4>
+            <p>Initiate file upload workflow for PDF document analysis.</p>
+            
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "command": "prepare_message_with_file",
+  "user_id": 123,
+  "chat_id": 456,
+  "message": "Please analyze this contract",
+  "file_info": {
+    "filename": "contract.pdf",
+    "content_type": "application/pdf",
+    "size": 2048576
+  }
+}</pre>
+            </div>
+
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>command</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>Must be "prepare_message_with_file"</td>
+                    </tr>
+                    <tr>
+                        <td>user_id</td>
+                        <td><span class="param-type">integer</span></td>
+                        <td>✅</td>
+                        <td>External user ID from your system</td>
+                    </tr>
+                    <tr>
+                        <td>chat_id</td>
+                        <td><span class="param-type">integer</span></td>
+                        <td>❌</td>
+                        <td>Existing chat ID (omit for new chat)</td>
+                    </tr>
+                    <tr>
+                        <td>message</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>Message about the file being uploaded</td>
+                    </tr>
+                    <tr>
+                        <td>file_info.filename</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>Name of the file to upload</td>
+                    </tr>
+                    <tr>
+                        <td>file_info.content_type</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>MIME type (typically "application/pdf")</td>
+                    </tr>
+                    <tr>
+                        <td>file_info.size</td>
+                        <td><span class="param-type">integer</span></td>
+                        <td>✅</td>
+                        <td>File size in bytes</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>3. Complete Upload (finish_upload)</h4>
+            <p>Notify server that file upload to S3 is complete.</p>
+            
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "command": "finish_upload",
+  "upload_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}</pre>
+            </div>
+
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>command</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>Must be "finish_upload"</td>
+                    </tr>
+                    <tr>
+                        <td>upload_token</td>
+                        <td><span class="param-type">string</span></td>
+                        <td>✅</td>
+                        <td>JWT token received from prepare_message_with_file</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Server Responses</h3>
+
+            <h4>Message Acknowledgment</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "command": "new_message",
+  "user_id": 123,
+  "chat_id": 456,
+  "message_id": 789,
+  "message": "What are the property rights in Pakistan?"
+}</pre>
+            </div>
+
+            <h4>AI Response</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "response": "Property rights in Pakistan are governed by various statutes...",
+  "first_doc": "Additional context from legal documents...",
+  "user_id": 123,
+  "chat_id": 456,
+  "message_id": 790
+}</pre>
+            </div>
+
+            <h4>Legal Judgements</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "judgements": "{\"judgements\": [{\"summary\": \"Supreme Court held...\", \"document_number\": \"2007 SCMR 351\", \"sections\": [\"Constitution Art. 24\"], \"document_url\": \"s3://...\"}]}",
+  "user_id": 123,
+  "chat_id": 456,
+  "message_id": 790
+}</pre>
+            </div>
+
+            <h4>File Upload Instructions</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "chat_id": 456,
+  "message_id": 789,
+  "message": "Please analyze this contract",
+  "user_id": 123,
+  "status": "waiting_for_file",
+  "file_upload": {
+    "upload_url": "https://bucket.s3.amazonaws.com/123/456/contract.pdf?X-Amz-Signature=...",
+    "upload_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "s3_key": "123/456/contract.pdf",
+    "expires_in": 300
+  }
+}</pre>
+            </div>
+        </section>
+
+        <section id="file-upload" class="section">
+            <h2>📤 PDF File Upload Workflow</h2>
+            
+            <div class="alert alert-info">
+                <strong>🔒 Security:</strong> File uploads use JWT tokens and S3 presigned URLs for secure, direct-to-S3 uploads without exposing AWS credentials.
+            </div>
+
+            <h3>Complete Step-by-Step PDF Upload Process</h3>
+            
+            <div class="workflow-step">
+                <span class="step-number">1</span>
+                <strong>Client Initiates PDF Upload via WebSocket</strong>
+                <br>Send WebSocket message to prepare file upload
+                
+                <div class="code-block" data-lang="JSON">
+<pre>{
+  "command": "prepare_message_with_file",
+  "user_id": 123,
+  "chat_id": 456,
+  "message": "Please analyze this legal document",
+  "file_info": {
+    "filename": "legal_document.pdf",
+    "content_type": "application/pdf",
+    "size": 3145728
+  }
+}</pre>
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">2</span>
+                <strong>Server Responds with S3 Upload URL and JWT Token</strong>
+                <br>Server provides presigned S3 URL and JWT upload token (5-minute expiry)
+                
+                <div class="code-block" data-lang="JSON">
+<pre>{
+  "chat_id": 456,
+  "message_id": 789,
+  "message": "Please analyze this legal document",
+  "user_id": 123,
+  "status": "waiting_for_file",
+  "file_upload": {
+    "upload_url": "https://pdfs-images324.s3.amazonaws.com/123/456/legal_document.pdf?AWSAccessKeyId=AKIAXVDEQ44SXA32G5LM&Signature=CBMR0NgGumbiOD2StB64V7yaFc8%3D&content-type=application%2Fpdf&Expires=1756342396",
+    "upload_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI1YWM3ZjI4Ny0xZjM0LTRlNTItYjYzNi0wMGE4ZGY4NjI1YzYiLCJ1c2VyX2lkIjoxMjMsImNoYXRfaWQiOjQ1NiwibWVzc2FnZV9pZCI6Nzg5LCJzM19rZXkiOiIxMjMvNDU2L2xlZ2FsX2RvY3VtZW50LnBkZiIsImZpbGVuYW1lIjoibGVnYWxfZG9jdW1lbnQucGRmIiwiY29udGVudF90eXBlIjoiYXBwbGljYXRpb24vcGRmIiwiZmlsZV9zaXplIjozMTQ1NzI4LCJleHAiOjE3NTYzNDIzOTYsImlhdCI6MTc1NjM0MjA5Nn0.xyz123...",
+    "s3_key": "123/456/legal_document.pdf",
+    "expires_in": 300
+  }
+}</pre>
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">3</span>
+                <strong>Client Uploads PDF File to S3 Using Presigned URL</strong>
+                <br>Direct PUT request to S3 using the provided presigned URL
+                
+                <div class="code-block" data-lang="CURL">
+<pre>curl -X PUT \
+  "https://pdfs-images324.s3.amazonaws.com/123/456/legal_document.pdf?AWSAccessKeyId=AKIAXVDEQ44SXA32G5LM&Signature=CBMR0NgGumbiOD2StB64V7yaFc8%3D&content-type=application%2Fpdf&Expires=1756342396" \
+  -H "Content-Type: application/pdf" \
+  --data-binary @legal_document.pdf</pre>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>📝 Note:</strong> Replace the URL with the actual upload_url received from step 2. The file will be uploaded directly to AWS S3.
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">4</span>
+                <strong>Client Confirms Upload Completion via WebSocket</strong>
+                <br>Send upload completion notification with JWT token
+                
+                <div class="code-block" data-lang="JSON">
+<pre>{
+  "command": "finish_upload",
+  "upload_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI1YWM3ZjI4Ny0xZjM0LTRlNTItYjYzNi0wMGE4ZGY4NjI1YzYiLCJ1c2VyX2lkIjoxMjMsImNoYXRfaWQiOjQ1NiwibWVzc2FnZV9pZCI6Nzg5LCJzM19rZXkiOiIxMjMvNDU2L2xlZ2FsX2RvY3VtZW50LnBkZiIsImZpbGVuYW1lIjoibGVnYWxfZG9jdW1lbnQucGRmIiwiY29udGVudF90eXBlIjoiYXBwbGljYXRpb24vcGRmIiwiZmlsZV9zaXplIjozMTQ1NzI4LCJleHAiOjE3NTYzNDIzOTYsImlhdCI6MTc1NjM0MjA5Nn0.xyz123..."
+}</pre>
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">5</span>
+                <strong>Server Processes PDF and Provides AI Response</strong>
+                <br>Server extracts text, creates embeddings, and generates AI response
+            </div>
+
+            <h3>Server Response Messages During Upload Process</h3>
+            
+            <h4>File Upload Confirmed</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "message_id": 789,
+  "status": "file_uploaded",
+  "file_id": 15,
+  "s3_url": "https://pdfs-images324.s3.amazonaws.com/123/456/legal_document.pdf"
+}</pre>
+            </div>
+
+            <h4>Processing Started</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "message_id": 789,
+  "status": "processing"
+}</pre>
+            </div>
+
+            <h4>AI Analysis Complete</h4>
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "response": "Based on your legal document analysis, this contract contains the following key provisions...",
+  "first_doc": "Additional context from the uploaded document...",
+  "user_id": 123,
+  "chat_id": 456,
+  "message_id": 790
+}</pre>
+            </div>
+
+            <h3>Message Status Progression</h3>
+            <p>PDF upload messages progress through these status states:</p>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0;">
+                <span class="status-badge status-pending">PENDING_UPLOAD</span>
+                <span>→</span>
+                <span class="status-badge status-uploaded">UPLOADED</span>
+                <span>→</span>
+                <span class="status-badge status-processing">PROCESSING</span>
+                <span>→</span>
+                <span class="status-badge status-completed">COMPLETED</span>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>⏰ Token Expiry:</strong> Upload tokens expire after 5 minutes. If upload fails, request a new token by sending another <code>prepare_message_with_file</code> command.
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>⚠️ Important:</strong> The JWT token can only be used once. After successful upload completion, the token becomes invalid for security purposes.
+            </div>
+        </section>
+
+        <section id="jwt-tokens" class="section">
+            <h2>🔐 JWT Token Management</h2>
+            
+            <h3>Token Structure</h3>
+            <p>Upload tokens are JWT tokens containing encrypted upload session information:</p>
+            
+            <div class="code-block" data-lang="JSON">
+<pre>{
+  "jti": "unique-token-id",
+  "user_id": 123,
+  "chat_id": 456,
+  "message_id": 789,
+  "s3_key": "123/456/contract.pdf",
+  "filename": "contract.pdf",
+  "content_type": "application/pdf",
+  "file_size": 2048576,
+  "exp": 1640995200,
+  "iat": 1640994900
+}</pre>
+            </div>
+
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>jti</td>
+                        <td>Unique token identifier for replay attack prevention</td>
+                    </tr>
+                    <tr>
+                        <td>user_id</td>
+                        <td>External user ID from your system</td>
+                    </tr>
+                    <tr>
+                        <td>chat_id</td>
+                        <td>Chat conversation ID</td>
+                    </tr>
+                    <tr>
+                        <td>message_id</td>
+                        <td>Specific message this upload belongs to</td>
+                    </tr>
+                    <tr>
+                        <td>s3_key</td>
+                        <td>S3 object key (path) for the file</td>
+                    </tr>
+                    <tr>
+                        <td>filename</td>
+                        <td>Original filename</td>
+                    </tr>
+                    <tr>
+                        <td>content_type</td>
+                        <td>File MIME type for validation</td>
+                    </tr>
+                    <tr>
+                        <td>file_size</td>
+                        <td>File size in bytes</td>
+                    </tr>
+                    <tr>
+                        <td>exp</td>
+                        <td>Token expiration timestamp (5 minutes from creation)</td>
+                    </tr>
+                    <tr>
+                        <td>iat</td>
+                        <td>Token issued at timestamp</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Security Features</h3>
+            <ul>
+                <li>🔒 <strong>Encryption:</strong> Tokens are signed with HS256 algorithm</li>
+                <li>⏰ <strong>Expiration:</strong> 5-minute automatic expiry</li>
+                <li>🚫 <strong>Single Use:</strong> Tokens can only be used once to prevent replay attacks</li>
+                <li>✅ <strong>Validation:</strong> Server verifies file existence on S3 before processing</li>
+                <li>🔍 <strong>Content-Type Check:</strong> Validates uploaded file matches declared MIME type</li>
+            </ul>
+
+            <div class="alert alert-danger">
+                <strong>⚠️ Important:</strong> Never expose JWT secret keys in frontend code. Tokens are generated server-side only.
+            </div>
+        </section>
+
+        <section id="chat-history" class="section">
+            <h2>💬 Chat History API</h2>
+            
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-get">GET</span>
+                    <span class="endpoint-url">/chat/chats/{user_id}</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Retrieve all chats for a user with last message preview.</p>
+                    
+                    <h4>Response</h4>
+                    <div class="code-block" data-lang="JSON">
+<pre>{
+  "user_id": 123,
+  "chats": [
+    {
+      "id": 456,
+      "name": "Property Law Discussion",
+      "created_at": "2024-01-15T10:30:00Z",
+      "updated_at": "2024-01-15T14:20:00Z",
+      "last_message": {
+        "id": 789,
+        "content": "Thank you for the legal advice.",
+        "sender": "USER",
+        "timestamp": "2024-01-15T14:20:00Z"
+      }
+    }
+  ]
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-get">GET</span>
+                    <span class="endpoint-url">/chat/messages/{user_id}/{chat_id}</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Retrieve all messages for a specific chat.</p>
+                    
+                    <h4>Response</h4>
+                    <div class="code-block" data-lang="JSON">
+<pre>{
+  "chat_id": 456,
+  "user_id": 123,
+  "messages": [
+    {
+      "id": 788,
+      "content": "What are the property rights in Pakistan?",
+      "sender": "USER",
+      "timestamp": "2024-01-15T10:30:00Z"
+    },
+    {
+      "id": 789,
+      "content": "Property rights in Pakistan are governed by...",
+      "sender": "AI",
+      "timestamp": "2024-01-15T10:31:00Z"
+    }
+  ]
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <h3>File Management Endpoints</h3>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-get">GET</span>
+                    <span class="endpoint-url">/files/message/{message_id}</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Get all files uploaded for a specific message.</p>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-get">GET</span>
+                    <span class="endpoint-url">/files/chat/{chat_id}</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Get all files uploaded in a specific chat conversation.</p>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-delete">DELETE</span>
+                    <span class="endpoint-url">/delete/vector-store/{user_id}</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Delete all uploaded file embeddings for a user from vector database.</p>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="endpoint-method method-delete">DELETE</span>
+                    <span class="endpoint-url">/delete/aws-userfiles/{user_id}</span>
+                </div>
+                <div class="endpoint-body">
+                    <p>Delete all files for a user from AWS S3 storage.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="database" class="section">
+            <h2>🗄️ Database Schema</h2>
+            
+            <h3>Chat Conversations</h3>
+            <div class="code-block" data-lang="SQL">
+<pre>CREATE TABLE chat (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    name VARCHAR(255),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);</pre>
+            </div>
+
+            <h3>Chat Messages</h3>
+            <div class="code-block" data-lang="SQL">
+<pre>CREATE TABLE chat_message (
+    id SERIAL PRIMARY KEY,
+    chat_id INTEGER REFERENCES chat(id),
+    content TEXT NOT NULL,
+    sender ENUM('USER', 'AI') NOT NULL,
+    status ENUM('sent', 'pending_upload', 'uploaded', 'processing', 'completed', 'failed') DEFAULT 'sent',
+    timestamp TIMESTAMP DEFAULT NOW()
+);</pre>
+            </div>
+
+            <h3>File Uploads</h3>
+            <div class="code-block" data-lang="SQL">
+<pre>CREATE TABLE file_uploads (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    chat_id INTEGER NOT NULL,
+    message_id INTEGER,
+    filename VARCHAR NOT NULL,
+    s3_url VARCHAR NOT NULL,
+    uploaded_at TIMESTAMP DEFAULT NOW()
+);</pre>
+            </div>
+
+            <h3>Message Status Flow</h3>
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Description</th>
+                        <th>When Used</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="status-badge status-sent">SENT</span></td>
+                        <td>Regular message sent successfully</td>
+                        <td>Default for text messages</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-badge status-pending">PENDING_UPLOAD</span></td>
+                        <td>Waiting for file to be uploaded</td>
+                        <td>After prepare_message_with_file</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-badge status-uploaded">UPLOADED</span></td>
+                        <td>File uploaded to S3, ready for processing</td>
+                        <td>After successful S3 upload</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-badge status-processing">PROCESSING</span></td>
+                        <td>AI is analyzing the file/message</td>
+                        <td>During AI processing</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-badge status-completed">COMPLETED</span></td>
+                        <td>AI response generated and sent</td>
+                        <td>After successful AI response</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-badge status-failed">FAILED</span></td>
+                        <td>Error occurred during processing</td>
+                        <td>On upload or processing errors</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert alert-info">
+                <strong>📝 Note:</strong> The <code>user_id</code> field is an external reference to your user management system. LEXA AI does not manage user authentication or profiles.
+            </div>
+        </section>
+
+        <section id="examples" class="section">
+            <h2>💻 API Integration Examples</h2>
+            
+            <h3>WebSocket Connection Testing</h3>
+            <p>Test WebSocket functionality using a WebSocket client like <code>websocat</code>:</p>
+            
+            <div class="code-block" data-lang="BASH">
+<pre># Connect to WebSocket endpoint
+websocat ws://localhost:8000/ws/chat/test
+
+# Send a standard message
+{"command": "new_message", "user_id": 123, "message": "What is Pakistani property law?"}
+
+# Prepare file upload
+{"command": "prepare_message_with_file", "user_id": 123, "chat_id": 1, "message": "Analyze this document", "file_info": {"filename": "test.pdf", "content_type": "application/pdf", "size": 1024}}
+
+# Complete upload (use actual token from server response)
+{"command": "finish_upload", "upload_token": "RECEIVED_TOKEN_FROM_SERVER"}</pre>
+            </div>
+
+            <h3>REST API Usage Examples</h3>
+            
+            <h4>Fetch User Chat History</h4>
+            <div class="code-block" data-lang="CURL">
+<pre># Get all chats for a user
+curl -X GET "http://localhost:8000/chat/chats/123"
+
+# Response example:
+# {
+#   "user_id": 123,
+#   "chats": [
+#     {
+#       "id": 456,
+#       "name": "Property Law Discussion",
+#       "created_at": "2024-01-15T10:30:00Z",
+#       "updated_at": "2024-01-15T14:20:00Z",
+#       "last_message": {
+#         "id": 789,
+#         "content": "Thank you for the legal advice.",
+#         "sender": "USER",
+#         "timestamp": "2024-01-15T14:20:00Z"
+#       }
+#     }
+#   ]
+# }</pre>
+            </div>
+
+            <h4>Fetch Chat Messages</h4>
+            <div class="code-block" data-lang="CURL">
+<pre># Get all messages for a specific chat
+curl -X GET "http://localhost:8000/chat/messages/123/456"
+
+# Response example:
+# {
+#   "chat_id": 456,
+#   "user_id": 123,
+#   "messages": [
+#     {
+#       "id": 788,
+#       "content": "What are the property rights in Pakistan?",
+#       "sender": "USER",
+#       "timestamp": "2024-01-15T10:30:00Z"
+#     },
+#     {
+#       "id": 789,
+#       "content": "Property rights in Pakistan are governed by...",
+#       "sender": "AI",
+#       "timestamp": "2024-01-15T10:31:00Z"
+#     }
+#   ]
+# }</pre>
+            </div>
+
+            <h4>File Management Operations</h4>
+            <div class="code-block" data-lang="CURL">
+<pre># Get files uploaded for a specific message
+curl -X GET "http://localhost:8000/files/message/789"
+
+# Get all files uploaded in a chat
+curl -X GET "http://localhost:8000/files/chat/456"
+
+# Delete all user files from vector database
+curl -X DELETE "http://localhost:8000/delete/vector-store/123"
+
+# Delete all user files from AWS S3
+curl -X DELETE "http://localhost:8000/delete/aws-userfiles/123"</pre>
+            </div>
+
+            <h4>Legacy File Upload (Alternative Method)</h4>
+            <div class="code-block" data-lang="CURL">
+<pre># Upload file using REST API (not recommended - use WebSocket method instead)
+curl -X POST "http://localhost:8000/upload/file/123?chat_id=456&message_id=789" \
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@legal_document.pdf"</pre>
+            </div>
+        </section>
+
+        <section id="security" class="section">
+            <h2>🔒 Security Implementation</h2>
+            
+            <div class="alert alert-danger">
+                <strong>⚠️ Critical Security Requirements</strong>
+            </div>
+
+            <h3>Authentication & Authorization</h3>
+            <ul>
+                <li><strong>User ID Management:</strong> The <code>user_id</code> parameter is an external reference managed by your authentication system</li>
+                <li><strong>No Internal Auth:</strong> LEXA AI does not handle user authentication, registration, or session management</li>
+                <li><strong>Frontend Responsibility:</strong> Validate user identity before establishing WebSocket connections</li>
+                <li><strong>Backend Integration:</strong> Ensure user_id values are verified through your existing authentication system</li>
+            </ul>
+
+            <h3>File Upload Security Controls</h3>
+            <ul>
+                <li><strong>File Type Restriction:</strong> Only PDF files (application/pdf) are accepted</li>
+                <li><strong>File Size Limits:</strong> Implement client-side file size validation (recommended: 10MB maximum)</li>
+                <li><strong>Content-Type Validation:</strong> Server verifies uploaded file matches declared MIME type</li>
+                <li><strong>JWT Token Security:</strong> Upload tokens expire after 5 minutes and are single-use only</li>
+                <li><strong>S3 Presigned URLs:</strong> Direct-to-S3 uploads without exposing AWS credentials</li>
+            </ul>
+
+            <h3>Network Security Requirements</h3>
+            <ul>
+                <li><strong>Production Protocol:</strong> Use WSS (WebSocket Secure) instead of WS in production environments</li>
+                <li><strong>HTTPS REST API:</strong> All REST endpoints must use HTTPS in production</li>
+                <li><strong>CORS Configuration:</strong> Configure appropriate CORS policies for your domain</li>
+                <li><strong>Rate Limiting:</strong> Implement rate limiting on both WebSocket connections and file uploads</li>
+            </ul>
+
+            <h3>Token Management</h3>
+            <ul>
+                <li><strong>JWT Expiry:</strong> All upload tokens automatically expire after 5 minutes</li>
+                <li><strong>Single Use:</strong> Tokens cannot be reused to prevent replay attacks</li>
+                <li><strong>Secure Storage:</strong> Never store JWT tokens in localStorage or sessionStorage</li>
+                <li><strong>Token Verification:</strong> Server validates token signature, expiry, and usage status</li>
+            </ul>
+
+            <h3>Error Handling Requirements</h3>
+            <ul>
+                <li><strong>Token Expiration:</strong> Handle 5-minute token expiry with graceful retry mechanisms</li>
+                <li><strong>Upload Failures:</strong> Implement proper error handling for S3 upload failures</li>
+                <li><strong>WebSocket Disconnections:</strong> Handle connection drops with automatic reconnection</li>
+                <li><strong>File Validation:</strong> Validate files client-side before initiating upload workflow</li>
+            </ul>
+
+            <h3>Data Privacy & Compliance</h3>
+            <ul>
+                <li><strong>File Encryption:</strong> All files are stored encrypted in AWS S3</li>
+                <li><strong>Vector Database:</strong> Document embeddings are isolated per user in ChromaDB</li>
+                <li><strong>Data Retention:</strong> Implement appropriate data retention policies for legal documents</li>
+                <li><strong>User Data Deletion:</strong> Use provided endpoints to delete user files and embeddings</li>
+            </ul>
+
+            <div class="alert alert-info">
+                <strong>🛡️ Production Deployment Checklist:</strong>
+                <ul>
+                    <li>Configure WSS/HTTPS protocols for all connections</li>
+                    <li>Set up proper CORS policies and firewall rules</li>
+                    <li>Implement rate limiting and DDoS protection</li>
+                    <li>Configure monitoring and logging for security events</li>
+                    <li>Set up automated backups and disaster recovery</li>
+                    <li>Regularly rotate JWT secret keys and AWS credentials</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>⚠️ Development vs Production:</strong> The examples in this documentation use localhost and HTTP for development. Always use proper SSL/TLS certificates and secure protocols in production environments.
+            </div>
+        </section>
+
+        <footer style="text-align: center; padding: 2rem; color: #666; border-top: 1px solid #e0e0e0; margin-top: 2rem;">
+            <p>📖 LEXA AI API Documentation - Built for Pakistani Legal System</p>
+            <p>Need help? Check the README.md for additional examples and troubleshooting.</p>
+        </footer>
+    </div>
+</body>
+</html>
