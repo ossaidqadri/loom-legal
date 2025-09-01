@@ -18,6 +18,7 @@ const { title, hideSearch = false } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title ?? "Lexa - Home"}</title>
+    <script src="/__dev/stats.js" is:inline defer="true" data-nscript="afterInteractive"></script>
     <ClientRouter /> 
     <RE />
     <ReactScan/>
