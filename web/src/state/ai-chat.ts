@@ -11,17 +11,17 @@ export type ChatMessage = {
   isStreaming?: boolean;
 };
 
-export type Model = {
-  id: string;
-  name: string;
-};
+// export type Model = {
+//   id: string;
+//   name: string;
+// };
 
-export const models: Model[] = [
-  { id: 'gpt-4o', name: 'GPT-4o' },
-  { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet' },
-  { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
-  { id: 'llama-3.1-70b', name: 'Llama 3.1 70B' },
-];
+// export const models: Model[] = [
+//   { id: 'gpt-4o', name: 'GPT-4o' },
+//   { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet' },
+//   { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
+//   { id: 'llama-3.1-70b', name: 'Llama 3.1 70B' },
+// ];
 
 // Initial welcome message
 const initialMessage: ChatMessage = {
@@ -38,7 +38,7 @@ const initialMessage: ChatMessage = {
 // Atoms
 export const $messages = atom<ChatMessage[]>([]);
 export const $inputValue = atom<string>('');
-export const $selectedModel = atom<string>(models[0].id);
+// export const $selectedModel = atom<string>(models[0].id);
 export const $isTyping = atom<boolean>(false);
 export const $streamingMessageId = atom<string | null>(null);
 
@@ -60,9 +60,9 @@ export const aiChatActions = {
     $inputValue.set(value);
   },
   
-  setSelectedModel: (modelId: string) => {
-    $selectedModel.set(modelId);
-  },
+  // setSelectedModel: (modelId: string) => {
+  //   $selectedModel.set(modelId);
+  // },
   
   setIsTyping: (typing: boolean) => {
     $isTyping.set(typing);
