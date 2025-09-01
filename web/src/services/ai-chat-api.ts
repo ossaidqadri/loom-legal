@@ -4,9 +4,10 @@ import type { ChatMessage } from '../state/ai-chat';
 // WebSocket message types from AI API documentation
 export interface WebSocketMessage {
   command: 'new_message' | 'prepare_message_with_file' | 'finish_upload';
-  user_id: number;
+  user_id?: number;
   chat_id?: number;
   message?: string;
+  message_id?: number;
   file_info?: {
     filename: string;
     content_type: string;
@@ -56,23 +57,61 @@ export class AIChatAPIService {
   private connectionPromise: Promise<void> | null = null;
 
   constructor() {
-    this.userId = parseInt(getCurrentUserId().replace('user-', ''));
+    const userIdStr = getCurrentUserId();
+    // Extract numeric ID from user ID format (user-123 -> 123)
+    this.userId = parseInt(userIdStr.replace('user-', '')) || Math.floor(Math.random() * 1000);
   }
 
   // Connect to WebSocket
   async connect(): Promise<void> {
+    // If already connected, return immediately
+    if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+      return Promise.resolve();
+    }
+    
+    // If connection is in progress, wait for it
     if (this.connectionPromise) {
       return this.connectionPromise;
     }
 
     this.connectionPromise = new Promise((resolve, reject) => {
       try {
-        this.websocket = new WebSocket(API_CONFIG.AI.WEBSOCKET_URL);
+        const wsUrl = API_CONFIG.AI.WEBSOCKET_URL;
+        console.log('🔗 Connecting to WebSocket:', wsUrl);
+        
+        // Validate WebSocket URL
+        if (!wsUrl || (!wsUrl.startsWith('ws://') && !wsUrl.startsWith('wss://'))) {
+          throw new Error(`Invalid WebSocket URL: ${wsUrl}`);
+        }
+        
+        this.websocket = new WebSocket(wsUrl);
+
+        // Set up connection timeout
+        const connectionTimeout = setTimeout(() => {
+          if (this.websocket && this.websocket.readyState === WebSocket.CONNECTING) {
+            console.log('⏰ WebSocket connection timeout');
+            this.websocket.close();
+            reject(new Error('WebSocket connection timeout'));
+          }
+        }, 10000); // 10 second timeout
+
+        // Set up keepalive ping
+        let pingInterval: NodeJS.Timeout;
 
         this.websocket.onopen = () => {
-          console.log('🤖 Connected to AI WebSocket');
+          clearTimeout(connectionTimeout);
+          console.log('🤖 Connected to AI WebSocket:', wsUrl);
+          console.log('🤖 WebSocket readyState:', this.websocket?.readyState);
           this.reconnectAttempts = 0;
           this.reconnectInterval = 1000;
+          
+          // Send ping every 30 seconds to keep connection alive
+          pingInterval = setInterval(() => {
+            if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+              this.websocket.send(JSON.stringify({ command: 'ping' }));
+            }
+          }, 30000);
+          
           resolve();
         };
 
@@ -87,16 +126,25 @@ export class AIChatAPIService {
 
         this.websocket.onclose = (event) => {
           console.log('🔌 AI WebSocket disconnected:', event.code, event.reason);
+          console.log('🔌 Was clean:', event.wasClean);
+          
+          // Clear ping interval
+          if (pingInterval) {
+            clearInterval(pingInterval);
+          }
+          
           this.connectionPromise = null;
           
-          if (!event.wasClean && this.reconnectAttempts < this.maxReconnectAttempts) {
+          // Always try to reconnect unless it's a clean disconnect (1000) or authentication error (1008)
+          if (event.code !== 1000 && event.code !== 1008 && this.reconnectAttempts < this.maxReconnectAttempts) {
             this.scheduleReconnect();
           }
         };
 
         this.websocket.onerror = (error) => {
           console.error('❌ AI WebSocket error:', error);
-          reject(new Error('Failed to connect to AI service'));
+          console.error('❌ WebSocket URL:', API_CONFIG.AI.WEBSOCKET_URL);
+          reject(new Error(`Failed to connect to AI service: ${API_CONFIG.AI.WEBSOCKET_URL}`));
         };
 
       } catch (error) {
@@ -109,15 +157,30 @@ export class AIChatAPIService {
 
   // Handle incoming WebSocket messages
   private handleMessage(data: AIResponse) {
-    // Notify any waiting callbacks
-    const callbackKey = `${data.user_id}-${data.chat_id}-${data.message_id}`;
-    const callback = this.messageCallbacks.get(callbackKey);
+    console.log('📨 Received AI message:', data);
     
-    if (callback) {
-      callback(data);
-      this.messageCallbacks.delete(callbackKey);
+    // Handle ping/pong responses
+    if ((data as any).command === 'pong') {
+      console.log('🏓 Received pong from server');
+      return;
     }
-
+    
+    // Handle message callbacks for file upload workflow
+    if (data.status === 'waiting_for_file' && data.file_upload) {
+      const callbackKey = `${this.userId}-${data.chat_id || 'new'}-upload`;
+      const callback = this.messageCallbacks.get(callbackKey);
+      if (callback) {
+        this.messageCallbacks.delete(callbackKey);
+        callback(data);
+        return;
+      }
+    }
+    
+    // Update current chat ID if provided
+    if (data.chat_id) {
+      this.currentChatId = data.chat_id;
+    }
+    
     // Emit custom event for components to listen to
     window.dispatchEvent(new CustomEvent('ai-message', { detail: data }));
   }
@@ -136,42 +199,55 @@ export class AIChatAPIService {
   }
 
   // Send a regular message to AI
-  async sendMessage(message: string, chatId?: number): Promise<AIResponse> {
-    await this.connect();
+  async sendMessage(message: string, chatId?: number): Promise<void> {
+    console.log('🚀 sendMessage called with:', { message, chatId });
+    
+    // Check if connection is already open
+    if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+      console.log('✅ Using existing WebSocket connection');
+    } else {
+      console.log('🔗 WebSocket not ready, connecting...');
+      try {
+        await this.connect();
+        console.log('🔗 Connection established, WebSocket state:', this.websocket?.readyState);
+      } catch (error) {
+        console.error('🚨 Failed to connect:', error);
+        throw error;
+      }
+    }
     
     if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
+      console.error('🚨 WebSocket not ready:', {
+        exists: !!this.websocket,
+        readyState: this.websocket?.readyState,
+        CONNECTING: WebSocket.CONNECTING,
+        OPEN: WebSocket.OPEN,
+        CLOSING: WebSocket.CLOSING,
+        CLOSED: WebSocket.CLOSED
+      });
       throw new Error('WebSocket connection not available');
     }
 
     const wsMessage: WebSocketMessage = {
       command: 'new_message',
       user_id: this.userId,
-      chat_id: chatId || undefined,
+      chat_id: chatId,
       message
     };
 
-    return new Promise((resolve, reject) => {
-      // Set up callback for response
-      const timeoutId = setTimeout(() => {
-        reject(new Error('AI response timeout'));
-      }, 30000); // 30 second timeout
-
-      // Create unique callback key
-      const callbackKey = `${this.userId}-${chatId || 'new'}-pending`;
-      
-      this.messageCallbacks.set(callbackKey, (response) => {
-        clearTimeout(timeoutId);
-        resolve(response);
-      });
-
-      // Send message
-      this.websocket!.send(JSON.stringify(wsMessage));
-    });
+    console.log('📤 Sending message:', wsMessage);
+    console.log('🔢 User ID being sent:', this.userId);
+    this.websocket.send(JSON.stringify(wsMessage));
   }
 
   // Prepare file upload (Step 1 of file upload process)
   async prepareFileUpload(message: string, fileInfo: { filename: string; content_type: string; size: number }, chatId?: number): Promise<AIResponse> {
-    await this.connect();
+    // Check if connection is already open
+    if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+      console.log('✅ Using existing WebSocket connection for file upload');
+    } else {
+      await this.connect();
+    }
     
     if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
       throw new Error('WebSocket connection not available');
@@ -221,7 +297,12 @@ export class AIChatAPIService {
 
   // Complete file upload (Step 3 of file upload process)
   async finishFileUpload(uploadToken: string): Promise<AIResponse> {
-    await this.connect();
+    // Check if connection is already open
+    if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+      console.log('✅ Using existing WebSocket connection for upload completion');
+    } else {
+      await this.connect();
+    }
     
     if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
       throw new Error('WebSocket connection not available');
