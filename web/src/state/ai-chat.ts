@@ -1,6 +1,14 @@
 import { atom } from 'nanostores';
 import { nanoid } from 'nanoid';
 
+export type ChatAttachment = {
+  name: string;
+  size: number;
+  type: string;
+  isUploading?: boolean;
+  hasError?: boolean;
+};
+
 export type ChatMessage = {
   id: string;
   content: string;
@@ -9,6 +17,7 @@ export type ChatMessage = {
   reasoning?: string;
   sources?: Array<{ title: string; url: string }>;
   isStreaming?: boolean;
+  attachments?: ChatAttachment[];
 };
 
 // export type Model = {

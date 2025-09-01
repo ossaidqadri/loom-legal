@@ -1,10 +1,11 @@
 // API Configuration for Lexa Backend and AI Services
+import { env } from './env'
 
 export const API_CONFIG = {
   // Lexa Backend (Document Management)
   BACKEND: {
-    BASE_URL: 'http://localhost:5000',
-    WEBSOCKET_URL: 'ws://localhost:1235', // HocusPocus server
+    BASE_URL: env.PUBLIC_BACKEND_BASE_URL,
+    WEBSOCKET_URL: env.PUBLIC_BACKEND_WEBSOCKET_URL,
     ENDPOINTS: {
       HEALTH: '/health',
       USERS: '/api/users',
@@ -15,18 +16,36 @@ export const API_CONFIG = {
   
   // AI Chat API (Legal Assistant)
   AI: {
-    BASE_URL: 'http://localhost:8000',
-    WEBSOCKET_URL: 'ws://localhost:8000/ws/chat/test',
+    BASE_URL: env.PUBLIC_AI_BASE_URL,
+    WEBSOCKET_URL: env.PUBLIC_AI_WEBSOCKET_URL,
     ENDPOINTS: {
+      HEALTH: '/health',
       CHATS: '/chat/chats',
       MESSAGES: '/chat/messages',
       FILES: '/files',
+      FILES_BY_MESSAGE: '/files/message',
+      FILES_BY_CHAT: '/files/chat',
       DELETE_VECTOR: '/delete/vector-store',
       DELETE_FILES: '/delete/aws-userfiles',
       UPLOAD: '/upload/file'
     }
-  }
-};
+  },
+
+  // Feature Flags
+  FEATURES: {
+    AI_CHAT_ENABLED: env.PUBLIC_ENABLE_AI_CHAT,
+    COLLABORATION_ENABLED: env.PUBLIC_ENABLE_COLLABORATION,
+    FILE_UPLOAD_ENABLED: env.PUBLIC_ENABLE_FILE_UPLOAD,
+    DEBUG_MODE: env.PUBLIC_DEBUG_MODE,
+    REACT_SCAN_ENABLED: env.PUBLIC_ENABLE_REACT_SCAN,
+  },
+
+  // Environment Info
+  ENVIRONMENT: env.PUBLIC_ENVIRONMENT,
+  IS_PRODUCTION: env.PUBLIC_ENVIRONMENT === 'production',
+  IS_DEVELOPMENT: env.PUBLIC_ENVIRONMENT === 'development',
+  IS_STAGING: env.PUBLIC_ENVIRONMENT === 'staging',
+} as const;
 
 // Default headers for API requests
 export const DEFAULT_HEADERS = {

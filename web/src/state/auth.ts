@@ -1,5 +1,6 @@
 import { atom } from 'nanostores';
 import { IUser } from '@/types/Auth';
+import { env } from '@/lib/env';
 
 export type LoginFormData = {
   email: string;
@@ -152,7 +153,7 @@ export const authActions = {
     try {
       // Open Google OAuth popup
       const popup = window.open(
-        `${import.meta.env.PUBLIC_API_URL || 'http://localhost:3000'}/auth/google`,
+        `${env.PUBLIC_API_URL || env.PUBLIC_BACKEND_BASE_URL}/auth/google`,
         'google-auth',
         'width=500,height=600,scrollbars=yes,resizable=yes'
       );
@@ -172,7 +173,7 @@ export const authActions = {
 
         // Listen for message from popup
         const handleMessage = (event: MessageEvent) => {
-          if (event.origin !== (import.meta.env.PUBLIC_API_URL || 'http://localhost:3000')) {
+          if (event.origin !== (env.PUBLIC_API_URL || env.PUBLIC_BACKEND_BASE_URL)) {
             return;
           }
 

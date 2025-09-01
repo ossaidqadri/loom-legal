@@ -149,14 +149,118 @@ Components follow a modular structure with clear separation of concerns:
 ## Configuration
 
 ### Environment Variables
-Create a `.env` file in the project root:
+
+The application uses environment-specific configuration files for different deployment environments. Environment variables are validated using Zod schema for type safety.
+
+#### Environment Files
+- `.env.local` - Development environment (auto-loaded)
+- `.env.staging` - Staging environment
+- `.env.production` - Production environment
+- `.env.example` - Template file with all required variables
+
+#### Required Environment Variables
+
+**API Configuration**
 ```env
-PUBLIC_APP_URL=http://localhost:4321
-PUBLIC_COLLABORATION_URL=ws://localhost:1234
+# Backend API endpoints
+PUBLIC_BACKEND_BASE_URL=http://localhost:5000
+PUBLIC_BACKEND_WEBSOCKET_URL=ws://localhost:1235
+
+# AI Service endpoints
+PUBLIC_AI_BASE_URL=http://localhost:8000
+PUBLIC_AI_WEBSOCKET_URL=ws://localhost:8000/ws/chat/test
+
+# Frontend application URL
+PUBLIC_API_URL=http://localhost:4321
 ```
 
+**Feature Flags**
+```env
+# Enable/disable application features
+PUBLIC_ENABLE_AI_CHAT=true
+PUBLIC_ENABLE_COLLABORATION=true
+PUBLIC_ENABLE_FILE_UPLOAD=true
+PUBLIC_DEBUG_MODE=false
+PUBLIC_ENABLE_REACT_SCAN=false
+```
+
+**Environment Settings**
+```env
+# Environment identification
+NODE_ENV=development
+PUBLIC_ENVIRONMENT=development
+
+# CORS configuration
+PUBLIC_ALLOWED_ORIGINS=http://localhost:4321,http://localhost:3000
+```
+
+**Server-side Secrets (Production)**
+```env
+# JWT and session management (server-side only)
+JWT_SECRET=your-super-secure-jwt-secret-minimum-32-characters
+SESSION_SECRET=your-super-secure-session-secret-minimum-32-characters
+
+# Database (if needed)
+MONGODB_URI=mongodb://your-mongodb-connection-string
+MONGODB_DB_NAME=lexa-database
+
+# OAuth secrets
+AUTH_GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+```
+
+**Optional External Services**
+```env
+# Content delivery and monitoring
+PUBLIC_CDN_URL=https://cdn.yourdomain.com
+PUBLIC_SENTRY_DSN=https://your-sentry-dsn-for-error-tracking
+```
+
+#### Environment Setup
+
+1. **Development Setup**
+```bash
+# Copy the example environment file
+cp .env.example .env.local
+
+# Update the values for your local development setup
+# The .env.local file is already configured for localhost development
+```
+
+2. **Production Setup**
+```bash
+# For production deployment, set environment variables via your deployment platform:
+# - Vercel: Project Settings → Environment Variables
+# - Netlify: Site Settings → Environment Variables  
+# - GCP: App Engine environment variables
+# - Docker: Environment variables or env files
+```
+
+#### Environment Validation
+
+The application automatically validates all environment variables on startup using a Zod schema. Missing or invalid environment variables will cause the application to fail with descriptive error messages.
+
+#### Type-Safe Environment Access
+
+Environment variables are accessed through the validated `env` object:
+
+```typescript
+import { env } from '@/lib/env'
+
+// Type-safe access to environment variables
+const backendUrl = env.PUBLIC_BACKEND_BASE_URL
+const isDebugMode = env.PUBLIC_DEBUG_MODE
+```
+
+#### Security Best Practices
+
+- **Public vs Private Variables**: Only variables prefixed with `PUBLIC_` are accessible on the client-side
+- **Server-side Secrets**: Variables like `JWT_SECRET` are only accessible server-side
+- **Environment Separation**: Use different values for development, staging, and production
+- **Secret Rotation**: Regularly rotate JWT secrets and API keys
+- **CORS Configuration**: Restrict `PUBLIC_ALLOWED_ORIGINS` to your actual domains
+
 ### Build Configuration
-The project uses Astro with Vercel adapter for deployment. Configuration is in `astro.config.mjs`.
+The project uses Astro with adaptive deployment based on environment detection. Configuration is in `astro.config.mjs`.
 
 ## Deployment
 
