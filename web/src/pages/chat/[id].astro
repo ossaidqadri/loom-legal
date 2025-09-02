@@ -5,7 +5,7 @@ import AI from "@/components/ai/ai.tsx";
 
 <AILayout>
     <div class="relative w-full debug-outline-">
-        <AI client:load/>
+        <AI client:load id={Astro.props.id}/>
     </div>
 </AILayout>
 
