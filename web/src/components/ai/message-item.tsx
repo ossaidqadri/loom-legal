@@ -20,10 +20,10 @@ export const MessageItem = memo<MessageItemProps>(({ message }) => {
       <div className="flex gap-4">
         <div className="flex-shrink-0">
           <div className={cn(
-            "w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold",
+            "w-8 h-8 flex items-center justify-center text-sm font-semibold",
             message.role === 'user' 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-green-600 text-white'
+              ? 'bg-blue-600 text-white rounded-sm' 
+              : 'bg-primary rounded-full text-white'
           )}>
             {message.role === 'user' ? 'U' : 'AI'}
           </div>

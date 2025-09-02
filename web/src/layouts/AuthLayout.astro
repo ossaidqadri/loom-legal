@@ -16,6 +16,11 @@ const { title } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <script src="/__dev/stats.js" is:inline defer="true" data-nscript="afterInteractive"></script>
+    <ClientRouter /> 
+    <RE />
+    <ReactScan/>
+
   </head>
   <body class="min-h-screen bg-background text-foreground">
     <main class="min-h-[calc(100vh-var(--header-height))] px-4 sm:px-6 lg:px-8">

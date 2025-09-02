@@ -18,6 +18,7 @@ import {
 } from '@/state/ai-chat';
 import { API_CONFIG } from '@/lib/api-config';
 import { Sparkles, Paperclip } from 'lucide-react';
+import { cn } from '@repo/shadcn-ui/lib/utils';
 
 export type IMessageResponse = {
   response: string;
@@ -38,21 +39,22 @@ export type IMessageResponse = {
 } | { command: string, new_message: string };
 
 class AIAdapter {
-  private uid: number | string; 
+  private uid: number | string;
   private chatId: string | number;
   private _streamingMessageId: string | null = null;
   private COMMANDS = {
     'OUTGOING_MESSAGE': 'new_message',
   }
+  private _streamDataBuffer: string = '';
   private transport: WebSocket | null = null;
 
   // Proxy object to access Socket State, no need for abstractions
   public get state() {
-    return { 
-      OPEN: this.transport?.OPEN, 
-      CLOSED: this.transport?.CLOSED, 
-      CLOSING: this.transport?.CLOSING, 
-      CONNECTING: this.transport?.CONNECTING 
+    return {
+      OPEN: this.transport?.OPEN,
+      CLOSED: this.transport?.CLOSED,
+      CLOSING: this.transport?.CLOSING,
+      CONNECTING: this.transport?.CONNECTING
     };
   }
 
@@ -66,7 +68,7 @@ class AIAdapter {
     }
 
   constructor(uid: string | number, chatId: string | number) {
-    this.uid = uid; 
+    this.uid = uid;
     this.chatId = chatId;
   }
 
@@ -80,31 +82,33 @@ class AIAdapter {
   private _onTransportMessage = (e: MessageEvent<any>) => {
     // Log empty-message
     if (!e.data) return;
-    
+
     try {
       const data: IMessageResponse = JSON.parse(e.data);
-      
+
       // Streaming message ended, response generated.
       if (this._streamingMessageId && 'response' in data && data.response) {
         for (const listener of this.EVENT_LISTENER_MAP.onmessage) {
           // Data comes in markdown format.
-          listener({ 
-            id: this._streamingMessageId, 
-            content: data.response, 
-            data: data 
+          listener({
+            id: this._streamingMessageId,
+            content: data.response,
+            data: data
           });
         }
         // Reset streaming message ID after completion
         this._streamingMessageId = null;
+        this._streamDataBuffer = '';
       }
 
       // Streaming message ongoing, no response generated yet 
       if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.OUTGOING_MESSAGE) {
         for (const listener of this.EVENT_LISTENER_MAP.onstreamdelta) {
+          this._streamDataBuffer = this._streamDataBuffer.concat(data.new_message ?? '');
           // Data comes in markdown format.
-          listener({ 
-            id: this._streamingMessageId, 
-            content: data.new_message 
+          listener({
+            id: this._streamingMessageId,
+            content: this._streamDataBuffer
           });
         }
       }
@@ -116,7 +120,7 @@ class AIAdapter {
   async connect() {
     return new Promise<AIAdapter>((resolve, reject) => {
       this.transport = new WebSocket(API_CONFIG.AI.WEBSOCKET_URL);
-      
+
       this.transport.addEventListener('open', (e) => {
         this.transport?.addEventListener('message', this._onTransportMessage);
         resolve(this);
@@ -132,15 +136,14 @@ class AIAdapter {
     if (!this.transport || this.transport.readyState !== WebSocket.OPEN) {
       throw new Error('WebSocket is not connected');
     }
-    
+
     this.transport.send(JSON.stringify({
       "command": this.COMMANDS.OUTGOING_MESSAGE,
       "user_id": this.uid,
       "chat_id": this.chatId,
       "message": content,
-      "message_id": 143, //id
     }));
-    
+
     // Keep track of the current streaming message id
     this._streamingMessageId = id;
   }
@@ -152,7 +155,21 @@ class AIAdapter {
     }
   }
 }
-
+// Transform the sources array from strings to the expected object format
+const transformSources = (sources: string[] | undefined): Array<{ title: string; url: string }> | undefined => {
+  if (!sources || sources.length === 0) {
+    return undefined;
+  }
+  
+  return sources.map(source => ({
+    title: source,
+    url: `#${source}` // Using hash URL since these appear to be local documents
+  }));
+};
+const transformMessageContent = (content: string): string => {
+  // Removes un-used "```" character which is triggering CodeBlock in client
+  return content.slice(0, -"```".length)
+}
 const AI = ({ id: chatId }: { id: string | number }) => {
   const messages = useStore($messages);
   const inputValue = useStore($inputValue);
@@ -165,12 +182,12 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   // Initialize AI WebSocket connection on component mount
   useEffect(() => {
     let adapterInstance: AIAdapter | null = null;
-    
+
     const initializeAdapter = async () => {
       try {
         adapterInstance = new AIAdapter(123, chatId);
         await adapterInstance.connect();
-        
+
         // Set up streaming delta handler
         adapterInstance.addEventListener('onstreamdelta', ({ id, content }) => {
           // Find the assistant message being streamed and update it
@@ -184,12 +201,11 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         adapterInstance.addEventListener('onmessage', ({ id, content, data }) => {
           // Update the assistant message with final content
           aiChatActions.updateMessage(currentAssistantMessageId || id, {
-            content: content,
+            content: transformMessageContent(content),
             isThinking: false,
-            sources: 'first_doc' in data ? data.first_doc?.sources : undefined,
-            documents: 'first_doc' in data ? data.first_doc?.documents : undefined,
+            sources: 'first_doc' in data ? transformSources(data.first_doc?.sources) : undefined,
           });
-          
+
           // Reset states
           aiChatActions.setIsTyping(false);
           aiChatActions.setIsStreaming(false);
@@ -247,7 +263,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     aiChatActions.addMessage(assistantMessage);
 
     try {
-      await adapter.message({ id: userMessage.id, content: messageContent });
+      // adapter.message({id: assistantMessage.id}) to keep track of streaming message 
+      await adapter.message({ id: assistantMessage.id, content: messageContent });
       aiChatActions.setIsStreaming(true);
     } catch (error) {
       console.error('Failed to send message to AI:', error);
@@ -264,9 +281,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   }, [inputValue, isTyping, isStreaming, adapter, currentAssistantMessageId]);
 
   return (
-    <div className="flex flex-col max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] bg-background relative">
-      <div className="flex-1 overflow-y-auto pb-[5rem]">
-        <div className="max-w-7xl mx-auto px-4">
+    <div className="flex relative overflow-y-auto flex-col max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] bg-background relative">
+      <div className={messages.length ? 'h-full' : ''}>
+        <div className="pb-[5rem] max-w-7xl mx-auto px-4">
           {messages.map((message) => (
             <MessageItem key={message.id} message={message} />
           ))}
@@ -285,22 +302,22 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           )}
         </div>
       </div>
-      
+
       {/* Sticky Bottom Input - ChatGPT Style */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-b from-transparent to-white border-t border-border">
-        <div className="max-w-3xl mx-auto p-2 pb-1">
-          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg">
+      <div className={cn(`bottom-0 left-0 right-0 bg-gradient-to-b from-transparent to-neutral-100`, messages.length ? 'fixed' : 'sticky')}>
+        <div className="max-w-3xl mx-auto p-2 pb-1 group">
+          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-sm group-hover:rounded-xl duration-150">
             <PromptInputTextarea
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Message Lexa AI..."
               disabled={isTyping || isStreaming}
-              className="min-h-[52px] rounded-md resize-none pr-20"
+              className="min-h-[52px] resize-none pr-20"
             />
             <div className="absolute right-2 bottom-2 flex items-center gap-1">
-              <PromptInputSubmit 
+              <PromptInputSubmit
                 className='rounded-full aspect-square'
-                disabled={!inputValue.trim() || isTyping || isStreaming} 
+                disabled={!inputValue.trim() || isTyping || isStreaming}
                 variant={'ghost'}
                 status={isTyping || isStreaming ? 'streaming' : 'ready'}
                 size="sm"
