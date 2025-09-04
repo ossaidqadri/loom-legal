@@ -168,7 +168,7 @@ const transformSources = (sources: string[] | undefined): Array<{ title: string;
 };
 const transformMessageContent = (content: string): string => {
   // Removes un-used "```" character which is triggering CodeBlock in client
-  return content.slice(0, -"```".length)
+  return content.slice(0, -"```".length);
 }
 const AI = ({ id: chatId }: { id: string | number }) => {
   const messages = useStore($messages);
