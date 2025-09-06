@@ -5,11 +5,13 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
-import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense, useRef } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
 import { editorActions, editorUIState } from '@/state/editor';
 import * as Y from 'yjs';
+import { computed } from "nanostores";
+import { EditorControls } from "./editor-controls";
 
 const CollaborationCaret = lazy(() =>
     // @ts-ignore
@@ -33,7 +35,7 @@ const PaginationComponents = lazy(() =>
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
-const EditorControls = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorControls })));
+// const EditorControls = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorControls })));
 const EditorStatusBar = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorStatusBar })));
 
 // Memoized user configuration
@@ -48,14 +50,14 @@ const PAGINATION_CONFIG = {
     pageHeight: 842,
     pageGap: 20,
     pageBreakBackground: "var(--color-neutral-300)",
-    pageHeaderHeight: 25,
-    pageFooterHeight: 25,
-    marginTop: 30,
+    pageHeaderHeight: 0,
+    pageFooterHeight: 0,
+    marginTop: 0,
     marginBottom: 50,
     marginLeft: 70,
     marginRight: 70,
-    contentMarginTop: 30,
-    contentMarginBottom: 30,
+    contentMarginTop: 0,
+    contentMarginBottom: 0,
 };
 
 const DocumentEditor = ({
@@ -66,17 +68,36 @@ const DocumentEditor = ({
     hocusPocusHost: string
 }) => {
     const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
-    const [isProviderReady, setIsProviderReady] = useState(false);
     const [collaborationComponents, setCollaborationComponents] = useState<any>(null);
     const [paginationComponents, setPaginationComponents] = useState<any>(null);
-    const uiState = useStore(editorUIState);
+    const isAIPanelOpen = useStore(computed(editorUIState, state => state.isAIPanelOpen));
+    const isCtrlPressed = useRef(false);
 
     // Memoize user config to prevent recreation
     const userConfig = useMemo(() => createUserConfig(), []);
 
-    // Load collaboration components asynchronously
+    const aiBarListener = (e: KeyboardEvent) => {
+        // Only prevent default on the specific shortcut to avoid blocking other keybindings
+        if (e.key.toLowerCase() === '/' && isCtrlPressed.current) {
+            e.preventDefault();
+            editorActions.toggleAIPanel();
+        }
+        if (e.key.toLowerCase() === 'control') {
+            isCtrlPressed.current = true;
+        }
+    };
+
+    const aiBarKeyUpListener = (e: KeyboardEvent) => {
+        if (e.key.toLowerCase() === 'control') {
+            isCtrlPressed.current = false;
+        }
+    };
+
+    // Load collaboration components asynchronously and add keyboard listeners
     useEffect(() => {
         let isMounted = true;
+        window.addEventListener('keydown', aiBarListener);
+        window.addEventListener('keyup', aiBarKeyUpListener);
 
         const loadComponents = async () => {
             try {
@@ -97,6 +118,8 @@ const DocumentEditor = ({
         loadComponents();
 
         return () => {
+            window.removeEventListener('keydown', aiBarListener);
+            window.removeEventListener('keyup', aiBarKeyUpListener);
             isMounted = false;
         };
     }, []);
@@ -108,7 +131,6 @@ const DocumentEditor = ({
 
         const initProvider = async () => {
             try {
-                console.log('Initializing WebSocket provider for:', documentId);
                 const { HocuspocusProvider } = await import("@hocuspocus/provider");
 
                 if (isMounted) {
@@ -118,8 +140,8 @@ const DocumentEditor = ({
                         document: new Y.Doc(),
                         onSynced: () => {
                             if (isMounted) {
+                                // setProvider will cause the re-render, no need for extra state
                                 setProvider(hp);
-                                setIsProviderReady(true);
                             }
                         }
                     });
@@ -145,9 +167,7 @@ const DocumentEditor = ({
             StarterKit.configure({
                 // @ts-ignore
                 history: false,
-                heading: {
-                    levels: [1, 2],
-                },
+                heading: { levels: [1, 2] },
                 undoRedo: false,
             }),
             Underline,
@@ -168,7 +188,7 @@ const DocumentEditor = ({
         }
 
         // Add collaboration extensions if provider is ready
-        if (provider && isProviderReady && collaborationComponents) {
+        if (provider && collaborationComponents) {
             baseExtensions.push(
                 collaborationComponents.CollaborationCaret.configure({
                     provider: provider,
@@ -182,7 +202,7 @@ const DocumentEditor = ({
         }
 
         return baseExtensions.filter(Boolean);
-    }, [provider, isProviderReady, collaborationComponents, paginationComponents, userConfig]);
+    }, [provider, collaborationComponents, paginationComponents, userConfig]);
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
@@ -193,11 +213,11 @@ const DocumentEditor = ({
 
     const editor = useEditor({
         immediatelyRender: false,
-        shouldRerenderOnTransaction: true, // Reduced rerendering
+        shouldRerenderOnTransaction: false,
         extensions,
         content: {},
         editorProps,
-    }, [extensions]); // Only recreate when extensions change
+    }, [extensions]);
 
     // Set up editor in nano store when available
     useEffect(() => {
@@ -209,14 +229,9 @@ const DocumentEditor = ({
         };
     }, [editor]);
 
-    // Memoize event handlers
-    const handleToggleAIPanel = useCallback(() => {
-        editorActions.toggleAIPanel();
-    }, []);
-
-    const handleCloseAIPanel = useCallback(() => {
-        editorActions.setAIPanelOpen(false);
-    }, []);
+    // Use a direct call to the nanostore actions, no need for useCallback
+    const handleToggleAIPanel = () => editorActions.toggleAIPanel();
+    const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
 
     return (
         <div className='relative min-h-screen'>
@@ -228,8 +243,7 @@ const DocumentEditor = ({
             <div className="max-w-2xl flex-1 mx-auto relative my-4">
                 <EditorContent
                     editor={editor}
-                    className="w-full bg-white relative"
-                    id="editor"
+                    className="w-full bg-white h-full -relative unset-all outline-none"
                 />
             </div>
 
@@ -243,7 +257,7 @@ const DocumentEditor = ({
             {/* AI Floating Action Button */}
             <Suspense fallback={null}>
                 <AIFab
-                    isOpen={uiState.isAIPanelOpen}
+                    isOpen={isAIPanelOpen}
                     onClick={handleToggleAIPanel}
                 />
             </Suspense>
@@ -251,7 +265,7 @@ const DocumentEditor = ({
             {/* AI Chat Panel */}
             <Suspense fallback={null}>
                 <EditorAIChatPanel
-                    isOpen={uiState.isAIPanelOpen}
+                    isOpen={isAIPanelOpen}
                     onClose={handleCloseAIPanel}
                 />
             </Suspense>

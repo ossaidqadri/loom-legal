@@ -1,0 +1,49 @@
+---
+import Signer from "@/components/editor/Signer";
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import { findFileBySlug } from "@/lib/slug-utils";
+import allFiles from "@/data/home/home/files.json";
+
+const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect("/home");
+}
+
+// Find file by slug
+const file = allFiles.find(a => a.id === id); //findFileBySlug(allFiles, id);
+
+if (!file) {
+    return Astro.redirect("/home");
+}
+
+// Use the file ID for the editor (collaboration provider needs consistent ID)
+const documentId = file.id;
+
+export const prerender = false;
+---
+
+<HomeLayout>
+    <div
+        class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
+        <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
+            <h3 class="text-lg font-semibold text-black">Editor Not Available on Mobile</h3>
+            <p class="mt-2 text-sm text-neutral-800">
+                This editor is designed for desktop use to ensure the best experience. Please switch
+                to a larger screen to edit your document.
+            </p>
+            <div class="mt-4 text-xs text-neutral-800">Optimized for desktop browsers</div>
+        </div>
+    </div>
+    <div class="bg-neutral-300 py-20- h-full max-h-screen overflow-y-scroll">
+        <Signer documentId={documentId} client:load />
+    </div>
+</HomeLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    
+    // Set the current page context for search
+    const documentId = window.location.pathname.split('/').pop();
+    searchActions.setCurrentPage(`document/${documentId}`);
+</script>

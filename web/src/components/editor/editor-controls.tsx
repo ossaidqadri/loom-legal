@@ -36,14 +36,13 @@ import { PageSetup } from './page-setup';
 
 export function EditorControls() {
   const formatState = useStore(editorFormatState);
-  const uiState = useStore(editorUIState);
   const canUndoAction = useStore(canUndo);
   const canRedoAction = useStore(canRedo);
 
   return (
-    <div className="sticky top-0 z-[10] border-b bg-background/98 backdrop-blur-md shadow-sm">
-      <div className="max-w-5xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2">
-        <div className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto scrollbar-none">
+    <div className="sticky top-0 z-[10] border-b bg-background/10 backdrop-blur-md -shadow-sm">
+      <div className="max-w-5xl mx-auto px-2 sm:px-4 py-1 sm:py-2">
+        <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none">
           {/* Undo/Redo */}
           <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button

@@ -6,7 +6,7 @@ import {
   $messages,
   $inputValue,
   $isTyping,
-  $streamingMessageId,
+  // $streamingMessageId,
   aiChatActions,
   type ChatMessage
 } from '@/state/ai-chat';
@@ -47,7 +47,7 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
   const messages = useStore($messages);
   const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
-  const streamingMessageId = useStore($streamingMessageId);
+  // const streamingMessageId = useStore($streamingMessageId);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +67,7 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
       if (currentIndex >= content.length) {
         clearInterval(typeInterval);
         aiChatActions.setIsTyping(false);
-        aiChatActions.setStreamingMessageId(null);
+        // aiChatActions.setStreamingMessageId(null);
       }
     }, 30);
     return () => clearInterval(typeInterval);
@@ -102,7 +102,7 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
       };
 
       aiChatActions.addMessage(assistantMessage);
-      aiChatActions.setStreamingMessageId(assistantMessageId);
+      // aiChatActions.setStreamingMessageId(assistantMessageId);
 
       simulateTyping(assistantMessageId, responseData.content, responseData.reasoning, responseData.sources);
     }, 500);
