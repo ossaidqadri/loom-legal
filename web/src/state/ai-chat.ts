@@ -9,6 +9,15 @@ export type ChatAttachment = {
   hasError?: boolean;
 };
 
+export type UploadedFile = {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  uploadedAt: Date;
+  url?: string;
+};
+
 export type ChatMessage = {
   id: string;
   content: string;
@@ -24,6 +33,7 @@ export const $messages = atom<ChatMessage[]>([]);
 export const $inputValue = atom<string>('');
 export const $isTyping = atom<boolean>(false);
 export const $isStreaming = atom<boolean>(false);
+export const $uploadedFiles = atom<UploadedFile[]>([]);
 
 // Actions
 export const aiChatActions = {
@@ -55,11 +65,19 @@ export const aiChatActions = {
   //   $streamingMessageId.set(id);
   // },
   
+  addUploadedFile: (file: UploadedFile) => {
+    $uploadedFiles.set([...$uploadedFiles.get(), file]);
+  },
+
+  removeUploadedFile: (fileId: string) => {
+    $uploadedFiles.set($uploadedFiles.get().filter(f => f.id !== fileId));
+  },
+
   resetChat: () => {
     $messages.set([]);
     $inputValue.set('');
     $isTyping.set(false);
-    $isStreaming(false);s
-    // $streamingMessageId.set(null);
+    $isStreaming.set(false);
+    $uploadedFiles.set([]);
   }
 };

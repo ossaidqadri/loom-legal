@@ -3,6 +3,8 @@ import { SidebarMenuButton, SidebarMenu, SidebarMenuItem, SidebarGroup, SidebarG
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useStore } from '@nanostores/react'
+import { $uploadedFiles, aiChatActions } from '@/state/ai-chat'
 
 export interface AIPanelProps {
     isLoading?: boolean;
@@ -100,6 +102,26 @@ const RecentChats = ({ isLoading, hasConversations }: { isLoading?: boolean; has
 }
 
 export const AIPanel = ({ isLoading = false, hasConversations = true }: AIPanelProps) => {
+    const uploadedFiles = useStore($uploadedFiles);
+
+    const formatFileSize = (bytes: number) => {
+        const mb = bytes / (1024 * 1024);
+        return mb < 1 ? `${(bytes / 1024).toFixed(0)} KB` : `${mb.toFixed(1)} MB`;
+    };
+
+    const formatUploadTime = (date: Date) => {
+        const now = new Date();
+        const diffMs = now.getTime() - date.getTime();
+        const diffMins = Math.floor(diffMs / 60000);
+        
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+        const diffHours = Math.floor(diffMins / 60);
+        if (diffHours < 24) return `${diffHours}h ago`;
+        const diffDays = Math.floor(diffHours / 24);
+        return `${diffDays}d ago`;
+    };
+
     return (
         <div className="w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
             {/* Header */}
@@ -235,21 +257,35 @@ export const AIPanel = ({ isLoading = false, hasConversations = true }: AIPanelP
                         <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
                             Uploaded Files
                         </h4>
-                        <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-colors border">
-                            <File className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium truncate">document.pdf</p>
-                                <p className="text-xs text-muted-foreground">2.3 MB • Uploaded 5m ago</p>
+                        {uploadedFiles.length === 0 ? (
+                            <div className="text-center py-4">
+                                <p className="text-sm text-muted-foreground">No files uploaded yet</p>
+                                <p className="text-xs text-muted-foreground/75">Drop files above to get started</p>
                             </div>
-                            <Button 
-                                size="icon" 
-                                variant="ghost" 
-                                className="w-7 h-7 hover:bg-destructive/20 hover:text-destructive transition-colors"
-                                aria-label="Remove document.pdf"
-                            >
-                                <X className="w-3.5 h-3.5" />
-                            </Button>
-                        </div>
+                        ) : (
+                            <div className="space-y-2">
+                                {uploadedFiles.map((file) => (
+                                    <div key={file.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-colors border">
+                                        <File className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm font-medium truncate">{file.name}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {formatFileSize(file.size)} • {formatUploadTime(file.uploadedAt)}
+                                            </p>
+                                        </div>
+                                        <Button 
+                                            size="icon" 
+                                            variant="ghost" 
+                                            className="w-7 h-7 hover:bg-destructive/20 hover:text-destructive transition-colors"
+                                            aria-label={`Remove ${file.name}`}
+                                            onClick={() => aiChatActions.removeUploadedFile(file.id)}
+                                        >
+                                            <X className="w-3.5 h-3.5" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

@@ -14,10 +14,12 @@ import {
   $isTyping,
   aiChatActions,
   type ChatMessage,
-  $isStreaming
+  $isStreaming,
+  type UploadedFile
 } from '@/state/ai-chat';
 import { API_CONFIG } from '@/lib/api-config';
-import { Sparkles, Paperclip } from 'lucide-react';
+import { Sparkles, Paperclip, Upload } from 'lucide-react';
+import { PiFile, PiScales, PiBuildings, PiShield } from 'react-icons/pi';
 import { cn } from '@repo/shadcn-ui/lib/utils';
 
 export type IMessageResponse = {
@@ -178,6 +180,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [dragCounter, setDragCounter] = useState(0);
 
   // Initialize AI WebSocket connection on component mount
   useEffect(() => {
@@ -280,8 +284,118 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     }
   }, [inputValue, isTyping, isStreaming, adapter, currentAssistantMessageId]);
 
+  const handleFileUpload = useCallback(async (files: FileList | File[]) => {
+    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
+      console.warn('File upload is not enabled');
+      return;
+    }
+
+    const fileArray = Array.from(files);
+    
+    // Upload files to backend
+    for (const file of fileArray) {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      try {
+        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/123?chat_id=${chatId}`, {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('File uploaded successfully:', file.name);
+          
+          // Create uploaded file record
+          const uploadedFile: UploadedFile = {
+            id: nanoid(),
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            uploadedAt: new Date(),
+            url: result.file_url
+          };
+
+          // Add to uploaded files store
+          aiChatActions.addUploadedFile(uploadedFile);
+        } else {
+          console.error('File upload failed:', file.name, response.status);
+        }
+      } catch (error) {
+        console.error('Error uploading file:', file.name, error);
+      }
+    }
+  }, [chatId]);
+
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragCounter(prev => prev + 1);
+    
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDragOver(true);
+    }
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragCounter(prev => {
+      const newCount = prev - 1;
+      if (newCount === 0) {
+        setIsDragOver(false);
+      }
+      return newCount;
+    });
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    setIsDragOver(false);
+    setDragCounter(0);
+    
+    const { files } = e.dataTransfer;
+    if (files && files.length > 0) {
+      handleFileUpload(files);
+    }
+  }, [handleFileUpload]);
+
   return (
-    <div className="h-full flex flex-col bg-background">
+    <div 
+      className={cn(
+        "h-full flex flex-col bg-background relative",
+        isDragOver && "bg-blue-50 border-2 border-dashed border-blue-300"
+      )}
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
+      {/* Drag Overlay */}
+      {isDragOver && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+              <Upload className="w-8 h-8 text-blue-600" />
+            </div>
+            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              Drop files to upload
+            </h3>
+            <p className="text-blue-700 text-sm">
+              Release to upload files to the chat
+            </p>
+          </div>
+        </div>
+      )}
+      
       {/* Messages Area - takes remaining space */}
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="h-full flex flex-col">
@@ -305,22 +419,22 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
                   {[
                     {
-                      icon: "📄",
+                      icon: PiFile,
                       title: "Contract Review",
                       prompt: "Help me review this employment contract and identify key terms"
                     },
                     {
-                      icon: "⚖️",
+                      icon: PiScales,
                       title: "Legal Compliance",
                       prompt: "What are the compliance requirements for GDPR in my business?"
                     },
                     {
-                      icon: "🏢",
+                      icon: PiBuildings,
                       title: "Business Formation",
                       prompt: "Guide me through incorporating a business in my state"
                     },
                     {
-                      icon: "🛡️",
+                      icon: PiShield,
                       title: "Risk Assessment",
                       prompt: "Analyze potential legal risks in this business partnership"
                     }
@@ -331,7 +445,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                       className="p-4 text-left border border-gray-200 rounded-lg hover:border-primary/50 hover:bg-gray-50/50 transition-all duration-200 hover:shadow-sm group"
                     >
                       <div className="flex items-start gap-3">
-                        <span className="text-lg">{suggestion.icon}</span>
+                        <suggestion.icon className="w-6 h-6 text-primary mt-0.5 font-medium" />
                         <div>
                           <h4 className="font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">
                             {suggestion.title}
