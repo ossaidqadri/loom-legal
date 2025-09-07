@@ -290,15 +290,59 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               <MessageItem key={message.id} message={message} />
             ))}
             {!messages.length && (
-              <div className='w-full h-full flex items-center justify-center flex-col gap-y-4'>
-                <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-white" />
+              <div className='w-full h-full flex items-center justify-center flex-col gap-y-6'>
+                <div className="w-12 h-12 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center mb-6">
-                  <h3 className="text-lg font-semibold mb-2 text-gray-900">Try These Demo Conversations</h3>
-                  <p className="text-gray-600 text-sm">
-                    Explore how Lexa can help with common legal matters
+                  <h3 className="text-xl font-semibold mb-3 text-gray-900">Ask Lexa</h3>
+                  <p className="text-gray-600 text-sm max-w-md">
+                    Get expert legal guidance on contracts, compliance, and business law
                   </p>
+                </div>
+                
+                {/* Suggested Prompts */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
+                  {[
+                    {
+                      icon: "📄",
+                      title: "Contract Review",
+                      prompt: "Help me review this employment contract and identify key terms"
+                    },
+                    {
+                      icon: "⚖️",
+                      title: "Legal Compliance",
+                      prompt: "What are the compliance requirements for GDPR in my business?"
+                    },
+                    {
+                      icon: "🏢",
+                      title: "Business Formation",
+                      prompt: "Guide me through incorporating a business in my state"
+                    },
+                    {
+                      icon: "🛡️",
+                      title: "Risk Assessment",
+                      prompt: "Analyze potential legal risks in this business partnership"
+                    }
+                  ].map((suggestion, index) => (
+                    <button
+                      key={index}
+                      onClick={() => aiChatActions.setInputValue(suggestion.prompt)}
+                      className="p-4 text-left border border-gray-200 rounded-lg hover:border-primary/50 hover:bg-gray-50/50 transition-all duration-200 hover:shadow-sm group"
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="text-lg">{suggestion.icon}</span>
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">
+                            {suggestion.title}
+                          </h4>
+                          <p className="text-sm text-gray-600 leading-relaxed">
+                            {suggestion.prompt}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -309,17 +353,17 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       {/* Fixed bottom input */}
       <div className="flex-shrink-0 bg-gradient-to-b from-transparent to-neutral-100 border-t">
         <div className="max-w-3xl mx-auto p-4 group">
-          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-sm group-hover:rounded-xl duration-150">
+          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-lg group-hover:shadow-xl hover:scale-[1.01] transition-all duration-200 group-focus-within:ring-2 group-focus-within:ring-primary/20">
             <PromptInputTextarea
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Message Lexa AI..."
               disabled={isTyping || isStreaming}
-              className="min-h-[52px] resize-none pr-20"
+              className="min-h-[52px] resize-none pr-20 transition-colors duration-200"
             />
             <div className="absolute right-2 bottom-2 flex items-center gap-1">
               <PromptInputSubmit
-                className='rounded-full aspect-square'
+                className='rounded-full aspect-square hover:scale-105 transition-transform duration-150'
                 disabled={!inputValue.trim() || isTyping || isStreaming}
                 variant={'ghost'}
                 status={isTyping || isStreaming ? 'streaming' : 'ready'}
@@ -327,7 +371,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               />
             </div>
           </PromptInput>
-          <div className="flex items-center justify-center mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center mt-3 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
             Lexa AI can make mistakes. Check important info.
           </div>
         </div>

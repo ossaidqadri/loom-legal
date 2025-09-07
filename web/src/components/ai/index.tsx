@@ -30,17 +30,19 @@ export default function HomePage({ children, pathname, hideSearch = false }: Pag
         >
             <AppSidebar pathname={pathname} variant="inset" />
             <SidebarInset className="overflow-hidden border flex flex-col">
-                <SiteHeader selectedModel={models[0].id}
-                    models={models}
-                    onReset={() => { }}
-                />
-                <div className="flex flex-1 h-[calc(100vh-var(--header-height))]">
-                    {/* Main Chat Area */}
-                    <div className="flex-1 h-full">
-                        {children}
+                <div className="flex flex-1 h-screen">
+                    {/* Main Chat Area with Header */}
+                    <div className="flex-1 h-full flex flex-col">
+                        <SiteHeader selectedModel={models[0].id}
+                            models={models}
+                            onReset={() => { }}
+                        />
+                        <div className="flex-1 h-[calc(100vh-var(--header-height))]">
+                            {children}
+                        </div>
                     </div>
                     {/* Right Panel */}
-                    <div className="flex-shrink-0 border-l">
+                    <div className="flex-shrink-0 border-l-2 border-border/60 bg-muted/10 rounded-tl-lg">
                         <AIPanel />
                     </div>
                 </div>
