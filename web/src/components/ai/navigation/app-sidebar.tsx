@@ -75,8 +75,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
             <SidebarMenuButton
               asChild
             >
-              <a href="#">
-                <span className="text-lg font-semibold">Lexa</span>
+              <a href="/home" className="flex items-center gap-2">
+                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
