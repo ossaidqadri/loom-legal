@@ -70,9 +70,9 @@ const RecentChats = () => {
 
 export const AIPanel = (props: AIPanelProps) => {
     return (
-        <div className="w-80 h-full rounded-xl-bg-background-border-l-border-border flex flex-col">
+        <div className="w-80 h-full bg-background flex flex-col">
             {/* Header */}
-            <div className="p-2 border-b-border-border">
+            <div className="p-2 border-b">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                     <div className="relative border rounded-md">

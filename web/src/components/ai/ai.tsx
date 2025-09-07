@@ -281,31 +281,34 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   }, [inputValue, isTyping, isStreaming, adapter, currentAssistantMessageId]);
 
   return (
-    <div className="flex relative overflow-y-auto flex-col max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] bg-background relative">
-      <div className={messages.length ? 'h-full' : ''}>
-        <div className="pb-[5rem] max-w-7xl mx-auto px-4">
-          {messages.map((message) => (
-            <MessageItem key={message.id} message={message} />
-          ))}
-          {!messages.length && (
-            <div className='w-full flex-1 h-full mt-[25%] items-center justify-center flex flex-col gap-y-4'>
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
+    <div className="h-full flex flex-col bg-background">
+      {/* Messages Area - takes remaining space */}
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="h-full flex flex-col">
+          <div className="flex-1 max-w-3xl mx-auto px-4 py-4 w-full">
+            {messages.map((message) => (
+              <MessageItem key={message.id} message={message} />
+            ))}
+            {!messages.length && (
+              <div className='w-full h-full flex items-center justify-center flex-col gap-y-4'>
+                <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-white" />
+                </div>
+                <div className="text-center mb-6">
+                  <h3 className="text-lg font-semibold mb-2 text-gray-900">Try These Demo Conversations</h3>
+                  <p className="text-gray-600 text-sm">
+                    Explore how Lexa can help with common legal matters
+                  </p>
+                </div>
               </div>
-              <div className="text-center mb-6">
-                <h3 className="text-lg font-semibold mb-2 text-gray-900">Try These Demo Conversations</h3>
-                <p className="text-gray-600 text-sm">
-                  Explore how Lexa can help with common legal matters
-                </p>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Sticky Bottom Input - ChatGPT Style */}
-      <div className={cn(`bottom-0 left-0 right-0 bg-gradient-to-b from-transparent to-neutral-100`, messages.length ? 'fixed' : 'sticky')}>
-        <div className="max-w-3xl mx-auto p-2 pb-1 group">
+      {/* Fixed bottom input */}
+      <div className="flex-shrink-0 bg-gradient-to-b from-transparent to-neutral-100 border-t">
+        <div className="max-w-3xl mx-auto p-4 group">
           <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-sm group-hover:rounded-xl duration-150">
             <PromptInputTextarea
               value={inputValue}
