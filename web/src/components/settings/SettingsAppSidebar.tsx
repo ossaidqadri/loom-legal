@@ -27,9 +27,9 @@ import { Progress } from '@/components/ui/progress';
 
 const data = {
   user: {
-    name: "shadcn",
+    name: "User",
     email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    avatar: "/avatars/avatar-3.png",
   },
   navItems: [
     {

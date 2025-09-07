@@ -6,22 +6,18 @@ import { useRef } from "react";
 export function Banner() {
     const ref = useRef<HTMLDivElement | null>(null);
     return (
-        <div ref={ref} className="relative w-full h-auto rounded-lg bg-gradient-to-br from-teal-50 to-cyan-50 overflow-hidden border border-teal-100" style={{ height: '200px' }}>
-            {/* Enhanced background blur effects with higher opacity */}
+        <div ref={ref} className="relative w-full h-auto rounded-lg bg-white overflow-hidden border border-gray-300" style={{ height: '200px' }}>
+            {/* Ethereal background blur effects matching landing page */}
             <div className="pointer-events-none absolute inset-0 z-0">
-                <figure className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-teal-500/40 blur-[120px]" />
+                <figure className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-teal-500/20 blur-[150px]" />
             </div>
             
-            {/* More vibrant accent blurs for visual depth */}
-            <figure className="pointer-events-none absolute left-[5%] top-[15%] z-10 aspect-square w-[180px] rounded-full bg-cyan-400/50 blur-[80px]" />
-            <figure className="pointer-events-none absolute right-[5%] bottom-[15%] z-10 aspect-square w-[140px] rounded-full bg-teal-400/45 blur-[70px]" />
-            <figure className="pointer-events-none absolute left-[70%] top-[40%] z-10 aspect-square w-[100px] rounded-full bg-emerald-400/35 blur-[60px]" />
+            {/* Subtle accent blurs for ethereal depth */}
+            <figure className="pointer-events-none absolute left-[5%] top-[20%] z-10 aspect-square w-[200px] rounded-full bg-cyan-400/30 blur-[100px]" />
+            <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-10 aspect-square w-[180px] rounded-full bg-teal-400/25 blur-[80px]" />
             
-            {/* Enhanced bottom blur for more depth */}
-            <figure className="pointer-events-none absolute left-1/2 bottom-0 z-10 w-[80%] h-[120px] -translate-x-1/2 rounded-full bg-teal-600/30 blur-[100px]" />
-            
-            {/* Enhanced glass overlay with subtle pattern */}
-            <div className="absolute inset-0 z-10 bg-gradient-to-br from-white/20 via-transparent to-white/10 backdrop-blur-[2px] rounded-lg" />
+            {/* Bottom area ethereal blur */}
+            <figure className="pointer-events-none absolute left-1/2 bottom-0 z-10 w-[85%] h-[150px] -translate-x-1/2 rounded-full bg-teal-600/15 blur-[120px]" />
             <div className="absolute z-20 top-2 right-2">
                 <Button
                     onClick={() => {
