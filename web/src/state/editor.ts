@@ -154,13 +154,13 @@ export const editorActions = {
   },
   setAIBarOpen: (isOpen: boolean) => {
     const currentUI = editorUIState.get();
-    editorUIState.set({ ...currentUI, isAIBarOpen: isOpen });
+    editorUIState.set({ ...currentUI, isAIBarOpen: isOpen, isAIPanelOpen: false, });
   },
 
   // AI Panel management
   setAIPanelOpen: (isOpen: boolean) => {  
     const currentUI = editorUIState.get();
-    editorUIState.set({ ...currentUI, isAIPanelOpen: isOpen });
+    editorUIState.set({ ...currentUI, isAIPanelOpen: isOpen, isAIBarOpen: false, });
   },
 
   toggleAIPanel: () => {

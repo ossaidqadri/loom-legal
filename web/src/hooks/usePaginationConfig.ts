@@ -48,7 +48,7 @@ export function usePaginationConfig(): PaginationPlusConfig {
   const paginationConfig = useMemo(() => {
     const config = generatePaginationConfig(pageSettings, {
       pageGap: 20, // 20px gap between pages
-      pageBreakBackground: "#f5f5f5", // Light gray for page gaps
+      pageBreakBackground: "var(--color-neutral-300)", // Light gray for page gaps
       headerHeight: 0, // No headers/footers for now
       footerHeight: 0
     });

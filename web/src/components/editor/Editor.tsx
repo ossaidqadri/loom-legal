@@ -34,19 +34,22 @@ const createUserConfig = () => ({
     color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
 });
 
-// Memoized pagination config
-// @ts-ignore
-const PAGINATION_CONFIG: PaginationPlusConfig = {
-    pageHeight: 842,
+// Fixed pagination config to prevent memory leaks
+const PAGINATION_CONFIG = {
+    pageHeight: 842, // Letter height (11" × 96dpi)
     pageGap: 20,
+    pageGapBorderSize: 1,
     pageBreakBackground: "var(--color-neutral-300)",
     pageHeaderHeight: 0,
     pageFooterHeight: 0,
     footerRight: '',
-    marginTop: 0,
-    marginBottom: 50,
-    marginLeft: 70,
-    marginRight: 70,
+    footerLeft: '',
+    headerRight: '',
+    headerLeft: '',
+    marginTop: 72,    // 1" margins (1" × 72pt)
+    marginBottom: 72,
+    marginLeft: 72,
+    marginRight: 72,
     contentMarginTop: 0,
     contentMarginBottom: 0,
 };
@@ -173,7 +176,7 @@ const DocumentEditor = ({
         onCreate: () => editorActions.setEditor(editor),
         content: {},
         editorProps,
-    }, []);
+    }, []); // Don't recreate editor - let PaginationPlus handle config changes
 
     useEffect(() => {
         if (!editor?.isInitialized) return;
@@ -217,10 +220,10 @@ const DocumentEditor = ({
             </div>
 
             {/* AI Floating Action Button */}
-            {/* <Suspense fallback={null}>
+            <Suspense fallback={null}>
                 <AIFab
                 />
-            </Suspense> */}
+            </Suspense>
 
             {/* AI Chat Panel */}
             <Suspense fallback={null}>

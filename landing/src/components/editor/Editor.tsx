@@ -243,8 +243,6 @@ const DocumentEditor = ({
             {/* AI Floating Action Button */}
             <Suspense fallback={null}>
                 <AIFab
-                    isOpen={uiState.isAIPanelOpen}
-                    onClick={handleToggleAIPanel}
                 />
             </Suspense>
 

@@ -1,13 +1,7 @@
 'use client';
 import { useStore } from '@nanostores/react';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Printer, FileText } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { editorInstance, pageSettingsState } from '@/state/editor';
 import { 
   generatePageCSS, 
@@ -41,336 +35,192 @@ export function PrintButton() {
     if (!editor) return;
 
     const settings = getCurrentPageSettings();
-    const pageDimensions = getPageDimensions(settings);
-    
-    // Generate precise @page CSS that matches our configuration
     const pageCSS = generatePageCSS(settings);
     
-    // Create comprehensive print CSS
-    const printCSS = `
-      ${pageCSS}
-      
-      @media print {
-        /* Reset all default margins and padding */
-        * {
-          margin: 0 !important;
-          padding: 0 !important;
-          box-sizing: border-box !important;
-        }
-        
-        html, body {
-          height: 100% !important;
-          width: 100% !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif !important;
-          font-size: 12pt !important;
-          line-height: 1.4 !important;
-        }
-        
-        /* Hide all pagination UI elements */
-        .rm-page-break,
-        .rm-pagination-gap,
-        .rm-page-header,
-        .rm-page-footer,
-        .rm-first-page-header,
-        [data-rm-pagination] {
-          display: none !important;
-        }
-        
-        /* Clean content container */
-        .print-content {
-          width: 100% !important;
-          height: 100% !important;
-          margin: 0 !important;
-          padding: 0 !important;
-        }
-        
-        /* Reset editor styling completely */
-        .ProseMirror,
-        .editor-content {
-          all: unset !important;
-          display: block !important;
-          font-family: inherit !important;
-          font-size: inherit !important;
-          line-height: inherit !important;
-          color: black !important;
-          background: white !important;
-        }
-        
-        /* Typography that matches screen rendering */
-        .ProseMirror h1 {
-          font-size: 24pt !important;
-          font-weight: bold !important;
-          margin: 18pt 0 12pt 0 !important;
-          line-height: 1.2 !important;
-        }
-        
-        .ProseMirror h2 {
-          font-size: 18pt !important;
-          font-weight: 600 !important;
-          margin: 14pt 0 10pt 0 !important;
-          line-height: 1.3 !important;
-        }
-        
-        .ProseMirror p {
-          font-size: 12pt !important;
-          line-height: 1.6 !important;
-          margin: 6pt 0 !important;
-          orphans: 2 !important;
-          widows: 2 !important;
-        }
-        
-        .ProseMirror ul, .ProseMirror ol {
-          margin: 6pt 0 !important;
-          padding-left: 18pt !important;
-        }
-        
-        .ProseMirror li {
-          margin: 3pt 0 !important;
-        }
-        
-        .ProseMirror blockquote {
-          margin: 12pt 0 !important;
-          padding-left: 12pt !important;
-          border-left: 3pt solid #666 !important;
-          font-style: italic !important;
-          color: #444 !important;
-        }
-        
-        .ProseMirror code {
-          font-family: 'Courier New', Courier, monospace !important;
-          font-size: 11pt !important;
-          background: #f5f5f5 !important;
-          padding: 1pt 2pt !important;
-          border-radius: 2pt !important;
-        }
-        
-        .ProseMirror table {
-          border-collapse: collapse !important;
-          width: 100% !important;
-          margin: 12pt 0 !important;
-        }
-        
-        .ProseMirror th, .ProseMirror td {
-          border: 1pt solid #000 !important;
-          padding: 6pt !important;
-          text-align: left !important;
-        }
-        
-        .ProseMirror th {
-          font-weight: bold !important;
-          background: #f0f0f0 !important;
-        }
-        
-        /* Page break controls */
-        .ProseMirror h1, .ProseMirror h2 {
-          page-break-after: avoid !important;
-          break-after: avoid !important;
-        }
-        
-        .ProseMirror table {
-          page-break-inside: avoid !important;
-          break-inside: avoid !important;
-        }
-      }
-    `;
-
-    // Add print CSS to head
-    const printStyleElement = document.createElement('style');
-    printStyleElement.textContent = printCSS;
-    document.head.appendChild(printStyleElement);
-
-    // Get clean editor content without pagination elements
+    // Get clean editor content and insert page breaks where needed
     const editorContent = editor.getHTML();
     
-    // Clean the HTML content of pagination artifacts
-    const cleanContent = editorContent
+    // Extract page break positions from editor and preserve spacing
+    let cleanContent = editorContent
+      // Replace pagination gaps with CSS page breaks
+      .replace(/<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>.*?<\/div>/gs, '<div style="page-break-before: always;"></div>')
+      // Remove other pagination UI elements
       .replace(/<div[^>]*data-rm-pagination[^>]*>.*?<\/div>/gs, '')
       .replace(/<div[^>]*class="[^"]*rm-page-break[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>.*?<\/div>/gs, '')
       .replace(/<div[^>]*class="[^"]*rm-page-header[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>.*?<\/div>/gs, '');
+      .replace(/<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>.*?<\/div>/gs, '')
+      // Ensure empty paragraphs are preserved
+      .replace(/<p[^>]*><br[^>]*><\/p>/g, '<p style="min-height: 1.2em;">&nbsp;</p>')
+      .replace(/<p[^>]*>\s*<\/p>/g, '<p style="min-height: 1.2em;">&nbsp;</p>')
+      // Preserve line breaks
+      .replace(/<br[^>]*>/g, '<br>');
     
-    // Create optimized print document
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
+    // Use exact same dimensions as editor
+    const pageDimensions = getPageDimensions(settings);
+    const contentWidth = pageDimensions.width - settings.margins.left - settings.margins.right;
+    const contentWidthIn = contentWidth;
+    const marginTopIn = settings.margins.top;
+    const marginRightIn = settings.margins.right;
+    const marginBottomIn = settings.margins.bottom;
+    const marginLeftIn = settings.margins.left;
+    
+    // Simple print CSS that lets browser handle page sizing
+    const printCSS = `
+      @page {
+        margin: ${marginTopIn}in ${marginRightIn}in ${marginBottomIn}in ${marginLeftIn}in;
+      }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 12pt;
+        line-height: 1.4;
+        color: #000;
+        background: #fff;
+        margin: 0;
+        padding: 0;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      
+      @media screen {
+        body {
+          max-width: 8.5in;
+          margin: 0 auto;
+          padding: ${marginTopIn}in ${marginRightIn}in ${marginBottomIn}in ${marginLeftIn}in;
+          min-height: 11in;
+          box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+      }
+      
+      /* Typography matching editor with preserved spacing */
+      h1 { 
+        font-size: 2em; 
+        font-weight: bold; 
+        margin: 0.67em 0; 
+        line-height: 1.25;
+      }
+      h2 { 
+        font-size: 1.5em; 
+        font-weight: 600; 
+        margin: 0.75em 0; 
+        line-height: 1.25;
+      }
+      p { 
+        margin: 16px 0; 
+        line-height: 1.6;
+        min-height: 1.2em; /* Ensures empty paragraphs take up space */
+      }
+      
+      /* Empty paragraph handling */
+      p:empty, p:has(br:only-child) {
+        min-height: 1.6em;
+        margin: 16px 0;
+      }
+      
+      /* Preserve whitespace and breaks */
+      br {
+        line-height: 1.6;
+      }
+      
+      ul, ol { 
+        margin: 16px 0; 
+        padding-left: 1.5em;
+        line-height: 1.6; 
+      }
+      
+      li {
+        margin: 4px 0;
+        line-height: 1.6;
+      }
+      
+      blockquote { 
+        margin: 16px 0; 
+        padding-left: 1em; 
+        border-left: 0.25em solid #dfe2e5; 
+        color: #6a737d;
+        line-height: 1.6; 
+      }
+      
+      /* Tables */
+      table { 
+        border-collapse: collapse; 
+        width: 100%; 
+        margin: 1em 0;
+      }
+      th, td { 
+        border: 1px solid #d0d7de; 
+        padding: 6px 12px; 
+        text-align: left;
+      }
+      th { 
+        font-weight: 600; 
+        background-color: #f6f8fa; 
+      }
+      
+      /* Page breaks */
+      h1, h2 { page-break-after: avoid; }
+      table { page-break-inside: avoid; }
+      
+      div[style*="page-break-before: always"] {
+        page-break-before: always;
+        height: 0;
+        margin: 0;
+        padding: 0;
+      }
+    `;
+    
+    // Open simple print window
+    const printWindow = window.open('', '_blank');
     if (printWindow) {
       printWindow.document.write(`
         <!DOCTYPE html>
-        <html lang="en">
+        <html>
           <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Document - ${pageDimensions.width.toFixed(1)}" × ${pageDimensions.height.toFixed(1)}"</title>
-            <style>
-              ${printCSS}
-            </style>
+            <title>Document</title>
+            <style>${printCSS}</style>
           </head>
           <body>
-            <div class="print-content">
-              <div class="ProseMirror">
-                ${cleanContent}
-              </div>
-            </div>
+            ${cleanContent}
           </body>
         </html>
       `);
       
       printWindow.document.close();
       
-      // Wait for content to load, then print
+      // Trigger print dialog after content loads
       printWindow.onload = () => {
         setTimeout(() => {
           printWindow.print();
-          // Don't close the window immediately - let user choose
-          // printWindow.close();
+          printWindow.close();
         }, 250);
       };
       
-      // Fallback timeout in case onload doesn't fire
+      // Fallback for browsers that don't fire onload
       setTimeout(() => {
         if (printWindow && !printWindow.closed) {
           printWindow.print();
+          printWindow.close();
         }
-      }, 1000);
-      
-      // Remove print CSS from original document
-      setTimeout(() => {
-        if (document.head.contains(printStyleElement)) {
-          document.head.removeChild(printStyleElement);
-        }
-      }, 2000);
+      }, 500);
     }
   };
 
-  const handlePrintPreview = () => {
-    if (!editor) return;
-    
-    const settings = getCurrentPageSettings();
-    const pageDimensions = getPageDimensions(settings);
-    
-    // Create print preview in a new window (same as print but without auto-print)
-    const editorContent = editor.getHTML();
-    const cleanContent = editorContent
-      .replace(/<div[^>]*data-rm-pagination[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-break[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-header[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>.*?<\/div>/gs, '');
-    
-    const pageCSS = generatePageCSS(settings);
-    
-    const previewWindow = window.open('', '_blank', 'width=800,height=600');
-    if (previewWindow) {
-      previewWindow.document.write(`
-        <!DOCTYPE html>
-        <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Print Preview - ${pageDimensions.width.toFixed(1)}" × ${pageDimensions.height.toFixed(1)}"</title>
-            <style>
-              ${pageCSS}
-              
-              body {
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-                line-height: 1.4;
-                margin: 20px;
-                background: #f5f5f5;
-              }
-              
-              .preview-container {
-                max-width: 800px;
-                margin: 0 auto;
-                background: white;
-                padding: ${settings.margins.top}in ${settings.margins.right}in ${settings.margins.bottom}in ${settings.margins.left}in;
-                box-shadow: 0 0 10px rgba(0,0,0,0.1);
-                min-height: ${pageDimensions.height - settings.margins.top - settings.margins.bottom}in;
-              }
-              
-              .preview-header {
-                background: #e5e7eb;
-                padding: 10px;
-                margin: -20px -20px 20px -20px;
-                border-radius: 6px 6px 0 0;
-                font-size: 14px;
-                color: #374151;
-              }
-              
-              .ProseMirror h1 {
-                font-size: 24pt;
-                font-weight: bold;
-                margin: 18pt 0 12pt 0;
-                line-height: 1.2;
-              }
-              
-              .ProseMirror h2 {
-                font-size: 18pt;
-                font-weight: 600;
-                margin: 14pt 0 10pt 0;
-                line-height: 1.3;
-              }
-              
-              .ProseMirror p {
-                font-size: 12pt;
-                line-height: 1.6;
-                margin: 6pt 0;
-              }
-              
-              .ProseMirror ul, .ProseMirror ol {
-                margin: 6pt 0;
-                padding-left: 18pt;
-              }
-              
-              .ProseMirror blockquote {
-                margin: 12pt 0;
-                padding-left: 12pt;
-                border-left: 3pt solid #666;
-                font-style: italic;
-                color: #444;
-              }
-            </style>
-          </head>
-          <body>
-            <div class="preview-container">
-              <div class="preview-header">
-                <strong>Print Preview</strong> - ${settings.pageSize.toUpperCase()} 
-                (${pageDimensions.width.toFixed(1)}" × ${pageDimensions.height.toFixed(1)}") 
-                - Margins: ${settings.margins.top}"/${settings.margins.right}"/${settings.margins.bottom}"/${settings.margins.left}"
-              </div>
-              <div class="ProseMirror">
-                ${cleanContent}
-              </div>
-            </div>
-          </body>
-        </html>
-      `);
-      previewWindow.document.close();
-    }
+  // Simple print function - just trigger browser print dialog
+  const handlePrintClick = () => {
+    handlePrint();
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all hover:bg-muted"
-          aria-label="Print options"
-        >
-          <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem onClick={handlePrint}>
-          <Printer className="h-4 w-4 mr-2" />
-          Print / Save as PDF
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={handlePrintPreview}>
-          <FileText className="h-4 w-4 mr-2" />
-          Print Preview
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={handlePrintClick}
+      className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all hover:bg-muted"
+      aria-label="Print / Save as PDF"
+    >
+      <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+    </Button>
   );
 }

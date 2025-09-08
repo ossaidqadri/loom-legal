@@ -33,17 +33,18 @@ import { FontSelector } from './font-selector';
 import { FontSizeSelector } from './font-size-selector';
 import { TableControls } from './table-controls';
 import { ListControls } from './list-controls';
-import { PageSetup } from './page-setup';
+import { PageSetupEnhanced as PageSetup } from './page-setup-enhanced';
+import { PrintButton } from './print-button';
 import { computed } from 'nanostores';
 
 export function EditorControls() {
   const formatState = useStore(computed(editorFormatState, state => state));
-  const canUndoAction = useStore(canUndo);
-  const canRedoAction = useStore(canRedo);
+  // const canUndoAction = useStore(canUndo);
+  // const canRedoAction = useStore(canRedo);
 
   return (
-    <div className="sticky top-0 z-[10] border-b bg-background/10 backdrop-blur-md -shadow-sm">
-      <div className="max-w-5xl mx-auto px-2 sm:px-4 py-1 sm:py-2">
+    <div className="sticky flex justify-center items-center top-0 z-[10] border-b bg-background/10 backdrop-blur-md -shadow-sm">
+      <div className="max-w-5xl- mx-auto px-2 sm:px-4 py-1 sm:py-2">
         <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none">
           {/* Undo/Redo */}
           {/* <div className="flex items-center gap-0.5 flex-shrink-0">
@@ -176,18 +177,20 @@ export function EditorControls() {
           {/* Page Setup & Table Controls - Hidden on mobile */}
           <div className="hidden sm:flex items-center gap-0.5">
             <PageSetup />
+            <PrintButton />
             <TableControls />
             <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0 hidden sm:block" />
             <Button
               variant={"ghost"}
-              size="icon"
+              size="sm"
               onClick={() => editorActions.setAIBarOpen(true)}
-              className={`h-10 w-10 p-0 m-0 cursor-pointer overflow-hidden rounded-full transition-all relative`}
+              className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden rounded-sm hover:rounded-lg duration-150 transition-all flex`}
+              style={{
+                background: `url(${lexaAIButtonBackground.src})`
+              }}
               aria-label="Lexa AI"
             >
-              <img src={lexaAIButtonBackground.src} className='flex-1' loading="lazy" />
-
-              <ShipWheel className="h-4 w-4 absolute text-neutral-100" />
+              <ShipWheel className="h-4 w-4" /><span>Co-Pilot</span>
             </Button>
           </div>
 
