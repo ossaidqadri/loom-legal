@@ -9,7 +9,8 @@ import { AIPanel } from "./navigation/ai-panel";
 interface PageProps {
     children: React.ReactNode | React.ReactNode[];
     hideSearch?: boolean;
-    pathname: string,
+    pathname: string;
+    chatId?: string | number;
 }
 const models = [
     { id: 'gpt-4o', name: 'GPT-4o' },
@@ -18,7 +19,7 @@ const models = [
     { id: 'llama-3.1-70b', name: 'Llama 3.1 70B' },
 ];
 
-export default function HomePage({ children, pathname, hideSearch = false }: PageProps) {
+export default function HomePage({ children, pathname, hideSearch = false, chatId }: PageProps) {
     return (
         <SidebarProvider
             style={
@@ -43,7 +44,7 @@ export default function HomePage({ children, pathname, hideSearch = false }: Pag
                     </div>
                     {/* Right Panel */}
                     <div className="flex-shrink-0 border-l-2 border-border/60 bg-muted/10 rounded-tl-lg">
-                        <AIPanel />
+                        <AIPanel chatId={chatId} />
                     </div>
                 </div>
             </SidebarInset>

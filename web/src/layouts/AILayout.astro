@@ -27,7 +27,7 @@ const { title, hideSearch = false } = Astro.props;
 
     <SettingsDialog client:load />
 
-    <ReactHome pathname={Astro.url.pathname} client:load hideSearch={hideSearch}>
+    <ReactHome pathname={Astro.url.pathname} client:load hideSearch={hideSearch} chatId={Astro.props.chatId}>
       <slot />
     </ReactHome>
   </body>
