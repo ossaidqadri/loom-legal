@@ -1,24 +1,24 @@
-import { MeshGradient } from "@paper-design/shaders-react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GradientText } from "@/components/ui/shadcn-io/gradient-text";
 import { useRef } from "react";
 
 export function Banner() {
     const ref = useRef<HTMLDivElement | null>(null);
     return (
-        <div ref={ref} className="relative w-full h-auto rounded-lg bg-primary overflow-hidden">
-            <MeshGradient
-                style={{ height: 200 }}
-                distortion={0.29}
-                swirl={0.53}
-                offsetX={0}
-                offsetY={0}
-                scale={1}
-                rotation={12}
-                speed={0.44}
-                colors={["hsl(167, 36%, 75%)", "hsl(126, 30%, 31%)"]}
-            />
-            <div className="absolute z-10 top-2 right-2">
+        <div ref={ref} className="relative w-full h-auto rounded-lg bg-white overflow-hidden border border-gray-300" style={{ height: '200px' }}>
+            {/* Ethereal background blur effects matching landing page */}
+            <div className="pointer-events-none absolute inset-0 z-0">
+                <figure className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-teal-500/20 blur-[150px]" />
+            </div>
+            
+            {/* Subtle accent blurs for ethereal depth */}
+            <figure className="pointer-events-none absolute left-[5%] top-[20%] z-10 aspect-square w-[200px] rounded-full bg-cyan-400/30 blur-[100px]" />
+            <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-10 aspect-square w-[180px] rounded-full bg-teal-400/25 blur-[80px]" />
+            
+            {/* Bottom area ethereal blur */}
+            <figure className="pointer-events-none absolute left-1/2 bottom-0 z-10 w-[85%] h-[150px] -translate-x-1/2 rounded-full bg-teal-600/15 blur-[120px]" />
+            <div className="absolute z-20 top-2 right-2">
                 <Button
                     onClick={() => {
                         let expires = "";
@@ -30,14 +30,19 @@ export function Banner() {
                         ref?.current?.classList?.add('hidden');
                     }}
                     variant="ghost"
-                    className="rounded-full cursor-pointer text-white"
+                    className="rounded-full cursor-pointer text-gray-600 hover:text-gray-900"
                     size={"icon"}>
                     <XIcon />
                 </Button>
             </div>
-            <div className="absolute z-10 text-white p-8 rounded-lg top-0 left-0">
-                <h2 className="text-4xl mb-4">Welcome to <strong>Lexa</strong></h2>
-                <p className="text-white text-sm max-w-lg">
+            <div className="absolute z-20 p-8 rounded-lg top-0 left-0">
+                <h2 className="text-4xl mb-4 font-medium">
+                    <GradientText 
+                        text="Welcome to Lexa" 
+                        gradient="linear-gradient(90deg, #064e3b 0%, #0c4a6e 30%, #0891b2 50%, #0c4a6e 70%, #064e3b 100%)"
+                    />
+                </h2>
+                <p className="text-gray-900 text-sm max-w-lg leading-relaxed">
                     Lexa redefines legal aid in Pakistan with 24/7 AI support for experts and
                     students. Get started now!
                 </p>

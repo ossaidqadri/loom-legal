@@ -14,10 +14,12 @@ import {
   $isTyping,
   aiChatActions,
   type ChatMessage,
-  $isStreaming
+  $isStreaming,
+  type UploadedFile
 } from '@/state/ai-chat';
 import { API_CONFIG } from '@/lib/api-config';
-import { Sparkles, Paperclip } from 'lucide-react';
+import { Sparkles, Paperclip, Upload } from 'lucide-react';
+import { PiFile, PiScales, PiBuildings, PiShield } from 'react-icons/pi';
 import { cn } from '@repo/shadcn-ui/lib/utils';
 
 export type IMessageResponse = {
@@ -178,6 +180,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [dragCounter, setDragCounter] = useState(0);
 
   // Initialize AI WebSocket connection on component mount
   useEffect(() => {
@@ -280,43 +284,200 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     }
   }, [inputValue, isTyping, isStreaming, adapter, currentAssistantMessageId]);
 
+  const handleFileUpload = useCallback(async (files: FileList | File[]) => {
+    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
+      console.warn('File upload is not enabled');
+      return;
+    }
+
+    const fileArray = Array.from(files);
+    
+    // Upload files to backend
+    for (const file of fileArray) {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      try {
+        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/123?chat_id=${chatId}`, {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('File uploaded successfully:', file.name);
+          
+          // Create uploaded file record
+          const uploadedFile: UploadedFile = {
+            id: nanoid(),
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            uploadedAt: new Date(),
+            url: result.file_url
+          };
+
+          // Add to uploaded files store
+          aiChatActions.addUploadedFile(uploadedFile);
+        } else {
+          console.error('File upload failed:', file.name, response.status);
+        }
+      } catch (error) {
+        console.error('Error uploading file:', file.name, error);
+      }
+    }
+  }, [chatId]);
+
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragCounter(prev => prev + 1);
+    
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDragOver(true);
+    }
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragCounter(prev => {
+      const newCount = prev - 1;
+      if (newCount === 0) {
+        setIsDragOver(false);
+      }
+      return newCount;
+    });
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    setIsDragOver(false);
+    setDragCounter(0);
+    
+    const { files } = e.dataTransfer;
+    if (files && files.length > 0) {
+      handleFileUpload(files);
+    }
+  }, [handleFileUpload]);
+
   return (
-    <div className="flex relative overflow-y-auto flex-col max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] bg-background relative">
-      <div className={messages.length ? 'h-full' : ''}>
-        <div className="pb-[5rem] max-w-7xl mx-auto px-4">
-          {messages.map((message) => (
-            <MessageItem key={message.id} message={message} />
-          ))}
-          {!messages.length && (
-            <div className='w-full flex-1 h-full mt-[25%] items-center justify-center flex flex-col gap-y-4'>
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <div className="text-center mb-6">
-                <h3 className="text-lg font-semibold mb-2 text-gray-900">Try These Demo Conversations</h3>
-                <p className="text-gray-600 text-sm">
-                  Explore how Lexa can help with common legal matters
-                </p>
-              </div>
+    <div 
+      className={cn(
+        "h-full flex flex-col bg-background relative",
+        isDragOver && "bg-blue-50 border-2 border-dashed border-blue-300"
+      )}
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
+      {/* Drag Overlay */}
+      {isDragOver && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+              <Upload className="w-8 h-8 text-blue-600" />
             </div>
-          )}
+            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              Drop files to upload
+            </h3>
+            <p className="text-blue-700 text-sm">
+              Release to upload files to the chat
+            </p>
+          </div>
+        </div>
+      )}
+      
+      {/* Messages Area - takes remaining space */}
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="h-full flex flex-col">
+          <div className="flex-1 max-w-3xl mx-auto px-4 py-4 w-full">
+            {messages.map((message) => (
+              <MessageItem key={message.id} message={message} />
+            ))}
+            {!messages.length && (
+              <div className='w-full h-full flex items-center justify-center flex-col gap-y-6'>
+                <div className="w-12 h-12 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-white" />
+                </div>
+                <div className="text-center mb-6">
+                  <h3 className="text-xl font-semibold mb-3 text-gray-900">Ask Lexa</h3>
+                  <p className="text-gray-600 text-sm max-w-md">
+                    Get expert legal guidance on contracts, compliance, and business law
+                  </p>
+                </div>
+                
+                {/* Suggested Prompts */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
+                  {[
+                    {
+                      icon: PiFile,
+                      title: "Contract Review",
+                      prompt: "Help me review this employment contract and identify key terms"
+                    },
+                    {
+                      icon: PiScales,
+                      title: "Legal Compliance",
+                      prompt: "What are the compliance requirements for GDPR in my business?"
+                    },
+                    {
+                      icon: PiBuildings,
+                      title: "Business Formation",
+                      prompt: "Guide me through incorporating a business in my state"
+                    },
+                    {
+                      icon: PiShield,
+                      title: "Risk Assessment",
+                      prompt: "Analyze potential legal risks in this business partnership"
+                    }
+                  ].map((suggestion, index) => (
+                    <button
+                      key={index}
+                      onClick={() => aiChatActions.setInputValue(suggestion.prompt)}
+                      className="p-4 text-left border border-gray-200 rounded-lg hover:border-primary/50 hover:bg-gray-50/50 transition-all duration-200 hover:shadow-sm group"
+                    >
+                      <div className="flex items-start gap-3">
+                        <suggestion.icon className="w-6 h-6 text-primary mt-0.5 font-medium" />
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">
+                            {suggestion.title}
+                          </h4>
+                          <p className="text-sm text-gray-600 leading-relaxed">
+                            {suggestion.prompt}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Sticky Bottom Input - ChatGPT Style */}
-      <div className={cn(`bottom-0 left-0 right-0 bg-gradient-to-b from-transparent to-neutral-100`, messages.length ? 'fixed' : 'sticky')}>
-        <div className="max-w-3xl mx-auto p-2 pb-1 group">
-          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-sm group-hover:rounded-xl duration-150">
+      {/* Fixed bottom input */}
+      <div className="flex-shrink-0 bg-gradient-to-b from-transparent to-neutral-100 border-t">
+        <div className="max-w-3xl mx-auto p-4 group">
+          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-lg group-hover:shadow-xl hover:scale-[1.01] transition-all duration-200 group-focus-within:ring-2 group-focus-within:ring-primary/20">
             <PromptInputTextarea
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Message Lexa AI..."
               disabled={isTyping || isStreaming}
-              className="min-h-[52px] resize-none pr-20"
+              className="min-h-[52px] resize-none pr-20 transition-colors duration-200"
             />
             <div className="absolute right-2 bottom-2 flex items-center gap-1">
               <PromptInputSubmit
-                className='rounded-full aspect-square'
+                className='rounded-full aspect-square hover:scale-105 transition-transform duration-150'
                 disabled={!inputValue.trim() || isTyping || isStreaming}
                 variant={'ghost'}
                 status={isTyping || isStreaming ? 'streaming' : 'ready'}
@@ -324,7 +485,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               />
             </div>
           </PromptInput>
-          <div className="flex items-center justify-center mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center mt-3 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
             Lexa AI can make mistakes. Check important info.
           </div>
         </div>

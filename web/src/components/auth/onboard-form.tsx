@@ -38,23 +38,23 @@ export function OnboardForm({
                      passwordsMatch
 
   return (
-    <form className={cn("flex flex-col gap-6", className)} onSubmit={handleSubmit} {...props}>
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold">Welcome to Lexa</h1>
-        <p className="text-muted-foreground text-sm text-balance">
+    <form className={cn("flex flex-col gap-3", className)} onSubmit={handleSubmit} {...props}>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h1 className="text-xl font-bold">Welcome to Lexa</h1>
+        <p className="text-muted-foreground text-xs text-balance">
           Let's get you started with your AI-powered workspace
         </p>
       </div>
       
       {authState.error && (
-        <div className="bg-destructive/10 text-destructive px-3 py-2 rounded-md text-sm">
+        <div className="bg-destructive/10 text-destructive px-3 py-2 rounded-md text-xs">
           {authState.error}
         </div>
       )}
 
-      <div className="grid gap-6">
-        <div className="grid gap-3">
-          <Label htmlFor="displayName">Full Name</Label>
+      <div className="grid gap-2">
+        <div className="grid gap-1">
+          <Label htmlFor="displayName" className="text-xs font-semibold">Full Name</Label>
           <Input 
             id="displayName" 
             type="text" 
@@ -63,11 +63,12 @@ export function OnboardForm({
             value={signUpFormData.displayName}
             onChange={handleInputChange('displayName')}
             disabled={authState.isLoading}
+            className="h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
           />
         </div>
 
-        <div className="grid gap-3">
-          <Label htmlFor="email">Email</Label>
+        <div className="grid gap-1">
+          <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
           <Input 
             id="email" 
             type="email" 
@@ -76,11 +77,12 @@ export function OnboardForm({
             value={signUpFormData.email}
             onChange={handleInputChange('email')}
             disabled={authState.isLoading}
+            className="h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
           />
         </div>
 
-        <div className="grid gap-3">
-          <Label htmlFor="password">Password</Label>
+        <div className="grid gap-1">
+          <Label htmlFor="password" className="text-xs font-semibold">Password</Label>
           <Input 
             id="password" 
             type={showPassword ? "text" : "password"} 
@@ -89,11 +91,12 @@ export function OnboardForm({
             value={signUpFormData.password}
             onChange={handleInputChange('password')}
             disabled={authState.isLoading}
+            className="h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
           />
         </div>
 
-        <div className="grid gap-3">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+        <div className="grid gap-1">
+          <Label htmlFor="confirmPassword" className="text-xs font-semibold">Confirm Password</Label>
           <Input 
             id="confirmPassword" 
             type={showConfirmPassword ? "text" : "password"} 
@@ -103,32 +106,38 @@ export function OnboardForm({
             onChange={handleInputChange('confirmPassword')}
             disabled={authState.isLoading}
             className={cn(
+              "h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl",
               signUpFormData.confirmPassword && !passwordsMatch && "border-destructive focus-visible:ring-destructive"
             )}
           />
           {signUpFormData.confirmPassword && !passwordsMatch && (
-            <p className="text-sm text-destructive">Passwords do not match</p>
+            <p className="text-xs text-destructive">Passwords do not match</p>
           )}
         </div>
 
         <Button 
           type="submit" 
-          className="w-full" 
+          className="w-full h-9 rounded-xl text-sm mt-2" 
           disabled={authState.isLoading || !isFormValid}
         >
           {authState.isLoading ? "Getting started..." : "Get started"}
         </Button>
 
-        <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
-          <span className=" text-muted-foreground relative z-10 px-2">
-            Or continue with
-          </span>
+        <div className="relative text-center text-xs mt-1">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              Or continue with
+            </span>
+          </div>
         </div>
 
         <GoogleAuthButton disabled={authState.isLoading} />
       </div>
 
-      <div className="text-center text-sm">
+      <div className="text-center text-xs mt-2">
         Already have an account?{" "}
         <a href="/auth/login" className="underline underline-offset-4">
           Sign in

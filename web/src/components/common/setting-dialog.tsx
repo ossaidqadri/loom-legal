@@ -52,11 +52,11 @@ function GeneralSettings() {
         <div className="space-y-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+              <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
                 {settings.profilePicture ? (
                   <img src={settings.profilePicture} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
-                  <User className="w-6 h-6 text-muted-foreground" />
+                  <img src="/avatars/avatar-3.png" alt="Profile" className="w-full h-full object-cover" />
                 )}
               </div>
               <div>

@@ -3,34 +3,35 @@ import { LoginForm } from "@/components/auth/login-form";
 import AuthLayout from "@/layouts/AuthLayout.astro";
 ---
 
-<AuthLayout>
+<AuthLayout title="Login - Lexa">
     <div class="grid min-h-svh lg:grid-cols-2">
-        <div class="flex flex-col gap-4 p-6 md:p-10">
+        <div class="relative flex flex-col gap-2 p-4 md:p-6 bg-grid-pattern">
             <div class="flex justify-center gap-2 md:justify-start">
-                <a href="/" class="flex items-center gap-3 text-gray-900">
-                    <div class="w-8 h-8 bg-gray-900 text-white flex items-center justify-center rounded-md font-semibold text-sm">
-                        L
-                    </div>
-                    <span class="text-xl font-semibold">Lexa</span>
+                <a href="/" class="flex items-center gap-2 font-medium">
+                    <img src="/logo-black.svg" alt="Lexa" class="h-6 w-auto" />
                 </a>
             </div>
             <div class="flex flex-1 items-center justify-center">
-                <div class="w-full max-w-sm">
+                <div class="w-full max-w-xs bg-background/80 backdrop-blur-sm rounded-2xl p-6 border border-border/20">
                     <LoginForm client:load />
                 </div>
             </div>
         </div>
-        <div class="bg-gray-50 relative hidden lg:block">
-            <div class="h-full flex items-center justify-center p-12">
-                <div class="max-w-sm text-center">
-                    <h2 class="text-2xl font-medium text-gray-900 mb-3">
-                        Welcome back
-                    </h2>
-                    <p class="text-gray-600 text-base leading-relaxed">
-                        Sign in to continue to your workspace
-                    </p>
-                </div>
-            </div>
+        <div class="bg-muted relative hidden lg:block">
+            <img
+                src="/media/document-collaboration-cropped.webp"
+                alt="Document collaboration interface"
+                class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+            />
         </div>
     </div>
 </AuthLayout>
+
+<style>
+  .bg-grid-pattern {
+    background-image: 
+      linear-gradient(to right, rgb(229 231 235 / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(229 231 235 / 0.6) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+</style>
