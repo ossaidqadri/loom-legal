@@ -1,5 +1,6 @@
 import { atom, computed } from 'nanostores';
 import type { Editor } from '@tiptap/react';
+import { debounce, debounce_leading } from '../lib/utils';
 
 // Editor instance
 export const editorInstance = atom<Editor | null>(null);
@@ -34,12 +35,15 @@ export const pageSettingsState = atom({
 
 // Editor UI state
 export const editorUIState = atom({
+  selectedText: '',
+  isConnected: false,
   showToolbar: true,
   currentPage: 1,
   totalPages: 1,
   wordCount: 0,
   characterCount: 0,
   isAIPanelOpen: false,
+  isAIBarOpen: false,
   showTableControls: false
 });
 
@@ -76,32 +80,21 @@ export const canRedo = computed(editorInstance, (editor) => {
     return false;
   }
 });
-
 // Actions
 export const editorActions = {
   // Editor management
   setEditor: (editor: Editor | null) => {
     editorInstance.set(editor);
-    if (editor) {
+    if (editor && !editor.isDestroyed) {
       // Wait for editor to be fully initialized before setting up listeners
-      setTimeout(() => {
-        if (editor.isDestroyed) return;
-        
-        // Set up event listeners for format state updates
-        editor.on('selectionUpdate', () => {
-          editorActions.updateFormatState();
-          editorActions.updateCounts();
-        });
-        
-        editor.on('transaction', () => {
-          editorActions.updateFormatState();
-          editorActions.updateCounts();
-        });
-
-        // Initial state update
+      // Set up event listeners for format state updates
+      editor.on('transaction', debounce(() => {
         editorActions.updateFormatState();
         editorActions.updateCounts();
-      }, 100);
+      }, 200));
+      // Initial state update
+      editorActions.updateFormatState();
+      editorActions.updateCounts();
     }
   },
 
@@ -138,12 +131,12 @@ export const editorActions = {
   updateCounts: () => {
     const editor = editorInstance.get();
     if (!editor || editor.isDestroyed || !editor.getText) return;
-    
+
     try {
       const text = editor.getText();
       const wordCount = text.split(/\s+/).filter(word => word.length > 0).length;
       const characterCount = text.length;
-      
+
       const currentUI = editorUIState.get();
       editorUIState.set({
         ...currentUI,
@@ -154,9 +147,18 @@ export const editorActions = {
       console.warn('Error updating counts:', error);
     }
   },
+  setSelectedText: (text: string) => {
+    const currentUI = editorUIState.get();
+    editorUIState.set({ ...currentUI, selectedText: text });
+
+  },
+  setAIBarOpen: (isOpen: boolean) => {
+    const currentUI = editorUIState.get();
+    editorUIState.set({ ...currentUI, isAIBarOpen: isOpen });
+  },
 
   // AI Panel management
-  setAIPanelOpen: (isOpen: boolean) => {
+  setAIPanelOpen: (isOpen: boolean) => {  
     const currentUI = editorUIState.get();
     editorUIState.set({ ...currentUI, isAIPanelOpen: isOpen });
   },

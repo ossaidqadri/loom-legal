@@ -17,6 +17,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Send, Sparkles, X, MessageSquare, Minimize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { editorActions, editorUIState } from '@repo/shadcn-ui/state/editor';
+import { computed } from 'nanostores';
 
 const sampleResponses = [
   {
@@ -38,16 +40,19 @@ const sampleResponses = [
 ];
 
 interface EditorAIChatPanelProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onMinimize?: () => void;
+  // isOpen: boolean;
+  // onClose: () => void;
+  // onMinimize?: () => void;
 }
 
-export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatPanelProps) {
+export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
   const messages = useStore($messages);
-  const inputValue = useStore($inputValue);
+  const isOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
+
+  // Use a direct call to the nanostore actions, no need for useCallback
+  const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
+  const inputValue = useStore($inputValue); 
   const isTyping = useStore($isTyping);
-  // const streamingMessageId = useStore($streamingMessageId);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -57,7 +62,6 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
       const currentContent = content.slice(0, currentIndex);
       aiChatActions.updateMessage(messageId, {
         content: currentContent,
-        isStreaming: currentIndex < content.length,
         reasoning: currentIndex >= content.length ? reasoning : undefined,
         sources: currentIndex >= content.length ? sources : undefined,
       });
@@ -67,7 +71,6 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
       if (currentIndex >= content.length) {
         clearInterval(typeInterval);
         aiChatActions.setIsTyping(false);
-        // aiChatActions.setStreamingMessageId(null);
       }
     }, 30);
     return () => clearInterval(typeInterval);
@@ -98,12 +101,9 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
         content: '',
         role: 'assistant',
         timestamp: new Date(),
-        isStreaming: true,
       };
 
       aiChatActions.addMessage(assistantMessage);
-      // aiChatActions.setStreamingMessageId(assistantMessageId);
-
       simulateTyping(assistantMessageId, responseData.content, responseData.reasoning, responseData.sources);
     }, 500);
   }, [inputValue, isTyping, simulateTyping]);
@@ -136,21 +136,21 @@ export function EditorAIChatPanel({ isOpen, onClose, onMinimize }: EditorAIChatP
           </div>
         </div>
         <div className="flex items-center gap-1">
-          {onMinimize && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={onMinimize} 
+          {handleCloseAIPanel && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCloseAIPanel}
               className="h-8 w-8 p-0"
               aria-label="Minimize AI Assistant"
             >
               <Minimize2 className="h-4 w-4" />
             </Button>
           )}
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={onClose} 
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleCloseAIPanel}
             className="h-8 w-8 p-0"
             aria-label="Close AI Assistant"
           >

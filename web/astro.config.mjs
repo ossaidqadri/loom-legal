@@ -25,7 +25,9 @@ if (isVercel) {
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: [react()],
+  integrations: [react({
+    reactStrictMode: false,
+  })],
   output: 'server',
 
   vite: {
