@@ -26,7 +26,7 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
       case 'development':
         return 'bg-blue-600 text-white';
       default:
-        return 'bg-gray-600 text-white';
+        return 'bg-neutral-600 text-white';
     }
   };
 
@@ -46,17 +46,17 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
   if (showDetails) {
     return (
       <div className={`space-y-2 ${className}`}>
-        <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
           Environment Status
         </div>
         <div className="space-y-1">
           <Badge variant="outline" className={getEnvironmentColor()}>
             ENV: {API_CONFIG.ENVIRONMENT.toUpperCase()}
           </Badge>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
+          <div className="text-xs text-neutral-600 dark:text-neutral-400">
             Backend: {API_CONFIG.BACKEND.BASE_URL}
           </div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
+          <div className="text-xs text-neutral-600 dark:text-neutral-400">
             AI: {API_CONFIG.AI.BASE_URL}
           </div>
           <div className="flex flex-wrap gap-1 mt-2">
@@ -135,7 +135,7 @@ export const EnvironmentSwitcher: React.FC<{ className?: string }> = ({ classNam
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <div className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
         Switch Environment (Dev Only)
       </div>
       <div className="flex gap-2">
@@ -158,7 +158,7 @@ export const EnvironmentSwitcher: React.FC<{ className?: string }> = ({ classNam
           Production
         </button>
       </div>
-      <div className="text-xs text-gray-500">
+      <div className="text-xs text-neutral-500">
         Note: This only affects client-side environment detection in development
       </div>
     </div>

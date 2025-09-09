@@ -115,11 +115,11 @@ const gridClasses = {
 <section class="px-6 py-20 max-w-6xl mx-auto">
   <!-- Heading -->
   <div class="text-center mb-16">
-    <h4 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
+    <h4 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
       {heading.title}
     </h4>
     {heading.subtitle && (
-      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+      <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
         {heading.subtitle}
       </p>
     )}
@@ -131,22 +131,22 @@ const gridClasses = {
       {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
       <article
         key={id}
-        class="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-white"
+        class="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white"
       >
         <!-- Quote Section -->
-        <div class="flex items-start border-b border-gray-200 p-6 lg:p-8">
-          <blockquote class="text-pretty text-base font-light text-gray-600 md:text-lg">
+        <div class="flex items-start border-b border-neutral-200 p-6 lg:p-8">
+          <blockquote class="text-pretty text-base font-light text-neutral-600 md:text-lg">
             "{quote}"
           </blockquote>
         </div>
         
         <!-- Author Section -->
-        <div class="flex items-center bg-gray-50 px-6 py-4 lg:px-8 lg:py-5">
+        <div class="flex items-center bg-neutral-50 px-6 py-4 lg:px-8 lg:py-5">
           <div class="flex flex-1 flex-col gap-0.5">
-            <h5 class="text-xs font-medium text-gray-500 md:text-sm">
+            <h5 class="text-xs font-medium text-neutral-500 md:text-sm">
               {name}
             </h5>
-            <p class="text-pretty text-xs text-gray-500 md:text-sm">
+            <p class="text-pretty text-xs text-neutral-500 md:text-sm">
               {role}, {company}
             </p>
           </div>

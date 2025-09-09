@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useStore } from '@nanostores/react';
-import { Command, File, Folder, FileText, Plus, Image } from "lucide-react";
+import { Command, File, Folder, FileText, Plus, Image, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -161,25 +161,25 @@ export function AppSearch({
             <PopoverTrigger asChild>
                 {children || (
                     <Button onKeyUp={(e) => e.preventDefault()}
-                        variant="outline"
+                        variant="secondary"
                         tabIndex={-1}
                         className={cn(
-                            "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-lg border-2 border-gray-400 hover:border-gray-500 shadow-md bg-white hover:bg-gray-50 ring-1 ring-gray-200 hover:ring-gray-300",
-                            open ? "rounded-2xl rounded-b-none border-b-0 shadow-xl border-gray-500 ring-gray-300" : "rounded-lg hover:rounded-2xl",
+                            "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-lg border bg-white hover:bg-neutral-50 ring-1 ring-neutral-200 hover:ring-neutral-300",
+                            open ? "rounded-2xl rounded-b-none border-b-0 shadow-xl" : "rounded-lg hover:rounded-2xl",
                             className
                         )}
                         type="button"
                         onMouseDown={(e) => e.preventDefault()} // Prevents focus loss
                     >
                         <span className="flex items-center w-full gap-2 text-muted-foreground" tabIndex={-1}>
-                            <Command className="size-4 bg-background" aria-hidden="true" />
+                            <Search className="size-4" aria-hidden="true" />
                             <Input
                                 ref={inputRef}
                                 value={query}
                                 onChange={handleInputChange}
                                 placeholder={placeholder}
                                 autoFocus={false}
-                                className="border-0 shadow-none w-full focus-visible:ring-0"
+                                className="border-0 bg-transparent shadow-none w-full focus-visible:ring-0"
                                 tabIndex={-1}
                                 aria-label="Search documents, folders, and templates"
                                 aria-expanded={open}
@@ -189,22 +189,25 @@ export function AppSearch({
                                 aria-activedescendant={results.length > 0 ? `search-option-${selectedIndex}` : undefined}
                             />
                         </span>
-                        {!open && <kbd className="animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground sm:flex">
+                        <kbd className={cn(
+                            "animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground sm:flex",
+                            open ? "opacity-0" : "opacity-100" 
+                )}>
                             {shortcut.map((key, index) => (
                                 <React.Fragment key={key}>
                                     {index > 0 && "+"}
                                     <span>{key}</span>
                                 </React.Fragment>
                             ))}
-                        </kbd>}
+                        </kbd>
                     </Button>
                 )}
             </PopoverTrigger>
             <PopoverContent
                 align="center"
                 sideOffset={0} // Removes the gap
-                className="overflow-hidden rounded-b-2xl rounded-t-none border-t border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
-                hideCloseButton
+                className="overflow-hidden rounded-b-2xl rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
+                // hideCloseButton
             >
                 {/* 📋 Search Results */}
                 <div 

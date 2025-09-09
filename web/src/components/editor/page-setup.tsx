@@ -293,7 +293,7 @@ export function PageSetup() {
                     {[...Array(8)].map((_, i) => (
                       <div
                         key={i}
-                        className="h-1 bg-gray-300 rounded"
+                        className="h-1 bg-neutral-300 rounded"
                         style={{
                           width: `${Math.max(60, Math.random() * 80)}%`,
                           marginTop: `${tempSettings.marginTop * 2}px`,

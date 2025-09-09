@@ -1,50 +1,15 @@
 'use client';
 import { useStore } from '@nanostores/react';
-import { useCallback, type FormEventHandler, useRef, useEffect, useState, Fragment } from 'react';
-import { nanoid } from 'nanoid';
-import {
-  $messages,
-  $inputValue,
-  $isTyping,
-  aiChatActions,
-  type ChatMessage
-} from '@/state/ai-chat';
-import { MessageItem } from '@/components/ai/message-item';
+import { useRef, useEffect, useState, Fragment } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import { Send, Sparkles, X, MessageSquare, Minimize2 } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { computed } from 'nanostores';
-import { editorActions, editorInstance, editorUIState } from '@repo/shadcn-ui/state/editor';
+import {editorInstance, editorUIState } from '@repo/shadcn-ui/state/editor';
 
-const sampleResponses = [
-  {
-    content: "I'd be happy to help you with your document! What specific aspect would you like assistance with - writing, editing, formatting, or something else?",
-    reasoning: "The user is asking for help while editing. I should provide writing and editing assistance contextual to their document work.",
-    sources: [
-      { title: "Writing Best Practices", url: "#" },
-      { title: "Document Formatting Guide", url: "#" }
-    ]
-  },
-  {
-    content: "I can help you improve your writing, suggest better phrasing, check grammar, or help you organize your ideas more effectively. What would you like to focus on?",
-    reasoning: "The user needs writing assistance. I should offer specific ways I can help with their document editing process.",
-    sources: [
-      { title: "Grammar and Style Guide", url: "#" },
-      { title: "Content Organization Tips", url: "#" }
-    ]
-  }
-];
 
-interface EditorAIBarProps {
-  // isOpen: boolean;
-  // onClose: () => void;
-  // onMinimize?: () => void;
-}
-
-export function EditorAIBar({ }: EditorAIBarProps) {
+export function EditorAIBar({ }: {}) {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 

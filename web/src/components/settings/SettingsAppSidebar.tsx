@@ -96,7 +96,7 @@ export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sid
               asChild
               className={`w-full justify-start ${
                 item.isActive 
-                  ? 'bg-gray-300' 
+                  ? 'bg-neutral-300' 
                   : ''
               }`}
             >
@@ -111,13 +111,13 @@ export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sid
         {/* Storage Overview - light styling to match sidebar */}
         <div className="px-4 pb-4 mt-auto">
           <p className="text-[#727272] text-[16px] font-semibold mb-4">STORAGE OVERVIEW</p>
-          <Card className="bg-gray-100 border border-gray-300">
+          <Card className="bg-neutral-100 border border-neutral-300">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-800 text-[16px] font-medium">Total Files</span>
-                <span className="text-gray-800 text-[16px] font-medium">127</span>
+                <span className="text-neutral-800 text-[16px] font-medium">Total Files</span>
+                <span className="text-neutral-800 text-[16px] font-medium">127</span>
               </div>
-              <Progress value={85} className="mb-2 h-2 bg-gray-300" />
+              <Progress value={85} className="mb-2 h-2 bg-neutral-300" />
               <p className="text-[#727272] text-[12px] font-medium">4.25 GB of 5GB used</p>
             </CardContent>
           </Card>
@@ -125,7 +125,7 @@ export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sid
 
         {/* Upgrade Storage Button */}
         <div className="px-4 pb-4">
-          <Button variant="ghost" className="w-full justify-between text-[#727272] p-3 h-auto hover:bg-gray-100">
+          <Button variant="ghost" className="w-full justify-between text-[#727272] p-3 h-auto hover:bg-neutral-100">
             <span className="text-[16px] font-medium">Upgrade Storage</span>
             <Plus className="w-4 h-4" />
           </Button>

@@ -54,14 +54,14 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
         )}>
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />
-            <Avatar className="cursor-pointer bg-gray-200" onClick={() => openSettingsDialog()}>
+            <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
           </div>
           <div className="md:hidden flex items-center gap-2">
             <NotificationsPopover />
-            <Avatar className="cursor-pointer bg-gray-200" onClick={() => openSettingsDialog()}>
+            <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>U</AvatarFallback>
             </Avatar>

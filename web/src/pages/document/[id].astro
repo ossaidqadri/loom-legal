@@ -1,7 +1,6 @@
 ---
 import Editor from "@/components/editor/Editor";
 import HomeLayout from "@/layouts/HomeLayout.astro";
-import { findFileBySlug } from "@/lib/slug-utils";
 import allFiles from "@/data/home/home/files.json";
 
 const { id } = Astro.params;
@@ -11,7 +10,7 @@ if (!id) {
 }
 
 // Find file by slug
-const file = allFiles.find(a => a.id === id); //findFileBySlug(allFiles, id);
+const file = allFiles.find((a) => a.id === id); //findFileBySlug(allFiles, id);
 
 if (!file) {
     return Astro.redirect("/home");
@@ -24,8 +23,19 @@ export const prerender = false;
 ---
 
 <HomeLayout>
-    <div
-        class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
+    <script is:inline>
+        const s = window.addEventListener;
+        window.addEventListener = (...args) => {
+            console.log("listener-added: ", ...args);
+            s(...args);
+        };
+        const d = window.removeEventListener;
+        window.removeEventListener = (...args) => {
+            console.log("listener-removed: ", ...args);
+            d(...args);
+        };
+    </script>
+    <div class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
         <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
             <h3 class="text-lg font-semibold text-black">Editor Not Available on Mobile</h3>
             <p class="mt-2 text-sm text-neutral-800">
@@ -35,15 +45,15 @@ export const prerender = false;
             <div class="mt-4 text-xs text-neutral-800">Optimized for desktop browsers</div>
         </div>
     </div>
-    <div class="bg-neutral-300 py-20- h-full max-h-screen overflow-y-scroll">
-        <Editor documentId={documentId} client:load />
+    <div class="bg-neutral-200 h-full flex flex-col overflow-hidden relative">
+        <Editor documentId={documentId} client:load hocusPocusHost={"http://127.0.0.1:1234/"} />
     </div>
 </HomeLayout>
 
 <script>
     import { searchActions } from "@/state/search";
-    
+
     // Set the current page context for search
-    const documentId = window.location.pathname.split('/').pop();
+    const documentId = window.location.pathname.split("/").pop();
     searchActions.setCurrentPage(`document/${documentId}`);
 </script>

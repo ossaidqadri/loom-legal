@@ -43,7 +43,7 @@ export function EditorControls() {
   // const canRedoAction = useStore(canRedo);
 
   return (
-    <div className="sticky flex justify-center items-center top-0 z-[10] border-b bg-background/10 backdrop-blur-md -shadow-sm">
+    <div className="sticky flex justify-center items-center top-0 z-[10] -border-b bg-background/10 backdrop-blur-sm shadow-sm">
       <div className="max-w-5xl- mx-auto px-2 sm:px-4 py-1 sm:py-2">
         <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none">
           {/* Undo/Redo */}
@@ -54,7 +54,7 @@ export function EditorControls() {
               onClick={editorActions.undo}
               disabled={!canUndoAction}
               aria-label="Undo"
-              className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all hover:bg-muted disabled:opacity-50"
+              className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             >
               <Undo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Button>
@@ -64,7 +64,7 @@ export function EditorControls() {
               onClick={editorActions.redo}
               disabled={!canRedoAction}
               aria-label="Redo"
-              className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all hover:bg-muted disabled:opacity-50"
+              className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             >
               <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Button>
@@ -89,7 +89,7 @@ export function EditorControls() {
               variant={formatState.isBold ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleBold}
-              className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${formatState.isBold
+              className={`h-8 w-8 p-0 transition-all ${formatState.isBold
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "hover:bg-muted"
                 }`}
@@ -101,7 +101,7 @@ export function EditorControls() {
               variant={formatState.isItalic ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleItalic}
-              className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${formatState.isItalic
+              className={`h-8 w-8 p-0 transition-all ${formatState.isItalic
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "hover:bg-muted"
                 }`}
@@ -113,7 +113,7 @@ export function EditorControls() {
               variant={formatState.isUnderline ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleUnderline}
-              className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${formatState.isUnderline
+              className={`h-8 w-8 p-0 transition-all ${formatState.isUnderline
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "hover:bg-muted"
                 }`}
@@ -184,7 +184,7 @@ export function EditorControls() {
               variant={"ghost"}
               size="sm"
               onClick={() => editorActions.setAIBarOpen(true)}
-              className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden rounded-sm hover:rounded-lg duration-150 transition-all flex`}
+              className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex`}
               style={{
                 background: `url(${lexaAIButtonBackground.src})`
               }}
@@ -209,6 +209,12 @@ export function EditorControls() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => editorActions.setAIBarOpen(true)}>
+                  <ShipWheel className="h-4 w-4 mr-2" />
+                  <span className={"font-medium"}>
+                    Co-Pilot
+                  </span>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={editorActions.toggleStrikethrough}>
                   <Strikethrough className="h-4 w-4 mr-2" />
                   <span className={formatState.isStrikethrough ? "font-medium" : ""}>

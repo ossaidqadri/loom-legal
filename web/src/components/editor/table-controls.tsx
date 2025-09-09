@@ -54,7 +54,7 @@ export function TableControls() {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 transition-all">
             <Grid3X3 className="h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
@@ -108,7 +108,7 @@ export function TableControls() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label="Insert table">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 transition-all " aria-label="Insert table">
             <TableIcon className="h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>

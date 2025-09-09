@@ -409,8 +409,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                   <Sparkles className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center mb-6">
-                  <h3 className="text-xl font-semibold mb-3 text-gray-900">Ask Lexa</h3>
-                  <p className="text-gray-600 text-sm max-w-md">
+                  <h3 className="text-xl font-semibold mb-3 text-neutral-900">Ask Lexa</h3>
+                  <p className="text-neutral-600 text-sm max-w-md">
                     Get expert legal guidance on contracts, compliance, and business law
                   </p>
                 </div>
@@ -442,15 +442,15 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                     <button
                       key={index}
                       onClick={() => aiChatActions.setInputValue(suggestion.prompt)}
-                      className="p-4 text-left border border-gray-200 rounded-lg hover:border-primary/50 hover:bg-gray-50/50 transition-all duration-200 hover:shadow-sm group"
+                      className="p-4 text-left border border-neutral-200 rounded-lg hover:border-primary/50 hover:bg-neutral-50/50 transition-all duration-200 hover:shadow-sm group"
                     >
                       <div className="flex items-start gap-3">
                         <suggestion.icon className="w-6 h-6 text-primary mt-0.5 font-medium" />
                         <div>
-                          <h4 className="font-medium text-gray-900 mb-1 group-hover:text-primary transition-colors">
+                          <h4 className="font-medium text-neutral-900 mb-1 group-hover:text-primary transition-colors">
                             {suggestion.title}
                           </h4>
-                          <p className="text-sm text-gray-600 leading-relaxed">
+                          <p className="text-sm text-neutral-600 leading-relaxed">
                             {suggestion.prompt}
                           </p>
                         </div>

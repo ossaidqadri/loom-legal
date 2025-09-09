@@ -164,8 +164,8 @@ export function AppSearch({
                         variant="outline"
                         tabIndex={-1}
                         className={cn(
-                            "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-lg border-2 border-gray-400 hover:border-gray-500 shadow-md bg-white hover:bg-gray-50 ring-1 ring-gray-200 hover:ring-gray-300",
-                            open ? "rounded-2xl rounded-b-none border-b-0 shadow-xl border-gray-500 ring-gray-300" : "rounded-lg hover:rounded-2xl",
+                            "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-lg border-2 border-neutral-400 hover:border-neutral-500 shadow-md bg-white hover:bg-neutral-50 ring-1 ring-neutral-200 hover:ring-neutral-300",
+                            open ? "rounded-2xl rounded-b-none border-b-0 shadow-xl border-neutral-500 ring-neutral-300" : "rounded-lg hover:rounded-2xl",
                             className
                         )}
                         type="button"

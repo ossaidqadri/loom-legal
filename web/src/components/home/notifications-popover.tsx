@@ -126,7 +126,7 @@ export function NotificationsPopover() {
               <div className="space-y-1">
                 {notifications.map((notification, index) => {
                   const IconComponent = notificationIcons[notification.type] || Bell;
-                  const iconColor = notificationColors[notification.type] || 'bg-gray-500';
+                  const iconColor = notificationColors[notification.type] || 'bg-neutral-500';
                   
                   return (
                     <div key={notification.id}>

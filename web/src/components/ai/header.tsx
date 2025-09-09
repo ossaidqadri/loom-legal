@@ -31,23 +31,23 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           "transition-opacity duration-200",
           "opacity-100"
         )} />}
-        <div>
+        {/* <div>
           <h2 className='text-lg font-semibold'>Ask Lexa</h2>
-        </div>
+        </div> */}
 
         {!shouldHideSidebarTrigger && <div className={cn(
           "items-center ml-auto gap-3 transition-opacity duration-200",
         )}>
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />
-            <Avatar className="cursor-pointer bg-gray-200" onClick={() => openSettingsDialog()}>
+            <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
           </div>
           <div className="md:hidden flex items-center gap-2">
             <NotificationsPopover />
-            <Avatar className="cursor-pointer bg-gray-200" onClick={() => openSettingsDialog()}>
+            <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>U</AvatarFallback>
             </Avatar>

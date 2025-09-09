@@ -36,10 +36,10 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children, fallback }) => {
     }
     
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-neutral-50">
         <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8">
           <h2 className="text-2xl font-bold text-center mb-4">Authentication Required</h2>
-          <p className="text-gray-600 text-center mb-6">
+          <p className="text-neutral-600 text-center mb-6">
             Please log in to access this page.
           </p>
           <div className="flex flex-col gap-4">
@@ -51,7 +51,7 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children, fallback }) => {
             </a>
             <a
               href="/auth/onboard"
-              className="w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-200 transition-colors text-center"
+              className="w-full bg-neutral-100 text-neutral-700 py-2 px-4 rounded-md hover:bg-neutral-200 transition-colors text-center"
             >
               Create Account
             </a>

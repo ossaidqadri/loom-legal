@@ -87,15 +87,15 @@ const alignmentClasses = {
   <!-- Heading -->
   <div class={`mb-16 ${alignmentClasses[heading.align || 'center']}`}>
     {heading.tag && (
-      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+      <span class="inline-block px-3 py-1 text-sm font-medium text-neutral-600 bg-neutral-100 rounded-full mb-4">
         {heading.tag}
       </span>
     )}
-    <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
+    <h2 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
       {heading.title}
     </h2>
     {heading.subtitle && (
-      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+      <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
         {heading.subtitle}
       </p>
     )}
@@ -106,11 +106,11 @@ const alignmentClasses = {
     {features.map(({ id, title, description, iconPath }) => (
       <article
         key={id}
-        class="flex flex-col gap-4 rounded-lg border border-gray-200 p-4 bg-white shadow-[70px_-20px_130px_0px_rgba(255,255,255,0.05)_inset] hover:shadow-md transition-shadow"
+        class="flex flex-col gap-4 rounded-lg border border-neutral-200 p-4 bg-white shadow-[70px_-20px_130px_0px_rgba(255,255,255,0.05)_inset] hover:shadow-md transition-shadow"
       >
-        <figure class="flex size-9 items-center justify-center rounded-full border border-gray-200 bg-gray-50 p-2">
+        <figure class="flex size-9 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 p-2">
           <svg
-            class="h-[18px] w-[18px] text-gray-700"
+            class="h-[18px] w-[18px] text-neutral-700"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -124,8 +124,8 @@ const alignmentClasses = {
           </svg>
         </figure>
         <div class="flex flex-col items-start gap-1">
-          <h5 class="text-lg font-medium text-gray-900">{title}</h5>
-          <p class="text-pretty text-gray-600">
+          <h5 class="text-lg font-medium text-neutral-900">{title}</h5>
+          <p class="text-pretty text-neutral-600">
             {description}
           </p>
         </div>
@@ -142,7 +142,7 @@ const alignmentClasses = {
           class={`px-6 py-3 font-medium rounded-lg transition-colors ${
             type === "primary" 
               ? "bg-teal-600 text-white hover:bg-teal-700" 
-              : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+              : "border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
           }`}
         >
           {label}
