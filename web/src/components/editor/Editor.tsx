@@ -72,7 +72,7 @@ const DocumentEditor = ({
         if (!editorUIState.get().isAIBarOpen && e.key.toLowerCase() === '/' && isCtrlPressed.current) {
             e.preventDefault();
             editorActions.setAIBarOpen(true);
-        }
+        } 
         if (e.key.toLowerCase() === 'control') {
             isCtrlPressed.current = true;
         }
