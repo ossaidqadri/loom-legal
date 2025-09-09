@@ -21,7 +21,7 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
     <Button variant={'ghost'}
       onClick={() => editorActions.setAIPanelOpen(true)}
       className={cn(
-        "fixed bottom-6 p-0 m-0 overflow-hidden group right-6 h-14 w-14 cursor-pointer z-10",
+        "fixed hover:bg-transparent bottom-6 p-0 m-0 overflow-hidden group right-6 h-14 w-14 cursor-pointer z-10",
         isOpen && "opacity-0 rotate-45-shadow-xl",
         className
       )}>
