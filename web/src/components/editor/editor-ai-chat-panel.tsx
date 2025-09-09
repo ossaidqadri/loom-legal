@@ -127,13 +127,13 @@ export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/20">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center shadow-sm">
+          {/* <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center shadow-sm">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <div>
             <h3 className="font-semibold text-sm text-foreground">AI Assistant</h3>
             <p className="text-xs text-muted-foreground">Writing & editing help</p>
-          </div>
+          </div> */}
         </div>
         <div className="flex items-center gap-1">
           {handleCloseAIPanel && (

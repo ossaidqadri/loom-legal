@@ -60,7 +60,8 @@
 
 /* Color Palette */
 :root {
-  --radius: 0.625rem;
+  --radius: 0; 
+  /* 0.625rem; */
 
   /* Neutral 200 as background (light grayish) */
   --background: oklch(0.98 0.002 50); /* Very light gray background */
@@ -118,9 +119,6 @@
   --chart-4: oklch(0.7 0.1 130);
   --chart-5: oklch(0.5 0.06 170);
 }
-/* .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl {
-  border-radius: 0;
-} */
 /* Base Layer */
 @layer base {
   * {
@@ -136,9 +134,9 @@
   to { opacity: 1; }
 }
 
-.tiptap-collaboration-caret__caret {
-  /* @apply caret-blink */
-}
+/* .tiptap-collaboration-caret__caret {
+  @apply caret-blink
+} */
 
 /* TipTap Editor Table Styles */
 .ProseMirror {
@@ -263,4 +261,11 @@
 
 .d-block {
   display: block;
+}
+.shape-shifter {
+  @apply transition-all duration-300 rounded-none;
+}
+
+.shape-shifter:hover {
+  @apply rounded-full transition-all duration-300;
 }

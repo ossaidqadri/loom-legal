@@ -21,32 +21,28 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
     <Button variant={'ghost'}
       onClick={() => editorActions.setAIPanelOpen(true)}
       className={cn(
-        "fixed bottom-6 p-0 m-0 overflow-hidden right-6 h-14 w-14 flex cursor-pointer rounded-md duration-300 transition-all hover:rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-40",
-        "bg-gradient-to-br-from-primary-to-green-600-hover:from-primary/90-hover:to-green-600/90",
-        "border-2 border-white/20 active:scale-95",
-        "focus:outline-none focus:ring-4 focus:ring-primary/30",
-        isOpen && "rotate-45 shadow-xl",
+        "fixed bottom-6 p-0 m-0 overflow-hidden group right-6 h-14 w-14 cursor-pointer z-10",
+        isOpen && "opacity-0 rotate-45-shadow-xl",
         className
-      )}
-      aria-label={isOpen ? "Close AI Assistant" : "Open AI Assistant"}
-    >
-
-      <img src={lexaAIButtonBackground.src} className='flex-1' loading="lazy" />
-      <div className="absolute">
-        {isOpen ? (
-          <X className="h-6 w-6 text-white" />
-        ) : (
-          <>
-            <Sparkles
-              className={cn(
-                "h-6 w-6 text-white hover:scale-110 transition-transform duration-200",
+      )}>
+      <div className='rounded-md transition-all items-center justify-center overflow-hidden group-hover:rounded-full shadow-lg group-hover:shadow-xl transition-all duration-300 flex'>
+        <img src={lexaAIButtonBackground.src} className='flex-1 group-hover:scale-110' loading="lazy" />
+        <div className="absolute">
+          {isOpen ? (
+            <X className="h-6 w-6 text-white" />
+          ) : (
+            <>
+              <Sparkles
+                className={cn(
+                  "h-6 w-6 text-white hover:scale-110 transition-transform duration-200",
+                )}
+              />
+              {hasUnreadMessages && (
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white animate-pulse" />
               )}
-            />
-            {hasUnreadMessages && (
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white animate-pulse" />
-            )}
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </Button>
 

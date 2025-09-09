@@ -130,8 +130,8 @@ export function PageSetupEnhanced() {
         </Button>
       </DialogTrigger>
       
-      <DialogContent className="bg-white max-w-4xl max-h-[95vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="bg-white max-w-4xl rounded-none md:rounded-md max-h-screen overflow-y-auto">
+        <DialogHeader className='sticky top-0'>
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5" />
             Page Setup

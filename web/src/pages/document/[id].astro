@@ -24,6 +24,18 @@ export const prerender = false;
 ---
 
 <HomeLayout>
+    <script is:inline>
+        const s = window.addEventListener;
+        window.addEventListener = (...args) => {
+            console.log('listener-added: ', ...args);
+            s(...args);
+        }
+        const d = window.removeEventListener;
+        window.removeEventListener = (...args) => {
+            console.log('listener-removed: ', ...args);
+            d(...args);
+        }
+    </script>
     <div
         class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
         <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
@@ -36,7 +48,7 @@ export const prerender = false;
         </div>
     </div>
     <div class="bg-neutral-300 py-20- h-full max-h-screen overflow-y-scroll">
-        <Editor documentId={documentId} client:load />
+        <Editor documentId={documentId} client:load hocusPocusHost={'http://127.0.0.1:1234/'}/>
     </div>
 </HomeLayout>
 

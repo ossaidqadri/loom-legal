@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useStore } from '@nanostores/react';
-import { Command, File, Folder, FileText, Plus, Image } from "lucide-react";
+import { Command, File, Folder, FileText, Plus, Image, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -161,7 +161,7 @@ export function AppSearch({
             <PopoverTrigger asChild>
                 {children || (
                     <Button onKeyUp={(e) => e.preventDefault()}
-                        variant="outline"
+                        variant="secondary"
                         tabIndex={-1}
                         className={cn(
                             "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-sm border-border",
@@ -172,14 +172,14 @@ export function AppSearch({
                         onMouseDown={(e) => e.preventDefault()} // Prevents focus loss
                     >
                         <span className="flex items-center w-full gap-2 text-muted-foreground" tabIndex={-1}>
-                            <Command className="size-4 bg-background" aria-hidden="true" />
+                            <Search className="size-4" aria-hidden="true" />
                             <Input
                                 ref={inputRef}
                                 value={query}
                                 onChange={handleInputChange}
                                 placeholder={placeholder}
                                 autoFocus={false}
-                                className="border-0 shadow-none w-full focus-visible:ring-0"
+                                className="border-0 bg-transparent shadow-none w-full focus-visible:ring-0"
                                 tabIndex={-1}
                                 aria-label="Search documents, folders, and templates"
                                 aria-expanded={open}
@@ -204,7 +204,7 @@ export function AppSearch({
                 align="center"
                 sideOffset={0} // Removes the gap
                 className="overflow-hidden rounded-b-2xl rounded-t-none border-t border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
-                hideCloseButton
+                // hideCloseButton
             >
                 {/* 📋 Search Results */}
                 <div 
