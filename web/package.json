@@ -10,7 +10,7 @@
     "build:caret": "cd ../packages/tiptap-collaboration-caret-plus && bun install && bun run build",
     "build:pagination": "cd ../packages/tiptap-pagination-plus && bun install && bun run build",
     "build:extension-pagination": "cd ../packages/tiptap-extension-pagination && bun install && bun run build",
-    "build": "bun run build:caret && bun run build:pagination && bun run build:extension-pagination && bun install && astro build",
+    "build": "bun run build:caret && bun run build:pagination && bun install && astro build",
     "preview": "astro preview",
     "test": "vitest",
     "test:run": "vitest run",
