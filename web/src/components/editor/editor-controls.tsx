@@ -209,6 +209,12 @@ export function EditorControls() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => editorActions.setAIBarOpen(true)}>
+                  <ShipWheel className="h-4 w-4 mr-2" />
+                  <span className={"font-medium"}>
+                    Co-Pilot
+                  </span>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={editorActions.toggleStrikethrough}>
                   <Strikethrough className="h-4 w-4 mr-2" />
                   <span className={formatState.isStrikethrough ? "font-medium" : ""}>

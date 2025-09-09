@@ -5,7 +5,7 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
-import { useState, useEffect, useMemo, lazy, Suspense, useRef } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense, useRef, Fragment } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
 import { editorActions, editorFormatState, editorUIState } from '@/state/editor';
@@ -19,10 +19,10 @@ import TableHeaderPlus from "tiptap-pagination-plus/dist/TableHeaderPlus";
 import TablePlus from "tiptap-pagination-plus/dist/TablePlus";
 import TableRowPlus from "tiptap-pagination-plus/dist/TableRowPlus";
 import CollaborationCaret from "tiptap-collaboration-caret-plus/dist";
-import { EditorAIBar } from "./editor-ai-bar";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
+const EditorAIBar = lazy(() => import('./editor-ai-bar').then(m => ({ default: m.EditorAIBar })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
 // const EditorControls = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorControls })));
 const EditorStatusBar = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorStatusBar })));
@@ -39,7 +39,7 @@ const PAGINATION_CONFIG = {
     pageHeight: 842, // Letter height (11" × 96dpi)
     pageGap: 20,
     pageGapBorderSize: 1,
-    pageBreakBackground: "var(--color-neutral-300)",
+    pageBreakBackground: "var(--color-neutral-200)",
     pageHeaderHeight: 0,
     pageFooterHeight: 0,
     footerRight: '',
@@ -197,17 +197,17 @@ const DocumentEditor = ({
     }, [provider.current, userConfig, editor?.isInitialized]);
 
     return (
-        <div className='relative h-full overflow-hidden'>
+        <Fragment>
             {/* Editor Controls Toolbar */}
             <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
                 <EditorControls />
             </Suspense>
 
-            <div className="max-h-screen pt-[5rem] pb-[10rem] overflow-y-scroll">
-                <div className="max-w-2xl -flex-1 mx-auto relative my-4">
+            <div className="md:py-[2.5rem] max-h-full overflow-y-scroll">
+                <div className="max-w-2xl mx-auto">
                     <EditorContent
                         editor={editor}
-                        className="w-full bg-white h-full -relative unset-all outline-none"
+                        className="unset-all w-full bg-white"
                     />
                 </div>
             </div>
@@ -236,7 +236,7 @@ const DocumentEditor = ({
                 <EditorAIBar
                 />
             </Suspense>
-        </div>
+        </Fragment>
     );
 };
 
