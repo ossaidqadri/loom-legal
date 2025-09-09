@@ -1,6 +1,6 @@
 'use client';
 import { useStore } from '@nanostores/react';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, Fragment } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Send } from 'lucide-react';
@@ -30,7 +30,7 @@ export function EditorAIBar({ }: {}) {
     }
   }, [isOpen]);
   return (
-    <>
+    <Fragment>
       <div onClick={handleClose} className={
         cn(
           'flex-1 h-screen w-screen absolute top-0 left-0 transition-all duration-300',
@@ -74,6 +74,6 @@ export function EditorAIBar({ }: {}) {
           </form>
         </div>
       </div>
-    </>
+    </Fragment>
   );
 }
