@@ -52,7 +52,7 @@ function GeneralSettings() {
         <div className="space-y-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+              <div className="w-12 h-12 rounded-full bg-neutral-200 flex items-center justify-center overflow-hidden">
                 {settings.profilePicture ? (
                   <img src={settings.profilePicture} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -902,7 +902,7 @@ export function SettingsDialog() {
             <div className="p-3 md:p-6 pb-2 border-b flex-shrink-0">
               <h2 className="text-lg md:text-xl font-semibold">{activeSection?.label}</h2>
             </div>
-            <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 scrollbar-track-transparent px-2 md:px-0">
+            <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-300 hover:scrollbar-thumb-neutral-400 scrollbar-track-transparent px-2 md:px-0">
               <div className="min-h-full">
                 {renderContent()}
               </div>

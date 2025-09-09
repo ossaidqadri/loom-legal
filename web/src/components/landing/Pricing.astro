@@ -108,15 +108,15 @@ const shadowSvg = `
   <!-- Heading -->
   <div class={`mb-16 ${alignmentClasses[heading.align || 'center']}`}>
     {heading.tag && (
-      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+      <span class="inline-block px-3 py-1 text-sm font-medium text-neutral-600 bg-neutral-100 rounded-full mb-4">
         {heading.tag}
       </span>
     )}
-    <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
+    <h2 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
       {heading.title}
     </h2>
     {heading.subtitle && (
-      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+      <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
         {heading.subtitle}
       </p>
     )}
@@ -130,24 +130,24 @@ const shadowSvg = `
         class={`
           pricing-card relative flex flex-1 flex-col overflow-hidden rounded-2xl border p-8
           ${plan.isMostPopular 
-            ? "border-gray-900" 
-            : "border-gray-200"
+            ? "border-neutral-900" 
+            : "border-neutral-200"
           }
         `}
       >
         <!-- Header -->
         <header class="flex flex-col gap-4 pb-6">
           {plan.isMostPopular && (
-            <span class="absolute left-1/2 top-4 -translate-x-1/2 bg-gray-900 text-white px-3 py-1 rounded-full text-xs font-medium">
+            <span class="absolute left-1/2 top-4 -translate-x-1/2 bg-neutral-900 text-white px-3 py-1 rounded-full text-xs font-medium">
               Most popular
             </span>
           )}
           <div class="text-center mt-6">
-            <span class="text-3xl font-medium lg:text-4xl text-gray-900">{plan.price}</span>
+            <span class="text-3xl font-medium lg:text-4xl text-neutral-900">{plan.price}</span>
           </div>
           <div class="flex flex-col text-center">
-            <h5 class="text-lg font-medium lg:text-xl text-gray-900">{plan.title}</h5>
-            <p class="text-sm text-gray-600 lg:text-base">
+            <h5 class="text-lg font-medium lg:text-xl text-neutral-900">{plan.title}</h5>
+            <p class="text-sm text-neutral-600 lg:text-base">
               {plan.billed}
             </p>
           </div>
@@ -159,7 +159,7 @@ const shadowSvg = `
             {plan.features.map((feature) => (
               <li
                 key={feature.id}
-                class="flex items-start gap-3 text-sm text-gray-700 lg:text-base"
+                class="flex items-start gap-3 text-sm text-neutral-700 lg:text-base"
               >
                 <svg class="mt-0.5 size-4 shrink-0 lg:size-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -178,7 +178,7 @@ const shadowSvg = `
               w-full px-6 py-3 font-medium rounded-lg transition-colors text-center
               ${plan.isMostPopular 
                 ? "bg-teal-600 text-white hover:bg-teal-700" 
-                : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                : "border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
               }
             `}
           >

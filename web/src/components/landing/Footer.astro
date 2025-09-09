@@ -34,11 +34,11 @@ const {
     { title: "Instagram", url: "https://www.instagram.com/lexa_lawyer/", component: Instagram },
     { title: "Facebook", url: "https://www.facebook.com/profile.php?id=61554795011681", component: Facebook }
   ],
-  copyright = "© 2025 Lexa with ❤ from <a href='https://www.otherdev.com' target='_blank' rel='noopener noreferrer' class='text-gray-500 hover:text-gray-700 transition-colors underline'>Other Dev</a>"
+  copyright = "© 2025 Lexa with ❤ from <a href='https://www.otherdev.com' target='_blank' rel='noopener noreferrer' class='text-neutral-500 hover:text-neutral-700 transition-colors underline'>Other Dev</a>"
 } = Astro.props;
 ---
 
-<footer class="border-t border-gray-200 py-16">
+<footer class="border-t border-neutral-200 py-16">
   <div class="container mx-auto grid grid-cols-2 grid-rows-[auto_auto_auto] place-items-start items-center gap-y-7 px-6 sm:grid-cols-[1fr_auto_1fr] sm:grid-rows-2 sm:gap-x-3 sm:gap-y-16">
     <!-- Logo -->
     <a href="/home" class="flex items-center">
@@ -50,7 +50,7 @@ const {
       {navigation.map((item) => (
         <a
           href={item.url}
-          class="px-2 font-light tracking-tight text-gray-500 hover:text-gray-900 transition-colors"
+          class="px-2 font-light tracking-tight text-neutral-500 hover:text-neutral-900 transition-colors"
         >
           {item.title}
         </a>
@@ -62,7 +62,7 @@ const {
     </div>
 
     <!-- Copyright -->
-    <p class="col-span-2 text-pretty text-sm text-gray-500 sm:col-span-1" set:html={copyright}>
+    <p class="col-span-2 text-pretty text-sm text-neutral-500 sm:col-span-1" set:html={copyright}>
     </p>
 
     <!-- Social Links -->
@@ -73,7 +73,7 @@ const {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="block aspect-square p-0.5 text-gray-500 hover:text-gray-900 transition-colors"
+            class="block aspect-square p-0.5 text-neutral-500 hover:text-neutral-900 transition-colors"
             title={link.title}
           >
             <link.component class="w-6 h-6" />

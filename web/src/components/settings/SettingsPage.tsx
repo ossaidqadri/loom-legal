@@ -328,7 +328,7 @@ export function SettingsPage() {
                   <div className="flex items-center justify-between px-4 py-3 border-b">
                     <div className="flex items-center space-x-3">
                       <RadioGroup>
-                        <RadioGroupItem value="real-estate" id="real-estate" className="text-gray-400" />
+                        <RadioGroupItem value="real-estate" id="real-estate" className="text-neutral-400" />
                       </RadioGroup>
                       <Label htmlFor="real-estate" className="text-sm font-medium cursor-pointer">Real Estate research...</Label>
                     </div>
@@ -337,7 +337,7 @@ export function SettingsPage() {
                   <div className="flex items-center justify-between px-4 py-3 border-b">
                     <div className="flex items-center space-x-3">
                       <RadioGroup>
-                        <RadioGroupItem value="contract-draft" id="contract-draft" className="text-gray-400" />
+                        <RadioGroupItem value="contract-draft" id="contract-draft" className="text-neutral-400" />
                       </RadioGroup>
                       <Label htmlFor="contract-draft" className="text-sm font-medium cursor-pointer">Contract draft</Label>
                     </div>
@@ -346,7 +346,7 @@ export function SettingsPage() {
                   <div className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center space-x-3">
                       <RadioGroup>
-                        <RadioGroupItem value="legal-info" id="legal-info" className="text-gray-400" />
+                        <RadioGroupItem value="legal-info" id="legal-info" className="text-neutral-400" />
                       </RadioGroup>
                       <Label htmlFor="legal-info" className="text-sm font-medium cursor-pointer">Legal information...</Label>
                     </div>
@@ -448,7 +448,7 @@ export function SettingsPage() {
     <div className="flex flex-col h-full bg-white">
 
             {/* Header */}
-            <div className="px-6 py-4 border-b border-gray-200 flex-shrink-0">
+            <div className="px-6 py-4 border-b border-neutral-200 flex-shrink-0">
               <div className="flex justify-between items-center">
                 <div>
                   <h1 className="text-[28px] font-bold text-black mb-1">Settings</h1>
@@ -456,7 +456,7 @@ export function SettingsPage() {
                 </div>
                 {/* Notification Button */}
                 <Button variant="outline" size="icon" className="w-12 h-12 border-[#d8d8d8]">
-                  <Bell className="w-5 h-5 text-gray-600" />
+                  <Bell className="w-5 h-5 text-neutral-600" />
                 </Button>
               </div>
             </div>
@@ -478,7 +478,7 @@ export function SettingsPage() {
                       onClick={() => setActiveTab('general')}
                       onKeyDown={handleTabKeyDown}
                       className={`w-full text-left p-3 rounded-t-md transition-colors ${
-                        activeTab === 'general' ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'
+                        activeTab === 'general' ? 'bg-neutral-100' : 'bg-white hover:bg-neutral-50'
                       }`}
                     >
                       <span className={`text-[14px] font-medium ${
@@ -494,8 +494,8 @@ export function SettingsPage() {
                         tabIndex={activeTab === 'notifications' ? 0 : -1}
                         onClick={() => setActiveTab('notifications')}
                         onKeyDown={handleTabKeyDown}
-                        className={`w-full text-left p-3 border-b border-gray-100 transition-colors ${
-                          activeTab === 'notifications' ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'
+                        className={`w-full text-left p-3 border-b border-neutral-100 transition-colors ${
+                          activeTab === 'notifications' ? 'bg-neutral-100' : 'bg-white hover:bg-neutral-50'
                         }`}
                       >
                         <span className={`text-[14px] font-medium ${
@@ -510,8 +510,8 @@ export function SettingsPage() {
                         tabIndex={activeTab === 'assistant' ? 0 : -1}
                         onClick={() => setActiveTab('assistant')}
                         onKeyDown={handleTabKeyDown}
-                        className={`w-full text-left p-3 border-b border-gray-100 transition-colors ${
-                          activeTab === 'assistant' ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'
+                        className={`w-full text-left p-3 border-b border-neutral-100 transition-colors ${
+                          activeTab === 'assistant' ? 'bg-neutral-100' : 'bg-white hover:bg-neutral-50'
                         }`}
                       >
                         <span className={`text-[14px] font-medium ${
@@ -526,8 +526,8 @@ export function SettingsPage() {
                         tabIndex={activeTab === 'privacy' ? 0 : -1}
                         onClick={() => setActiveTab('privacy')}
                         onKeyDown={handleTabKeyDown}
-                        className={`w-full text-left p-3 border-b border-gray-100 transition-colors ${
-                          activeTab === 'privacy' ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'
+                        className={`w-full text-left p-3 border-b border-neutral-100 transition-colors ${
+                          activeTab === 'privacy' ? 'bg-neutral-100' : 'bg-white hover:bg-neutral-50'
                         }`}
                       >
                         <span className={`text-[14px] font-medium ${
@@ -543,7 +543,7 @@ export function SettingsPage() {
                         onClick={() => setActiveTab('support')}
                         onKeyDown={handleTabKeyDown}
                         className={`w-full text-left p-3 transition-colors ${
-                          activeTab === 'support' ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'
+                          activeTab === 'support' ? 'bg-neutral-100' : 'bg-white hover:bg-neutral-50'
                         }`}
                       >
                         <span className={`text-[14px] font-medium ${

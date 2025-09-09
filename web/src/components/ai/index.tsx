@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/components/ai/navigation/app-sidebar"
+import { AppSidebar } from "@/components/home/navigation/app-sidebar"
 import { SiteHeader } from "@/components/ai/header"
 import {
     SidebarInset,

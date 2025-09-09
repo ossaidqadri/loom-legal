@@ -70,7 +70,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
     >
       <SidebarHeader className="p-0">
         <SidebarMenu className="p-0">
-          <SidebarMenuItem className="p-0">
+          <SidebarMenuItem className="px-2">
             <SidebarMenuButton
               asChild
             >
@@ -221,9 +221,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
             <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
               Account Storage
             </span>
-            <span className="text-gray-800 text-[16px] font-medium">12</span>
+            <span className="text-neutral-800 text-[16px] font-medium">12</span>
           </div>
-          <Progress value={100 * (12 / 30)} className="mb-2 h-2 bg-gray-300" />
+          <Progress value={100 * (12 / 30)} className="mb-2 h-2 bg-neutral-300" />
           <p className="text-[#727272] text-[12px] font-medium">12 out of 20 free files used</p>
         </div>
       </SidebarFooter>

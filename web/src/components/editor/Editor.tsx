@@ -214,7 +214,7 @@ const DocumentEditor = ({
 
             {/* Editor Status Bar */}
             <div className="sticky bottom-0 right-0 w-full">
-                <Suspense fallback={<div className="h-8 bg-gray-100 animate-pulse" />}>
+                <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
                     <EditorStatusBar />
                 </Suspense>
             </div>

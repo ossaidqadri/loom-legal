@@ -375,12 +375,12 @@ export function PageSetupEnhanced() {
                     }}
                   >
                     {/* Title */}
-                    <div className="h-2 bg-gray-800 rounded w-3/4 mb-2"></div>
+                    <div className="h-2 bg-neutral-800 rounded w-3/4 mb-2"></div>
                     {/* Content lines */}
                     {[...Array(12)].map((_, i) => (
                       <div
                         key={i}
-                        className="h-1 bg-gray-400 rounded"
+                        className="h-1 bg-neutral-400 rounded"
                         style={{
                           width: `${Math.max(40, Math.random() * 90)}%`,
                         }}

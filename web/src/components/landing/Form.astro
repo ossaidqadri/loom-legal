@@ -32,10 +32,10 @@ const {
 
 <section class="px-6 py-20 max-w-4xl mx-auto">
   <div class="text-center mb-12">
-    <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
+    <h2 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
       {title}
     </h2>
-    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+    <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
       {subtitle}
     </p>
   </div>
@@ -43,7 +43,7 @@ const {
   <form class="contact-form flex flex-col gap-6 max-w-2xl mx-auto">
     {fields.map((field) => (
       <div key={field.id} class="flex flex-col gap-2">
-        <label for={field.id} class="text-sm font-medium text-gray-700">
+        <label for={field.id} class="text-sm font-medium text-neutral-700">
           {field.label}
           {field.required && <span class="text-red-500 ml-1">*</span>}
         </label>
@@ -55,14 +55,14 @@ const {
             placeholder={field.placeholder}
             required={field.required}
             rows="6"
-            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent resize-vertical"
+            class="px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:border-transparent resize-vertical"
           ></textarea>
         ) : field.type === "select" ? (
           <select
             id={field.id}
             name={field.name}
             required={field.required}
-            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
+            class="px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
           >
             <option value="">Select an option</option>
             {field.options?.map((option) => (
@@ -76,7 +76,7 @@ const {
             name={field.name}
             placeholder={field.placeholder}
             required={field.required}
-            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
+            class="px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
           />
         )}
       </div>
@@ -88,7 +88,7 @@ const {
         class={`px-8 py-3 font-medium rounded-lg transition-colors flex items-center gap-2 ${
           submitButton.type === "primary" 
             ? "bg-teal-600 text-white hover:bg-teal-700" 
-            : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+            : "border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
         }`}
       >
         {submitButton.label}

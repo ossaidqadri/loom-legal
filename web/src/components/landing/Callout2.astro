@@ -22,10 +22,10 @@ const {
 <section class="px-6 py-20 max-w-6xl mx-auto">
   <article class="flex flex-col justify-center gap-9 self-stretch rounded-xl bg-blue-50 p-6 lg:flex-row lg:justify-between lg:p-10">
     <div class="flex flex-col gap-2">
-      <h4 class="text-3xl font-medium text-gray-900 lg:text-4xl">
+      <h4 class="text-3xl font-medium text-neutral-900 lg:text-4xl">
         {title}
       </h4>
-      <p class="text-lg text-gray-700 lg:text-xl">
+      <p class="text-lg text-neutral-700 lg:text-xl">
         {subtitle}
       </p>
     </div>
@@ -36,7 +36,7 @@ const {
           class={`px-6 py-3 font-medium rounded-lg transition-colors text-center ${
             type === "primary" 
               ? "bg-teal-600 text-white hover:bg-teal-700" 
-              : "border border-gray-300 text-gray-700 hover:bg-gray-50 bg-white"
+              : "border border-neutral-300 text-neutral-700 hover:bg-neutral-50 bg-white"
           }`}
         >
           {label}

@@ -71,15 +71,15 @@ const {
   <!-- Heading -->
   <div class="text-center mb-16">
     {heading.tag && (
-      <span class="inline-block px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-full mb-4">
+      <span class="inline-block px-3 py-1 text-sm font-medium text-neutral-600 bg-neutral-100 rounded-full mb-4">
         {heading.tag}
       </span>
     )}
-    <h2 class="text-3xl sm:text-4xl font-medium text-gray-900 mb-4">
+    <h2 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
       {heading.title}
     </h2>
     {heading.subtitle && (
-      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+      <p class="text-lg text-neutral-600 max-w-2xl mx-auto">
         {heading.subtitle}
       </p>
     )}
@@ -90,7 +90,7 @@ const {
     {features.map((item, index) => (
       <article
         key={item.id}
-        class={`flex min-h-96 w-full flex-col rounded-lg border border-gray-200 bg-gray-50 p-2 sm:max-w-full md:w-full md:flex-row ${
+        class={`flex min-h-96 w-full flex-col rounded-lg border border-neutral-200 bg-neutral-50 p-2 sm:max-w-full md:w-full md:flex-row ${
           index % 2 === 1 ? 'md:flex-row-reverse' : ''
         } xl:gap-16`}
       >
@@ -98,7 +98,7 @@ const {
           <img
             src={item.image.src}
             alt={item.image.alt}
-            class="block aspect-video h-[200px] w-full rounded-lg border border-gray-200 object-cover md:h-full"
+            class="block aspect-video h-[200px] w-full rounded-lg border border-neutral-200 object-cover md:h-full"
             width="560"
             height="374"
             loading="lazy"
@@ -106,10 +106,10 @@ const {
         </figure>
         <div class="flex flex-col gap-8 p-6 lg:p-8 md:flex-1">
           <div class="flex flex-col items-start gap-2">
-            <h5 class="text-2xl font-medium text-gray-900 md:text-3xl">
+            <h5 class="text-2xl font-medium text-neutral-900 md:text-3xl">
               {item.title}
             </h5>
-            <p class="font-normal text-gray-700 md:text-lg">
+            <p class="font-normal text-neutral-700 md:text-lg">
               {item.description}
             </p>
           </div>
@@ -117,10 +117,10 @@ const {
             {item.characteristics.map(({ id, title }) => (
               <li
                 key={id}
-                class="flex items-center gap-4 font-normal text-gray-700"
+                class="flex items-center gap-4 font-normal text-neutral-700"
               >
-                <span class="flex size-6 items-center justify-center rounded-full bg-gray-200">
-                  <Check className="w-3 h-3 text-gray-600" />
+                <span class="flex size-6 items-center justify-center rounded-full bg-neutral-200">
+                  <Check className="w-3 h-3 text-neutral-600" />
                 </span>
                 {title}
               </li>

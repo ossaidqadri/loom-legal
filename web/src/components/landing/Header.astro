@@ -26,7 +26,7 @@ const {
 } = Astro.props;
 ---
 
-<header class="sticky left-0 top-0 z-[110] flex w-full flex-col border-b border-gray-200 bg-white">
+<header class="sticky left-0 top-0 z-[110] flex w-full flex-col border-b border-neutral-200 bg-white">
   <div class="flex h-16 bg-white">
     <div class="container mx-auto flex justify-between items-center w-full px-4 sm:px-6 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
       <!-- Logo -->
@@ -37,7 +37,7 @@ const {
           class="h-6 w-auto sm:h-8" 
           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
         />
-        <span class="hidden text-lg sm:text-xl font-bold text-gray-900">{logo.alt}</span>
+        <span class="hidden text-lg sm:text-xl font-bold text-neutral-900">{logo.alt}</span>
       </a>
       
       <!-- Desktop Navigation -->
@@ -45,7 +45,7 @@ const {
         {navigation.map((item) => (
           <a 
             href={item.url}
-            class="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+            class="text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors"
           >
             {item.title}
           </a>
@@ -58,7 +58,7 @@ const {
           <>
             <a 
               href="/auth/login"
-              class="hidden sm:inline-flex px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+              class="hidden sm:inline-flex px-4 py-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors"
             >
               Log In
             </a>
@@ -73,7 +73,7 @@ const {
         
         <!-- Mobile Menu Button -->
         <button 
-          class="md:hidden p-2 text-gray-700 hover:text-gray-900 ml-2"
+          class="md:hidden p-2 text-neutral-700 hover:text-neutral-900 ml-2"
           id="mobile-menu-button"
           aria-label="Toggle menu"
         >
@@ -86,12 +86,12 @@ const {
   </div>
   
   <!-- Mobile Navigation -->
-  <div class="hidden md:hidden bg-white border-t border-gray-200" id="mobile-menu">
+  <div class="hidden md:hidden bg-white border-t border-neutral-200" id="mobile-menu">
     <div class="container mx-auto px-6 py-4 space-y-3">
       {navigation.map((item) => (
         <a 
           href={item.url}
-          class="block text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+          class="block text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors"
         >
           {item.title}
         </a>
@@ -100,7 +100,7 @@ const {
         <>
           <a 
             href="/auth/login"
-            class="block w-full px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors text-center mt-4 border border-gray-300 rounded-lg"
+            class="block w-full px-4 py-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors text-center mt-4 border border-neutral-300 rounded-lg"
           >
             Log In
           </a>

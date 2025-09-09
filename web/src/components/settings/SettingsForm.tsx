@@ -97,7 +97,7 @@ export function SettingsForm() {
         <Switch 
           checked={keyboardShortcuts} 
           onCheckedChange={setKeyboardShortcuts}
-          className="data-[state=checked]:bg-gray-800 data-[state=unchecked]:bg-gray-100"
+          className="data-[state=checked]:bg-neutral-800 data-[state=unchecked]:bg-neutral-100"
         />
       </div>
 
@@ -119,7 +119,7 @@ export function SettingsForm() {
         <Button 
           onClick={handleClearCache}
           variant="outline"
-          className="bg-white border-2 border-[#c5c0c0] text-[#727272] px-[42px] py-[15px] rounded-md text-[12px] font-semibold hover:bg-gray-50"
+          className="bg-white border-2 border-[#c5c0c0] text-[#727272] px-[42px] py-[15px] rounded-md text-[12px] font-semibold hover:bg-neutral-50"
         >
           Clear all
         </Button>
