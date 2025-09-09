@@ -31,7 +31,7 @@ const data = {
   user: {
     name: "shadcn",
     email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    avatar: "/avatars/avatar-3.png",
   },
   navMain: [
   ],
@@ -74,8 +74,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
             <SidebarMenuButton
               asChild
             >
-              <a href="#">
-                <span className="text-lg font-semibold">Lexa</span>
+              <a href="/home" className="flex items-center gap-2">
+                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -87,7 +87,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       >
         <div className="px-2 mt-4">
           <Button
-            variant="secondary"
+            variant="outline"
             className="border shadow-sm hover:shadow-lg tranition-all duration-300 hover:scale-[1.02] cursor-pointer"
             // className="border-0 relative overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer"
             size="lg"
@@ -125,18 +125,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
           </Button>
         </div>
         {/* <NavMain items={data.navMain} /> */}
-        <div className="px-2"><SidebarMenuButton
-          tooltip={'Home'}
-          asChild
-          className={(props.pathname === '/home' ? "bg-accent text-accent-foreground" : "")}
-        >
-          <a href={'/home'} className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <HomeIcon className="w-4 h-4" />
-              <span>Home</span>
-            </div>
-          </a>
-        </SidebarMenuButton></div>
+        <div className="px-2">
+          <SidebarMenuButton
+            tooltip={'Home'}
+            asChild
+            className={props.pathname === '/home' ? "bg-accent text-accent-foreground" : ""}
+          >
+            <a href={'/home'} className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <HomeIcon className="w-4 h-4" />
+                <span>Home</span>
+              </div>
+            </a>
+          </SidebarMenuButton>
+        </div>
         <div className="px-2 flex-1">
           <Accordion type="multiple" defaultValue={["essentials", "documents", "settings"]} className="w-full">
             <AccordionItem value="essentials" className="border-none">

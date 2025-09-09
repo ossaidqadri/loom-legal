@@ -1,4 +1,5 @@
-import { Folder, EllipsisVertical, Share, Trash, Edit, Download, Copy } from "lucide-react"
+import { EllipsisVertical, Share, Trash, Edit, Download, Copy } from "lucide-react"
+import { FolderIcon, getFolderIcon } from "@/lib/folder-icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   ContextMenu,
@@ -68,6 +69,7 @@ export function FoldersView({
   enableDelete = true
 }: IFolderViewProps) {
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; folder?: IFolderItem; action?: IMenuAction }>({ open: false })
+
 
   const displayFolders = folders.slice(0, initialFolderCount)
   const hasMoreFolders = folders.length > initialFolderCount
@@ -200,10 +202,9 @@ export function FoldersView({
       >
         <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border space-between bg-white w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-neutral-300">
           <div className="mr-4">
-            <Folder
-              fill={folder.meta.color}
-              stroke={folder.meta.color}
-              className="b-none w-6 h-6"
+            <FolderIcon
+              folder={folder}
+              className="w-6 h-6"
               aria-hidden="true"
             />
           </div>
@@ -227,7 +228,7 @@ export function FoldersView({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => handleFolderOpen(folder, e)}>
-                  <Folder className="mr-2 h-4 w-4" />
+                  <FolderIcon folder={folder} className="mr-2 h-4 w-4" />
                   Open
                 </DropdownMenuItem>
                 {menuActions.length > 0 && <DropdownMenuSeparator />}
@@ -247,7 +248,7 @@ export function FoldersView({
           </ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuItem onClick={(e) => handleFolderOpen(folder, e)}>
-              <Folder className="mr-2 h-4 w-4" />
+              <FolderIcon folder={folder} className="mr-2 h-4 w-4" />
               Open
             </ContextMenuItem>
             {menuActions.length > 0 && <ContextMenuSeparator />}

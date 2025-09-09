@@ -1,5 +1,9 @@
 ---
 import "@/styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import RE from "@/debugging/re.astro";
+import ReactScan from "@/debugging/react-scan.astro";
+
 export interface Props {
   title: string;
 }
@@ -11,7 +15,7 @@ const { title } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content="ACME - Business Solutions Platform" />
+    <meta name="description" content="Lexa - Your AI-powered workspace" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
@@ -23,10 +27,8 @@ const { title } = Astro.props;
 
   </head>
   <body class="min-h-screen bg-background text-foreground">
-    <main class="min-h-[calc(100vh-var(--header-height))] px-4 sm:px-6 lg:px-8">
-      <div class="container mx-auto max-w-md">
-        <slot />
-      </div>
+    <main class="min-h-screen">
+      <slot />
     </main>
   </body>
 </html>

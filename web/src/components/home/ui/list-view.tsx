@@ -1,4 +1,6 @@
-import { ChevronDown, Folder, Users, Share, Trash, Edit, Download, Copy, ExternalLink, FileText, FileType, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { FolderIcon } from "@/lib/folder-icons";
+import { PiFilePdf, PiFileDoc, PiInfo } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -105,12 +107,12 @@ function getFileIcon(fileName: string) {
   const extension = fileName.split('.').pop()?.toLowerCase();
   switch (extension) {
     case 'pdf':
-      return FileType;
+      return PiFilePdf;
     case 'doc':
     case 'docx':
-      return FileText;
+      return PiFileDoc;
     default:
-      return FileText;
+      return PiFileDoc;
   }
 }
 
@@ -170,7 +172,7 @@ export function ListView({
     ...(enableDetails ? [{
       id: 'showDetails',
       label: (item) => item?.itemType === 'folder' ? 'Show folder details' : 'Show details',
-      icon: FileText,
+      icon: PiInfo,
       onClick: (item: IListItem) => {
         console.log('Show details for:', item.name);
         alert(`Details functionality for ${item.name} - implement as needed`);
@@ -415,9 +417,8 @@ export function ListView({
           <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
             <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
               {item.itemType === 'folder' ? (
-                <Folder 
-                  fill={item.meta?.color || '#6366f1'} 
-                  stroke={item.meta?.color || '#6366f1'} 
+                <FolderIcon 
+                  folder={item as IFolderItem}
                   className="w-6 h-6" 
                 />
               ) : (
@@ -482,7 +483,7 @@ export function ListView({
                   // window.location.href = folderPath;
                 }}
               >
-                <Folder className="w-3 h-3" />
+                <FolderIcon folder={item as IFolderItem} className="w-3 h-3" />
                 <span className="truncate">
                   {item.sharing?.isShared ? "Shared with me" : "My Drive"}
                 </span>
