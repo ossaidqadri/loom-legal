@@ -1,7 +1,8 @@
 ---
 import "@/styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import RE from "@/debugging/re.astro";
+import ConsoleRe from "@/debugging/console-re.astro";
+import KabeersStatsJs from "@/debugging/kabeers-stats-js.astro";
 import ReactScan from "@/debugging/react-scan.astro";
 
 export interface Props {
@@ -20,9 +21,9 @@ const { title } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <script src="/__dev/stats.js" is:inline defer="true" data-nscript="afterInteractive"></script>
     <ClientRouter /> 
-    <RE />
+    <ConsoleRe />
+    <KabeersStatsJs />
     <ReactScan/>
 
   </head>

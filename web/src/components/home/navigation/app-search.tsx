@@ -189,14 +189,17 @@ export function AppSearch({
                                 aria-activedescendant={results.length > 0 ? `search-option-${selectedIndex}` : undefined}
                             />
                         </span>
-                        {!open && <kbd className="animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground sm:flex">
+                        <kbd className={cn(
+                            "animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground sm:flex",
+                            open ? "opacity-0" : "opacity-100" 
+                )}>
                             {shortcut.map((key, index) => (
                                 <React.Fragment key={key}>
                                     {index > 0 && "+"}
                                     <span>{key}</span>
                                 </React.Fragment>
                             ))}
-                        </kbd>}
+                        </kbd>
                     </Button>
                 )}
             </PopoverTrigger>

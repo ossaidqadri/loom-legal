@@ -3,7 +3,8 @@
 import "@/styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import ReactHome from "@/components/ai";
-import RE from "@/debugging/re.astro";
+import ConsoleRe from "@/debugging/console-re.astro";
+import KabeersStatsJs from "@/debugging/kabeers-stats-js.astro";
 import ReactScan from "@/debugging/react-scan.astro";
 import { SettingsDialog } from "@/components/common/setting-dialog";
 
@@ -18,9 +19,9 @@ const { title, hideSearch = false } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title ?? "Lexa - Home"}</title>
-    <script src="/__dev/stats.js" is:inline defer="true" data-nscript="afterInteractive"></script>
     <ClientRouter /> 
-    <RE />
+    <ConsoleRe />
+    <KabeersStatsJs />
     <ReactScan/>
   </head>
   <body>
