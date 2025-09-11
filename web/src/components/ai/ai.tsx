@@ -494,4 +494,4 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   );
 };
 
-export default AI;
+export default AI; 
