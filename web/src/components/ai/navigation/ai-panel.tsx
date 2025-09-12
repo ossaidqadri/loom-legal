@@ -326,7 +326,7 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
     return (
         <div className="w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
             {/* Header */}
-            <div className="p-4 border-b bg-muted/30 rounded-tl-lg">
+            <div className="border-b bg-muted/30 py-2 rounded-tl-lg">
                 <div className="flex items-center gap-2">
                     <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -351,7 +351,7 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
             </div>
 
             {/* Conversations Section */}
-            <div className="flex-1 overflow-hidden max-h-[40vh]">
+            <div className="flex-1 overflow-hidden max-h-[40vh]-">
                 <div className="h-full flex flex-col">
                     <div className="px-4 py-3 border-b bg-muted/20">
                         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
@@ -359,7 +359,7 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
                         </h3>
                     </div>
                     <div className="flex-1 overflow-y-auto scrollbar-hidden">
-                        <div className="p-2">
+                        <div className="p-4-0">
                             {isLoading ? (
                                 <ConversationSkeleton />
                             ) : !hasConversations ? (
@@ -371,19 +371,19 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
                                     <p className="text-xs text-muted-foreground/75">Try searching with different keywords</p>
                                 </div>
                             ) : (
-                                <div className="space-y-1">
+                                <div className="space-y-1-">
                                     {filteredChats.map((chat, index) => (
                                         <a
                                             key={chat.id}
                                             href={`/chat/${chat.id}`}
-                                            className={`block p-2 rounded-md hover:bg-muted/50 transition-colors ${
-                                                chat.isActive ? 'bg-muted border' : ''
+                                            className={`block p-2 px-4 border-b rounded-md hover:bg-secondary transition-colors ${
+                                                chat.isActive ? 'bg-secondary' : ''
                                             } ${
                                                 selectedIndex === index && searchInputRef.current && document.activeElement === searchInputRef.current ? 'bg-accent' : ''
                                             }`}
                                         >
                                             <div className="flex items-start gap-2">
-                                                <MessageSquare className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-muted-foreground" />
+                                                <MessageSquare className="w-4 h-4 mt-1 flex-shrink-0 text-muted-foreground" />
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-medium truncate mb-0.5">{chat.title}</p>
                                                     <p className="text-xs text-muted-foreground truncate leading-tight">{chat.preview}</p>
@@ -400,7 +400,7 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
             </div>
 
             {/* Sources Section */}
-            <div className="border-t bg-muted/10">
+            <div className="hidden border-t bg-muted/10">
                 <div className="px-4 py-3 border-b bg-muted/20">
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                         Sources

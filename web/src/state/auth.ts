@@ -1,5 +1,5 @@
 import { atom } from 'nanostores';
-import { IUser } from '@/types/Auth';
+import type { IUser } from '@/types/Auth';
 import { env } from '@/lib/env';
 
 export type LoginFormData = {
@@ -21,9 +21,17 @@ export type AuthState = {
   error: string | null;
 };
 
+const hardcodedUser: IUser = {
+  id: '123',
+  displayName: 'Test User',
+  email: 'testuser@example.com',
+  photoURL: null,
+  '@meta': { isPremium: false }
+};
+
 const initialState: AuthState = {
-  isAuthenticated: false,
-  user: null,
+  isAuthenticated: true,
+  user: hardcodedUser,
   isLoading: false,
   error: null,
 };

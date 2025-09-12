@@ -62,7 +62,7 @@
 
 /* Color Palette */
 :root {
-  --radius: 0;
+  --radius: 0.1rem;
   /* 0.625rem; */
 
   /* Neutral 200 as background (light neutralish) */
