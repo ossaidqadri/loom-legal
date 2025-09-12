@@ -1,0 +1,11 @@
+---
+import TestLayout from "@/layouts/TestLayout.astro";
+import TestList from "@/components/test/TestList";
+---
+
+<TestLayout title="CloudStore Test">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8 text-center">CloudStore Test</h1>
+    <TestList client:load />
+  </div>
+</TestLayout>
