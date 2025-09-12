@@ -2,16 +2,13 @@
 import { FoldersView } from "@/components/home/ui/folders-view";
 import HomeLayout from "@/layouts/HomeLayout.astro";
 import folders from "@/data/home/home/folders.json";
-import files from "@/data/home/home/files.json";
-import { ListView } from "@/components/home/ui/list-view";
+import { CloudStoreListView } from "@/components/home/ui/cloudstore-list-view";
 import { Banner } from "@/components/home/banner";
 
 const folderConfig = {
     openInNew: false,
     initialFolderCount: 3,
 };
-
-const items = [...files.map((f) => ({ ...f, itemType: "file" as const }))];
 ---
 
 <HomeLayout>
@@ -34,9 +31,8 @@ const items = [...files.map((f) => ({ ...f, itemType: "file" as const }))];
                 client:load
             />
             <div>
-                <ListView
-                    headlineText="Suggested Files"
-                    items={items}
+                <CloudStoreListView
+                    headlineText="My Documents"
                     showHeadline={true}
                     client:load
                     collapsible={false}

@@ -12,11 +12,11 @@ const cloudStore = new CloudStore({
     },
     cache: {
         storage: {
-            adapter: new Adapters.IndexedDB("cloudstore.demo.collection:1")
+            adapter: new Adapters.IndexedDB("cloudstore.lexa.collection:1")
         }
     },
     database: {
-        name: "cloudstore-demo"
+        name: "cloudstore-demo-lexa"
     },
 });
 
