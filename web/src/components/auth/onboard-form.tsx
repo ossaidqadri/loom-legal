@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useStore } from "@nanostores/react"
 import { $signUpFormData, $authState, authActions } from "@/state/auth"
-import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { useState } from "react"
+import { Eye, EyeOff, Loader2, Mail, Lock, User } from 'lucide-react'
 
 export function OnboardForm({
   className,
@@ -55,61 +55,101 @@ export function OnboardForm({
       <div className="grid gap-2">
         <div className="grid gap-1">
           <Label htmlFor="displayName" className="text-xs font-semibold">Full Name</Label>
-          <Input 
-            id="displayName" 
-            type="text" 
-            placeholder="John Doe" 
-            required 
-            value={signUpFormData.displayName}
-            onChange={handleInputChange('displayName')}
-            disabled={authState.isLoading}
-            className="h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
-          />
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              id="displayName" 
+              type="text" 
+              placeholder="John Doe" 
+              required 
+              value={signUpFormData.displayName}
+              onChange={handleInputChange('displayName')}
+              disabled={authState.isLoading}
+              className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
+            />
+          </div>
         </div>
 
         <div className="grid gap-1">
           <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
-          <Input 
-            id="email" 
-            type="email" 
-            placeholder="m@example.com" 
-            required 
-            value={signUpFormData.email}
-            onChange={handleInputChange('email')}
-            disabled={authState.isLoading}
-            className="h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
-          />
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              id="email" 
+              type="email" 
+              placeholder="m@example.com" 
+              required 
+              value={signUpFormData.email}
+              onChange={handleInputChange('email')}
+              disabled={authState.isLoading}
+              className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
+            />
+          </div>
         </div>
 
         <div className="grid gap-1">
           <Label htmlFor="password" className="text-xs font-semibold">Password</Label>
-          <Input 
-            id="password" 
-            type={showPassword ? "text" : "password"} 
-            required 
-            placeholder="Create a secure password"
-            value={signUpFormData.password}
-            onChange={handleInputChange('password')}
-            disabled={authState.isLoading}
-            className="h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
-          />
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              id="password" 
+              type={showPassword ? "text" : "password"} 
+              required 
+              placeholder="Create a secure password"
+              value={signUpFormData.password}
+              onChange={handleInputChange('password')}
+              disabled={authState.isLoading}
+              className="h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
+              onClick={() => setShowPassword(!showPassword)}
+              disabled={authState.isLoading}
+            >
+              {showPassword ? (
+                <EyeOff className="h-3 w-3" />
+              ) : (
+                <Eye className="h-3 w-3" />
+              )}
+            </Button>
+          </div>
         </div>
 
         <div className="grid gap-1">
           <Label htmlFor="confirmPassword" className="text-xs font-semibold">Confirm Password</Label>
-          <Input 
-            id="confirmPassword" 
-            type={showConfirmPassword ? "text" : "password"} 
-            required 
-            placeholder="Confirm your password"
-            value={signUpFormData.confirmPassword}
-            onChange={handleInputChange('confirmPassword')}
-            disabled={authState.isLoading}
-            className={cn(
-              "h-9 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl",
-              signUpFormData.confirmPassword && !passwordsMatch && "border-destructive focus-visible:ring-destructive"
-            )}
-          />
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              id="confirmPassword" 
+              type={showConfirmPassword ? "text" : "password"} 
+              required 
+              placeholder="Confirm your password"
+              value={signUpFormData.confirmPassword}
+              onChange={handleInputChange('confirmPassword')}
+              disabled={authState.isLoading}
+              className={cn(
+                "h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl",
+                signUpFormData.confirmPassword && !passwordsMatch && "border-destructive focus-visible:ring-destructive"
+              )}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              disabled={authState.isLoading}
+            >
+              {showConfirmPassword ? (
+                <EyeOff className="h-3 w-3" />
+              ) : (
+                <Eye className="h-3 w-3" />
+              )}
+            </Button>
+          </div>
           {signUpFormData.confirmPassword && !passwordsMatch && (
             <p className="text-xs text-destructive">Passwords do not match</p>
           )}
@@ -120,21 +160,15 @@ export function OnboardForm({
           className="w-full h-9 rounded-xl text-sm mt-2" 
           disabled={authState.isLoading || !isFormValid}
         >
-          {authState.isLoading ? "Getting started..." : "Get started"}
+          {authState.isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+              Getting started...
+            </>
+          ) : (
+            "Get started"
+          )}
         </Button>
-
-        <div className="relative text-center text-xs mt-1">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
-              Or continue with
-            </span>
-          </div>
-        </div>
-
-        <GoogleAuthButton disabled={authState.isLoading} />
       </div>
 
       <div className="text-center text-xs mt-2">

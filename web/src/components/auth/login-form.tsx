@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useStore } from "@nanostores/react"
 import { $loginFormData, $authState, authActions } from "@/state/auth"
-import { GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { useState } from "react"
+import { Eye, EyeOff, Loader2, Mail, Lock } from 'lucide-react'
 
 export function LoginForm({
   className,
@@ -47,16 +47,19 @@ export function LoginForm({
       <div className="grid gap-3">
         <div className="grid gap-1">
           <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
-          <Input 
-            id="email" 
-            type="email" 
-            placeholder="m@example.com" 
-            required 
-            value={loginFormData.email}
-            onChange={handleInputChange('email')}
-            disabled={authState.isLoading}
-            className="h-10 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
-          />
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              id="email" 
+              type="email" 
+              placeholder="m@example.com" 
+              required 
+              value={loginFormData.email}
+              onChange={handleInputChange('email')}
+              disabled={authState.isLoading}
+              className="h-10 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
+            />
+          </div>
         </div>
         <div className="grid gap-1">
           <div className="flex items-center">
@@ -68,34 +71,47 @@ export function LoginForm({
               Forgot your password?
             </a>
           </div>
-          <Input 
-            id="password" 
-            type={showPassword ? "text" : "password"} 
-            required 
-            value={loginFormData.password}
-            onChange={handleInputChange('password')}
-            disabled={authState.isLoading}
-            className="h-10 px-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
-          />
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              id="password" 
+              type={showPassword ? "text" : "password"} 
+              required 
+              value={loginFormData.password}
+              onChange={handleInputChange('password')}
+              disabled={authState.isLoading}
+              className="h-10 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
+              onClick={() => setShowPassword(!showPassword)}
+              disabled={authState.isLoading}
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
         </div>
         <Button 
           type="submit" 
           className="w-full h-10 rounded-xl text-sm" 
-          disabled={authState.isLoading}
+          disabled={authState.isLoading || !loginFormData.email || !loginFormData.password}
         >
-          {authState.isLoading ? "Signing in..." : "Login"}
+          {authState.isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            "Login"
+          )}
         </Button>
-        <div className="relative text-center text-xs">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
-              Or continue with
-            </span>
-          </div>
-        </div>
-        <GoogleAuthButton disabled={authState.isLoading} />
       </div>
       <div className="text-center text-xs">
         Don&apos;t have an account?{" "}
