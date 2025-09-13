@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useStore } from '@nanostores/react';
 import { User, Settings, Bell, LogOut, HelpCircle, CreditCard, ChevronRight, Shield, Moon, Sun, Globe, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -7,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { formatDistanceToNow } from "date-fns";
-import currentUser from "@/data/users/current-user.json";
+import { $currentUser, $userInitials, authActions } from "@/state/auth";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return '0 Bytes';
@@ -19,9 +20,37 @@ function formatBytes(bytes: number): string {
 
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState(currentUser.preferences.theme);
+  const currentUser = useStore($currentUser);
+  const userInitials = useStore($userInitials);
+  const [theme, setTheme] = useState('light');
   
-  const storagePercentage = (currentUser.stats.storageUsed / currentUser.stats.storageLimit) * 100;
+  // If no user is authenticated, don't render the popover
+  if (!currentUser) {
+    return null;
+  }
+  
+  // For now, we'll use mock data for stats since the backend user doesn't have all these fields
+  const mockStats = {
+    filesCreated: 127,
+    foldersCreated: 23,
+    storageUsed: 5368709120,
+    storageLimit: 107374182400,
+    lastLogin: new Date().toISOString(),
+  };
+  
+  const mockSubscription = {
+    plan: currentUser['@meta']?.isPremium ? 'Pro' : 'Free',
+    status: 'active',
+    expires: '2024-12-31T23:59:59Z'
+  };
+  
+  const mockOrganization = {
+    name: 'Lexa Legal Services',
+    role: 'Owner',
+    members: 15
+  };
+  
+  const storagePercentage = (mockStats.storageUsed / mockStats.storageLimit) * 100;
   
   const handleThemeToggle = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -73,8 +102,8 @@ export function AccountPopover() {
       <PopoverTrigger asChild>
         <Button variant="ghost" className="p-0 h-auto rounded-full">
           <Avatar className="w-8 h-8">
-            <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-            <AvatarFallback>{currentUser.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+            <AvatarImage src={currentUser.photoURL || undefined} alt={currentUser.displayName || currentUser.email || 'User'} />
+            <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
           </Avatar>
         </Button>
       </PopoverTrigger>
@@ -83,19 +112,19 @@ export function AccountPopover() {
           {/* User Info Header */}
           <div className="flex items-center gap-3 mb-4">
             <Avatar className="w-12 h-12">
-              <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-              <AvatarFallback>{currentUser.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+              <AvatarImage src={currentUser.photoURL || undefined} alt={currentUser.displayName || currentUser.email || 'User'} />
+              <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold truncate">{currentUser.name}</h3>
+                <h3 className="font-semibold truncate">{currentUser.displayName || currentUser.email}</h3>
                 <Badge variant="secondary" className="text-xs">
-                  {currentUser.subscription.plan}
+                  {mockSubscription.plan}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground truncate">{currentUser.email}</p>
               <p className="text-xs text-muted-foreground">
-                {currentUser.organization.role} at {currentUser.organization.name}
+                {mockOrganization.role} at {mockOrganization.name}
               </p>
             </div>
           </div>
@@ -103,11 +132,11 @@ export function AccountPopover() {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="text-center p-2 rounded-lg bg-muted/50">
-              <div className="text-lg font-semibold">{currentUser.stats.filesCreated}</div>
+              <div className="text-lg font-semibold">{mockStats.filesCreated}</div>
               <div className="text-xs text-muted-foreground">Files Created</div>
             </div>
             <div className="text-center p-2 rounded-lg bg-muted/50">
-              <div className="text-lg font-semibold">{currentUser.stats.foldersCreated}</div>
+              <div className="text-lg font-semibold">{mockStats.foldersCreated}</div>
               <div className="text-xs text-muted-foreground">Folders</div>
             </div>
           </div>
@@ -117,7 +146,7 @@ export function AccountPopover() {
             <div className="flex items-center justify-between text-sm mb-2">
               <span className="text-muted-foreground">Storage used</span>
               <span className="font-medium">
-                {formatBytes(currentUser.stats.storageUsed)} / {formatBytes(currentUser.stats.storageLimit)}
+                {formatBytes(mockStats.storageUsed)} / {formatBytes(mockStats.storageLimit)}
               </span>
             </div>
             <Progress value={storagePercentage} className="h-2" />
@@ -173,16 +202,17 @@ export function AccountPopover() {
 
           {/* Last Login */}
           <div className="text-xs text-muted-foreground mb-3">
-            Last login: {formatDistanceToNow(new Date(currentUser.stats.lastLogin), { addSuffix: true })}
+            Last login: {formatDistanceToNow(new Date(mockStats.lastLogin), { addSuffix: true })}
           </div>
 
           {/* Logout */}
           <Button 
             variant="ghost" 
             className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-            onClick={() => {
+            onClick={async () => {
               setOpen(false);
-              // Handle logout
+              await authActions.logout();
+              // Redirect will be handled by the auth guard
             }}
           >
             <LogOut className="h-4 w-4 mr-2" />

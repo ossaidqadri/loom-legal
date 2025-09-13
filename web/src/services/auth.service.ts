@@ -1,0 +1,441 @@
+import { AUTH_ENDPOINTS } from '@/lib/endpoints';
+import type { AuthTokens } from '@/state/auth';
+
+// =============================================================================
+// TYPES
+// =============================================================================
+export interface ApiError {
+  error: string;
+  message: string;
+  statusCode?: number;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    avatar?: string;
+    role: string;
+    emailVerified: boolean;
+    authMethods: string[];
+    subscription: {
+      plan: string;
+      status: string;
+      expires: string;
+    };
+    preferences: {
+      theme: string;
+      language: string;
+      notifications: {
+        email: boolean;
+        push: boolean;
+        desktop: boolean;
+      };
+      privacy: {
+        profileVisible: boolean;
+        activityVisible: boolean;
+      };
+    };
+    stats: {
+      filesCreated: number;
+      foldersCreated: number;
+      storageUsed: number;
+      storageLimit: number;
+      lastLogin: string;
+    };
+    organization: {
+      name: string;
+      role: string;
+      members: number;
+    };
+  };
+  accessToken: string;
+  refreshToken: string;
+  idToken: string;
+  expiresIn: number;
+  tokenType: string;
+}
+
+export interface TokenRefreshRequest {
+  refreshToken: string;
+}
+
+// =============================================================================
+// HTTP CLIENT
+// =============================================================================
+class HttpClient {
+  private baseTimeout = 10000; // 10 seconds
+
+  async request<T>(
+    url: string,
+    options: RequestInit & { timeout?: number } = {}
+  ): Promise<T> {
+    const { timeout = this.baseTimeout, ...fetchOptions } = options;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    try {
+      const response = await fetch(url, {
+        ...fetchOptions,
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          ...fetchOptions.headers,
+        },
+      });
+
+      clearTimeout(timeoutId);
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new HttpError(
+          data.message || `HTTP ${response.status}`,
+          response.status,
+          data.error || 'request_failed'
+        );
+      }
+
+      return data;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      
+      if (error instanceof HttpError) {
+        throw error;
+      }
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          throw new HttpError('Request timeout', 408, 'timeout');
+        }
+        throw new HttpError(error.message, 0, 'network_error');
+      }
+
+      throw new HttpError('Unknown error occurred', 0, 'unknown_error');
+    }
+  }
+
+  async get<T>(url: string, options: RequestInit = {}): Promise<T> {
+    return this.request<T>(url, { ...options, method: 'GET' });
+  }
+
+  async post<T>(url: string, body?: any, options: RequestInit = {}): Promise<T> {
+    return this.request<T>(url, {
+      ...options,
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  async put<T>(url: string, body?: any, options: RequestInit = {}): Promise<T> {
+    return this.request<T>(url, {
+      ...options,
+      method: 'PUT',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  async delete<T>(url: string, options: RequestInit = {}): Promise<T> {
+    return this.request<T>(url, { ...options, method: 'DELETE' });
+  }
+}
+
+// =============================================================================
+// CUSTOM ERROR CLASS
+// =============================================================================
+export class HttpError extends Error {
+  constructor(
+    message: string,
+    public statusCode: number,
+    public errorCode: string
+  ) {
+    super(message);
+    this.name = 'HttpError';
+  }
+
+  get isNetworkError() {
+    return this.statusCode === 0;
+  }
+
+  get isClientError() {
+    return this.statusCode >= 400 && this.statusCode < 500;
+  }
+
+  get isServerError() {
+    return this.statusCode >= 500;
+  }
+
+  get isTimeout() {
+    return this.statusCode === 408;
+  }
+
+  get isUnauthorized() {
+    return this.statusCode === 401;
+  }
+
+  get isForbidden() {
+    return this.statusCode === 403;
+  }
+}
+
+// =============================================================================
+// AUTH SERVICE CLASS
+// =============================================================================
+export class AuthService {
+  private http = new HttpClient();
+
+  /**
+   * Login with email and password
+   */
+  async login(credentials: LoginRequest): Promise<AuthResponse> {
+    try {
+      const response = await this.http.post<AuthResponse>(
+        AUTH_ENDPOINTS.LOGIN,
+        credentials,
+        { timeout: 15000 } // 15 seconds for auth requests
+      );
+      
+      return response;
+    } catch (error) {
+      if (error instanceof HttpError) {
+        // Map common auth errors to user-friendly messages
+        if (error.isUnauthorized) {
+          throw new HttpError('Invalid email or password', 401, 'invalid_credentials');
+        }
+        if (error.errorCode === 'auth_method_not_available') {
+          throw new HttpError('Password login is not enabled for this account', 403, 'auth_method_disabled');
+        }
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Register new user
+   */
+  async register(userData: RegisterRequest): Promise<AuthResponse> {
+    try {
+      const response = await this.http.post<AuthResponse>(
+        AUTH_ENDPOINTS.REGISTER,
+        userData,
+        { timeout: 15000 }
+      );
+      
+      return response;
+    } catch (error) {
+      if (error instanceof HttpError) {
+        // Map common registration errors
+        if (error.errorCode === 'user_exists') {
+          throw new HttpError('An account with this email already exists', 409, 'user_exists');
+        }
+        if (error.errorCode === 'validation_failed') {
+          throw new HttpError('Please check your input and try again', 400, 'validation_failed');
+        }
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Refresh access token
+   */
+  async refreshToken(refreshToken: string): Promise<AuthResponse> {
+    const response = await this.http.post<AuthResponse>(
+      AUTH_ENDPOINTS.REFRESH_TOKEN,
+      { refreshToken },
+      { timeout: 10000 }
+    );
+    
+    return response;
+  }
+
+  /**
+   * Logout user (revoke tokens)
+   */
+  async logout(accessToken: string): Promise<void> {
+    try {
+      await this.http.post(
+        AUTH_ENDPOINTS.LOGOUT,
+        {},
+        {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+          },
+          timeout: 5000 // Short timeout for logout
+        }
+      );
+    } catch (error) {
+      // Don't throw on logout errors - just log them
+      console.warn('Logout request failed:', error);
+    }
+  }
+
+  /**
+   * Revoke refresh token
+   */
+  async revokeRefreshToken(refreshToken: string): Promise<void> {
+    await this.http.post(
+      AUTH_ENDPOINTS.REVOKE_TOKEN,
+      { refreshToken },
+      { timeout: 5000 }
+    );
+  }
+
+  /**
+   * Get current user profile
+   */
+  async getProfile(accessToken: string): Promise<AuthResponse['user']> {
+    const response = await this.http.get<{ user: AuthResponse['user'] }>(
+      AUTH_ENDPOINTS.PROFILE,
+      {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      }
+    );
+    
+    return response.user;
+  }
+
+  /**
+   * Update user profile
+   */
+  async updateProfile(
+    accessToken: string,
+    updates: Partial<AuthResponse['user']>
+  ): Promise<AuthResponse['user']> {
+    const response = await this.http.put<{ user: AuthResponse['user'] }>(
+      AUTH_ENDPOINTS.UPDATE_PROFILE,
+      updates,
+      {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      }
+    );
+    
+    return response.user;
+  }
+
+  /**
+   * Change password
+   */
+  async changePassword(
+    accessToken: string,
+    oldPassword: string,
+    newPassword: string
+  ): Promise<void> {
+    await this.http.post(
+      AUTH_ENDPOINTS.CHANGE_PASSWORD,
+      {
+        oldPassword,
+        newPassword,
+      },
+      {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      }
+    );
+  }
+
+  /**
+   * Request password reset
+   */
+  async requestPasswordReset(email: string): Promise<void> {
+    await this.http.post(
+      AUTH_ENDPOINTS.FORGOT_PASSWORD,
+      { email }
+    );
+  }
+
+  /**
+   * Reset password with token
+   */
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await this.http.post(
+      AUTH_ENDPOINTS.RESET_PASSWORD,
+      {
+        token,
+        newPassword,
+      }
+    );
+  }
+
+  /**
+   * Verify email address
+   */
+  async verifyEmail(token: string): Promise<void> {
+    await this.http.post(
+      AUTH_ENDPOINTS.VERIFY_EMAIL,
+      { token }
+    );
+  }
+
+  /**
+   * Resend email verification
+   */
+  async resendEmailVerification(accessToken: string): Promise<void> {
+    await this.http.post(
+      AUTH_ENDPOINTS.RESEND_VERIFICATION,
+      {},
+      {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      }
+    );
+  }
+
+  /**
+   * Check if token is about to expire (within 5 minutes)
+   */
+  isTokenNearExpiry(tokens: AuthTokens): boolean {
+    const now = Date.now() / 1000;
+    const expiryTime = now + tokens.expiresIn;
+    const fiveMinutes = 5 * 60;
+    
+    return (expiryTime - now) < fiveMinutes;
+  }
+
+  /**
+   * Decode JWT token payload
+   */
+  decodeToken(token: string): any {
+    try {
+      const payload = token.split('.')[1];
+      return JSON.parse(atob(payload));
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Check if token is expired
+   */
+  isTokenExpired(token: string): boolean {
+    const payload = this.decodeToken(token);
+    if (!payload?.exp) return true;
+    
+    const now = Date.now() / 1000;
+    return payload.exp < now;
+  }
+}
+
+// =============================================================================
+// SINGLETON INSTANCE
+// =============================================================================
+export const authService = new AuthService();
