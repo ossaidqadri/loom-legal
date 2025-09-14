@@ -1,9 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSearch } from "@/components/home/navigation/app-search"
-// import { AccountPopover } from "@/components/home/navigation/account-popover"
 import { NotificationsPopover } from "@/components/home/notifications-popover"
-// import { MobileNavigation } from "@/components/home/mobile-navigation"
 import { $searchOpen, $isSearching } from '@/state/search'
 import { $authState } from '@/state/auth'
 import { useIsMobile } from '@/hooks/use-mobile'
