@@ -27,6 +27,22 @@ export function AuthGuard({
     setIsInitialized(isAuthInitialized());
   }, []);
 
+  useEffect(() => {
+    // Handle redirects after component mounts
+    if (typeof window === 'undefined') return;
+
+    if (requireAuth && !isAuthenticated && !authLoading && isInitialized) {
+      const currentPath = window.location.pathname + window.location.search;
+      const loginUrl = new URL(redirectTo, window.location.origin);
+      loginUrl.searchParams.set('redirect', currentPath);
+      window.location.href = loginUrl.toString();
+    }
+
+    if (!requireAuth && isAuthenticated && !authLoading) {
+      window.location.href = '/home';
+    }
+  }, [requireAuth, isAuthenticated, authLoading, isInitialized, redirectTo]);
+
   // Show loading while initializing or during auth operations
   if (!isInitialized || authLoading) {
     return loadingComponent || <AuthLoadingSpinner />;
@@ -38,24 +54,12 @@ export function AuthGuard({
     if (fallback) {
       return <>{fallback}</>;
     }
-    
-    // Otherwise redirect to login with current page as redirect parameter
-    if (typeof window !== 'undefined') {
-      const currentPath = window.location.pathname + window.location.search;
-      const loginUrl = new URL(redirectTo, window.location.origin);
-      loginUrl.searchParams.set('redirect', currentPath);
-      window.location.href = loginUrl.toString();
-    }
-    
+
     return <AuthLoadingSpinner />;
   }
 
   // If auth is NOT required and user IS authenticated, redirect to home
   if (!requireAuth && isAuthenticated) {
-    if (typeof window !== 'undefined') {
-      window.location.href = '/home';
-    }
-    
     return <AuthLoadingSpinner />;
   }
 

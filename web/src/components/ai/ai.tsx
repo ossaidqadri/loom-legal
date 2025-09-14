@@ -28,6 +28,26 @@ const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
   return sources.map(source => ({ title: source, url: `#${source}` }));
 };
+
+// Simple hash with better distribution - still possible collisions but much lower
+const hashString = (str: string): string => {
+  let hash1 = 5381;
+  let hash2 = 0;
+
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash1 = ((hash1 << 5) + hash1) + char; // hash1 * 33 + char
+    hash2 = char + (hash2 << 6) + (hash2 << 16) - hash2;
+  }
+
+  // Combine both hashes for better distribution
+  const combined = Math.abs(hash1) + Math.abs(hash2);
+  return combined.toString(16);
+};
+
+const hex2dec = (hex: string): number => {
+  return parseInt(hex, 16);
+};
 const AI = ({ id: chatId }: { id: string | number }) => {
   const messages = useStore($messages);
   const inputValue = useStore($inputValue);
@@ -47,7 +67,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     const initializeAdapter = async () => {
       try {
         const currentUser = $currentUser.get();
-        const userId = currentUser?.id || currentUser?.uid || 'anonymous';
+        // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
+        const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
+        const userId = hex2dec(hashString(userIdString));
 
         if (!mounted) return;
 
@@ -199,7 +221,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
       try {
         const currentUser = $currentUser.get();
-        const userId = currentUser?.id || currentUser?.uid || 'anonymous';
+        // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
+        const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
+        const userId = hex2dec(hashString(userIdString));
 
         const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/${userId}?chat_id=${chatId}`, {
           method: 'POST',

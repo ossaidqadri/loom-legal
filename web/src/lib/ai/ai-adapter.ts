@@ -25,6 +25,19 @@ export interface IStreamResponse {
 
 export type IMessageResponse = IDocumentResponse | IStreamResponse;
 
+type EventHandler<T> = (event: T) => void;
+
+interface MessageEvent {
+    id: string;
+    content: string;
+    data: IDocumentResponse;
+}
+
+interface StreamDeltaEvent {
+    id: string;
+    content: string;
+}
+
 export class AIAdapter {
     private uid: number | string;
     private chatId: string | number;
@@ -45,21 +58,6 @@ export class AIAdapter {
         };
     }
 
-// Type-safe event listener definitions
-type EventHandler<T> = (event: T) => void;
-
-interface MessageEvent {
-    id: string;
-    content: string;
-    data: IDocumentResponse;
-}
-
-interface StreamDeltaEvent {
-    id: string;
-    content: string;
-}
-
-    // Contains event listeners to call
     private EVENT_LISTENER_MAP: {
         onmessage: Array<EventHandler<MessageEvent>>;
         onstreamdelta: Array<EventHandler<StreamDeltaEvent>>;
@@ -103,7 +101,6 @@ interface StreamDeltaEvent {
         try {
             const data: IMessageResponse = JSON.parse(e.data);
 
-            // Handle complete response
             if (this._streamingMessageId && 'response' in data && data.response) {
                 const documentData = data as IDocumentResponse;
 
@@ -118,7 +115,6 @@ interface StreamDeltaEvent {
                 this._streamDataBuffer = '';
             }
 
-            // Handle streaming data
             if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.OUTGOING_MESSAGE) {
                 const streamData = data as IStreamResponse;
 
@@ -134,7 +130,6 @@ interface StreamDeltaEvent {
             console.error('Error parsing WebSocket message:', error);
         }
     }
-
 
     async connect(): Promise<AIAdapter> {
         const authToken = this.getAuthToken();
