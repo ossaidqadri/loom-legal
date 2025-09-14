@@ -1,4 +1,4 @@
-import CloudStore, { Adapters } from "cloudstore/source/client/build/esm/index.js";
+import CloudStore, { Adapters } from "cloudstore";
 
 const cloudStore = new CloudStore({
     server: {
@@ -20,6 +20,5 @@ const cloudStore = new CloudStore({
     },
 });
 
-console.log(cloudStore);
 
 export default cloudStore;

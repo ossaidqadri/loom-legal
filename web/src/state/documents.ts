@@ -1,8 +1,8 @@
 import { atom, computed } from 'nanostores';
-import { useCollection } from '@/hooks/useCollection';
+import { useCollection } from '@/hooks/use-collection';
 import { $authState } from './auth';
 import cloudStore from '@/lib/cloudstore';
-import type { IListItem } from '@/components/home/ui/list-view';
+import type { IListItem } from '@/components/shared/ui/list-view';
 import { v4 } from 'uuid';
 
 // CloudStore document interface

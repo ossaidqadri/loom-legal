@@ -1,10 +1,10 @@
 ---
-import AILayout from "@/layouts/AILayout.astro";
+import AILayout from "@/layouts/ai-layout.astro";
 import AI from "@/components/ai/ai.tsx";
 ---
 
 <AILayout chatId={Astro.params.id}>
-    <div class="relative w-full debug-outline-">
+    <div class="relative w-full">
         <AI client:load id={Astro.params.id}/>
     </div>
 </AILayout>

@@ -19,7 +19,10 @@ export function LoginForm({
     e.preventDefault()
     const success = await authActions.login(loginFormData)
     if (success) {
-      window.location.href = "/home"
+      // Get redirect URL from query params or default to home
+      const urlParams = new URLSearchParams(window.location.search)
+      const redirectTo = urlParams.get('redirect') || '/home'
+      window.location.href = redirectTo
     }
   }
 

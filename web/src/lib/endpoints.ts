@@ -7,7 +7,7 @@ const BACKEND_BASE_URL = import.meta.env.PUBLIC_BACKEND_BASE_URL || 'http://loca
 const BACKEND_WEBSOCKET_URL = import.meta.env.PUBLIC_BACKEND_WEBSOCKET_URL || 'ws://localhost:1235';
 const AI_BASE_URL = import.meta.env.PUBLIC_AI_BASE_URL || 'http://localhost:8000';
 const AI_WEBSOCKET_URL = import.meta.env.PUBLIC_AI_WEBSOCKET_URL || 'ws://localhost:8001';
-const AUTH_BASE_URL = import.meta.env.PUBLIC_AUTH_BASE_URL || 'http://localhost:8080'; // Go auth service
+const AUTH_BASE_URL = import.meta.env.PUBLIC_AUTH_BASE_URL || 'http://localhost:8081'; // Go auth service
 
 // =============================================================================
 // BASE URLS

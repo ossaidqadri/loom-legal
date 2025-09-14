@@ -1,5 +1,4 @@
 import { atom } from 'nanostores';
-import { nanoid } from 'nanoid';
 
 export type ChatAttachment = {
   name: string;
@@ -60,10 +59,6 @@ export const aiChatActions = {
   setIsStreaming: (streaming: boolean) => {
     $isStreaming.set(streaming);
   },
-  
-  // setStreamingMessageId: (id: string | null) => {
-  //   $streamingMessageId.set(id);
-  // },
   
   addUploadedFile: (file: UploadedFile) => {
     $uploadedFiles.set([...$uploadedFiles.get(), file]);

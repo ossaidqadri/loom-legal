@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 
 export interface UseSearchFilterProps<T> {
   data: T[];
@@ -22,23 +22,36 @@ export function useSearchFilter<T>({
   sortBy
 }: UseSearchFilterProps<T>) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+
+  // Debounce search term updates
+  const updateDebouncedSearch = useCallback((term: string) => {
+    const timeoutId = setTimeout(() => setDebouncedSearchTerm(term), 300);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
+  React.useEffect(() => {
+    const cleanup = updateDebouncedSearch(searchTerm);
+    return cleanup;
+  }, [searchTerm, updateDebouncedSearch]);
 
   const filteredData = useMemo(() => {
     let filtered = data.filter(item => {
       // Search functionality
-      const matchesSearch = searchTerm === "" || searchFields.some(field => {
+      const matchesSearch = debouncedSearchTerm === "" || searchFields.some(field => {
         const value = item[field];
         if (Array.isArray(value)) {
           return value.some(v => 
-            String(v).toLowerCase().includes(searchTerm.toLowerCase())
+            String(v).toLowerCase().includes(debouncedSearchTerm.toLowerCase())
           );
         }
-        return String(value).toLowerCase().includes(searchTerm.toLowerCase());
+        return String(value).toLowerCase().includes(debouncedSearchTerm.toLowerCase());
       });
 
       // Filter functionality
       const matchesFilters = filterFields.every(filter => {
-        if (filter.matchAll || filter.value === "all" || filter.value === "All Categories" || filter.value === "All Classifications") {
+        const ALL_VALUES = ['all', 'All Categories', 'All Classifications'];
+        if (filter.matchAll || ALL_VALUES.includes(filter.value)) {
           return true;
         }
         return String(item[filter.key]) === filter.value;
@@ -68,7 +81,7 @@ export function useSearchFilter<T>({
     }
 
     return filtered;
-  }, [data, searchTerm, filterFields, sortBy, searchFields]);
+  }, [data, debouncedSearchTerm, filterFields, sortBy, searchFields]);
 
   return {
     searchTerm,

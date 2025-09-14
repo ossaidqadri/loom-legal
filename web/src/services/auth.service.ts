@@ -1,71 +1,15 @@
 import { AUTH_ENDPOINTS } from '@/lib/endpoints';
-import type { AuthTokens } from '@/state/auth';
+import type { IAuthTokens, IRegisterRequest, IApiError, IAuthResponse, IBackendAuthResponse } from '@shared-types';
+import { transformBackendUserToUser } from '@shared-types';
 
 // =============================================================================
 // TYPES
 // =============================================================================
-export interface ApiError {
-  error: string;
-  message: string;
-  statusCode?: number;
-}
+export type { IApiError as ApiError, IAuthResponse as AuthResponse, IRegisterRequest as RegisterRequest } from '@shared-types';
 
 export interface LoginRequest {
   email: string;
   password: string;
-}
-
-export interface RegisterRequest {
-  name: string;
-  email: string;
-  password: string;
-}
-
-export interface AuthResponse {
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    avatar?: string;
-    role: string;
-    emailVerified: boolean;
-    authMethods: string[];
-    subscription: {
-      plan: string;
-      status: string;
-      expires: string;
-    };
-    preferences: {
-      theme: string;
-      language: string;
-      notifications: {
-        email: boolean;
-        push: boolean;
-        desktop: boolean;
-      };
-      privacy: {
-        profileVisible: boolean;
-        activityVisible: boolean;
-      };
-    };
-    stats: {
-      filesCreated: number;
-      foldersCreated: number;
-      storageUsed: number;
-      storageLimit: number;
-      lastLogin: string;
-    };
-    organization: {
-      name: string;
-      role: string;
-      members: number;
-    };
-  };
-  accessToken: string;
-  refreshToken: string;
-  idToken: string;
-  expiresIn: number;
-  tokenType: string;
 }
 
 export interface TokenRefreshRequest {
@@ -200,15 +144,23 @@ export class AuthService {
   /**
    * Login with email and password
    */
-  async login(credentials: LoginRequest): Promise<AuthResponse> {
+  async login(credentials: LoginRequest): Promise<IAuthResponse> {
     try {
-      const response = await this.http.post<AuthResponse>(
+      const backendResponse = await this.http.post<IBackendAuthResponse>(
         AUTH_ENDPOINTS.LOGIN,
         credentials,
         { timeout: 15000 } // 15 seconds for auth requests
       );
-      
-      return response;
+
+      // Transform backend response to frontend format
+      return {
+        user: transformBackendUserToUser(backendResponse.user),
+        accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
+        refreshToken: backendResponse.refresh_token,
+        idToken: backendResponse.id_token,
+        expiresIn: backendResponse.expires_in,
+        tokenType: backendResponse.token_type,
+      };
     } catch (error) {
       if (error instanceof HttpError) {
         // Map common auth errors to user-friendly messages
@@ -226,15 +178,23 @@ export class AuthService {
   /**
    * Register new user
    */
-  async register(userData: RegisterRequest): Promise<AuthResponse> {
+  async register(userData: IRegisterRequest): Promise<IAuthResponse> {
     try {
-      const response = await this.http.post<AuthResponse>(
+      const backendResponse = await this.http.post<IBackendAuthResponse>(
         AUTH_ENDPOINTS.REGISTER,
         userData,
         { timeout: 15000 }
       );
-      
-      return response;
+
+      // Transform backend response to frontend format
+      return {
+        user: transformBackendUserToUser(backendResponse.user),
+        accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
+        refreshToken: backendResponse.refresh_token,
+        idToken: backendResponse.id_token,
+        expiresIn: backendResponse.expires_in,
+        tokenType: backendResponse.token_type,
+      };
     } catch (error) {
       if (error instanceof HttpError) {
         // Map common registration errors
@@ -252,14 +212,22 @@ export class AuthService {
   /**
    * Refresh access token
    */
-  async refreshToken(refreshToken: string): Promise<AuthResponse> {
-    const response = await this.http.post<AuthResponse>(
+  async refreshToken(refreshToken: string): Promise<IAuthResponse> {
+    const backendResponse = await this.http.post<IBackendAuthResponse>(
       AUTH_ENDPOINTS.REFRESH_TOKEN,
-      { refreshToken },
+      { refresh_token: refreshToken },    // Send snake_case to match Go service
       { timeout: 10000 }
     );
-    
-    return response;
+
+    // Transform backend response to frontend format
+    return {
+      user: transformBackendUserToUser(backendResponse.user),
+      accessToken: backendResponse.accessToken,
+      refreshToken: backendResponse.refreshToken,
+      idToken: backendResponse.idToken,
+      expiresIn: backendResponse.expiresIn,
+      tokenType: backendResponse.tokenType,
+    };
   }
 
   /**
@@ -289,7 +257,7 @@ export class AuthService {
   async revokeRefreshToken(refreshToken: string): Promise<void> {
     await this.http.post(
       AUTH_ENDPOINTS.REVOKE_TOKEN,
-      { refreshToken },
+      { refresh_token: refreshToken },    // Send snake_case to match Go service
       { timeout: 5000 }
     );
   }
@@ -297,8 +265,8 @@ export class AuthService {
   /**
    * Get current user profile
    */
-  async getProfile(accessToken: string): Promise<AuthResponse['user']> {
-    const response = await this.http.get<{ user: AuthResponse['user'] }>(
+  async getProfile(accessToken: string): Promise<IAuthResponse['user']> {
+    const response = await this.http.get<{ user: IAuthResponse['user'] }>(
       AUTH_ENDPOINTS.PROFILE,
       {
         headers: {
@@ -315,9 +283,9 @@ export class AuthService {
    */
   async updateProfile(
     accessToken: string,
-    updates: Partial<AuthResponse['user']>
-  ): Promise<AuthResponse['user']> {
-    const response = await this.http.put<{ user: AuthResponse['user'] }>(
+    updates: Partial<IAuthResponse['user']>
+  ): Promise<IAuthResponse['user']> {
+    const response = await this.http.put<{ user: IAuthResponse['user'] }>(
       AUTH_ENDPOINTS.UPDATE_PROFILE,
       updates,
       {
@@ -403,7 +371,7 @@ export class AuthService {
   /**
    * Check if token is about to expire (within 5 minutes)
    */
-  isTokenNearExpiry(tokens: AuthTokens): boolean {
+  isTokenNearExpiry(tokens: IAuthTokens): boolean {
     const now = Date.now() / 1000;
     const expiryTime = now + tokens.expiresIn;
     const fiveMinutes = 5 * 60;

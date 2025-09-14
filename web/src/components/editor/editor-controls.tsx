@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { Button } from "@/components/ui/button";
-import lexaAIButtonBackground from "@/assets/lex-ai-button-bg.png"
+import aiButtonBackground from "@/assets/ai-button-bg.png"
 import {
   editorFormatState,
   editorUIState,
@@ -186,7 +186,7 @@ export function EditorControls() {
               onClick={() => editorActions.setAIBarOpen(true)}
               className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex`}
               style={{
-                background: `url(${lexaAIButtonBackground.src})`
+                background: `url(${aiButtonBackground.src})`
               }}
               aria-label="Lexa AI"
             >

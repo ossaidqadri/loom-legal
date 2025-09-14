@@ -39,7 +39,7 @@ export function AccountPopover() {
   };
   
   const mockSubscription = {
-    plan: currentUser['@meta']?.isPremium ? 'Pro' : 'Free',
+    plan: (currentUser['@meta']?.plan || 'free').toUpperCase(),
     status: 'active',
     expires: '2024-12-31T23:59:59Z'
   };

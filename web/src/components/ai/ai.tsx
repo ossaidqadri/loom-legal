@@ -18,151 +18,17 @@ import {
   type UploadedFile
 } from '@/state/ai-chat';
 import { API_CONFIG } from '@/lib/api-config';
-import { Sparkles, Paperclip, Upload } from 'lucide-react';
-import { PiFile, PiScales, PiBuildings, PiShield } from 'react-icons/pi';
-import { cn } from '@repo/shadcn-ui/lib/utils';
+import { Sparkles, Upload } from 'lucide-react';
+import { File, Scale, Building, Shield } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { AIAdapter } from '@/lib/ai/ai-adapter';
 
-export type IMessageResponse = {
-  response: string;
-  first_doc: {
-    documents: Array<{
-      content: string;
-      metadata: {
-        filename: string;
-      };
-      source: string;
-      source_name: string;
-    }>;
-    sources: string[];
-  };
-  user_id: number;
-  chat_id: number;
-  message_id: number;
-} | { command: string, new_message: string };
-
-class AIAdapter {
-  private uid: number | string;
-  private chatId: string | number;
-  private _streamingMessageId: string | null = null;
-  private COMMANDS = {
-    'OUTGOING_MESSAGE': 'new_message',
-  }
-  private _streamDataBuffer: string = '';
-  private transport: WebSocket | null = null;
-
-  // Proxy object to access Socket State, no need for abstractions
-  public get state() {
-    return {
-      OPEN: this.transport?.OPEN,
-      CLOSED: this.transport?.CLOSED,
-      CLOSING: this.transport?.CLOSING,
-      CONNECTING: this.transport?.CONNECTING
-    };
-  }
-
-  // Contains event listeners to call
-  private EVENT_LISTENER_MAP: {
-    onmessage: Array<({ id, content, data }: { id: string, content: string, data: IMessageResponse }) => any>,
-    onstreamdelta: Array<({ id, content }: { id: string, content: string }) => any>,
-  } = {
-      'onmessage': [],
-      'onstreamdelta': []
-    }
-
-  constructor(uid: string | number, chatId: string | number) {
-    this.uid = uid;
-    this.chatId = chatId;
-  }
-
-  addEventListener(name: keyof typeof this.EVENT_LISTENER_MAP, callback: any) {
-    if (!Object.keys(this.EVENT_LISTENER_MAP).includes(name)) {
-      throw new Error('Unrecognised event name: ' + name);
-    }
-    this.EVENT_LISTENER_MAP[name].push(callback);
-  }
-
-  private _onTransportMessage = (e: MessageEvent<any>) => {
-    // Log empty-message
-    if (!e.data) return;
-
-    try {
-      const data: IMessageResponse = JSON.parse(e.data);
-
-      // Streaming message ended, response generated.
-      if (this._streamingMessageId && 'response' in data && data.response) {
-        for (const listener of this.EVENT_LISTENER_MAP.onmessage) {
-          // Data comes in markdown format.
-          listener({
-            id: this._streamingMessageId,
-            content: data.response,
-            data: data
-          });
-        }
-        // Reset streaming message ID after completion
-        this._streamingMessageId = null;
-        this._streamDataBuffer = '';
-      }
-
-      // Streaming message ongoing, no response generated yet 
-      if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.OUTGOING_MESSAGE) {
-        for (const listener of this.EVENT_LISTENER_MAP.onstreamdelta) {
-          this._streamDataBuffer = this._streamDataBuffer.concat(data.new_message ?? '');
-          // Data comes in markdown format.
-          listener({
-            id: this._streamingMessageId,
-            content: this._streamDataBuffer
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Error parsing WebSocket message:', error);
-    }
-  }
-
-  async connect() {
-    return new Promise<AIAdapter>((resolve, reject) => {
-      this.transport = new WebSocket(API_CONFIG.AI.WEBSOCKET_URL);
-
-      this.transport.addEventListener('open', (e) => {
-        this.transport?.addEventListener('message', this._onTransportMessage);
-        resolve(this);
-      });
-
-      this.transport.addEventListener('error', (e) => {
-        reject(new Error('WebSocket connection failed'));
-      });
-    });
-  }
-
-  message({ id, content }: { id: string, content: string }) {
-    if (!this.transport || this.transport.readyState !== WebSocket.OPEN) {
-      throw new Error('WebSocket is not connected');
-    }
-
-    this.transport.send(JSON.stringify({
-      "command": this.COMMANDS.OUTGOING_MESSAGE,
-      "user_id": this.uid,
-      "chat_id": this.chatId,
-      "message": content,
-    }));
-
-    // Keep track of the current streaming message id
-    this._streamingMessageId = id;
-  }
-
-  disconnect() {
-    if (this.transport) {
-      this.transport.close();
-      this.transport = null;
-    }
-  }
-}
 // Transform the sources array from strings to the expected object format
 const transformSources = (sources: string[] | undefined): Array<{ title: string; url: string }> | undefined => {
   if (!sources || sources.length === 0) {
     return undefined;
   }
-  
+
   return sources.map(source => ({
     title: source,
     url: `#${source}` // Using hash URL since these appear to be local documents
@@ -192,7 +58,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         adapterInstance = new AIAdapter(123, chatId);
         await adapterInstance.connect();
 
-        // Set up streaming delta handler
+        // Set up streaming delta handler 
+        // @ts-ignore
         adapterInstance.addEventListener('onstreamdelta', ({ id, content }) => {
           // Find the assistant message being streamed and update it
           aiChatActions.updateMessage(currentAssistantMessageId || id, {
@@ -202,6 +69,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         });
 
         // Set up final message handler
+        // @ts-ignore
         adapterInstance.addEventListener('onmessage', ({ id, content, data }) => {
           // Update the assistant message with final content
           aiChatActions.updateMessage(currentAssistantMessageId || id, {
@@ -291,22 +159,22 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     }
 
     const fileArray = Array.from(files);
-    
+
     // Upload files to backend
     for (const file of fileArray) {
       const formData = new FormData();
       formData.append('file', file);
-      
+
       try {
         const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/123?chat_id=${chatId}`, {
           method: 'POST',
           body: formData,
         });
-        
+
         if (response.ok) {
           const result = await response.json();
           console.log('File uploaded successfully:', file.name);
-          
+
           // Create uploaded file record
           const uploadedFile: UploadedFile = {
             id: nanoid(),
@@ -332,7 +200,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     e.preventDefault();
     e.stopPropagation();
     setDragCounter(prev => prev + 1);
-    
+
     if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
       setIsDragOver(true);
     }
@@ -358,10 +226,10 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     setIsDragOver(false);
     setDragCounter(0);
-    
+
     const { files } = e.dataTransfer;
     if (files && files.length > 0) {
       handleFileUpload(files);
@@ -369,7 +237,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   }, [handleFileUpload]);
 
   return (
-    <div 
+    <div
       className={cn(
         "h-full flex flex-col bg-background relative",
         isDragOver && "bg-blue-50 border-2 border-dashed border-blue-300"
@@ -395,7 +263,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           </div>
         </div>
       )}
-      
+
       {/* Messages Area - takes remaining space */}
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="h-full flex flex-col">
@@ -414,27 +282,27 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                     Get expert legal guidance on contracts, compliance, and business law
                   </p>
                 </div>
-                
+
                 {/* Suggested Prompts */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
                   {[
                     {
-                      icon: PiFile,
+                      icon: File,
                       title: "Contract Review",
                       prompt: "Help me review this employment contract and identify key terms"
                     },
                     {
-                      icon: PiScales,
+                      icon: Scale,
                       title: "Legal Compliance",
                       prompt: "What are the compliance requirements for GDPR in my business?"
                     },
                     {
-                      icon: PiBuildings,
+                      icon: Building,
                       title: "Business Formation",
                       prompt: "Guide me through incorporating a business in my state"
                     },
                     {
-                      icon: PiShield,
+                      icon: Shield,
                       title: "Risk Assessment",
                       prompt: "Analyze potential legal risks in this business partnership"
                     }

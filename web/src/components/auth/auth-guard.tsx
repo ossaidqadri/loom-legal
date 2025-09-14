@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import { Loader2 } from 'lucide-react';
-import { $isAuthenticated, $authLoading, authActions } from '@/state/auth';
+import { $isAuthenticated, $authLoading } from '@/state/auth';
+import { isAuthInitialized } from '@/lib/auth-init';
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -23,9 +24,8 @@ export function AuthGuard({
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    // Initialize auth from storage on component mount
-    authActions.initializeFromStorage();
-    setIsInitialized(true);
+    // Check if auth is already initialized from AuthInitializer
+    setIsInitialized(isAuthInitialized());
   }, []);
 
   // Show loading while initializing or during auth operations
@@ -40,9 +40,12 @@ export function AuthGuard({
       return <>{fallback}</>;
     }
     
-    // Otherwise redirect to login
+    // Otherwise redirect to login with current page as redirect parameter
     if (typeof window !== 'undefined') {
-      window.location.href = redirectTo;
+      const currentPath = window.location.pathname + window.location.search;
+      const loginUrl = new URL(redirectTo, window.location.origin);
+      loginUrl.searchParams.set('redirect', currentPath);
+      window.location.href = loginUrl.toString();
     }
     
     return <AuthLoadingSpinner />;
@@ -91,14 +94,10 @@ export function withAuthGuard<P extends object>(
 export function useAuth() {
   const isAuthenticated = useStore($isAuthenticated);
   const authLoading = useStore($authLoading);
-  
+
   return {
     isAuthenticated,
     isLoading: authLoading,
-    login: authActions.login,
-    logout: authActions.logout,
-    signUp: authActions.signUp,
-    refreshToken: authActions.refreshToken,
   };
 }
 

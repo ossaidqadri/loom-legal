@@ -17,6 +17,12 @@
       ],
       "@/*": [
         "src/*"
+      ],
+      "@shared-types": [
+        "src/shared-types/index.ts"
+      ],
+      "@shared-types/*": [
+        "src/shared-types/*"
       ]
     },
     "jsx": "react-jsx",

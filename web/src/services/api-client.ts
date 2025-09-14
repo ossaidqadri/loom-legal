@@ -205,7 +205,7 @@ export class ApiError extends Error {
 // Create API clients for different services
 export const backendApi = new ApiClient(process.env.PUBLIC_BACKEND_BASE_URL || 'http://localhost:5000');
 export const aiApi = new ApiClient(process.env.PUBLIC_AI_BASE_URL || 'http://localhost:8000');
-export const authApi = new ApiClient('http://localhost:8080');
+export const authApi = new ApiClient('http://localhost:8081');
 
 // Export the main API client (backend by default)
 export const api = backendApi;

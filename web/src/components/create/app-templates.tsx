@@ -1,6 +1,6 @@
 import React from "react";
 import { useStore } from "@nanostores/react";
-import { $DocumentCreatorState } from "@/state/home";
+import { $documentCreatorState } from "@/state/home";
 import { FileText, Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
@@ -65,7 +65,7 @@ function SkeletonCard() {
 }
 
 export function Templates() {
-  const $data = useStore($DocumentCreatorState);
+  const $data = useStore($documentCreatorState);
 
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

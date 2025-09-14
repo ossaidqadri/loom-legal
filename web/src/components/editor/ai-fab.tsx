@@ -6,7 +6,7 @@ import { editorActions, editorUIState } from '@repo/shadcn-ui/state/editor';
 import { useStore } from '@nanostores/react';
 import { computed } from 'nanostores';
 
-import lexaAIButtonBackground from "@/assets/lex-ai-button-bg.png"
+import aiButtonBackground from "@/assets/ai-button-bg.png"
 interface AIFabProps {
   isOpen: boolean;
   onClick: () => void;
@@ -26,7 +26,7 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
         className
       )}>
       <div className='rounded-md transition-all items-center justify-center overflow-hidden group-hover:rounded-full shadow-lg group-hover:shadow-xl transition-all duration-300 flex'>
-        <img src={lexaAIButtonBackground.src} className='flex-1 group-hover:scale-110' loading="lazy" />
+        <img src={aiButtonBackground.src} className='flex-1 group-hover:scale-110' loading="lazy" />
         <div className="absolute">
           {isOpen ? (
             <X className="h-6 w-6 text-white" />

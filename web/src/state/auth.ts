@@ -1,34 +1,15 @@
 import { atom, computed } from 'nanostores';
-import type { IUser } from '@/types/Auth';
+import type { IUser, IAuthTokens, ILoginCredentials, ISignUpData, IAuthState } from '@shared-types';
 import { AUTH_ENDPOINTS } from '@/lib/endpoints';
+import { authService } from '@/services/auth.service';
 
-export type LoginFormData = {
-  email: string;
-  password: string;
-};
+export type LoginFormData = ILoginCredentials;
 
-export type SignUpFormData = {
-  displayName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-};
+export type SignUpFormData = ISignUpData;
 
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-  idToken: string;
-  expiresIn: number;
-  tokenType: string;
-}
+export type AuthTokens = IAuthTokens;
 
-export type AuthState = {
-  isAuthenticated: boolean;
-  user: IUser | null;
-  tokens: AuthTokens | null;
-  isLoading: boolean;
-  error: string | null;
-};
+export type AuthState = IAuthState;
 
 const initialState: AuthState = {
   isAuthenticated: false,
@@ -149,17 +130,7 @@ function getAuthHeader(): string | null {
   return state.tokens ? `${state.tokens.tokenType} ${state.tokens.accessToken}` : null;
 }
 
-function transformBackendUserToLocal(backendUser: any): IUser {
-  return {
-    id: backendUser.id || backendUser._id,
-    displayName: backendUser.name,
-    email: backendUser.email,
-    photoURL: backendUser.avatar || null,
-    '@meta': { 
-      isPremium: backendUser.subscription?.plan === 'Pro' || backendUser.subscription?.plan === 'Enterprise'
-    }
-  };
-}
+// This function is now replaced by the shared transform utility
 
 // =============================================================================
 // ACTIONS
@@ -218,11 +189,10 @@ export const authActions = {
     authActions.setError(null);
 
     try {
-      const { authService } = await import('@/services/auth.service');
       const response = await authService.login(credentials);
 
-      // Transform backend user data to local format
-      const user = transformBackendUserToLocal(response.user);
+      // User data is already transformed by the auth service
+      const user = response.user;
       const tokens: AuthTokens = {
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,
@@ -251,15 +221,14 @@ export const authActions = {
         throw new Error('Passwords do not match');
       }
 
-      const { authService } = await import('@/services/auth.service');
       const response = await authService.register({
         name: userData.displayName,
         email: userData.email,
         password: userData.password,
       });
 
-      // Transform backend user data to local format
-      const user = transformBackendUserToLocal(response.user);
+      // User data is already transformed by the auth service
+      const user = response.user;
       const tokens: AuthTokens = {
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,
@@ -284,7 +253,6 @@ export const authActions = {
       // Try to call logout endpoint to invalidate server-side session
       const tokens = $authState.get().tokens;
       if (tokens) {
-        const { authService } = await import('@/services/auth.service');
         await authService.logout(tokens.accessToken);
       }
     } catch (error) {
@@ -300,10 +268,9 @@ export const authActions = {
     if (!currentTokens?.refreshToken) return false;
 
     try {
-      const { authService } = await import('@/services/auth.service');
       const response = await authService.refreshToken(currentTokens.refreshToken);
 
-      // Update tokens
+      // Update tokens from backend response
       const tokens: AuthTokens = {
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,

@@ -1,8 +1,7 @@
 ---
-import { FoldersView } from "@/components/home/ui/folders-view";
-import HomeLayout from "@/layouts/HomeLayout.astro";
+import { FoldersView } from "@/components/shared/ui/folders-view";
+import HomeLayout from "@/layouts/home-layout.astro";
 import folders from "@/data/home/home/folders.json";
-import { CloudStoreListView } from "@/components/home/ui/cloudstore-list-view";
 import { Banner } from "@/components/home/banner";
 
 const folderConfig = {
@@ -30,14 +29,6 @@ const folderConfig = {
                 enableDropdownMenu={true}
                 client:load
             />
-            <div>
-                <CloudStoreListView
-                    headlineText="My Documents"
-                    showHeadline={true}
-                    client:load
-                    collapsible={false}
-                />
-            </div>
         </div>
     </div>
 </HomeLayout>
