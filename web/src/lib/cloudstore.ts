@@ -1,10 +1,23 @@
 import CloudStore, { Adapters } from "cloudstore";
 
+// Environment configuration
+const CLOUDSTORE_CONFIG = {
+    URI: process.env.CLOUDSTORE_URI || "http://localhost:8080",
+    TENANT_ID: process.env.CLOUDSTORE_TENANT_ID || "12",
+    ACCESS_KEY: process.env.CLOUDSTORE_ACCESS_KEY || '',
+    DATABASE_NAME: process.env.CLOUDSTORE_DB_NAME || "cloudstore-demo-lexa",
+};
+
+// Validate required environment variables
+if (!CLOUDSTORE_CONFIG.ACCESS_KEY && process.env.NODE_ENV === 'production') {
+    throw new Error('CLOUDSTORE_ACCESS_KEY is required in production');
+}
+
 const cloudStore = new CloudStore({
     server: {
-        uri: "http://localhost:8080?tenant_id=12",
+        uri: `${CLOUDSTORE_CONFIG.URI}?tenant_id=${CLOUDSTORE_CONFIG.TENANT_ID}`,
         access: {
-            key: "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.tyh-VfuzIxCyGYDlkBA7DfyjrqmSHu6pQ2hoZuFqUSLPNY2N0mpHb3nk5K17HWP_3cYHBw7AhHale5wky6-sVA"
+            key: CLOUDSTORE_CONFIG.ACCESS_KEY
         },
         config: {
             upgradeToBackgroundSync: true,
@@ -12,11 +25,11 @@ const cloudStore = new CloudStore({
     },
     cache: {
         storage: {
-            adapter: new Adapters.IndexedDB("cloudstore.lexa.collection:1")
+            adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
         }
     },
     database: {
-        name: "cloudstore-demo-lexa"
+        name: CLOUDSTORE_CONFIG.DATABASE_NAME
     },
 });
 

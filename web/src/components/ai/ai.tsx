@@ -17,27 +17,17 @@ import {
   $isStreaming,
   type UploadedFile
 } from '@/state/ai-chat';
+import { $currentUser } from '@/state/auth';
 import { API_CONFIG } from '@/lib/api-config';
 import { Sparkles, Upload } from 'lucide-react';
 import { File, Scale, Building, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AIAdapter } from '@/lib/ai/ai-adapter';
 
-// Transform the sources array from strings to the expected object format
-const transformSources = (sources: string[] | undefined): Array<{ title: string; url: string }> | undefined => {
-  if (!sources || sources.length === 0) {
-    return undefined;
-  }
-
-  return sources.map(source => ({
-    title: source,
-    url: `#${source}` // Using hash URL since these appear to be local documents
-  }));
+const transformSources = (sources: string[] | undefined) => {
+  if (!sources?.length) return undefined;
+  return sources.map(source => ({ title: source, url: `#${source}` }));
 };
-const transformMessageContent = (content: string): string => {
-  // Removes un-used "```" character which is triggering CodeBlock in client
-  return content.slice(0, -"```".length);
-}
 const AI = ({ id: chatId }: { id: string | number }) => {
   const messages = useStore($messages);
   const inputValue = useStore($inputValue);
@@ -52,74 +42,103 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   // Initialize AI WebSocket connection on component mount
   useEffect(() => {
     let adapterInstance: AIAdapter | null = null;
+    let mounted = true;
 
     const initializeAdapter = async () => {
       try {
-        adapterInstance = new AIAdapter(123, chatId);
+        const currentUser = $currentUser.get();
+        const userId = currentUser?.id || currentUser?.uid || 'anonymous';
+
+        if (!mounted) return;
+
+        adapterInstance = new AIAdapter(userId, chatId);
         await adapterInstance.connect();
 
-        // Set up streaming delta handler 
-        // @ts-ignore
-        adapterInstance.addEventListener('onstreamdelta', ({ id, content }) => {
-          // Find the assistant message being streamed and update it
-          aiChatActions.updateMessage(currentAssistantMessageId || id, {
-            content: content,
-            isThinking: false,
-          });
-        });
-
-        // Set up final message handler
-        // @ts-ignore
-        adapterInstance.addEventListener('onmessage', ({ id, content, data }) => {
-          // Update the assistant message with final content
-          aiChatActions.updateMessage(currentAssistantMessageId || id, {
-            content: transformMessageContent(content),
-            isThinking: false,
-            sources: 'first_doc' in data ? transformSources(data.first_doc?.sources) : undefined,
-          });
-
-          // Reset states
-          aiChatActions.setIsTyping(false);
-          aiChatActions.setIsStreaming(false);
-          setCurrentAssistantMessageId(null);
-        });
-
-        setAdapter(adapterInstance);
+        if (mounted) {
+          setAdapter(adapterInstance);
+        } else {
+          adapterInstance.disconnect();
+        }
       } catch (error) {
         console.error('Failed to initialize AI adapter:', error);
-        aiChatActions.setIsTyping(false);
-        aiChatActions.setIsStreaming(false);
+        if (mounted) {
+          aiChatActions.setIsTyping(false);
+          aiChatActions.setIsStreaming(false);
+        }
       }
     };
 
     initializeAdapter();
 
-    // Cleanup on unmount
     return () => {
+      mounted = false;
       if (adapterInstance) {
         adapterInstance.disconnect();
       }
+      setAdapter(null);
     };
-  }, [chatId]); // Re-initialize if chatId changes
+  }, [chatId]);
+
+  // Set up event listeners when adapter changes
+  useEffect(() => {
+    if (!adapter) return;
+
+    const handleStreamDelta = ({ id, content }: any) => {
+      const messageId = currentAssistantMessageId || id;
+      if (messageId) {
+        aiChatActions.updateMessage(messageId, {
+          content: content,
+          isThinking: false,
+        });
+      }
+    };
+
+    const handleMessage = ({ id, content, data }: any) => {
+      const messageId = currentAssistantMessageId || id;
+      if (messageId) {
+        const finalContent = content?.endsWith('```')
+          ? content.slice(0, -3)
+          : content;
+
+        aiChatActions.updateMessage(messageId, {
+          content: finalContent,
+          isThinking: false,
+          sources: data?.first_doc?.sources ? transformSources(data.first_doc.sources) : undefined,
+        });
+      }
+
+      // Reset streaming states
+      aiChatActions.setIsTyping(false);
+      aiChatActions.setIsStreaming(false);
+      setCurrentAssistantMessageId(null);
+    };
+
+    adapter.addEventListener('onstreamdelta', handleStreamDelta);
+    adapter.addEventListener('onmessage', handleMessage);
+
+    return () => {
+      adapter.removeEventListener('onstreamdelta', handleStreamDelta);
+      adapter.removeEventListener('onmessage', handleMessage);
+    };
+  }, [adapter, currentAssistantMessageId]);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(async (event) => {
     event.preventDefault();
 
-    if (isStreaming || !inputValue.trim() || isTyping || !API_CONFIG.FEATURES.AI_CHAT_ENABLED || !adapter) {
+    if (!adapter || !API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) {
       return;
     }
 
+    const messageContent = inputValue.trim();
+    if (!messageContent) return;
+
+    // Create user message
     const userMessage: ChatMessage = {
       id: nanoid(),
-      content: inputValue.trim(),
+      content: messageContent,
       role: 'user',
       timestamp: new Date(),
     };
-
-    const messageContent = inputValue.trim();
-    aiChatActions.addMessage(userMessage);
-    aiChatActions.setInputValue('');
-    aiChatActions.setIsTyping(true);
 
     // Create assistant message placeholder
     const assistantMessageId = nanoid();
@@ -131,17 +150,20 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       isThinking: true,
     };
 
-    setCurrentAssistantMessageId(assistantMessageId);
+    // Update state
+    aiChatActions.addMessage(userMessage);
     aiChatActions.addMessage(assistantMessage);
+    aiChatActions.setInputValue('');
+    aiChatActions.setIsTyping(true);
+    setCurrentAssistantMessageId(assistantMessageId);
 
     try {
-      // adapter.message({id: assistantMessage.id}) to keep track of streaming message 
-      await adapter.message({ id: assistantMessage.id, content: messageContent });
+      await adapter.message({ id: assistantMessageId, content: messageContent });
       aiChatActions.setIsStreaming(true);
     } catch (error) {
       console.error('Failed to send message to AI:', error);
 
-      // Update message with error
+      // Reset states and show error
       aiChatActions.updateMessage(assistantMessageId, {
         content: 'Sorry, I encountered an error. Please try again.',
         isThinking: false,
@@ -150,48 +172,56 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       aiChatActions.setIsStreaming(false);
       setCurrentAssistantMessageId(null);
     }
-  }, [inputValue, isTyping, isStreaming, adapter, currentAssistantMessageId]);
+  }, [inputValue, isTyping, isStreaming, adapter]);
 
   const handleFileUpload = useCallback(async (files: FileList | File[]) => {
-    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
-      console.warn('File upload is not enabled');
-      return;
-    }
+    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) return;
 
-    const fileArray = Array.from(files);
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    const ALLOWED_TYPES = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain',
+      'text/markdown',
+      'image/jpeg',
+      'image/png'
+    ];
 
-    // Upload files to backend
-    for (const file of fileArray) {
+    for (const file of Array.from(files)) {
+      if (file.size > MAX_FILE_SIZE || !ALLOWED_TYPES.includes(file.type)) {
+        console.error(`Invalid file: ${file.name}`);
+        continue;
+      }
+
       const formData = new FormData();
       formData.append('file', file);
 
       try {
-        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/123?chat_id=${chatId}`, {
+        const currentUser = $currentUser.get();
+        const userId = currentUser?.id || currentUser?.uid || 'anonymous';
+
+        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/${userId}?chat_id=${chatId}`, {
           method: 'POST',
           body: formData,
         });
 
         if (response.ok) {
           const result = await response.json();
-          console.log('File uploaded successfully:', file.name);
-
-          // Create uploaded file record
-          const uploadedFile: UploadedFile = {
-            id: nanoid(),
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            uploadedAt: new Date(),
-            url: result.file_url
-          };
-
-          // Add to uploaded files store
-          aiChatActions.addUploadedFile(uploadedFile);
-        } else {
-          console.error('File upload failed:', file.name, response.status);
+          if (result.file_url) {
+            const uploadedFile: UploadedFile = {
+              id: nanoid(),
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              uploadedAt: new Date(),
+              url: result.file_url
+            };
+            aiChatActions.addUploadedFile(uploadedFile);
+          }
         }
       } catch (error) {
-        console.error('Error uploading file:', file.name, error);
+        console.error(`Error uploading ${file.name}:`, error);
       }
     }
   }, [chatId]);

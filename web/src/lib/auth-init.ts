@@ -12,7 +12,7 @@ export function initializeAuth(): void {
   if (isInitialized || typeof window === 'undefined') return;
 
   try {
-    authActions.initializeFromStorage();
+    authActions.initializeFromCookies();
     setupTokenRefresh();
     isInitialized = true;
   } catch (error) {

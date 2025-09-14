@@ -67,34 +67,6 @@ export const getCurrentUserId = (): string => {
   return 'anonymous-user';
 };
 
-// Get auth token from localStorage
-export const getAuthToken = (): string | null => {
-  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-    return localStorage.getItem('lexa-auth-token');
-  }
-  return null;
-};
-
-// Set auth token in localStorage
-export const setAuthToken = (token: string): void => {
-  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-    localStorage.setItem('lexa-auth-token', token);
-  }
-};
-
-// Remove auth token from localStorage
-export const removeAuthToken = (): void => {
-  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-    localStorage.removeItem('lexa-auth-token');
-    localStorage.removeItem('lexa-user-id');
-  }
-};
-
-// Get auth headers
-export const getAuthHeaders = (): Record<string, string> => {
-  const token = getAuthToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
 
 // API Response types
 export interface ApiResponse<T = any> {

@@ -2,6 +2,7 @@ import { atom, computed } from 'nanostores';
 import type { IUser, IAuthTokens, ILoginCredentials, ISignUpData, IAuthState } from '@shared-types';
 import { AUTH_ENDPOINTS } from '@/lib/endpoints';
 import { authService } from '@/services/auth.service';
+import { clientCookies } from '@/lib/auth/cookies';
 
 export type LoginFormData = ILoginCredentials;
 
@@ -50,53 +51,31 @@ export const $userInitials = computed($currentUser, (user) => {
 });
 
 // =============================================================================
-// STORAGE FUNCTIONS
+// COOKIE FUNCTIONS
 // =============================================================================
-const TOKEN_STORAGE_KEY = 'lexa_auth_tokens';
-const USER_STORAGE_KEY = 'lexa_user_data';
 
-function saveTokensToStorage(tokens: AuthTokens): void {
+function saveAuthToCookies(tokens: AuthTokens, user: IUser): void {
   try {
-    localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(tokens));
+    clientCookies.setAuthCookies(tokens, user);
   } catch (error) {
-    console.error('Failed to save tokens to storage:', error);
+    console.error('Failed to save auth to cookies:', error);
   }
 }
 
-function loadTokensFromStorage(): AuthTokens | null {
+function loadAuthFromCookies(): { tokens: AuthTokens | null; user: IUser | null } {
   try {
-    const stored = localStorage.getItem(TOKEN_STORAGE_KEY);
-    return stored ? JSON.parse(stored) : null;
+    return clientCookies.getAuthFromCookies();
   } catch (error) {
-    console.error('Failed to load tokens from storage:', error);
-    return null;
+    console.error('Failed to load auth from cookies:', error);
+    return { tokens: null, user: null };
   }
 }
 
-function saveUserToStorage(user: IUser): void {
+function clearAuthCookies(): void {
   try {
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    clientCookies.clearAuthCookies();
   } catch (error) {
-    console.error('Failed to save user to storage:', error);
-  }
-}
-
-function loadUserFromStorage(): IUser | null {
-  try {
-    const stored = localStorage.getItem(USER_STORAGE_KEY);
-    return stored ? JSON.parse(stored) : null;
-  } catch (error) {
-    console.error('Failed to load user from storage:', error);
-    return null;
-  }
-}
-
-function clearAuthStorage(): void {
-  try {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    localStorage.removeItem(USER_STORAGE_KEY);
-  } catch (error) {
-    console.error('Failed to clear auth storage:', error);
+    console.error('Failed to clear auth cookies:', error);
   }
 }
 
@@ -152,15 +131,14 @@ export const authActions = {
       isLoading: false,
       error: null,
     });
-    
-    // Save to storage
-    saveTokensToStorage(tokens);
-    saveUserToStorage(user);
+
+    // Save to cookies
+    saveAuthToCookies(tokens, user);
   },
 
   clearAuth: () => {
     $authState.set(initialState);
-    clearAuthStorage();
+    clearAuthCookies();
   },
 
   updateLoginForm: (field: keyof LoginFormData, value: string) => {
@@ -284,7 +262,7 @@ export const authActions = {
         tokens,
       });
 
-      saveTokensToStorage(tokens);
+      saveAuthToCookies(tokens, $authState.get().user!);
       return true;
     } catch (error) {
       // Refresh failed, clear auth state
@@ -293,33 +271,44 @@ export const authActions = {
     }
   },
 
-  initializeFromStorage: () => {
+  initializeFromCookies: () => {
     try {
-      const tokens = loadTokensFromStorage();
-      const user = loadUserFromStorage();
-      
+      const { tokens, user } = loadAuthFromCookies();
+
       if (tokens && user) {
         // Check if tokens are expired
         const now = Date.now() / 1000;
         try {
           const tokenPayload = JSON.parse(atob(tokens.accessToken.split('.')[1]));
-          
+
           if (tokenPayload.exp > now) {
             // Tokens are still valid
             authActions.setAuthSuccess(user, tokens);
           } else {
-            // Tokens are expired, try to refresh
-            authActions.refreshToken();
+            // Tokens are expired, clear them
+            clearAuthCookies();
           }
-        } catch {
-          // Invalid token format, clear storage
-          clearAuthStorage();
+        } catch (tokenError) {
+          // Invalid token format, clear cookies
+          if (process.env.NODE_ENV === 'development') {
+            console.error('Invalid token format:', tokenError);
+          }
+          clearAuthCookies();
         }
       }
     } catch (error) {
-      console.error('Failed to initialize auth from storage:', error);
-      clearAuthStorage();
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Failed to initialize auth from cookies:', error);
+      }
+      clearAuthCookies();
     }
+  },
+
+
+  // Legacy method for backward compatibility
+  initializeFromStorage: () => {
+    console.warn('initializeFromStorage is deprecated, use initializeFromCookies instead');
+    authActions.initializeFromCookies();
   },
 
   clearError: () => {

@@ -37,35 +37,65 @@ export const $uploadedFiles = atom<UploadedFile[]>([]);
 // Actions
 export const aiChatActions = {
   addMessage: (message: ChatMessage) => {
-    $messages.set([...$messages.get(), message]);
+    const currentMessages = $messages.get();
+    $messages.set([...currentMessages, message]);
   },
-  
+
   updateMessage: (id: string, updates: Partial<ChatMessage>) => {
-    $messages.set(
-      $messages.get().map(msg => 
-        msg.id === id ? { ...msg, ...updates } : msg
-      )
-    );
+    const currentMessages = $messages.get();
+
+    // Find the message index for efficient update
+    const messageIndex = currentMessages.findIndex(msg => msg.id === id);
+    if (messageIndex === -1) return; // Message not found
+
+    // Create new array with updated message
+    const newMessages = [...currentMessages];
+    newMessages[messageIndex] = { ...currentMessages[messageIndex], ...updates };
+    $messages.set(newMessages);
   },
-  
+
+  // Batch message updates for better performance
+  updateMultipleMessages: (updates: Array<{ id: string; updates: Partial<ChatMessage> }>) => {
+    const currentMessages = $messages.get();
+    const newMessages = [...currentMessages];
+
+    updates.forEach(({ id, updates: msgUpdates }) => {
+      const index = newMessages.findIndex(msg => msg.id === id);
+      if (index !== -1) {
+        newMessages[index] = { ...newMessages[index], ...msgUpdates };
+      }
+    });
+
+    $messages.set(newMessages);
+  },
+
   setInputValue: (value: string) => {
     $inputValue.set(value);
   },
-    
+
   setIsTyping: (typing: boolean) => {
     $isTyping.set(typing);
   },
-  
+
   setIsStreaming: (streaming: boolean) => {
     $isStreaming.set(streaming);
   },
-  
+
   addUploadedFile: (file: UploadedFile) => {
-    $uploadedFiles.set([...$uploadedFiles.get(), file]);
+    const currentFiles = $uploadedFiles.get();
+    $uploadedFiles.set([...currentFiles, file]);
   },
 
   removeUploadedFile: (fileId: string) => {
-    $uploadedFiles.set($uploadedFiles.get().filter(f => f.id !== fileId));
+    const currentFiles = $uploadedFiles.get();
+    const newFiles = currentFiles.filter(f => f.id !== fileId);
+    $uploadedFiles.set(newFiles);
+  },
+
+  // Batch file operations
+  addMultipleFiles: (files: UploadedFile[]) => {
+    const currentFiles = $uploadedFiles.get();
+    $uploadedFiles.set([...currentFiles, ...files]);
   },
 
   resetChat: () => {

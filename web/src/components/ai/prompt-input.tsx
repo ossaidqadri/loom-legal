@@ -31,28 +31,33 @@ const IsolatedPromptInput = memo(({ onSubmit, className }: IsolatedPromptInputPr
   }, [onSubmit]);
 
   return (
-    <div className={cn(`bottom-0 left-72 right-80 bg-gradient-to-b from-transparent to-neutral-100`, className)}>
-      <div className="max-w-3xl mx-auto p-4 pb-2 group">
-        <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-sm group-hover:rounded-xl duration-150">
-          <PromptInputTextarea
-            value={inputValue}
-            onChange={handleInputChange}
-            placeholder="Message Lexa AI..."
-            disabled={isTyping || isStreaming}
-            className="min-h-[52px] resize-none pr-20"
-          />
-          <div className="absolute right-2 bottom-2 flex items-center gap-1">
-            <PromptInputSubmit
-              className='rounded-full aspect-square'
-              disabled={!inputValue.trim() || isTyping || isStreaming}
-              variant={'ghost'}
-              status={isTyping || isStreaming ? 'streaming' : 'ready'}
-              size="sm"
+    <div className={cn(`fixed bottom-0 left-72 right-80 z-10`, className)}>
+      <div className="bg-gradient-to-t from-background to-background/0 pt-8 pb-4">
+        <div className="max-w-3xl mx-auto px-4">
+          <PromptInput
+            onSubmit={handleSubmit}
+            className="bg-background border border-input rounded-xl shadow-sm"
+          >
+            <PromptInputTextarea
+              value={inputValue}
+              onChange={handleInputChange}
+              placeholder="Message Lexa AI..."
+              disabled={isTyping || isStreaming}
+              className="min-h-[56px] resize-none pr-16 bg-transparent border-0 focus:ring-0 focus:outline-none"
             />
-          </div>
-        </PromptInput>
-        <div className="flex items-center justify-center mt-2 text-xs text-muted-foreground">
-          Lexa AI can make mistakes. Check important info.
+            <div className="absolute right-2 bottom-2">
+              <PromptInputSubmit
+                className='rounded-lg'
+                disabled={!inputValue.trim() || isTyping || isStreaming}
+                variant={'default'}
+                status={isTyping || isStreaming ? 'streaming' : 'ready'}
+                size="sm"
+              />
+            </div>
+          </PromptInput>
+          <p className="text-center text-xs text-muted-foreground mt-2">
+            Lexa AI can make mistakes. Check important info.
+          </p>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { API_CONFIG } from "@/lib/api-config";
 
-export type IMessageResponse = {
+export interface IDocumentResponse {
     response: string;
     first_doc: {
         documents: Array<{
@@ -16,7 +16,14 @@ export type IMessageResponse = {
     user_id: number;
     chat_id: number;
     message_id: number;
-} | { command: string, new_message: string };
+}
+
+export interface IStreamResponse {
+    command: string;
+    new_message: string;
+}
+
+export type IMessageResponse = IDocumentResponse | IStreamResponse;
 
 export class AIAdapter {
     private uid: number | string;
@@ -28,64 +35,95 @@ export class AIAdapter {
     private _streamDataBuffer: string = '';
     private transport: WebSocket | null = null;
 
-    // Proxy object to access Socket State, no need for abstractions
     public get state() {
         return {
-            OPEN: this.transport?.OPEN,
-            CLOSED: this.transport?.CLOSED,
-            CLOSING: this.transport?.CLOSING,
-            CONNECTING: this.transport?.CONNECTING
+            OPEN: WebSocket.OPEN,
+            CLOSED: WebSocket.CLOSED,
+            CLOSING: WebSocket.CLOSING,
+            CONNECTING: WebSocket.CONNECTING,
+            readyState: this.transport?.readyState
         };
     }
 
+// Type-safe event listener definitions
+type EventHandler<T> = (event: T) => void;
+
+interface MessageEvent {
+    id: string;
+    content: string;
+    data: IDocumentResponse;
+}
+
+interface StreamDeltaEvent {
+    id: string;
+    content: string;
+}
+
     // Contains event listeners to call
     private EVENT_LISTENER_MAP: {
-        onmessage: Array<({ id, content, data }: { id: string, content: string, data: IMessageResponse }) => any>,
-        onstreamdelta: Array<({ id, content }: { id: string, content: string }) => any>,
+        onmessage: Array<EventHandler<MessageEvent>>;
+        onstreamdelta: Array<EventHandler<StreamDeltaEvent>>;
     } = {
-            'onmessage': [],
-            'onstreamdelta': []
-        }
+        'onmessage': [],
+        'onstreamdelta': []
+    }
 
     constructor(uid: string | number, chatId: string | number) {
         this.uid = uid;
         this.chatId = chatId;
     }
 
-    addEventListener(name: keyof typeof this.EVENT_LISTENER_MAP, callback: any) {
+    addEventListener<K extends keyof typeof this.EVENT_LISTENER_MAP>(
+        name: K,
+        callback: K extends 'onmessage' ? EventHandler<MessageEvent> : EventHandler<StreamDeltaEvent>
+    ) {
         if (!Object.keys(this.EVENT_LISTENER_MAP).includes(name)) {
             throw new Error('Unrecognised event name: ' + name);
         }
-        this.EVENT_LISTENER_MAP[name].push(callback);
+        (this.EVENT_LISTENER_MAP[name] as any[]).push(callback);
     }
 
-    private _onTransportMessage = (e: MessageEvent<any>) => {
-        // Log empty-message
+    removeEventListener<K extends keyof typeof this.EVENT_LISTENER_MAP>(
+        name: K,
+        callback: K extends 'onmessage' ? EventHandler<MessageEvent> : EventHandler<StreamDeltaEvent>
+    ) {
+        if (!Object.keys(this.EVENT_LISTENER_MAP).includes(name)) {
+            throw new Error('Unrecognised event name: ' + name);
+        }
+        const listeners = this.EVENT_LISTENER_MAP[name] as any[];
+        const index = listeners.indexOf(callback);
+        if (index > -1) {
+            listeners.splice(index, 1);
+        }
+    }
+
+    private _onTransportMessage = (e: MessageEvent<string>) => {
         if (!e.data) return;
 
         try {
             const data: IMessageResponse = JSON.parse(e.data);
 
-            // Streaming message ended, response generated.
+            // Handle complete response
             if (this._streamingMessageId && 'response' in data && data.response) {
+                const documentData = data as IDocumentResponse;
+
                 for (const listener of this.EVENT_LISTENER_MAP.onmessage) {
-                    // Data comes in markdown format.
                     listener({
                         id: this._streamingMessageId,
-                        content: data.response,
-                        data: data
+                        content: documentData.response,
+                        data: documentData
                     });
                 }
-                // Reset streaming message ID after completion
                 this._streamingMessageId = null;
                 this._streamDataBuffer = '';
             }
 
-            // Streaming message ongoing, no response generated yet 
+            // Handle streaming data
             if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.OUTGOING_MESSAGE) {
+                const streamData = data as IStreamResponse;
+
                 for (const listener of this.EVENT_LISTENER_MAP.onstreamdelta) {
-                    this._streamDataBuffer = this._streamDataBuffer.concat(data.new_message ?? '');
-                    // Data comes in markdown format.
+                    this._streamDataBuffer += streamData.new_message || '';
                     listener({
                         id: this._streamingMessageId,
                         content: this._streamDataBuffer
@@ -97,19 +135,39 @@ export class AIAdapter {
         }
     }
 
-    async connect() {
-        return new Promise<AIAdapter>((resolve, reject) => {
-            this.transport = new WebSocket(API_CONFIG.AI.WEBSOCKET_URL);
 
-            this.transport.addEventListener('open', (e) => {
+    async connect(): Promise<AIAdapter> {
+        const authToken = this.getAuthToken();
+        if (!authToken) {
+            throw new Error('Authentication required');
+        }
+
+        return new Promise<AIAdapter>((resolve, reject) => {
+            const wsUrl = `${API_CONFIG.AI.WEBSOCKET_URL}?token=${encodeURIComponent(authToken)}`;
+            this.transport = new WebSocket(wsUrl);
+
+            this.transport.addEventListener('open', () => {
                 this.transport?.addEventListener('message', this._onTransportMessage);
                 resolve(this);
             });
 
-            this.transport.addEventListener('error', (e) => {
+            this.transport.addEventListener('error', () => {
                 reject(new Error('WebSocket connection failed'));
             });
         });
+    }
+
+    private getAuthToken(): string | null {
+        if (typeof window !== 'undefined') {
+            const cookies = document.cookie.split(';');
+            for (const cookie of cookies) {
+                const trimmed = cookie.trim();
+                if (trimmed.startsWith('lexa_access_token=')) {
+                    return trimmed.substring('lexa_access_token='.length);
+                }
+            }
+        }
+        return null;
     }
 
     message({ id, content }: { id: string, content: string }) {
@@ -118,13 +176,12 @@ export class AIAdapter {
         }
 
         this.transport.send(JSON.stringify({
-            "command": this.COMMANDS.OUTGOING_MESSAGE,
-            "user_id": this.uid,
-            "chat_id": this.chatId,
-            "message": content,
+            command: this.COMMANDS.OUTGOING_MESSAGE,
+            user_id: this.uid,
+            chat_id: this.chatId,
+            message: content,
         }));
 
-        // Keep track of the current streaming message id
         this._streamingMessageId = id;
     }
 

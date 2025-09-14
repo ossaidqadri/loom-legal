@@ -31,20 +31,17 @@ export default function HomePage({ children, pathname, hideSearch = false, chatI
         >
             <AppSidebar pathname={pathname} variant="inset" />
             <SidebarInset className="overflow-hidden border flex flex-col">
-                <div className="flex-1 h-screen flex flex-col">
-                    {/* Header across full width */}
-                    <SiteHeader chatId={chatId} />
-
-                    {/* Content area with chat and sidebar side by side */}
-                    <div className="flex flex-1 h-[calc(100vh-var(--header-height))]">
-                        {/* Main Chat Area */}
-                        <div className="flex-1 h-full">
+                <div className="flex flex-1 h-screen">
+                    {/* Main Chat Area with Header */}
+                    <div className="flex-1 h-full flex flex-col">
+                        <SiteHeader chatId={chatId} />
+                        <div className="flex-1 h-[calc(100vh-var(--header-height))]">
                             {children}
                         </div>
-                        {/* Right Panel */}
-                        <div className="flex-shrink-0 border-l-2 border-border/60 bg-muted/10">
-                            <AIPanel chatId={chatId} />
-                        </div>
+                    </div>
+                    {/* Right Panel */}
+                    <div className="flex-shrink-0 border-l-2 border-border/60 bg-muted/10 rounded-tl-lg">
+                        <AIPanel chatId={chatId} />
                     </div>
                 </div>
             </SidebarInset>

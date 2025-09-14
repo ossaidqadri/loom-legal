@@ -24,7 +24,6 @@ export function AuthGuard({
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    // Check if auth is already initialized from AuthInitializer
     setIsInitialized(isAuthInitialized());
   }, []);
 
