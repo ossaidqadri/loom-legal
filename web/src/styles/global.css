@@ -90,7 +90,7 @@
 
   /* Secondary (subtle actions, toggles) */
   --secondary: oklch(0.92 0.008 160);
-  /* Light neutral-green */
+  /* Light neutral-green */ 
   --secondary-foreground: oklch(0.1 0.01 160);
   /* Dark green text */
 
