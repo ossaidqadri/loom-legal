@@ -5,31 +5,30 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
-import { useState, useEffect, useMemo, lazy, useRef } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense, useRef, Fragment } from "react";
+import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
-import { editorActions } from '@/state/editor';
+import { editorActions, editorFormatState, editorUIState } from '@/state/editor';
 import * as Y from 'yjs';
+import { computed } from "nanostores";
+import { EditorControls } from "./editor-controls";
+import type { PaginationPlusConfig } from "@repo/shadcn-ui/lib/page-config";
+import { PaginationPlus } from "tiptap-pagination-plus/dist/PaginationPlus";
+import TableCellPlus from "tiptap-pagination-plus/dist/TableCellPlus";
+import TableHeaderPlus from "tiptap-pagination-plus/dist/TableHeaderPlus";
+import TablePlus from "tiptap-pagination-plus/dist/TablePlus";
+import TableRowPlus from "tiptap-pagination-plus/dist/TableRowPlus";
+import CollaborationCaret from "tiptap-collaboration-caret-plus/dist";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
+import SignatureCanvas from "react-signature-canvas";
+import { Button } from "../ui/button";
+import { ArrowUpCircle, RotateCcw, XIcon } from "lucide-react";
 
-const CollaborationCaret = lazy(() =>
-    // @ts-ignore
-    import('tiptap-collaboration-caret-plus/dist').then(module => ({
-        default: module.CollaborationCaret
-    }))
-);
-
-const PaginationComponents = lazy(() =>
-    // @ts-ignore
-    import("tiptap-pagination-plus/dist/").then(module => ({
-        default: {
-            PaginationPlus: module.PaginationPlus,
-            TablePlus: module.TablePlus,
-            TableRowPlus: module.TableRowPlus,
-            TableCellPlus: module.TableCellPlus,
-            TableHeaderPlus: module.TableHeaderPlus,
-        }
-    }))
-);
+const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
+const EditorAIBar = lazy(() => import('./editor-ai-bar').then(m => ({ default: m.EditorAIBar })));
+const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
+// const EditorControls = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorControls })));
+const EditorStatusBar = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorStatusBar })));
 
 // Memoized user configuration
 const createUserConfig = () => ({
@@ -38,72 +37,38 @@ const createUserConfig = () => ({
     color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
 });
 
-// Memoized pagination config
+// Fixed pagination config to prevent memory leaks
 const PAGINATION_CONFIG = {
-    pageHeight: 842,
+    pageHeight: 842, // Letter height (11" × 96dpi)
     pageGap: 20,
-    pageBreakBackground: "var(--color-neutral-300)",
-    pageHeaderHeight: 25,
-    pageFooterHeight: 25,
-    marginTop: 30,
-    marginBottom: 50,
-    marginLeft: 70,
-    marginRight: 70,
-    contentMarginTop: 30,
-    contentMarginBottom: 30,
+    pageGapBorderSize: 1,
+    pageBreakBackground: "var(--color-neutral-200)",
+    pageHeaderHeight: 0,
+    pageFooterHeight: 0,
+    footerRight: '',
+    footerLeft: '',
+    headerRight: '',
+    headerLeft: '',
+    marginTop: 72,    // 1" margins (1" × 72pt)
+    marginBottom: 72,
+    marginLeft: 72,
+    marginRight: 72,
+    contentMarginTop: 0,
+    contentMarginBottom: 0,
 };
 
-const Signer = ({
+const DocumentEditor = ({
     documentId,
     hocusPocusHost = 'http://127.0.0.1:1234/',
 }: {
     documentId: string,
     hocusPocusHost: string
 }) => {
-    const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
-    const [collaborationComponents, setCollaborationComponents] = useState<any>(null);
-    const [paginationComponents, setPaginationComponents] = useState<any>(null);
-    const isCtrlPressed = useRef(false);
-    const aiBarListener = ((e: KeyboardEvent) => {
-        e.preventDefault();
-        if (e.key.toLowerCase() === 'control') isCtrlPressed.current = true;
-        if (isCtrlPressed.current && e.key.toLowerCase() === '/') {
-            isCtrlPressed.current = false
-        }
-    });
-
+    const provider = useRef<HocuspocusProvider | null>(null);
+    const sigCanvas = useRef(null);
+    const [signActive, setSignActive] = useState(false);
     // Memoize user config to prevent recreation
-    const userConfig = useMemo(() => createUserConfig(), []);
-    // Load collaboration components asynchronously
-    useEffect(() => {
-        let isMounted = true;
-        window.addEventListener('keydown', aiBarListener);
-        window.addEventListener('keyup', ((e) => e.key.toLowerCase() === 'control' && (isCtrlPressed.current = false)));
-
-        const loadComponents = async () => {
-            try {
-                const [collabModule, paginationModule] = await Promise.all([
-                    import('tiptap-collaboration-caret-plus/dist'),
-                    import("tiptap-pagination-plus/dist/")
-                ]);
-
-                if (isMounted) {
-                    setCollaborationComponents(collabModule);
-                    setPaginationComponents(paginationModule);
-                }
-            } catch (error) {
-                console.error('Failed to load editor components:', error);
-            }
-        };
-
-        loadComponents();
-
-        return () => {
-            window.removeEventListener('keydown', aiBarListener);
-            window.removeEventListener('keyup', ((e) => e.key.toLowerCase() === 'control' && (isCtrlPressed.current = false)));
-            isMounted = false;
-        };
-    }, []);
+    // const userConfig = useMemo(() => createUserConfig(), []);
 
     // Initialize provider with cleanup
     useEffect(() => {
@@ -112,16 +77,22 @@ const Signer = ({
 
         const initProvider = async () => {
             try {
-                console.log('Initializing WebSocket provider for:', documentId);
                 const { HocuspocusProvider } = await import("@hocuspocus/provider");
 
                 if (isMounted) {
                     hp = new HocuspocusProvider({
                         url: hocusPocusHost,
                         name: documentId,
+                        onConnect: () =>
+                            editorUIState.set({ ...editorUIState.get(), isConnected: true }),
+                        onDisconnect: () =>
+                            editorUIState.set({ ...editorUIState.get(), isConnected: false }),
                         document: new Y.Doc(),
                         onSynced: () => {
-                            if (isMounted) setProvider(hp);
+                            if (isMounted) {
+                                provider.current = (hp);
+                                editorUIState.set({ ...editorUIState.get(), isConnected: true });
+                            }
                         }
                     });
                 }
@@ -130,60 +101,16 @@ const Signer = ({
             }
         };
 
-        initProvider();
+        if (!provider) initProvider();
 
         return () => {
             isMounted = false;
             if (hp) {
+                editorUIState.set({ ...editorUIState.get(), isConnected: false });
                 hp.destroy();
             }
         };
     }, [documentId, hocusPocusHost]);
-
-    // Memoize extensions to prevent recreation on every render
-    const extensions = useMemo(() => {
-        const baseExtensions = [
-            StarterKit.configure({
-                // @ts-ignore
-                history: false,
-                heading: {
-                    levels: [1, 2],
-                },
-                undoRedo: false,
-            }),
-            Underline,
-            TextStyle,
-            Color,
-            ListItem,
-        ];
-
-        // Add pagination components if loaded
-        if (paginationComponents) {
-            baseExtensions.push(
-                paginationComponents.TablePlus,
-                paginationComponents.TableRowPlus,
-                paginationComponents.TableCellPlus,
-                paginationComponents.TableHeaderPlus,
-                paginationComponents.PaginationPlus.configure(PAGINATION_CONFIG)
-            );
-        }
-
-        // Add collaboration extensions if provider is ready
-        if (provider && collaborationComponents) {
-            baseExtensions.push(
-                collaborationComponents.CollaborationCaret.configure({
-                    provider: provider,
-                    user: userConfig,
-                }),
-                // @ts-ignore
-                Collaboration.configure({
-                    document: provider.document,
-                })
-            );
-        }
-
-        return baseExtensions.filter(Boolean);
-    }, [provider, collaborationComponents, paginationComponents, userConfig]);
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
@@ -194,37 +121,82 @@ const Signer = ({
 
     const editor = useEditor({
         immediatelyRender: false,
+        shouldRerenderOnTransaction: false,
+        autofocus: false,
         editable: false,
-        shouldRerenderOnTransaction: false, // Reduced rerendering
-        extensions,
+        extensions: [
+            StarterKit.configure({
+                // @ts-ignore
+                history: false,
+                heading: { levels: [1, 2] },
+                undoRedo: false,
+            }),
+            Underline,
+            TextStyle,
+            Color,
+            ListItem,
+            TablePlus,
+            TableRowPlus,
+            TableCellPlus,
+            TableHeaderPlus,
+            PaginationPlus.configure({
+                ...PAGINATION_CONFIG,
+                onPageCountChange: (t: number) => editorUIState.set({ ...editorUIState.get(), totalPages: t })
+            })
+        ],
+        onCreate: () => editorActions.setEditor(editor),
         content: {},
         editorProps,
-    }, [extensions]); // Only recreate when extensions change
+    }, []); // Don't recreate editor - let PaginationPlus handle config changes
 
-    // Set up editor in nano store when available
-    useEffect(() => {
-        if (editor) {
-            editorActions.setEditor(editor);
-        }
-        return () => {
-            editorActions.setEditor(null);
-        };
-    }, [editor]);
+    // useEffect(() => {
+    //     if (!editor?.isInitialized) return;
+    //     const baseExtensions = editor?.extensionManager.extensions;
+    //     // Add collaboration extensions if provider is ready
+    //     if (baseExtensions && provider.current) {
+    //         baseExtensions.push(
+    //             CollaborationCaret.configure({
+    //                 provider: provider.current,
+    //                 user: userConfig,
+    //             }),
+    //             // @ts-ignore
+    //             Collaboration.configure({
+    //                 document: provider.current.document,
+    //             })
+    //         );
+    //     }
+    // }, [provider.current, userConfig, editor?.isInitialized]);
 
     return (
-        <div className='relative min-h-screen'>
-
-            <div className="max-w-2xl flex-1 mx-auto relative my-4">
-                <div className="w-full h-full flex-1 bg-red-500/20 absolute z-10" style={{ mixBlendMode: 'lighten' }}></div>
+        <div className='relative max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] flex flex-col'>
+            <div className="max-w-2xl flex-1 w-full mx-auto relative my-4">
+                <div className="w-full h-full flex-1 bg-red-500/50 absolute z-2"></div>
                 <EditorContent readOnly={true}
                     editor={editor}
                     className="w-full bg-white relative"
                     id="editor"
                 />
             </div>
-
+            <div className="z-3 bg-background w-full md:lg:w-[50%] sticky flex flex-col bottom-0 md:lg:bottom-4 left-0 md:lg:left-4 rounded-xl shadow sign-window h-[50vh]">
+                <div className="p-2 px-4 flex justify-between w-full items-center">
+                    <p>Sign Document</p>
+                    <div className="flex items-center gap-x-4">
+                        <Button disabled={!signActive} className="sm" variant={'outline'}>
+                            PLACE
+                        </Button>
+                        <Button disabled={!signActive} size="icon" variant={'secondary'}>
+                            <RotateCcw/>
+                        </Button>
+                    </div>
+                </div>
+                <div className="border h-full border-dashed bg-neutral-200 p-4 flex-1">
+                    <SignatureCanvas onEnd={() => {
+                        setSignActive(true);
+                    }} ref={sigCanvas} />
+                </div>
+            </div>
         </div>
     );
 };
 
-export default Signer;
+export default DocumentEditor;
