@@ -13,6 +13,15 @@ export function initializeAuth(): void {
 
   try {
     authActions.initializeFromCookies();
+    
+    // Check if we need immediate token refresh
+    const tokens = $authTokens.get();
+    if (tokens && authService.isTokenNearExpiry(tokens)) {
+      authActions.refreshToken().catch(error => {
+        console.warn('Initial token refresh failed:', error);
+      });
+    }
+    
     setupTokenRefresh();
     isInitialized = true;
   } catch (error) {
@@ -29,8 +38,8 @@ function setupTokenRefresh(): void {
     clearInterval(refreshInterval);
   }
 
-  // Check every 4 minutes if token needs refresh (tokens typically expire in 15 mins)
-  const REFRESH_CHECK_INTERVAL = 4 * 60 * 1000;
+  // Check every 2 minutes if token needs refresh (tokens typically expire in 15 mins)
+  const REFRESH_CHECK_INTERVAL = 2 * 60 * 1000;
 
   refreshInterval = setInterval(async () => {
     const tokens = $authTokens.get();

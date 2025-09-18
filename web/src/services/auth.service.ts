@@ -222,11 +222,11 @@ export class AuthService {
     // Transform backend response to frontend format
     return {
       user: transformBackendUserToUser(backendResponse.user),
-      accessToken: backendResponse.accessToken,
-      refreshToken: backendResponse.refreshToken,
-      idToken: backendResponse.idToken,
-      expiresIn: backendResponse.expiresIn,
-      tokenType: backendResponse.tokenType,
+      accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
+      refreshToken: backendResponse.refresh_token,
+      idToken: backendResponse.id_token,
+      expiresIn: backendResponse.expires_in,
+      tokenType: backendResponse.token_type,
     };
   }
 

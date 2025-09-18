@@ -20,7 +20,9 @@ export function OnboardForm({
     e.preventDefault()
     const success = await authActions.signUp(signUpFormData)
     if (success) {
-      window.location.href = "/home"
+      setTimeout(() => {
+        window.location.href = "/home"
+      }, 100)
     }
   }
 
