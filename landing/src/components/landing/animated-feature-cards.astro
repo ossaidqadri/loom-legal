@@ -61,7 +61,8 @@ const {
     opacity: 0;
   }
 
-  .running-overlay::before {
+  .running-overlay[style*="opacity: 1"]::before,
+  .running-overlay[style*="opacity:1"]::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -72,11 +73,7 @@ const {
       linear-gradient(0deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 0 0/2px 16px repeat-y,
       linear-gradient(0deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 100% 0/2px 16px repeat-y;
     background-clip: border-box;
-    animation-name: marching-ants;
-    animation-duration: 0.8s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-play-state: var(--animation-state, paused);
+    animation: marching-ants 0.8s linear infinite;
     pointer-events: none;
     z-index: 30;
   }
@@ -105,7 +102,7 @@ const {
     <!-- Right side animated cards -->
     <div class="flex-1 flex flex-col gap-4 max-w-xs w-full overflow-hidden">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
-        <div key={id} class="flex flex-col items-center gap-2" data-card-id={id}>
+        <div class="flex flex-col items-center gap-2" data-card-id={id}>
           <div class="relative w-full">
 
             <!-- Card base with visible static dashed border -->
@@ -122,24 +119,22 @@ const {
                       style={{ 
                         width: '20px', 
                         height: '20px', 
-                        backgroundColor: '#16a34a', 
+                        backgroundColor: '#0d9488', 
                         borderRadius: '50%',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}
                       initial={{ opacity: 0, x: -10 }}
-                      animate={[
-                        { opacity: 0, x: -10 },
-                        { opacity: 1, x: 0 },
-                        { opacity: 1, x: 0 }
-                      ]}
+                      animate={{ 
+                        opacity: [0, 1, 1, 0], 
+                        x: [-10, 0, 0, -10] 
+                      }}
                       transition={{
                         delay: delay + TEXT_OFFSET,
-                        duration: 0.6,
-                        times: [0, 0.3, 1],
+                        duration: CYCLE,
+                        times: [0, 0.1, 0.8, 1],
                         repeat: Infinity,
-                        repeatDelay: CYCLE - 0.6,
                         ease: "easeOut"
                       }}
                       client:load
@@ -150,17 +145,13 @@ const {
                     <motion.h3
                       class="font-medium text-neutral-900"
                       initial={{ opacity: 0, x: -5 }}
-                      animate={[
-                        { opacity: 0, x: -5 },
-                        { opacity: 1, x: 0 },
-                        { opacity: 1, x: 0 }
-                      ]}
+                      animate={{ opacity: [0, 1, 1], x: [-5, 0, 0] }}
                       transition={{
-                        delay: delay + TEXT_OFFSET + 0.2,
-                        duration: 0.6,
-                        times: [0, 0.3, 1],
+                        delay: delay + TEXT_OFFSET + 0.3,
+                        duration: 1.0,
+                        times: [0, 0.4, 1],
                         repeat: Infinity,
-                        repeatDelay: CYCLE - 0.6,
+                        repeatDelay: CYCLE - 1.0,
                         ease: "easeOut"
                       }}
                       client:load
@@ -177,12 +168,8 @@ const {
             <!-- Animated overlay. Visible only during the active window -->
             <motion.div
               class="running-overlay"
-              initial={{ opacity: 0, "--animation-state": "paused" }}
-              animate={[
-                { opacity: 0, "--animation-state": "paused" },
-                { opacity: 1, "--animation-state": "running" },
-                { opacity: 0, "--animation-state": "paused" }
-              ]}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 0] }}
               transition={{
                 delay: delay + TEXT_OFFSET,
                 duration: OVERLAY_DURATION,
