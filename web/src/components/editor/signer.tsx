@@ -177,19 +177,19 @@ const DocumentEditor = ({
                     id="editor"
                 />
             </div>
-            <div className="z-3 bg-background w-full md:lg:w-[50%] sticky flex flex-col bottom-0 md:lg:bottom-4 left-0 md:lg:left-4 rounded-xl shadow sign-window h-[50vh]">
+            <div className="z-3 aspect-[4/3] bg-background w-full md:lg:max-w-[40rem] md:lg:w-[50%] sticky flex flex-col bottom-0 md:lg:bottom-4 left-0 md:lg:left-4 rounded-xl shadow sign-window h-[50vh]">
                 <div className="p-2 px-4 flex justify-between w-full items-center">
                     <p>Sign Document</p>
                     <div className="flex items-center gap-x-4">
                         <Button disabled={!signActive} className="sm" variant={'outline'}>
-                            PLACE
+                            Place
                         </Button>
                         <Button disabled={!signActive} size="icon" variant={'secondary'}>
                             <RotateCcw/>
                         </Button>
                     </div>
                 </div>
-                <div className="border h-full border-dashed bg-neutral-200 p-4 flex-1">
+                <div className="border h-full border-dashed bg-neutral-200 w-full flex-1">
                     <SignatureCanvas onEnd={() => {
                         setSignActive(true);
                     }} ref={sigCanvas} />
