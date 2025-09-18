@@ -1,5 +1,6 @@
 ---
-import AnimatedFeatureCards from './AnimatedFeatureCards';
+import { motion } from 'motion/react';
+import { LucideIcon } from '@/components/ui/LucideIcon';
 
 export interface Props {
   features?: Array<{
@@ -11,7 +12,194 @@ export interface Props {
   }>;
 }
 
-const { features } = Astro.props;
+// Timing. Adjust to taste.
+const CYCLE = 8; // full loop in seconds
+const TEXT_OFFSET = 2; // when the text animation starts relative to feature.delay
+const OVERLAY_DURATION = 0.9; // how long the marching overlay remains visible
+
+const {
+  features = [
+    { id: "1", title: "Design your deal", subtitle: "Tailored workflows", delay: 0, icon: "FileText" },
+    { id: "2", title: "Confirm commitments", subtitle: "Real-time updates", delay: 1.5, icon: "UserCheck" },
+    { id: "3", title: "Sign documentation", subtitle: "Digital and compliant", delay: 3, icon: "PenTool" },
+    { id: "4", title: "Finalize transactions", subtitle: "Maintaining over lifetime", delay: 4.5, icon: "Archive" }
+  ]
+} = Astro.props;
 ---
 
-<AnimatedFeatureCards features={features} client:load />
+<style>
+  /* Card base with white background and inner padding */
+  .card-base {
+    position: relative;
+    border-radius: 0;
+    background: white;
+    overflow: visible;
+  }
+
+  .card-inner {
+    padding: 1rem;
+  }
+
+  /* Static dashed border using simple border property */
+  .card-base::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px dashed #9ca3af;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Animated running overlay. Its ::before contains the moving pattern.
+     The overlay element itself will be animated via motion to control opacity. */
+  .running-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+  }
+
+  .running-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid transparent;
+    background: 
+      linear-gradient(90deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 0 0/16px 2px repeat-x,
+      linear-gradient(90deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 0 100%/16px 2px repeat-x,
+      linear-gradient(0deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 0 0/2px 16px repeat-y,
+      linear-gradient(0deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 100% 0/2px 16px repeat-y;
+    background-clip: border-box;
+    animation: marching-ants 0.8s linear infinite;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  @keyframes marching-ants {
+    0% { background-position: 0 0, 0 100%, 0 0, 100% 0; }
+    100% { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; }
+  }
+</style>
+
+<section class="py-16 md:py-20 max-w-6xl mx-auto px-6">
+  <div class="flex flex-col lg:flex-row items-center gap-12">
+    <!-- Left side content -->
+    <div class="flex-1 text-center lg:text-left">
+      <h2 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
+        The all in one platform for your private market transactions
+      </h2>
+      <p class="text-lg text-neutral-600 mb-8">
+        Delivering institutional grade transactional infrastructure at scale.
+      </p>
+      <button class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+        Request a demo →
+      </button>
+    </div>
+
+    <!-- Right side animated cards -->
+    <div class="flex-1 flex flex-col gap-4 max-w-xs w-full overflow-hidden">
+      {features.map(({ id, title, subtitle, delay, icon }, index) => (
+        <div key={id} class="flex flex-col items-center gap-2">
+          <div class="relative w-full">
+
+            <!-- Card base with visible static dashed border -->
+            <div class="card-base card-inner relative z-10">
+              <div class="flex items-center gap-4">
+                <div class="w-8 h-8 flex items-center justify-center">
+                  <LucideIcon name={icon} size={24} className="text-neutral-600" client:load />
+                </div>
+
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <motion.div
+                      class="flex items-center justify-center text-white"
+                      style={{ 
+                        width: '20px', 
+                        height: '20px', 
+                        backgroundColor: '#16a34a', 
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={[
+                        { opacity: 0, x: -10 },
+                        { opacity: 1, x: 0 },
+                        { opacity: 1, x: 0 }
+                      ]}
+                      transition={{
+                        delay: delay + TEXT_OFFSET,
+                        duration: 0.6,
+                        times: [0, 0.3, 1],
+                        repeat: Infinity,
+                        repeatDelay: CYCLE - 0.6,
+                        ease: "easeOut"
+                      }}
+                      client:load
+                    >
+                      <LucideIcon name="Check" size={12} className="text-white" client:load />
+                    </motion.div>
+
+                    <motion.h3
+                      class="font-medium text-neutral-900"
+                      initial={{ opacity: 0, x: -5 }}
+                      animate={[
+                        { opacity: 0, x: -5 },
+                        { opacity: 1, x: 0 },
+                        { opacity: 1, x: 0 }
+                      ]}
+                      transition={{
+                        delay: delay + TEXT_OFFSET + 0.2,
+                        duration: 0.6,
+                        times: [0, 0.3, 1],
+                        repeat: Infinity,
+                        repeatDelay: CYCLE - 0.6,
+                        ease: "easeOut"
+                      }}
+                      client:load
+                    >
+                      {title}
+                    </motion.h3>
+                  </div>
+
+                  <p class="text-sm text-neutral-600">{subtitle}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Animated overlay. Visible only during the active window -->
+            <motion.div
+              class="running-overlay"
+              initial={{ opacity: 0 }}
+              animate={[
+                { opacity: 0 },
+                { opacity: 1 },
+                { opacity: 0 }
+              ]}
+              transition={{
+                delay: delay + TEXT_OFFSET,
+                duration: OVERLAY_DURATION,
+                times: [0, 0.5, 1],
+                repeat: Infinity,
+                repeatDelay: CYCLE - OVERLAY_DURATION
+              }}
+              client:load
+            />
+
+          </div>
+
+          {index < features.length - 1 && (
+            <div class="w-6 h-6 text-neutral-400 mt-2">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+              </svg>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
