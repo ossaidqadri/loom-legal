@@ -10,7 +10,7 @@ const iconMapping = {
   security: 'Shield',
   voice: 'Mic',
   library: 'Book',
-  compliance: 'CheckCircle'
+  compliance: 'Search'
 } as const;
 
 type CustomIconName = keyof typeof iconMapping;

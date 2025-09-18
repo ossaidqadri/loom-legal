@@ -1,0 +1,17 @@
+---
+import AnimatedFeatureCards from './AnimatedFeatureCards';
+
+export interface Props {
+  features?: Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    delay: number;
+    icon: string;
+  }>;
+}
+
+const { features } = Astro.props;
+---
+
+<AnimatedFeatureCards features={features} client:load />
