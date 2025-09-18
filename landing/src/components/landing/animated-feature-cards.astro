@@ -72,7 +72,11 @@ const {
       linear-gradient(0deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 0 0/2px 16px repeat-y,
       linear-gradient(0deg, #3b82f6 4px, transparent 4px, transparent 8px, #3b82f6 8px) 100% 0/2px 16px repeat-y;
     background-clip: border-box;
-    animation: marching-ants 0.8s linear infinite;
+    animation-name: marching-ants;
+    animation-duration: 0.8s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-play-state: var(--animation-state, paused);
     pointer-events: none;
     z-index: 30;
   }
@@ -101,7 +105,7 @@ const {
     <!-- Right side animated cards -->
     <div class="flex-1 flex flex-col gap-4 max-w-xs w-full overflow-hidden">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
-        <div key={id} class="flex flex-col items-center gap-2">
+        <div key={id} class="flex flex-col items-center gap-2" data-card-id={id}>
           <div class="relative w-full">
 
             <!-- Card base with visible static dashed border -->
@@ -173,11 +177,11 @@ const {
             <!-- Animated overlay. Visible only during the active window -->
             <motion.div
               class="running-overlay"
-              initial={{ opacity: 0 }}
+              initial={{ opacity: 0, "--animation-state": "paused" }}
               animate={[
-                { opacity: 0 },
-                { opacity: 1 },
-                { opacity: 0 }
+                { opacity: 0, "--animation-state": "paused" },
+                { opacity: 1, "--animation-state": "running" },
+                { opacity: 0, "--animation-state": "paused" }
               ]}
               transition={{
                 delay: delay + TEXT_OFFSET,
