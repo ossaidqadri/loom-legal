@@ -26,13 +26,13 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
         <div className="items-center ml-auto gap-3 transition-opacity duration-200">
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
-            <Avatar
-              className="cursor-pointer bg-neutral-200"
-              onClick={() => openSettingsDialog()}
-            >
-              <AvatarImage src={currentUser?.photoURL || undefined} />
-              <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
-            </Avatar>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span>
+              <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
+                <AvatarImage src="/avatars/avatar-3.png" />
+                <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
+              </Avatar>
+            </div>
           </div>
           <div className="md:hidden flex items-center gap-2">
             <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
@@ -40,7 +40,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
               className="cursor-pointer bg-neutral-200"
               onClick={() => openSettingsDialog()}
             >
-              <AvatarImage src={currentUser?.photoURL || undefined} />
+              <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
             </Avatar>
           </div>
