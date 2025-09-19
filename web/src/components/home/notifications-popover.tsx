@@ -1,3 +1,24 @@
+/*
+ * TEMP DISABLED: Notification feature temporarily disabled
+ * 
+ * This component has been temporarily disabled to reduce system load.
+ * To restore notifications:
+ * 1. Replace the return null with the commented code below
+ * 2. Uncomment the imports
+ * 3. Create/restore the notifications.json data file if needed
+ */
+
+// Temporary stub export to prevent import errors
+export function NotificationsPopover() {
+  return null;
+}
+
+/*
+RESTORE INSTRUCTIONS:
+===================
+To restore notifications, replace the above function with this code:
+
+```typescript
 import { useState, useEffect } from 'react';
 import { Bell, Check, X, ExternalLink, Trash, Scale, BookOpen, Calendar, Users, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -87,7 +108,6 @@ export function NotificationsPopover() {
       </PopoverTrigger>
       <PopoverContent className="w-96 p-0" align="end">
         <div className="p-4">
-          {/* Header */}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold">Notifications</h3>
@@ -112,7 +132,6 @@ export function NotificationsPopover() {
           </div>
 
           {notifications.length === 0 ? (
-            /* Empty State */
             <div className="text-center py-12">
               <Bell className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h4 className="font-medium mb-2">No notifications</h4>
@@ -121,7 +140,6 @@ export function NotificationsPopover() {
               </p>
             </div>
           ) : (
-            /* Notifications List */
             <ScrollArea className="h-96">
               <div className="space-y-1">
                 {notifications.map((notification, index) => {
@@ -138,7 +156,6 @@ export function NotificationsPopover() {
                         }`}
                         onClick={() => handleNotificationClick(notification)}
                       >
-                        {/* Avatar or Icon */}
                         <div className="flex-shrink-0">
                           {notification.avatar ? (
                             <Avatar className="w-8 h-8">
@@ -154,7 +171,6 @@ export function NotificationsPopover() {
                           )}
                         </div>
 
-                        {/* Content */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between">
                             <div className="flex-1 min-w-0">
@@ -174,7 +190,6 @@ export function NotificationsPopover() {
                               </div>
                             </div>
                             
-                            {/* Actions */}
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                               {!notification.read && (
                                 <Button
@@ -238,3 +253,5 @@ export function NotificationsPopover() {
     </Popover>
   );
 }
+```
+*/

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { initializeAuth } from '@/lib/auth-init';
+import { initializeAuth, cleanupAuth } from '@/lib/auth-init';
 
 /**
  * Component to initialize auth when the app starts
@@ -8,6 +8,11 @@ import { initializeAuth } from '@/lib/auth-init';
 export function AuthInitializer() {
   useEffect(() => {
     initializeAuth();
+
+    // Cleanup on unmount to prevent memory leaks
+    return () => {
+      cleanupAuth();
+    };
   }, []);
 
   return null;
