@@ -9,7 +9,10 @@ let refreshInterval: NodeJS.Timeout | null = null;
  * Should be called once when the app starts
  */
 export function initializeAuth(): void {
-  if (isInitialized || typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return;
+
+  // Always cleanup previous initialization to prevent memory leaks
+  cleanupAuth();
 
   try {
     authActions.initializeFromCookies();
@@ -42,6 +45,11 @@ function setupTokenRefresh(): void {
   const REFRESH_CHECK_INTERVAL = 1 * 60 * 1000;
 
   refreshInterval = setInterval(async () => {
+    // Skip refresh if page is not visible to reduce resource usage
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
+
     const tokens = $authTokens.get();
     if (tokens) {
       // Check if token expires within 10 minutes for more proactive refresh

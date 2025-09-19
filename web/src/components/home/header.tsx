@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSearch } from "@/components/home/navigation/app-search"
-import { NotificationsPopover } from "@/components/home/notifications-popover"
+import { NotificationsPopover } from "@/components/home/notifications-popover" // TEMP DISABLED: Returns null, see component file
 import { $searchOpen, $isSearching } from '@/state/search'
 import { $currentUser, $userInitials } from '@/state/auth'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -54,7 +54,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           "items-center gap-3 transition-opacity duration-200",
         )}>
           <div className="hidden md:flex items-center gap-3">
-            <NotificationsPopover />
+            <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span>
               <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
@@ -64,7 +64,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             </div>
           </div>
           <div className="md:hidden flex items-center gap-2">
-            <NotificationsPopover />
+            <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
             <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>{userInitials || 'U'}</AvatarFallback>

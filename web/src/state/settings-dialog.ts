@@ -1,4 +1,5 @@
-import { atom } from 'nanostores';
+import { atom, computed } from 'nanostores';
+import { $currentUser } from '@/state/auth';
 
 export type SettingsSection = 'general' | 'notifications' | 'personalization' | 'connected-apps' | 'data-controls' | 'security' | 'account';
 
@@ -30,7 +31,8 @@ export const $settingsDialogState = atom<DialogState>({
   activeSection: 'general',
 });
 
-export const $settingsState = atom<SettingsState>({
+// Base settings state with defaults
+const $baseSettingsState = atom<Omit<SettingsState, 'name' | 'email' | 'profilePicture'>>({
   theme: 'system',
   accentColor: 'blue',
   language: 'auto-detect',
@@ -40,12 +42,19 @@ export const $settingsState = atom<SettingsState>({
   customInstructions: true,
   referenceSavedMemories: true,
   referenceChatHistory: true,
-  profilePicture: '',
-  name: 'John Doe',
-  email: 'john.doe@example.com',
   phoneNumber: '',
   bio: '',
   multiFactorAuth: false,
+});
+
+// Computed settings state that combines base settings with auth user data
+export const $settingsState = computed([$baseSettingsState, $currentUser], (baseSettings, currentUser) => {
+  return {
+    ...baseSettings,
+    name: currentUser?.displayName || 'User',
+    email: currentUser?.email || 'user@example.com',
+    profilePicture: currentUser?.photoURL || '',
+  };
 });
 
 // Actions
@@ -62,5 +71,18 @@ export const setActiveSection = (section: SettingsSection) => {
 };
 
 export const updateSettings = (updates: Partial<SettingsState>) => {
-  $settingsState.set({ ...$settingsState.get(), ...updates });
+  // Only update the base settings (excluding auth-derived fields like name, email, profilePicture)
+  const { name, email, profilePicture, ...baseUpdates } = updates;
+  
+  if (Object.keys(baseUpdates).length > 0) {
+    $baseSettingsState.set({ ...$baseSettingsState.get(), ...baseUpdates });
+  }
+  
+  // For auth-related fields, you would typically update through auth service
+  // This is a placeholder - implement actual user profile update logic
+  if (name || email || profilePicture) {
+    console.warn('Updating user profile fields (name, email, profilePicture) requires auth service integration');
+    // TODO: Implement auth service profile update
+    // await authActions.updateProfile({ displayName: name, email, photoURL: profilePicture });
+  }
 };

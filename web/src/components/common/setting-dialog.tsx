@@ -38,7 +38,7 @@ import { authActions } from "@/state/auth";
 const settingsSections = [
   { id: 'general' as SettingsSection, label: 'General', icon: Settings },
   { id: 'security' as SettingsSection, label: 'Security', icon: Shield },
-  { id: 'account' as SettingsSection, label: 'Subscription & Billing', icon: CreditCard },
+  // { id: 'account' as SettingsSection, label: 'Subscription & Billing', icon: CreditCard }, // COMMENTED OUT: Subscription & Billing section temporarily disabled
 ];
 
 function GeneralSettings() {
@@ -245,60 +245,6 @@ function GeneralSettings() {
           </div>
         </div>
 
-        {/* Bio */}
-        <div className="space-y-2 py-3">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">Bio</Label>
-              {editingField === 'bio' ? (
-                <div className="space-y-2 mt-1">
-                  <Textarea 
-                    value={editValue}
-                    onChange={(e) => setEditValue(e.target.value)}
-                    className="text-sm resize-none"
-                    placeholder="Tell others about yourself"
-                    rows={3}
-                    autoFocus
-                  />
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => {
-                        updateSettings({ bio: editValue });
-                        setEditingField(null);
-                      }}
-                    >
-                      Save
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setEditingField(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-foreground/60 mt-1">{settings.bio || 'Tell others about yourself'}</p>
-              )}
-            </div>
-            {editingField !== 'bio' && (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground ml-4"
-                onClick={() => {
-                  setEditingField('bio');
-                  setEditValue(settings.bio);
-                }}
-              >
-                Edit
-              </Button>
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -571,104 +517,11 @@ function AccountSettings() {
 
 function SecuritySettings() {
   const settings = useStore($settingsState);
-  const [editingField, setEditingField] = React.useState<string | null>(null);
-  const [passwords, setPasswords] = React.useState({
-    current: '',
-    new: '',
-    confirm: ''
-  });
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
 
   return (
     <div className="space-y-4 md:space-y-6 p-3 md:p-6">
       <div className="space-y-6">
-        {/* Change password */}
-        <div className="space-y-2 py-3 border-b border-border/50">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">Change password</Label>
-              {editingField === 'password' ? (
-                <div className="space-y-3 mt-3">
-                  <div>
-                    <Label className="text-xs text-foreground/60">Current password</Label>
-                    <Input 
-                      type="password"
-                      value={passwords.current}
-                      onChange={(e) => setPasswords({...passwords, current: e.target.value})}
-                      className="text-sm mt-1"
-                      placeholder="Enter current password"
-                      autoFocus
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs text-foreground/60">New password</Label>
-                    <Input 
-                      type="password"
-                      value={passwords.new}
-                      onChange={(e) => setPasswords({...passwords, new: e.target.value})}
-                      className="text-sm mt-1"
-                      placeholder="Enter new password"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs text-foreground/60">Confirm new password</Label>
-                    <Input 
-                      type="password"
-                      value={passwords.confirm}
-                      onChange={(e) => setPasswords({...passwords, confirm: e.target.value})}
-                      className="text-sm mt-1"
-                      placeholder="Confirm new password"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 pt-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => {
-                        if (passwords.new === passwords.confirm && passwords.new.length > 0) {
-                          alert('Password changed successfully!');
-                          setPasswords({current: '', new: '', confirm: ''});
-                          setEditingField(null);
-                        } else {
-                          alert('Passwords do not match or are empty!');
-                        }
-                      }}
-                    >
-                      Save
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => {
-                        setPasswords({current: '', new: '', confirm: ''});
-                        setEditingField(null);
-                        setConfirmAction(null); // Also close any confirmations
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-foreground/60 mt-1">Update your account password</p>
-              )}
-            </div>
-            {editingField !== 'password' && (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground ml-4"
-                onClick={() => {
-                  setConfirmAction(null); // Close any other open confirmations
-                  setEditingField('password');
-                  setPasswords({current: '', new: '', confirm: ''});
-                }}
-              >
-                Change
-              </Button>
-            )}
-          </div>
-        </div>
 
         {/* Log out of this device */}
         <div className="space-y-2 py-3 border-b border-border/50">
@@ -706,7 +559,6 @@ function SecuritySettings() {
                 size="sm" 
                 className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
-                  setEditingField(null); // Close any edit forms
                   setConfirmAction('logout-device');
                 }}
               >
@@ -716,55 +568,6 @@ function SecuritySettings() {
           </div>
         </div>
 
-        {/* Log out of all devices */}
-        <div className="space-y-2 py-3 border-b border-border/50">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">Log out of all devices</Label>
-              <p className="text-xs text-foreground/60 mt-1">
-                Log out of all active sessions across all devices, including your current session. It may take up to 30 minutes for other devices to be logged out.
-              </p>
-              {confirmAction === 'logout-all' && (
-                <div className="mt-3 p-3 bg-destructive/10 rounded-lg border border-destructive/20">
-                  <p className="text-sm text-foreground/80 mb-3">Are you sure you want to log out of all devices? This action cannot be undone and will log you out of your current session as well.</p>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
-                      onClick={async () => {
-                        await authActions.logout();
-                        closeSettingsDialog();
-                      }}
-                    >
-                      Yes, log out all
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setConfirmAction(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            {confirmAction !== 'logout-all' && (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
-                onClick={() => {
-                  setEditingField(null); // Close any edit forms  
-                  setConfirmAction('logout-all');
-                }}
-              >
-                Log out all
-              </Button>
-            )}
-          </div>
-        </div>
 
         {/* Delete Account */}
         <div className="space-y-4 pt-4">
@@ -855,8 +658,8 @@ export function SettingsDialog() {
         return <GeneralSettings />;
       case 'security':
         return <SecuritySettings />;
-      case 'account':
-        return <AccountSettings />;
+      // case 'account':
+      //   return <AccountSettings />; // COMMENTED OUT: Subscription & Billing section temporarily disabled
       default:
         return <GeneralSettings />;
     }
