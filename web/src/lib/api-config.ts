@@ -27,7 +27,9 @@ export const API_CONFIG = {
       FILES_BY_CHAT: '/files/chat',
       DELETE_VECTOR: '/delete/vector-store',
       DELETE_FILES: '/delete/aws-userfiles',
-      UPLOAD: '/upload/file'
+      DELETE_FILE_BY_ID: '/delete/file',
+      UPLOAD: '/upload/file',
+      SUMMARIZE: '/summarize'
     }
   },
 
@@ -65,6 +67,26 @@ export const getCurrentUserId = (): string => {
   
   // Server-side fallback or unauthenticated user
   return 'anonymous-user';
+};
+
+// Get authentication headers for API requests
+export const getAuthHeaders = (): Record<string, string> => {
+  const headers: Record<string, string> = {};
+  
+  if (typeof window !== 'undefined') {
+    // Extract token from cookies (similar to AI adapter pattern)
+    const cookies = document.cookie.split(';');
+    for (const cookie of cookies) {
+      const trimmed = cookie.trim();
+      if (trimmed.startsWith('lexa_access_token=')) {
+        const token = trimmed.substring('lexa_access_token='.length);
+        headers['Authorization'] = `Bearer ${token}`;
+        break;
+      }
+    }
+  }
+  
+  return headers;
 };
 
 
