@@ -44,6 +44,7 @@ export class AIAdapter {
     private _streamingMessageId: string | null = null;
     private COMMANDS = {
         'OUTGOING_MESSAGE': 'new_message',
+        'INCOMING_RESPONSE': 'ai_response'
     }
     private _streamDataBuffer: string = '';
     private transport: WebSocket | null = null;
@@ -115,7 +116,7 @@ export class AIAdapter {
                 this._streamDataBuffer = '';
             }
 
-            if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.OUTGOING_MESSAGE) {
+            if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.INCOMING_RESPONSE) {
                 const streamData = data as IStreamResponse;
 
                 for (const listener of this.EVENT_LISTENER_MAP.onstreamdelta) {
@@ -132,13 +133,13 @@ export class AIAdapter {
     }
 
     async connect(): Promise<AIAdapter> {
-        const authToken = this.getAuthToken();
-        if (!authToken) {
-            throw new Error('Authentication required');
-        }
+        // const authToken = this.getAuthToken();
+        // if (!authToken) {
+        //     throw new Error('Authentication required');
+        // }
 
         return new Promise<AIAdapter>((resolve, reject) => {
-            const wsUrl = `${API_CONFIG.AI.WEBSOCKET_URL}?token=${encodeURIComponent(authToken)}`;
+            const wsUrl = `${API_CONFIG.AI.WEBSOCKET_URL}`; //?token=${encodeURIComponent(authToken)}
             this.transport = new WebSocket(wsUrl);
 
             this.transport.addEventListener('open', () => {
@@ -152,18 +153,18 @@ export class AIAdapter {
         });
     }
 
-    private getAuthToken(): string | null {
-        if (typeof window !== 'undefined') {
-            const cookies = document.cookie.split(';');
-            for (const cookie of cookies) {
-                const trimmed = cookie.trim();
-                if (trimmed.startsWith('lexa_access_token=')) {
-                    return trimmed.substring('lexa_access_token='.length);
-                }
-            }
-        }
-        return null;
-    }
+    // private getAuthToken(): string | null {
+    //     if (typeof window !== 'undefined') {
+    //         const cookies = document.cookie.split(';');
+    //         for (const cookie of cookies) {
+    //             const trimmed = cookie.trim();
+    //             if (trimmed.startsWith('lexa_access_token=')) {
+    //                 return trimmed.substring('lexa_access_token='.length);
+    //             }
+    //         }
+    //     }
+    //     return null;
+    // }
 
     message({ id, content }: { id: string, content: string }) {
         if (!this.transport || this.transport.readyState !== WebSocket.OPEN) {
@@ -172,8 +173,8 @@ export class AIAdapter {
 
         this.transport.send(JSON.stringify({
             command: this.COMMANDS.OUTGOING_MESSAGE,
-            user_id: this.uid,
-            chat_id: this.chatId,
+            // user_id: this.uid,
+            // chat_id: this.chatId,
             message: content,
         }));
 
