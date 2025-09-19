@@ -337,9 +337,9 @@ export function ListView({
 
   const handleItemClick = (item: IListItem) => {
     if (item.itemType === 'folder') {
-      window.open(`/folder/${item.id}`, '_blank');
+      window.location.href = `/folder/${item.id}`;
     } else {
-      window.open(`/document/${item.id}`, '_blank');
+      window.location.href = `/document/${item.id}`;
     }
   };
 
@@ -683,18 +683,18 @@ export function ListView({
       {showHeadline && (
         <div className="flex items-center justify-between mb-0">
           <div className="flex-1">
-            <CollapsibleTrigger className="flex items-center gap-2 w-full text-left">
+            <CollapsibleTrigger className="flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
               {isLoading ? (
                 <Skeleton className="h-7 w-48" />
               ) : (
-                <Button className="rounded-full border" size={'lg'} variant={'ghost'}>
+                <>
                   <h2 className="text-lg font-semibold">
                     {headlineText}
                   </h2>
                   <ChevronDown
                     className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                   />
-                </Button>
+                </>
               )}
             </CollapsibleTrigger>
           </div>
