@@ -20,56 +20,85 @@ export interface TokenRefreshRequest {
 // HTTP CLIENT
 // =============================================================================
 class HttpClient {
-  private baseTimeout = 10000; // 10 seconds
+  private baseTimeout = 8000; // 8 seconds
+  private maxRetries = 2;
 
   async request<T>(
     url: string,
-    options: RequestInit & { timeout?: number } = {}
+    options: RequestInit & { timeout?: number; retries?: number } = {}
   ): Promise<T> {
-    const { timeout = this.baseTimeout, ...fetchOptions } = options;
+    const { timeout = this.baseTimeout, retries = this.maxRetries, ...fetchOptions } = options;
+    
+    return this.requestWithRetry(url, fetchOptions, timeout, retries);
+  }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
+  private async requestWithRetry<T>(
+    url: string,
+    options: RequestInit,
+    timeout: number,
+    retries: number
+  ): Promise<T> {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-    try {
-      const response = await fetch(url, {
-        ...fetchOptions,
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-          ...fetchOptions.headers,
-        },
-      });
+      try {
+        const response = await fetch(url, {
+          ...options,
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+          },
+        });
 
-      clearTimeout(timeoutId);
+        clearTimeout(timeoutId);
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (!response.ok) {
-        throw new HttpError(
-          data.message || `HTTP ${response.status}`,
-          response.status,
-          data.error || 'request_failed'
-        );
-      }
-
-      return data;
-    } catch (error) {
-      clearTimeout(timeoutId);
-      
-      if (error instanceof HttpError) {
-        throw error;
-      }
-
-      if (error instanceof Error) {
-        if (error.name === 'AbortError') {
-          throw new HttpError('Request timeout', 408, 'timeout');
+        if (!response.ok) {
+          throw new HttpError(
+            data.message || `HTTP ${response.status}`,
+            response.status,
+            data.error || 'request_failed'
+          );
         }
-        throw new HttpError(error.message, 0, 'network_error');
-      }
 
-      throw new HttpError('Unknown error occurred', 0, 'unknown_error');
+        return data;
+      } catch (error) {
+        clearTimeout(timeoutId);
+        
+        if (error instanceof HttpError) {
+          // Don't retry client errors (4xx) or auth errors
+          if (error.isClientError || error.isUnauthorized) {
+            throw error;
+          }
+        }
+
+        // Only retry on network errors or server errors, and if we have retries left
+        if (attempt < retries) {
+          const delay = Math.min(1000 * Math.pow(2, attempt), 5000); // Exponential backoff, max 5s
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+
+        // Final attempt failed, throw the error
+        if (error instanceof HttpError) {
+          throw error;
+        }
+
+        if (error instanceof Error) {
+          if (error.name === 'AbortError') {
+            throw new HttpError('Request timeout', 408, 'timeout');
+          }
+          throw new HttpError(error.message, 0, 'network_error');
+        }
+
+        throw new HttpError('Unknown error occurred', 0, 'unknown_error');
+      }
     }
+    
+    throw new HttpError('Max retries exceeded', 0, 'max_retries_exceeded');
   }
 
   async get<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -149,7 +178,7 @@ export class AuthService {
       const backendResponse = await this.http.post<IBackendAuthResponse>(
         AUTH_ENDPOINTS.LOGIN,
         credentials,
-        { timeout: 15000 } // 15 seconds for auth requests
+        { timeout: 8000, retries: 1 } // 8 seconds for auth requests with 1 retry
       );
 
       // Transform backend response to frontend format
@@ -183,7 +212,7 @@ export class AuthService {
       const backendResponse = await this.http.post<IBackendAuthResponse>(
         AUTH_ENDPOINTS.REGISTER,
         userData,
-        { timeout: 15000 }
+        { timeout: 8000, retries: 1 }
       );
 
       // Transform backend response to frontend format
@@ -216,7 +245,7 @@ export class AuthService {
     const backendResponse = await this.http.post<IBackendAuthResponse>(
       AUTH_ENDPOINTS.REFRESH_TOKEN,
       { refresh_token: refreshToken },    // Send snake_case to match Go service
-      { timeout: 10000 }
+      { timeout: 8000, retries: 1 }
     );
 
     // Transform backend response to frontend format
@@ -372,11 +401,13 @@ export class AuthService {
    * Check if token is about to expire (within 5 minutes)
    */
   isTokenNearExpiry(tokens: IAuthTokens): boolean {
+    const payload = this.decodeToken(tokens.accessToken);
+    if (!payload?.exp) return true;
+    
     const now = Date.now() / 1000;
-    const expiryTime = now + tokens.expiresIn;
     const fiveMinutes = 5 * 60;
     
-    return (expiryTime - now) < fiveMinutes;
+    return (payload.exp - now) < fiveMinutes;
   }
 
   /**

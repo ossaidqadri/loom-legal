@@ -33,6 +33,7 @@ import {
   updateSettings,
   type SettingsSection
 } from "@/state/settings-dialog";
+import { authActions } from "@/state/auth";
 
 const settingsSections = [
   { id: 'general' as SettingsSection, label: 'General', icon: Settings },
@@ -681,8 +682,8 @@ function SecuritySettings() {
                     <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={() => {
-                        alert('Logged out successfully!');
+                      onClick={async () => {
+                        await authActions.logout();
                         closeSettingsDialog();
                       }}
                     >
@@ -731,8 +732,8 @@ function SecuritySettings() {
                       variant="outline" 
                       size="sm"
                       className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
-                      onClick={() => {
-                        alert('Logged out of all devices successfully!');
+                      onClick={async () => {
+                        await authActions.logout();
                         closeSettingsDialog();
                       }}
                     >

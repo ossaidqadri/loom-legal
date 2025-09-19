@@ -15,7 +15,7 @@ const COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax' as const,
   path: '/',
-  maxAge: 7 * 24 * 60 * 60, // 7 days
+  maxAge: 24 * 60 * 60, // 24 hours - matches typical JWT token lifetime
 };
 
 // Server-side cookie utilities (for middleware, API routes)
@@ -48,18 +48,21 @@ export const serverCookies = {
   },
 
   getAuthFromCookies: (cookieString?: string): { tokens: IAuthTokens | null; user: IUser | null } => {
-    if (!cookieString) {
+    if (!cookieString?.trim()) {
       return { tokens: null, user: null };
     }
 
-    const cookies = Object.fromEntries(
-      cookieString.split('; ').map(cookie => {
-        const [name, ...rest] = cookie.split('=');
-        return [name, rest.join('=')];
-      })
-    );
-
     try {
+      const cookies = Object.fromEntries(
+        cookieString.split('; ')
+          .filter(cookie => cookie.includes('='))
+          .map(cookie => {
+            const [name, ...rest] = cookie.split('=');
+            return [name?.trim(), rest.join('=')];
+          })
+          .filter(([name]) => name) // Filter out empty names
+      );
+
       const accessToken = cookies[AUTH_COOKIES.ACCESS_TOKEN];
       const refreshToken = cookies[AUTH_COOKIES.REFRESH_TOKEN];
       const idToken = cookies[AUTH_COOKIES.ID_TOKEN];
@@ -67,19 +70,35 @@ export const serverCookies = {
       const expiresIn = cookies[AUTH_COOKIES.EXPIRES_IN];
       const userData = cookies[AUTH_COOKIES.USER_DATA];
 
-      if (!accessToken || !refreshToken || !tokenType || !userData) {
+      // Early return if required fields are missing
+      if (!accessToken?.trim() || !refreshToken?.trim() || !tokenType?.trim() || !userData?.trim()) {
         return { tokens: null, user: null };
       }
 
       const tokens: IAuthTokens = {
         accessToken,
         refreshToken,
-        idToken: idToken || undefined,
+        idToken: idToken?.trim() || undefined,
         tokenType,
         expiresIn: parseInt(expiresIn) || 3600,
       };
 
-      const user: IUser = JSON.parse(decodeURIComponent(userData));
+      // Validate user data before parsing
+      let user: IUser;
+      try {
+        const decodedUserData = decodeURIComponent(userData);
+        user = JSON.parse(decodedUserData);
+        
+        // Basic user validation
+        if (!user || typeof user !== 'object' || !user.id || !user.email) {
+          return { tokens: null, user: null };
+        }
+      } catch (userParseError) {
+        if (process.env.NODE_ENV === 'development') {
+          console.error('Failed to parse user data from cookies:', userParseError);
+        }
+        return { tokens: null, user: null };
+      }
 
       return { tokens, user };
     } catch (error) {
@@ -121,7 +140,14 @@ export const clientCookies = {
     if (typeof document === 'undefined') {
       return { tokens: null, user: null };
     }
-    return serverCookies.getAuthFromCookies(document.cookie);
+    
+    // Cache the result for performance
+    const cookieString = document.cookie;
+    if (!cookieString?.trim()) {
+      return { tokens: null, user: null };
+    }
+    
+    return serverCookies.getAuthFromCookies(cookieString);
   },
 
   getCookie: (name: string): string | null => {

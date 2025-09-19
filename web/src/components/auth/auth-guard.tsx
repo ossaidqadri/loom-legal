@@ -93,16 +93,7 @@ export function withAuthGuard<P extends object>(
   };
 }
 
-// Hook for accessing auth state in components
-export function useAuth() {
-  const isAuthenticated = useStore($isAuthenticated);
-  const authLoading = useStore($authLoading);
-
-  return {
-    isAuthenticated,
-    isLoading: authLoading,
-  };
-}
+// Note: useAuth hook moved to @/hooks/use-auth for Fast Refresh compatibility
 
 // Component for conditionally rendering content based on auth state
 interface AuthStateProps {

@@ -276,12 +276,9 @@ export const authActions = {
       const { tokens, user } = loadAuthFromCookies();
 
       if (tokens && user) {
-        // Check if tokens are expired
-        const now = Date.now() / 1000;
+        // Check if tokens are expired using the auth service method
         try {
-          const tokenPayload = JSON.parse(atob(tokens.accessToken.split('.')[1]));
-
-          if (tokenPayload.exp > now) {
+          if (!authService.isTokenExpired(tokens.accessToken)) {
             // Tokens are still valid
             authActions.setAuthSuccess(user, tokens);
           } else {

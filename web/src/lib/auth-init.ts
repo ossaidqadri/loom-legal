@@ -38,17 +38,30 @@ function setupTokenRefresh(): void {
     clearInterval(refreshInterval);
   }
 
-  // Check every 2 minutes if token needs refresh (tokens typically expire in 15 mins)
-  const REFRESH_CHECK_INTERVAL = 2 * 60 * 1000;
+  // Check every 1 minute if token needs refresh for better responsiveness
+  const REFRESH_CHECK_INTERVAL = 1 * 60 * 1000;
 
   refreshInterval = setInterval(async () => {
     const tokens = $authTokens.get();
-    if (tokens && authService.isTokenNearExpiry(tokens)) {
-      try {
-        await authActions.refreshToken();
-      } catch (error) {
-        // If refresh fails, auth store will clear state
-        console.warn('Token refresh failed:', error);
+    if (tokens) {
+      // Check if token expires within 10 minutes for more proactive refresh
+      const payload = authService.decodeToken(tokens.accessToken);
+      if (payload?.exp) {
+        const now = Date.now() / 1000;
+        const tenMinutes = 10 * 60;
+        
+        if ((payload.exp - now) < tenMinutes) {
+          try {
+            await authActions.refreshToken();
+          } catch (error) {
+            // If refresh fails, auth store will clear state
+            console.warn('Token refresh failed:', error);
+          }
+        }
+      } else {
+        // If we can't decode the token, it's probably invalid
+        console.warn('Invalid token detected, clearing auth state');
+        authActions.clearAuth();
       }
     }
   }, REFRESH_CHECK_INTERVAL);
