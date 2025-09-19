@@ -3,6 +3,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSearch } from "@/components/home/navigation/app-search"
 import { NotificationsPopover } from "@/components/home/notifications-popover"
 import { $searchOpen, $isSearching } from '@/state/search'
+import { $currentUser, $userInitials } from '@/state/auth'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
@@ -15,6 +16,8 @@ interface SiteHeaderProps {
 export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
   const searchOpen = useStore($searchOpen)
   const isSearching = useStore($isSearching)
+  const currentUser = useStore($currentUser)
+  const userInitials = useStore($userInitials)
   const isMobile = useIsMobile()
 
   // Hide sidebar trigger on mobile when searching
@@ -53,10 +56,10 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover />
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">User</span>
+              <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span>
               <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
                 <AvatarImage src="/avatars/avatar-3.png" />
-                <AvatarFallback>U</AvatarFallback>
+                <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
               </Avatar>
             </div>
           </div>
@@ -64,7 +67,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             <NotificationsPopover />
             <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
             </Avatar>
           </div>
         </div>}
