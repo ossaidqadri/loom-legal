@@ -17,12 +17,15 @@ export function initializeAuth(): void {
   try {
     authActions.initializeFromCookies();
     
-    // Check if we need immediate token refresh
+    // Check if we need immediate token refresh (non-blocking)
     const tokens = $authTokens.get();
     if (tokens && authService.isTokenNearExpiry(tokens)) {
-      authActions.refreshToken().catch(error => {
-        console.warn('Initial token refresh failed:', error);
-      });
+      // Don't await - let this happen in background to avoid blocking page render
+      setTimeout(() => {
+        authActions.refreshToken().catch(error => {
+          console.warn('Initial token refresh failed:', error);
+        });
+      }, 100); // Small delay to let page render first
     }
     
     setupTokenRefresh();
@@ -52,13 +55,13 @@ function setupTokenRefresh(): void {
 
     const tokens = $authTokens.get();
     if (tokens) {
-      // Check if token expires within 10 minutes for more proactive refresh
+      // Check if token expires within 5 minutes (aligned with isTokenNearExpiry threshold)
       const payload = authService.decodeToken(tokens.accessToken);
       if (payload?.exp) {
         const now = Date.now() / 1000;
-        const tenMinutes = 10 * 60;
+        const fiveMinutes = 5 * 60; // Reduced from 10 minutes to align with service method
         
-        if ((payload.exp - now) < tenMinutes) {
+        if ((payload.exp - now) < fiveMinutes) {
           try {
             await authActions.refreshToken();
           } catch (error) {

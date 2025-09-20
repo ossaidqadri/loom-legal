@@ -398,16 +398,16 @@ export class AuthService {
   }
 
   /**
-   * Check if token is about to expire (within 5 minutes)
+   * Check if token is about to expire (within 2 minutes)
    */
   isTokenNearExpiry(tokens: IAuthTokens): boolean {
     const payload = this.decodeToken(tokens.accessToken);
     if (!payload?.exp) return true;
     
     const now = Date.now() / 1000;
-    const fiveMinutes = 5 * 60;
+    const twoMinutes = 2 * 60; // Reduced from 5 minutes to reduce refresh frequency
     
-    return (payload.exp - now) < fiveMinutes;
+    return (payload.exp - now) < twoMinutes;
   }
 
   /**

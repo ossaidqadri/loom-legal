@@ -7,7 +7,7 @@ import ConsoleRedirect from "@/dev/console-redirect.astro";
 import StatsJs from "@/dev/stats-js.astro";
 import ReactScan from "@/dev/react-scan.astro";
 import { SettingsDialog } from "@/components/common/setting-dialog";
-import { ProtectedRoute } from "@/components/common/protected-route";
+import { ProgressiveAuthGuard } from "@/components/auth/progressive-auth-guard";
 import { AuthInitializer } from "@/components/common/auth-init";
 
 const { title, hideSearch = false } = Astro.props;
@@ -28,14 +28,14 @@ const { title, hideSearch = false } = Astro.props;
   </head>
   <body>
 
-    <AuthInitializer client:load />
-    <SettingsDialog client:load />
+    <AuthInitializer client:idle />
+    <SettingsDialog client:idle />
 
-    <ProtectedRoute client:load>
-      <ReactHome pathname={Astro.url.pathname} client:load hideSearch={hideSearch}>
+    <ProgressiveAuthGuard client:idle requireAuth={true} showContentImmediately={true}>
+      <ReactHome pathname={Astro.url.pathname} client:idle hideSearch={hideSearch}>
         <slot />
       </ReactHome>
-    </ProtectedRoute>
+    </ProgressiveAuthGuard>
   </body>
 </html>
 
