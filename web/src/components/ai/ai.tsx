@@ -23,6 +23,7 @@ import { Sparkles, Upload } from 'lucide-react';
 import { File, Scale, Building, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AIAdapter } from '@/lib/ai/ai-adapter';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
@@ -319,9 +320,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         </div>
       )}
 
-      {/* Messages Area - flex-1 to take remaining space, overflow-y-auto for scrolling */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto px-4 py-4">
+      {/* Messages Area - flex-1 to take remaining space, with proper scrolling */}
+      <ScrollArea className="flex-1 h-0">
+        <div className="max-w-3xl mx-auto px-4 py-4 pb-2 min-h-full">
           {messages.length > 0 ? (
             // Messages list
             messages.map((message) => (
@@ -388,7 +389,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
             </div>
           )}
         </div>
-      </div>
+      </ScrollArea>
 
       {/* Fixed bottom input - flex-shrink-0 ensures it doesn't shrink */}
       <div className="flex-shrink-0 bg-gradient-to-b from-transparent to-neutral-100 border-t">
