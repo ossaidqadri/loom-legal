@@ -22,7 +22,7 @@ const documentId = file.id;
 export const prerender = false;
 ---
 
-<HomeLayout>
+<HomeLayout isEditorPage={true}>
     <script is:inline>
         const s = window.addEventListener;
         window.addEventListener = (...args) => {
@@ -45,15 +45,56 @@ export const prerender = false;
             <div class="mt-4 text-xs text-neutral-800">Optimized for desktop browsers</div>
         </div>
     </div>
-    <div class="bg-neutral-200 h-full flex flex-col overflow-hidden relative">
+    <div class="bg-neutral-200 h-full flex flex-col overflow-hidden relative" id="editor-container">
         <Editor documentId={documentId} client:load hocusPocusHost={"http://127.0.0.1:1234/"} />
     </div>
 </HomeLayout>
 
 <script>
     import { searchActions } from "@/state/search";
+    import { editorUIState } from '@/state/editor';
 
     // Set the current page context for search
     const documentId = window.location.pathname.split("/").pop();
     searchActions.setCurrentPage(`document/${documentId}`);
+
+    // Listen for AI panel state changes and update header
+    let unsubscribe: (() => void) | null = null;
+    
+    const setupResponsiveLayout = () => {
+        unsubscribe = editorUIState.subscribe((state) => {
+            const header = document.querySelector('header');
+            const sidebarInset = document.querySelector('[class*="sidebar-inset"]');
+            
+            if (state.isAIPanelOpen) {
+                // Add margin to header and sidebar inset when AI panel opens
+                if (header) {
+                    header.style.marginRight = '320px';
+                    header.style.transition = 'margin-right 0.3s ease-in-out';
+                }
+                if (sidebarInset) {
+                    (sidebarInset as HTMLElement).style.marginRight = '320px';
+                    (sidebarInset as HTMLElement).style.transition = 'margin-right 0.3s ease-in-out';
+                }
+            } else {
+                // Remove margin when AI panel closes
+                if (header) {
+                    header.style.marginRight = '0';
+                }
+                if (sidebarInset) {
+                    (sidebarInset as HTMLElement).style.marginRight = '0';
+                }
+            }
+        });
+    };
+
+    // Setup on page load
+    setupResponsiveLayout();
+
+    // Cleanup on page navigation
+    document.addEventListener('astro:before-swap', () => {
+        if (unsubscribe) {
+            unsubscribe();
+        }
+    });
 </script>

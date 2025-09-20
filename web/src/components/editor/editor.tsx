@@ -204,10 +204,17 @@ const DocumentEditor = ({
         <Fragment>
             {/* Main container wrapper for responsive layout */}
             <div className="flex flex-col h-full relative">
-                {/* Editor Controls Toolbar */}
-                <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
-                    <EditorControls />
-                </Suspense>
+                {/* Editor Controls Toolbar - Now responsive to sidebar */}
+                <div 
+                    className={cn(
+                        "transition-all duration-300 ease-in-out",
+                        isAIPanelOpen && "mr-80" // Adjust toolbar width when AI panel is open
+                    )}
+                >
+                    <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
+                        <EditorControls />
+                    </Suspense>
+                </div>
 
                 {/* Document content area with responsive margin */}
                 <div 
