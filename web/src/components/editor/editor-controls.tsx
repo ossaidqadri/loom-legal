@@ -42,6 +42,7 @@ import { computed } from 'nanostores';
 const SummarizeButton = () => {
   const [isLoading, setIsLoading] = React.useState(false);
   const [pendingSummary, setPendingSummary] = React.useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = React.useState(false);
 
   return (
     <Button
@@ -55,7 +56,20 @@ const SummarizeButton = () => {
 
           // If we have a pending summary, place it at cursor
           if (pendingSummary) {
+            // Insert plain text first
+            const startPos = editor.state.selection.from;
             editor.chain().focus().insertContent(pendingSummary).run();
+            const endPos = startPos + pendingSummary.length;
+
+            setTimeout(() => {
+              // Select the newly inserted text
+              editor.chain().focus().setTextSelection({ from: startPos, to: endPos }).run();
+            }, 200);
+
+            // Trigger success animation
+            setShowSuccess(true);
+            setTimeout(() => setShowSuccess(false), 300);
+
             setPendingSummary(null);
             return;
           }
@@ -96,6 +110,14 @@ const SummarizeButton = () => {
           // Store summary for placement
           setPendingSummary(data.summary);
 
+          // Clear selection and selected text
+          // editor.chain().focus().setTextSele ction(editor.state.selection.to).run();
+          editorActions.setSelectedText('');
+
+          // Trigger success animation
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 300);
+
         } catch (error) {
           console.error('Error summarizing text:', error);
           // Could add toast notification here in the future
@@ -103,9 +125,9 @@ const SummarizeButton = () => {
           setIsLoading(false);
         }
       }}
-      className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'rounded-full ring-2 ring-blue-400 ring-opacity-50' : ''}`}
+      className={`cursor-pointer overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'summary-ready' : ''} ${showSuccess ? 'summary-success text-white' : ''}`}
       style={{
-        background: `url(${aiButtonBackground.src})`
+        background: pendingSummary ? `url(${aiButtonBackground.src})` : undefined,
       }}
       aria-label="Lexa AI"
     >
