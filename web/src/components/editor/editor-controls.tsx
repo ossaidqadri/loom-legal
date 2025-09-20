@@ -41,6 +41,7 @@ import { computed } from 'nanostores';
 
 const SummarizeButton = () => {
   const [isLoading, setIsLoading] = React.useState(false);
+  const [pendingSummary, setPendingSummary] = React.useState<string | null>(null);
 
   return (
     <Button
@@ -52,8 +53,14 @@ const SummarizeButton = () => {
           const editor = editorInstance.get();
           if (!editor) return;
 
-          // Get and save cursor position and selected text position from editor
-          const { from, to } = editor.state.selection;
+          // If we have a pending summary, place it at cursor
+          if (pendingSummary) {
+            editor.chain().focus().insertContent(pendingSummary).run();
+            setPendingSummary(null);
+            return;
+          }
+
+          // Otherwise, start summarization process
           const selectedText = editorUIState.get().selectedText;
 
           if (!selectedText.trim()) {
@@ -79,7 +86,6 @@ const SummarizeButton = () => {
             throw new Error(`HTTP error! status: ${response.status}`);
           }
 
-          // Get editor instance and update the selected text with the response summary
           const data: {
             "original_text_length": number,
             "summary": string,
@@ -87,8 +93,8 @@ const SummarizeButton = () => {
             "summary_type": "general"
           } = await response.json();
 
-          // Store summary for placement mode
-          // TODO: Implement placement mode
+          // Store summary for placement
+          setPendingSummary(data.summary);
 
         } catch (error) {
           console.error('Error summarizing text:', error);
@@ -97,14 +103,18 @@ const SummarizeButton = () => {
           setIsLoading(false);
         }
       }}
-      className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''}`}
+      className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'ring-2 ring-blue-400 ring-opacity-50' : ''}`}
       style={{
         background: `url(${aiButtonBackground.src})`
       }}
       aria-label="Lexa AI"
     >
       <ShipWheel className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-      <span>{isLoading ? 'Summarizing...' : 'Summarize'}</span>
+      <span>
+        {isLoading ? 'Summarizing...' :
+         pendingSummary ? 'Place Summary' :
+         'Summarize'}
+      </span>
     </Button>
   );
 };
