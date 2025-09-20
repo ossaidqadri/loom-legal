@@ -6,9 +6,12 @@ import {
   $messages,
   $inputValue,
   $isTyping,
+  $isStreaming,
   aiChatActions,
-  type ChatMessage
+  type ChatMessage,
+  type UploadedFile
 } from '@/state/ai-chat';
+import { $currentUser } from '@/state/auth';
 import { MessageItem } from '@/components/ai/message-item';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,92 +21,187 @@ import { Send, Sparkles, X, MessageSquare, Minimize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { editorActions, editorUIState } from '@repo/shadcn-ui/state/editor';
 import { computed } from 'nanostores';
+import { API_CONFIG } from '@/lib/api-config';
+import { AIAdapter } from '@/lib/ai/ai-adapter';
 
-const sampleResponses = [
-  {
-    content: "I'd be happy to help you with your document! What specific aspect would you like assistance with - writing, editing, formatting, or something else?",
-    reasoning: "The user is asking for help while editing. I should provide writing and editing assistance contextual to their document work.",
-    sources: [
-      { title: "Writing Best Practices", url: "#" },
-      { title: "Document Formatting Guide", url: "#" }
-    ]
-  },
-  {
-    content: "I can help you improve your writing, suggest better phrasing, check grammar, or help you organize your ideas more effectively. What would you like to focus on?",
-    reasoning: "The user needs writing assistance. I should offer specific ways I can help with their document editing process.",
-    sources: [
-      { title: "Grammar and Style Guide", url: "#" },
-      { title: "Content Organization Tips", url: "#" }
-    ]
+const transformSources = (sources: string[] | undefined) => {
+  if (!sources?.length) return undefined;
+  return sources.map(source => ({ title: source, url: `#${source}` }));
+};
+
+// Simple hash with better distribution - still possible collisions but much lower
+const hashString = (str: string): string => {
+  let hash1 = 5381;
+  let hash2 = 0;
+
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash1 = ((hash1 << 5) + hash1) + char; // hash1 * 33 + char
+    hash2 = char + (hash2 << 6) + (hash2 << 16) - hash2;
   }
-];
+
+  // Combine both hashes for better distribution
+  const combined = Math.abs(hash1) + Math.abs(hash2);
+  return combined.toString(16);
+};
+
+const hex2dec = (hex: string): number => {
+  return parseInt(hex, 16);
+};
 
 interface EditorAIChatPanelProps {
-  // No props needed anymore since we handle state internally
+  chatId?: string | number;
 }
 
-export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
+export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelProps) {
   const messages = useStore($messages);
   const isOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
-  
-  const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
   const inputValue = useStore($inputValue); 
   const isTyping = useStore($isTyping);
+  const isStreaming = useStore($isStreaming);
+  const [adapter, setAdapter] = useState<AIAdapter | null>(null);
+  const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
 
-  const simulateTyping = useCallback((messageId: string, content: string, reasoning?: string, sources?: Array<{ title: string; url: string }>) => {
-    let currentIndex = 0;
-    const typeInterval = setInterval(() => {
-      const currentContent = content.slice(0, currentIndex);
-      aiChatActions.updateMessage(messageId, {
-        content: currentContent,
-        reasoning: currentIndex >= content.length ? reasoning : undefined,
-        sources: currentIndex >= content.length ? sources : undefined,
-      });
+  // Initialize AI WebSocket connection on component mount
+  useEffect(() => {
+    let adapterInstance: AIAdapter | null = null;
+    let mounted = true;
 
-      currentIndex += Math.random() > 0.1 ? Math.floor(Math.random() * 3) + 1 : 1;
+    const initializeAdapter = async () => {
+      try {
+        const currentUser = $currentUser.get();
+        // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
+        const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
+        const userId = hex2dec(hashString(userIdString));
 
-      if (currentIndex >= content.length) {
-        clearInterval(typeInterval);
-        aiChatActions.setIsTyping(false);
+        if (!mounted) return;
+
+        adapterInstance = new AIAdapter(userId, chatId);
+        await adapterInstance.connect();
+
+        if (mounted) {
+          setAdapter(adapterInstance);
+        } else {
+          adapterInstance.disconnect();
+        }
+      } catch (error) {
+        console.error('Failed to initialize AI adapter:', error);
+        if (mounted) {
+          aiChatActions.setIsTyping(false);
+          aiChatActions.setIsStreaming(false);
+        }
       }
-    }, 20);
-
-    return () => clearInterval(typeInterval);
-  }, []);
-
-  const handleSubmit = useCallback((e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
-    e.preventDefault();
-    const trimmedValue = inputValue.trim();
-    if (!trimmedValue || isTyping) return;
-
-    const userMessage: ChatMessage = {
-      id: nanoid(),
-      content: trimmedValue,
-      role: 'user',
-      timestamp: Date.now(),
     };
 
+    initializeAdapter();
+
+    return () => {
+      mounted = false;
+      if (adapterInstance) {
+        adapterInstance.disconnect();
+      }
+      setAdapter(null);
+    };
+  }, [chatId]);
+
+  // Set up event listeners when adapter changes
+  useEffect(() => {
+    if (!adapter) return;
+
+    const handleStreamDelta = ({ id, content }: any) => {
+      const messageId = currentAssistantMessageId || id;
+      if (messageId) {
+        aiChatActions.updateMessage(messageId, {
+          content: content,
+          isThinking: false,
+        });
+      }
+    };
+
+    const handleMessage = ({ id, content, data }: any) => {
+      const messageId = currentAssistantMessageId || id;
+      if (messageId) {
+        const finalContent = content?.endsWith('```')
+          ? content.slice(0, -3)
+          : content;
+
+        aiChatActions.updateMessage(messageId, {
+          content: finalContent,
+          isThinking: false,
+          sources: data?.first_doc?.sources ? transformSources(data.first_doc.sources) : undefined,
+        });
+      }
+
+      // Reset streaming states
+      aiChatActions.setIsTyping(false);
+      aiChatActions.setIsStreaming(false);
+      setCurrentAssistantMessageId(null);
+    };
+
+    adapter.addEventListener('onstreamdelta', handleStreamDelta);
+    adapter.addEventListener('onmessage', handleMessage);
+
+    return () => {
+      adapter.removeEventListener('onstreamdelta', handleStreamDelta);
+      adapter.removeEventListener('onmessage', handleMessage);
+    };
+  }, [adapter, currentAssistantMessageId]);
+
+  const handleSubmit = useCallback(async (e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
+    e.preventDefault();
+
+    if (!adapter || !API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) {
+      return;
+    }
+
+    const messageContent = inputValue.trim();
+    if (!messageContent) return;
+
+    // Create user message
+    const userMessage: ChatMessage = {
+      id: nanoid(),
+      content: messageContent,
+      role: 'user',
+      timestamp: new Date(),
+    };
+
+    // Create assistant message placeholder
+    const assistantMessageId = nanoid();
+    const assistantMessage: ChatMessage = {
+      id: assistantMessageId,
+      content: '',
+      role: 'assistant',
+      timestamp: new Date(),
+      isThinking: true,
+    };
+
+    // Update state
     aiChatActions.addMessage(userMessage);
+    aiChatActions.addMessage(assistantMessage);
     aiChatActions.setInputValue('');
     aiChatActions.setIsTyping(true);
+    setCurrentAssistantMessageId(assistantMessageId);
 
-    setTimeout(() => {
-      const response = sampleResponses[Math.floor(Math.random() * sampleResponses.length)];
-      const assistantMessage: ChatMessage = {
-        id: nanoid(),
-        content: '',
-        role: 'assistant',
-        timestamp: Date.now(),
-        reasoning: response.reasoning,
-        sources: response.sources,
-      };
+    try {
+      await adapter.message({ id: assistantMessageId, content: messageContent });
+      aiChatActions.setIsStreaming(true);
+    } catch (error) {
+      console.error('Failed to send message to AI:', error);
 
-      aiChatActions.addMessage(assistantMessage);
-      simulateTyping(assistantMessage.id, response.content, response.reasoning, response.sources);
-    }, 500);
-  }, [inputValue, isTyping, simulateTyping]);
+      // Reset states and show error
+      aiChatActions.updateMessage(assistantMessageId, {
+        content: 'Sorry, I encountered an error. Please try again.',
+        isThinking: false,
+      });
+      aiChatActions.setIsTyping(false);
+      aiChatActions.setIsStreaming(false);
+      setCurrentAssistantMessageId(null);
+    }
+  }, [inputValue, isTyping, isStreaming, adapter]);
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -193,7 +291,7 @@ export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Ask about your document..."
-              disabled={isTyping}
+              disabled={isTyping || isStreaming}
               className="min-h-[60px] max-h-32 resize-none pr-12 text-sm focus:ring-2 focus:ring-primary/20 border-border/50"
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -206,7 +304,7 @@ export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
             <Button
               type="submit"
               size="sm"
-              disabled={!inputValue.trim() || isTyping}
+              disabled={!inputValue.trim() || isTyping || isStreaming}
               className="absolute right-2 bottom-2 h-8 w-8 p-0 shadow-sm"
               aria-label="Send message"
             >

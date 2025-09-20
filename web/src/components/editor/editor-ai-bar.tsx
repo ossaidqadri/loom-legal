@@ -7,6 +7,7 @@ import { Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { computed } from 'nanostores';
 import {editorInstance, editorUIState } from '@repo/shadcn-ui/state/editor';
+import { AI_ENDPOINTS, BASE_URLS } from '@repo/shadcn-ui/lib/endpoints';
 
 
 export function EditorAIBar({ }: {}) {
@@ -47,7 +48,9 @@ export function EditorAIBar({ }: {}) {
           <div className="py-4 text-neutral-400 text-nowrap text-ellipsis w-full overflow-hidden">
             {selectedText}
           </div>
-          <form onSubmit={() => { }} className="space-y-3">
+          <form onSubmit={async (e) => { 
+            e.preventDefault();
+          }} className="space-y-3">
             <div className="relative">
               <Textarea
                 ref={textareaRef}
