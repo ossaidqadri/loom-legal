@@ -103,7 +103,7 @@ const SummarizeButton = () => {
           setIsLoading(false);
         }
       }}
-      className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'ring-2 ring-blue-400 ring-opacity-50' : ''}`}
+      className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'rounded-full ring-2 ring-blue-400 ring-opacity-50' : ''}`}
       style={{
         background: `url(${aiButtonBackground.src})`
       }}

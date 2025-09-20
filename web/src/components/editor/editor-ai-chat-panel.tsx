@@ -11,6 +11,8 @@ import {
   type ChatMessage,
   type UploadedFile
 } from '@/state/ai-chat';
+import aiButtonBackground from "@/assets/ai-button-bg.png"
+
 import { $currentUser } from '@/state/auth';
 import { MessageItem } from '@/components/ai/message-item';
 import { Button } from '@/components/ui/button';
@@ -56,14 +58,14 @@ interface EditorAIChatPanelProps {
 export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelProps) {
   const messages = useStore($messages);
   const isOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
-  const inputValue = useStore($inputValue); 
+  const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
+
   const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
 
   // Initialize AI WebSocket connection on component mount
@@ -227,11 +229,12 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-green-600 flex items-center justify-center">
-            <Sparkles className="h-4 w-4 text-white" />
+          <div className="w-8 h-8 rounded-full flex items-center justify-center">
+            <img src={aiButtonBackground.src} className='flex-1 group-hover:scale-110' loading="lazy" />
+            <Sparkles className="h-4 w-4 text-white absolute" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold">AI Assistant</h3>
+            <h3 className="text-sm font-semibold">Ask Lexa</h3>
             <p className="text-xs text-muted-foreground">Ready to help!</p>
           </div>
         </div>
