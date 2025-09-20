@@ -43,9 +43,9 @@ export function EditorControls() {
   // const canRedoAction = useStore(canRedo);
 
   return (
-    <div className="sticky flex justify-center items-center top-0 z-[10] -border-b bg-background/10 backdrop-blur-sm shadow-sm">
-      <div className="max-w-5xl- mx-auto px-2 sm:px-4 py-1 sm:py-2">
-        <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none">
+    <div className="flex justify-center items-center bg-background/10 backdrop-blur-sm shadow-sm">
+      <div className="w-full px-2 sm:px-4 py-1 sm:py-2">
+        <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none min-w-0">
           {/* Undo/Redo */}
           {/* <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button

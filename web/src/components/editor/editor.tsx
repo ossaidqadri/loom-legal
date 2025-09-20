@@ -202,46 +202,45 @@ const DocumentEditor = ({
 
     return (
         <Fragment>
-            {/* Main container wrapper for responsive layout */}
-            <div className="flex flex-col h-full relative">
-                {/* Editor Controls Toolbar - Now responsive to sidebar */}
+            {/* Editor Controls Toolbar - Position fixed to handle sidebar properly */}
+            <div className="sticky top-0 z-[10] bg-background/10 backdrop-blur-sm shadow-sm">
                 <div 
                     className={cn(
                         "transition-all duration-300 ease-in-out",
-                        isAIPanelOpen && "mr-80" // Adjust toolbar width when AI panel is open
+                        isAIPanelOpen ? "mr-80" : "mr-0"
                     )}
                 >
                     <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
                         <EditorControls />
                     </Suspense>
                 </div>
+            </div>
 
-                {/* Document content area with responsive margin */}
-                <div 
-                    className={cn(
-                        "md:py-[2.5rem] max-h-full overflow-y-scroll transition-all duration-300 ease-in-out",
-                        isAIPanelOpen && "mr-80" // Add right margin when AI panel is open (320px = w-80)
-                    )}
-                >
-                    <div className="max-w-2xl mx-auto">
-                        <EditorContent
-                            editor={editor}
-                            className="unset-all w-full bg-white"
-                        />
-                    </div>
+            {/* Document content area with responsive padding */}
+            <div 
+                className={cn(
+                    "md:py-[2.5rem] max-h-full overflow-y-scroll transition-all duration-300 ease-in-out",
+                    isAIPanelOpen ? "pr-80" : "pr-0"
+                )}
+            >
+                <div className="max-w-2xl mx-auto">
+                    <EditorContent
+                        editor={editor}
+                        className="unset-all w-full bg-white"
+                    />
                 </div>
+            </div>
 
-                {/* Editor Status Bar */}
-                <div 
-                    className={cn(
-                        "sticky bottom-0 right-0 w-full transition-all duration-300 ease-in-out",
-                        isAIPanelOpen && "mr-80" // Adjust status bar width when AI panel is open
-                    )}
-                >
-                    <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
-                        <EditorStatusBar />
-                    </Suspense>
-                </div>
+            {/* Editor Status Bar */}
+            <div 
+                className={cn(
+                    "sticky bottom-0 right-0 w-full bg-background/10 backdrop-blur-sm transition-all duration-300 ease-in-out",
+                    isAIPanelOpen ? "pr-80" : "pr-0"
+                )}
+            >
+                <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
+                    <EditorStatusBar />
+                </Suspense>
             </div>
 
             {/* AI Floating Action Button */}

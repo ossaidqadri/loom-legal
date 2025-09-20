@@ -67,22 +67,15 @@ export const prerender = false;
             const sidebarInset = document.querySelector('[class*="sidebar-inset"]');
             
             if (state.isAIPanelOpen) {
-                // Add margin to header and sidebar inset when AI panel opens
+                // Add padding to header when AI panel opens (instead of margin)
                 if (header) {
-                    header.style.marginRight = '320px';
-                    header.style.transition = 'margin-right 0.3s ease-in-out';
-                }
-                if (sidebarInset) {
-                    (sidebarInset as HTMLElement).style.marginRight = '320px';
-                    (sidebarInset as HTMLElement).style.transition = 'margin-right 0.3s ease-in-out';
+                    header.style.paddingRight = '320px';
+                    header.style.transition = 'padding-right 0.3s ease-in-out';
                 }
             } else {
-                // Remove margin when AI panel closes
+                // Remove padding when AI panel closes
                 if (header) {
-                    header.style.marginRight = '0';
-                }
-                if (sidebarInset) {
-                    (sidebarInset as HTMLElement).style.marginRight = '0';
+                    header.style.paddingRight = '0';
                 }
             }
         });

@@ -62,7 +62,7 @@ export function EditorAIBar({ }: {}) {
                 type="submit"
                 size="sm"
                 disabled={!inputValue.toString().trim() || isLoading}
-                className="absolute right-2 bottom-2 h-8 w-8 p-0 shadow-sm"
+                className="absolute right-2 bottom-2 h-8 w-8 p-0 shadow-sm bg-gradient-to-br from-primary to-green-600 hover:from-primary/90 hover:to-green-600/90 text-white border-0"
                 aria-label="Send message"
               >
                 <Send className="h-4 w-4" />
