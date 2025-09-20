@@ -38,6 +38,7 @@ import { ListControls } from './list-controls';
 import { PageSetupEnhanced as PageSetup } from './page-setup-enhanced';
 import { PrintButton } from './print-button';
 import { computed } from 'nanostores';
+import { showToast } from '@/lib/toast';
 
 const SummarizeButton = () => {
   const [isLoading, setIsLoading] = React.useState(false);
@@ -97,7 +98,15 @@ const SummarizeButton = () => {
           });
 
           if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            const errorMessage = response.status === 404
+              ? 'Summary service not available'
+              : response.status === 500
+              ? 'Server error occurred'
+              : response.status === 429
+              ? 'Too many requests, please try again later'
+              : `Request failed (${response.status})`;
+
+            throw new Error(errorMessage);
           }
 
           const data: {
@@ -106,6 +115,10 @@ const SummarizeButton = () => {
             "summary_length": number,
             "summary_type": "general"
           } = await response.json();
+
+          if (!data.summary || !data.summary.trim()) {
+            throw new Error('Empty summary received from server');
+          }
 
           // Store summary for placement
           setPendingSummary(data.summary);
@@ -120,7 +133,10 @@ const SummarizeButton = () => {
 
         } catch (error) {
           console.error('Error summarizing text:', error);
-          // Could add toast notification here in the future
+
+          // Show user-friendly error message
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+          showToast.error('Failed to generate summary', errorMessage);
         } finally {
           setIsLoading(false);
         }

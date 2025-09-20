@@ -9,6 +9,7 @@ import ReactScan from "@/dev/react-scan.astro";
 import { SettingsDialog } from "@/components/common/setting-dialog";
 import { ProgressiveAuthGuard } from "@/components/auth/progressive-auth-guard";
 import { AuthInitializer } from "@/components/common/auth-init";
+import { Toaster } from "@/components/ui/sonner";
 
 const { title, hideSearch = false } = Astro.props;
 ---
@@ -30,6 +31,7 @@ const { title, hideSearch = false } = Astro.props;
 
     <AuthInitializer client:idle />
     <SettingsDialog client:idle />
+    <Toaster client:idle />
 
     <ProgressiveAuthGuard client:idle requireAuth={true} showContentImmediately={true}>
       <ReactHome pathname={Astro.url.pathname} client:idle hideSearch={hideSearch}>
