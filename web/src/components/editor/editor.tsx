@@ -5,14 +5,14 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
-import { useState, useEffect, useMemo, lazy, Suspense, useRef, Fragment } from "react";
+import { useEffect, useMemo, lazy, Suspense, useRef, Fragment } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
 import { editorActions, editorFormatState, editorUIState } from '@/state/editor';
 import * as Y from 'yjs';
 import { computed } from "nanostores";
 import { EditorControls } from "./editor-controls";
-import type { PaginationPlusConfig } from "@repo/shadcn-ui/lib/page-config";
+// import type { PaginationPlusConfig } from "@repo/shadcn-ui/lib/page-config";
 import { PaginationPlus } from "tiptap-pagination-plus/dist/PaginationPlus";
 import TableCellPlus from "tiptap-pagination-plus/dist/TableCellPlus";
 import TableHeaderPlus from "tiptap-pagination-plus/dist/TableHeaderPlus";
@@ -23,7 +23,7 @@ import { debounce } from "@repo/shadcn-ui/lib/utils";
 import { cn } from "@/lib/utils";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
-const EditorAIBar = lazy(() => import('./editor-ai-bar').then(m => ({ default: m.EditorAIBar })));
+// const EditorAIBar = lazy(() => import('./editor-ai-bar').then(m => ({ default: m.EditorAIBar })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
 // const EditorControls = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorControls })));
 const EditorStatusBar = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorStatusBar })));
@@ -254,9 +254,9 @@ const DocumentEditor = ({
             </Suspense>
 
             {/* AI Bar */}
-            <Suspense fallback={null}>
+            {/* <Suspense fallback={null}>
                 <EditorAIBar />
-            </Suspense>
+            </Suspense> */}
         </Fragment>
     );
 };

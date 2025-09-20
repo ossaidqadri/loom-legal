@@ -1,3 +1,4 @@
+// Original Editor Bar. Creating alternative for just summary.
 'use client';
 import { useStore } from '@nanostores/react';
 import { useRef, useEffect, useState, Fragment } from 'react';
@@ -7,7 +8,6 @@ import { Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { computed } from 'nanostores';
 import {editorInstance, editorUIState } from '@repo/shadcn-ui/state/editor';
-import { AI_ENDPOINTS, BASE_URLS } from '@repo/shadcn-ui/lib/endpoints';
 
 
 export function EditorAIBar({ }: {}) {

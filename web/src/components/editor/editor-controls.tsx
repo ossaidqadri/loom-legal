@@ -1,3 +1,4 @@
+import React from 'react';
 import { useStore } from '@nanostores/react';
 import { Button } from "@/components/ui/button";
 import aiButtonBackground from "@/assets/ai-button-bg.png"
@@ -6,7 +7,8 @@ import {
   editorUIState,
   editorActions,
   canUndo,
-  canRedo
+  canRedo,
+  editorInstance
 } from '@/state/editor';
 import {
   Bold,
@@ -37,6 +39,75 @@ import { PageSetupEnhanced as PageSetup } from './page-setup-enhanced';
 import { PrintButton } from './print-button';
 import { computed } from 'nanostores';
 
+const SummarizeButton = () => {
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  return (
+    <Button
+      variant={"ghost"}
+      size="sm"
+      disabled={isLoading}
+      onClick={async () => {
+        try {
+          const editor = editorInstance.get();
+          if (!editor) return;
+
+          // Get and save cursor position and selected text position from editor
+          const { from, to } = editor.state.selection;
+          const selectedText = editorUIState.get().selectedText;
+
+          if (!selectedText.trim()) {
+            return; // No text selected
+          }
+
+          // Show loading indicator
+          setIsLoading(true);
+
+          const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/summarize', {
+            method: 'POST',
+            headers: {
+              'accept': 'application/json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              text: selectedText,
+              summary_type: "general"
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          // Get editor instance and update the selected text with the response summary
+          const data: {
+            "original_text_length": number,
+            "summary": string,
+            "summary_length": number,
+            "summary_type": "general"
+          } = await response.json();
+
+          // Store summary for placement mode
+          // TODO: Implement placement mode
+
+        } catch (error) {
+          console.error('Error summarizing text:', error);
+          // Could add toast notification here in the future
+        } finally {
+          setIsLoading(false);
+        }
+      }}
+      className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''}`}
+      style={{
+        background: `url(${aiButtonBackground.src})`
+      }}
+      aria-label="Lexa AI"
+    >
+      <ShipWheel className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+      <span>{isLoading ? 'Summarizing...' : 'Summarize'}</span>
+    </Button>
+  );
+};
 export function EditorControls() {
   const formatState = useStore(computed(editorFormatState, state => state));
   // const canUndoAction = useStore(canUndo);
@@ -180,7 +251,8 @@ export function EditorControls() {
             <PrintButton />
             <TableControls />
             <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0 hidden sm:block" />
-            <Button
+            <SummarizeButton />
+            {/* <Button
               variant={"ghost"}
               size="sm"
               onClick={() => editorActions.setAIBarOpen(true)}
@@ -191,7 +263,7 @@ export function EditorControls() {
               aria-label="Lexa AI"
             >
               <ShipWheel className="h-4 w-4" /><span>Co-Pilot</span>
-            </Button>
+            </Button> */}
           </div>
 
           {/* Mobile More Menu */}
