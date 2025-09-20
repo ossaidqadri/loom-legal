@@ -20,6 +20,7 @@ import TablePlus from "tiptap-pagination-plus/dist/TablePlus";
 import TableRowPlus from "tiptap-pagination-plus/dist/TableRowPlus";
 import CollaborationCaret from "tiptap-collaboration-caret-plus/dist";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
+import { cn } from "@/lib/utils";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const EditorAIBar = lazy(() => import('./editor-ai-bar').then(m => ({ default: m.EditorAIBar })));
@@ -63,6 +64,9 @@ const DocumentEditor = ({
 }) => {
     const provider = useRef<HocuspocusProvider | null>(null);
     const isCtrlPressed = useRef(false);
+    
+    // Subscribe to AI panel state for responsive layout
+    const isAIPanelOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
 
     // Memoize user config to prevent recreation
     const userConfig = useMemo(() => createUserConfig(), []);
@@ -198,43 +202,54 @@ const DocumentEditor = ({
 
     return (
         <Fragment>
-            {/* Editor Controls Toolbar */}
-            <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
-                <EditorControls />
-            </Suspense>
-
-            <div className="md:py-[2.5rem] max-h-full overflow-y-scroll">
-                <div className="max-w-2xl mx-auto">
-                    <EditorContent
-                        editor={editor}
-                        className="unset-all w-full bg-white"
-                    />
-                </div>
-            </div>
-
-            {/* Editor Status Bar */}
-            <div className="sticky bottom-0 right-0 w-full">
-                <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
-                    <EditorStatusBar />
+            {/* Main container wrapper for responsive layout */}
+            <div className="flex flex-col h-full relative">
+                {/* Editor Controls Toolbar */}
+                <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
+                    <EditorControls />
                 </Suspense>
+
+                {/* Document content area with responsive margin */}
+                <div 
+                    className={cn(
+                        "md:py-[2.5rem] max-h-full overflow-y-scroll transition-all duration-300 ease-in-out",
+                        isAIPanelOpen && "mr-80" // Add right margin when AI panel is open (320px = w-80)
+                    )}
+                >
+                    <div className="max-w-2xl mx-auto">
+                        <EditorContent
+                            editor={editor}
+                            className="unset-all w-full bg-white"
+                        />
+                    </div>
+                </div>
+
+                {/* Editor Status Bar */}
+                <div 
+                    className={cn(
+                        "sticky bottom-0 right-0 w-full transition-all duration-300 ease-in-out",
+                        isAIPanelOpen && "mr-80" // Adjust status bar width when AI panel is open
+                    )}
+                >
+                    <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
+                        <EditorStatusBar />
+                    </Suspense>
+                </div>
             </div>
 
             {/* AI Floating Action Button */}
             <Suspense fallback={null}>
-                <AIFab
-                />
+                <AIFab />
             </Suspense>
 
-            {/* AI Chat Panel */}
+            {/* AI Chat Panel - Now as a sidebar */}
             <Suspense fallback={null}>
-                <EditorAIChatPanel
-                />
+                <EditorAIChatPanel />
             </Suspense>
 
             {/* AI Bar */}
             <Suspense fallback={null}>
-                <EditorAIBar
-                />
+                <EditorAIBar />
             </Suspense>
         </Fragment>
     );

@@ -6,7 +6,6 @@ import {
   $messages,
   $inputValue,
   $isTyping,
-  // $streamingMessageId,
   aiChatActions,
   type ChatMessage
 } from '@/state/ai-chat';
@@ -40,16 +39,13 @@ const sampleResponses = [
 ];
 
 interface EditorAIChatPanelProps {
-  // isOpen: boolean;
-  // onClose: () => void;
-  // onMinimize?: () => void;
+  // No props needed anymore since we handle state internally
 }
 
 export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
   const messages = useStore($messages);
   const isOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
-
-  // Use a direct call to the nanostore actions, no need for useCallback
+  
   const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
   const inputValue = useStore($inputValue); 
   const isTyping = useStore($isTyping);
@@ -66,26 +62,27 @@ export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
         sources: currentIndex >= content.length ? sources : undefined,
       });
 
-      currentIndex += Math.random() > 0.1 ? 1 : 0;
+      currentIndex += Math.random() > 0.1 ? Math.floor(Math.random() * 3) + 1 : 1;
 
       if (currentIndex >= content.length) {
         clearInterval(typeInterval);
         aiChatActions.setIsTyping(false);
       }
-    }, 30);
+    }, 20);
+
     return () => clearInterval(typeInterval);
   }, []);
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback((event) => {
-    event.preventDefault();
-
-    if (!inputValue.trim() || isTyping) return;
+  const handleSubmit = useCallback((e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
+    e.preventDefault();
+    const trimmedValue = inputValue.trim();
+    if (!trimmedValue || isTyping) return;
 
     const userMessage: ChatMessage = {
       id: nanoid(),
-      content: inputValue.trim(),
+      content: trimmedValue,
       role: 'user',
-      timestamp: new Date(),
+      timestamp: Date.now(),
     };
 
     aiChatActions.addMessage(userMessage);
@@ -93,60 +90,54 @@ export function EditorAIChatPanel({ }: EditorAIChatPanelProps) {
     aiChatActions.setIsTyping(true);
 
     setTimeout(() => {
-      const responseData = sampleResponses[Math.floor(Math.random() * sampleResponses.length)];
-      const assistantMessageId = nanoid();
-
+      const response = sampleResponses[Math.floor(Math.random() * sampleResponses.length)];
       const assistantMessage: ChatMessage = {
-        id: assistantMessageId,
+        id: nanoid(),
         content: '',
         role: 'assistant',
-        timestamp: new Date(),
+        timestamp: Date.now(),
+        reasoning: response.reasoning,
+        sources: response.sources,
       };
 
       aiChatActions.addMessage(assistantMessage);
-      simulateTyping(assistantMessageId, responseData.content, responseData.reasoning, responseData.sources);
+      simulateTyping(assistantMessage.id, response.content, response.reasoning, response.sources);
     }, 500);
   }, [inputValue, isTyping, simulateTyping]);
 
-  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages]);
 
-  // Focus textarea when panel opens
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => textareaRef.current?.focus(), 100);
+    if (isOpen && textareaRef.current) {
+      setTimeout(() => {
+        textareaRef.current?.focus();
+      }, 100);
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed right-6 top-24 bottom-6 w-96 bg-background border border-border rounded-xl shadow-2xl flex flex-col z-50 overflow-hidden">
+    <div
+      className={cn(
+        "fixed top-0 right-0 h-full w-80 bg-background border-l border-border shadow-lg transition-transform duration-300 ease-in-out z-50 flex flex-col",
+        isOpen ? "translate-x-0" : "translate-x-full"
+      )}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/20">
-        <div className="flex items-center gap-3">
-          {/* <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center shadow-sm">
-            <Sparkles className="w-4 h-4 text-white" />
+      <div className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+            <Sparkles className="h-4 w-4 text-white" />
           </div>
           <div>
-            <h3 className="font-semibold text-sm text-foreground">AI Assistant</h3>
-            <p className="text-xs text-muted-foreground">Writing & editing help</p>
-          </div> */}
+            <h3 className="text-sm font-semibold">AI Assistant</h3>
+            <p className="text-xs text-muted-foreground">Ready to help!</p>
+          </div>
         </div>
         <div className="flex items-center gap-1">
-          {handleCloseAIPanel && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleCloseAIPanel}
-              className="h-8 w-8 p-0"
-              aria-label="Minimize AI Assistant"
-            >
-              <Minimize2 className="h-4 w-4" />
-            </Button>
-          )}
           <Button
             variant="ghost"
             size="sm"
