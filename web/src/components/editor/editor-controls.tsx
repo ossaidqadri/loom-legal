@@ -208,50 +208,50 @@ export function EditorControls() {
               variant={formatState.isBold ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleBold}
-              className={`h-8 w-8 p-0 transition-all ${formatState.isBold
-                ? "bg-primary text-primary-foreground shadow-sm"
+              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isBold
+                ? "bg-primary text-primary-foreground shadow-sm scale-105"
                 : "hover:bg-muted"
                 }`}
               aria-label="Bold"
             >
-              <Bold className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Bold className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
             </Button>
             <Button
               variant={formatState.isItalic ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleItalic}
-              className={`h-8 w-8 p-0 transition-all ${formatState.isItalic
-                ? "bg-primary text-primary-foreground shadow-sm"
+              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isItalic
+                ? "bg-primary text-primary-foreground shadow-sm scale-105"
                 : "hover:bg-muted"
                 }`}
               aria-label="Italic"
             >
-              <Italic className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Italic className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
             </Button>
             <Button
               variant={formatState.isUnderline ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleUnderline}
-              className={`h-8 w-8 p-0 transition-all ${formatState.isUnderline
-                ? "bg-primary text-primary-foreground shadow-sm"
+              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isUnderline
+                ? "bg-primary text-primary-foreground shadow-sm scale-105"
                 : "hover:bg-muted"
                 }`}
               aria-label="Underline"
             >
-              <UnderlineIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <UnderlineIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
             </Button>
             <div className="hidden sm:block">
               <Button
                 variant={formatState.isStrikethrough ? "default" : "ghost"}
                 size="sm"
                 onClick={editorActions.toggleStrikethrough}
-                className={`h-8 w-8 p-0 transition-all ${formatState.isStrikethrough
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isStrikethrough
+                  ? "bg-primary text-primary-foreground shadow-sm scale-105"
                   : "hover:bg-muted"
                   }`}
                 aria-label="Strikethrough"
               >
-                <Strikethrough className="h-4 w-4" />
+                <Strikethrough className="h-4 w-4 transition-transform duration-200" />
               </Button>
             </div>
           </div>
@@ -269,25 +269,25 @@ export function EditorControls() {
               variant={formatState.isBlockquote ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleBlockquote}
-              className={`h-8 w-8 p-0 transition-all ${formatState.isBlockquote
-                ? "bg-primary text-primary-foreground shadow-sm"
+              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isBlockquote
+                ? "bg-primary text-primary-foreground shadow-sm scale-105"
                 : "hover:bg-muted"
                 }`}
               aria-label="Blockquote"
             >
-              <Quote className="h-4 w-4" />
+              <Quote className="h-4 w-4 transition-transform duration-200" />
             </Button>
             <Button
               variant={formatState.isCode ? "default" : "ghost"}
               size="sm"
               onClick={editorActions.toggleCode}
-              className={`h-8 w-8 p-0 transition-all ${formatState.isCode
-                ? "bg-primary text-primary-foreground shadow-sm"
+              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isCode
+                ? "bg-primary text-primary-foreground shadow-sm scale-105"
                 : "hover:bg-muted"
                 }`}
               aria-label="Code"
             >
-              <Code className="h-4 w-4" />
+              <Code className="h-4 w-4 transition-transform duration-200" />
             </Button>
           </div>
 
@@ -322,10 +322,10 @@ export function EditorControls() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 transition-all hover:bg-muted"
+                  className="h-7 w-7 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
                   aria-label="More options"
                 >
-                  <MoreHorizontal className="h-3.5 w-3.5" />
+                  <MoreHorizontal className="h-3.5 w-3.5 transition-transform duration-200" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">

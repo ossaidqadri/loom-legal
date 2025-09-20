@@ -123,10 +123,10 @@ export function PageSetupEnhanced() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all hover:bg-muted"
+          className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
           aria-label="Page setup"
         >
-          <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
         </Button>
       </DialogTrigger>
       

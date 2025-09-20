@@ -56,7 +56,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <div className="hidden md:flex items-center gap-3">
             <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span>
+              {/* <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span> */}
               <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
                 <AvatarImage src="/avatars/avatar-3.png" />
                 <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
