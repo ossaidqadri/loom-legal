@@ -154,7 +154,7 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
   }, [adapter, currentAssistantMessageId]);
 
   const handleSubmit = useCallback(async (e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
-    e.preventDefault();
+    if ('preventDefault' in e) e.preventDefault();
 
     if (!adapter || !API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) {
       return;

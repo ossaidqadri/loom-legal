@@ -393,6 +393,7 @@ export function EditorStatusBar({ className }: EditorStatusBarProps) {
       <div className="flex items-center gap-4">
         <span>Words: {wordCount}</span>
         <span>Characters: {characterCount}</span>
+        <span>Last Saved: {characterCount}</span>
       </div>
       <div className="flex items-center gap-2">
         <span>Pages: {totalPages ?? 1}</span>
