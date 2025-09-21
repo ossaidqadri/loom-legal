@@ -23,7 +23,7 @@ export const prerender = false;
 ---
 
 <HomeLayout isEditorPage={true}>
-    <script is:inline>
+    <!-- <script is:inline>
         const s = window.addEventListener;
         window.addEventListener = (...args) => {
             console.log("listener-added: ", ...args);
@@ -34,7 +34,7 @@ export const prerender = false;
             console.log("listener-removed: ", ...args);
             d(...args);
         };
-    </script>
+    </script> -->
     <div class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
         <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
             <h3 class="text-lg font-semibold text-black">Editor Not Available on Mobile</h3>
@@ -46,7 +46,7 @@ export const prerender = false;
         </div>
     </div>
     <div class="bg-neutral-200 h-full flex flex-col overflow-hidden relative" id="editor-container">
-        <Editor documentId={documentId} client:load hocusPocusHost={"http://127.0.0.1:1234/"} />
+        <Editor documentId={documentId} client:load hocusPocusHost={"http://localhost:1234/"} />
     </div>
 </HomeLayout>
 

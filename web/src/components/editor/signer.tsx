@@ -6,29 +6,17 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { useState, useEffect, useMemo, lazy, Suspense, useRef, Fragment } from "react";
-import { useStore } from "@nanostores/react";
-import { Collaboration } from '@tiptap/extension-collaboration';
 import { editorActions, editorFormatState, editorUIState } from '@/state/editor';
 import * as Y from 'yjs';
-import { computed } from "nanostores";
-import { EditorControls } from "./editor-controls";
-import type { PaginationPlusConfig } from "@repo/shadcn-ui/lib/page-config";
 import { PaginationPlus } from "tiptap-pagination-plus/dist/PaginationPlus";
 import TableCellPlus from "tiptap-pagination-plus/dist/TableCellPlus";
 import TableHeaderPlus from "tiptap-pagination-plus/dist/TableHeaderPlus";
 import TablePlus from "tiptap-pagination-plus/dist/TablePlus";
 import TableRowPlus from "tiptap-pagination-plus/dist/TableRowPlus";
-import CollaborationCaret from "tiptap-collaboration-caret-plus/dist";
-import { debounce } from "@repo/shadcn-ui/lib/utils";
 import SignatureCanvas from "react-signature-canvas";
 import { Button } from "../ui/button";
 import { ArrowUpCircle, RotateCcw, XIcon } from "lucide-react";
-
-const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
-const EditorAIBar = lazy(() => import('./editor-ai-bar').then(m => ({ default: m.EditorAIBar })));
-const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
-// const EditorControls = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorControls })));
-const EditorStatusBar = lazy(() => import('./editor-controls').then(m => ({ default: m.EditorStatusBar })));
+import { debounce } from "@repo/shadcn-ui/lib/utils";
 
 // Memoized user configuration
 const createUserConfig = () => ({
@@ -56,6 +44,7 @@ const PAGINATION_CONFIG = {
     contentMarginTop: 0,
     contentMarginBottom: 0,
 };
+const yDoc = new Y.Doc();
 
 const DocumentEditor = ({
     documentId,
@@ -64,50 +53,55 @@ const DocumentEditor = ({
     documentId: string,
     hocusPocusHost: string
 }) => {
-    const provider = useRef<HocuspocusProvider | null>(null);
     const sigCanvas = useRef(null);
     const [signActive, setSignActive] = useState(false);
-    // Memoize user config to prevent recreation
-    // const userConfig = useMemo(() => createUserConfig(), []);
+
+    const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
 
     // Initialize provider with cleanup
     useEffect(() => {
         let hp: HocuspocusProvider | null = null;
-        let isMounted = true;
+        let mounted = true;
 
         const initProvider = async () => {
             try {
                 const { HocuspocusProvider } = await import("@hocuspocus/provider");
 
-                if (isMounted) {
-                    hp = new HocuspocusProvider({
-                        url: hocusPocusHost,
-                        name: documentId,
-                        onConnect: () =>
-                            editorUIState.set({ ...editorUIState.get(), isConnected: true }),
-                        onDisconnect: () =>
-                            editorUIState.set({ ...editorUIState.get(), isConnected: false }),
-                        document: new Y.Doc(),
-                        onSynced: () => {
-                            if (isMounted) {
-                                provider.current = (hp);
-                                editorUIState.set({ ...editorUIState.get(), isConnected: true });
-                            }
-                        }
-                    });
-                }
+                if (!mounted) return;
+
+                hp = new HocuspocusProvider({
+                    url: hocusPocusHost,
+                    name: documentId,
+                    onConnect: () => {
+                        if (!mounted) return;
+                        setProvider(hp);
+                        editorUIState.set({ ...editorUIState.get(), isConnected: true });
+                        console.log('Provider connected:', hp);
+                    },
+                    onDisconnect: () => {
+                        if (!mounted) return;
+                        editorUIState.set({ ...editorUIState.get(), isConnected: false });
+                    },
+                    document: yDoc,
+                    onSynced: () => {
+                        if (!mounted) return;
+                        editorUIState.set({ ...editorUIState.get(), isConnected: true });
+                        console.log('Provider synced');
+                    }
+                });
             } catch (error) {
                 console.error('Failed to initialize provider:', error);
             }
         };
 
-        if (!provider) initProvider();
+        initProvider();
 
         return () => {
-            isMounted = false;
+            mounted = false;
             if (hp) {
                 editorUIState.set({ ...editorUIState.get(), isConnected: false });
                 hp.destroy();
+                setProvider(null);
             }
         };
     }, [documentId, hocusPocusHost]);
@@ -122,8 +116,7 @@ const DocumentEditor = ({
     const editor = useEditor({
         immediatelyRender: false,
         shouldRerenderOnTransaction: false,
-        autofocus: false,
-        editable: false,
+        autofocus: true,
         extensions: [
             StarterKit.configure({
                 // @ts-ignore
@@ -142,31 +135,26 @@ const DocumentEditor = ({
             PaginationPlus.configure({
                 ...PAGINATION_CONFIG,
                 onPageCountChange: (t: number) => editorUIState.set({ ...editorUIState.get(), totalPages: t })
-            })
+            }),
+            // @ts-ignore
+            Collaboration.configure({
+                document: yDoc,
+            }),
         ],
-        onCreate: () => editorActions.setEditor(editor),
+        onSelectionUpdate: debounce(({ editor }) => {
+            const { view, state } = editor;
+            const { from, to } = view.state.selection;
+            const selectedText = state.doc.textBetween(from, to, '');
+            if (selectedText) editorActions.setSelectedText(selectedText);
+        }, 300),
+        onCreate: ({ editor }) => {
+            editorActions.setEditor(editor);
+            console.log('Editor created with extensions:', editor.extensionManager.extensions.map(e => e.name));
+        },
         content: {},
         editorProps,
-    }, []); // Don't recreate editor - let PaginationPlus handle config changes
-
-    // useEffect(() => {
-    //     if (!editor?.isInitialized) return;
-    //     const baseExtensions = editor?.extensionManager.extensions;
-    //     // Add collaboration extensions if provider is ready
-    //     if (baseExtensions && provider.current) {
-    //         baseExtensions.push(
-    //             CollaborationCaret.configure({
-    //                 provider: provider.current,
-    //                 user: userConfig,
-    //             }),
-    //             // @ts-ignore
-    //             Collaboration.configure({
-    //                 document: provider.current.document,
-    //             })
-    //         );
-    //     }
-    // }, [provider.current, userConfig, editor?.isInitialized]);
-
+    }, []); // Recreate editor when provider changes
+    
     return (
         <div className='relative max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] flex flex-col'>
             <div className="max-w-2xl flex-1 w-full mx-auto relative my-4">

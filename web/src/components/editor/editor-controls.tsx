@@ -163,7 +163,7 @@ export function EditorControls() {
 
   return (
     <div className="flex justify-center items-center bg-background/10 backdrop-blur-sm shadow-sm">
-      <div className="w-full px-2 sm:px-4 py-1 sm:py-2">
+      <div className="w-auto  mx-auto px-2 sm:px-4 py-1 sm:py-2">
         <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none min-w-0">
           {/* Undo/Redo */}
           {/* <div className="flex items-center gap-0.5 flex-shrink-0">
