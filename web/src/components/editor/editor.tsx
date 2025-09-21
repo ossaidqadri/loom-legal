@@ -2,7 +2,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import Underline from "@tiptap/extension-underline";
-import { TextStyle } from "@tiptap/extension-text-style";
+import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState } from "react";
@@ -127,6 +127,7 @@ const DocumentEditor = ({
             }),
             Underline,
             TextStyle,
+            FontSize,
             Color,
             ListItem,
             TablePlus,
@@ -162,7 +163,7 @@ const DocumentEditor = ({
         },
         content: {},
         editorProps,
-    }, [provider]); // Recreate editor when provider changes
+    }, [provider?.isAttached]); // Recreate editor when provider changes
     return (
         <Fragment>
             {/* Editor Controls Toolbar - Position fixed to handle sidebar properly */}
