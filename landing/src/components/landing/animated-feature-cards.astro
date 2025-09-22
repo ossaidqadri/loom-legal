@@ -32,7 +32,8 @@ const {
   .card-base {
     position: relative;
     border-radius: 0;
-    background: white;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
     overflow: visible;
   }
 
@@ -45,7 +46,7 @@ const {
     content: "";
     position: absolute;
     inset: 0;
-    border: 2px dashed #9ca3af;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
     pointer-events: none;
     z-index: 5;
   }
@@ -84,32 +85,33 @@ const {
   }
 </style>
 
-<section class="py-16 md:py-20 max-w-6xl mx-auto px-6">
-  <div class="flex flex-col lg:flex-row items-center gap-12">
-    <!-- Left side content -->
-    <div class="flex-1 text-center lg:text-left">
-      <h2 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
+<section class="py-32 md:py-40 w-full bg-teal-800 px-6">
+  <div class="max-w-6xl mx-auto">
+    <!-- Content -->
+    <div class="text-center mb-16">
+      <h2 class="text-3xl sm:text-4xl font-medium text-white mb-4">
         AI-powered legal technology for modern law firms
       </h2>
-      <p class="text-lg text-neutral-600 mb-8">
+      <p class="text-lg text-white/90 mb-8">
         Streamline your legal workflow with intelligent automation and comprehensive legal intelligence.
       </p>
-      <button class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+      <button class="bg-white/20 backdrop-blur-xl hover:bg-white/30 text-white px-6 py-3 rounded-lg font-medium transition-colors">
         Start Free Trial →
       </button>
     </div>
-
-    <!-- Right side animated cards -->
-    <div class="flex-1 flex flex-col gap-4 max-w-xs w-full overflow-hidden">
+    
+    <!-- Horizontal animated cards -->
+    <div class="flex flex-row gap-4 w-full overflow-hidden justify-center">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
-        <div class="flex flex-col items-center gap-2" data-card-id={id}>
+        <>
+        <div class="flex flex-col items-center gap-2 flex-1 max-w-sm" data-card-id={id}>
           <div class="relative w-full">
 
             <!-- Card base with visible static dashed border -->
             <div class="card-base card-inner relative z-10">
               <div class="flex items-center gap-4">
                 <div class="w-8 h-8 flex items-center justify-center">
-                  <LucideIcon name={icon} size={24} className="text-neutral-600" client:load />
+                  <LucideIcon name={icon} size={24} className="text-white/80" client:load />
                 </div>
 
                 <div class="flex-1">
@@ -119,7 +121,7 @@ const {
                       style={{ 
                         width: '20px', 
                         height: '20px', 
-                        backgroundColor: '#0d9488', 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
                         borderRadius: '50%',
                         display: 'flex',
                         alignItems: 'center',
@@ -143,7 +145,7 @@ const {
                     </motion.div>
 
                     <motion.h3
-                      class="font-medium text-neutral-900"
+                      class="font-medium text-white"
                       initial={{ opacity: 0, x: -5 }}
                       animate={{ opacity: [0, 1, 1], x: [-5, 0, 0] }}
                       transition={{
@@ -160,7 +162,7 @@ const {
                     </motion.h3>
                   </div>
 
-                  <p class="text-sm text-neutral-600">{subtitle}</p>
+                  <p class="text-sm text-white/80 whitespace-nowrap">{subtitle}</p>
                 </div>
               </div>
             </div>
@@ -182,14 +184,18 @@ const {
 
           </div>
 
-          {index < features.length - 1 && (
-            <div class="w-6 h-6 text-neutral-400 mt-2">
+        </div>
+        
+        {index < features.length - 1 && (
+          <div class="flex items-center justify-center">
+            <div class="w-6 h-6 text-white/60">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
               </svg>
             </div>
-          )}
-        </div>
+          </div>
+        )}
+        </>
       ))}
     </div>
   </div>
