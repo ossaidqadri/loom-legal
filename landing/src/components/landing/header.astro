@@ -26,8 +26,8 @@ const {
 } = Astro.props;
 ---
 
-<header class="sticky left-0 top-0 z-[110] flex w-full flex-col border-b border-neutral-200 bg-white">
-  <div class="flex h-12 bg-white">
+<header class="navbar sticky left-0 top-0 z-[110] flex w-full flex-col backdrop-blur-xl transition-all duration-300" id="main-header">
+  <div class="flex h-12 bg-transparent">
     <div class="flex justify-between items-center w-full px-4 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
       <!-- Logo -->
       <a href="/home" class="flex items-center md:justify-self-start pr-2">
@@ -37,7 +37,7 @@ const {
           class="h-6 w-auto sm:h-8" 
           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
         />
-        <span class="hidden text-lg sm:text-xl font-bold text-neutral-900">{logo.alt}</span>
+        <span class="hidden text-lg sm:text-xl font-bold transition-colors" id="logo-text">{logo.alt}</span>
       </a>
       
       <!-- Desktop Navigation -->
@@ -45,7 +45,7 @@ const {
         {navigation.map((item) => (
           <a 
             href={item.url}
-            class="text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors"
+            class="text-sm font-medium transition-colors"
           >
             {item.title}
           </a>
@@ -58,13 +58,13 @@ const {
           <>
             <a 
               href="/auth/login"
-              class="hidden sm:inline-flex px-4 py-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors"
+              class="hidden sm:inline-flex px-4 py-2 text-sm font-medium transition-colors"
             >
               Log In
             </a>
             <a 
               href="/auth/login"
-              class="hidden sm:inline-flex px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors"
+              class="cta-btn hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg transition-all"
             >
               Get Started Today
             </a>
@@ -73,7 +73,7 @@ const {
         
         <!-- Mobile Menu Button -->
         <button 
-          class="md:hidden p-2 text-neutral-700 hover:text-neutral-900 ml-2"
+          class="md:hidden p-2 ml-2 transition-colors"
           id="mobile-menu-button"
           aria-label="Toggle menu"
         >
@@ -86,7 +86,7 @@ const {
   </div>
   
   <!-- Mobile Navigation -->
-  <div class="hidden md:hidden bg-white border-t border-neutral-200" id="mobile-menu">
+  <div class="hidden md:hidden border-t transition-all" id="mobile-menu">
     <div class="container mx-auto px-6 py-4 space-y-3">
       {navigation.map((item) => (
         <a 
@@ -120,17 +120,121 @@ const {
   document.addEventListener('DOMContentLoaded', function() {
     const button = document.getElementById('mobile-menu-button');
     const menu = document.getElementById('mobile-menu');
+    const navbar = document.getElementById('main-header');
+    const heroSection = document.querySelector('section');
     
+    // Mobile menu toggle
     if (button && menu) {
-      button.addEventListener('click', function() {
-        menu.classList.toggle('hidden');
-      });
+      button.addEventListener('click', () => menu.classList.toggle('hidden'));
     }
+    
+    // Early exit if no hero section
+    if (!navbar || !heroSection) return;
+    
+    // Simple scroll-based detection (most reliable)
+    let ticking = false;
+    
+    function updateNavbar() {
+      const heroRect = heroSection.getBoundingClientRect();
+      const navbarHeight = navbar.offsetHeight;
+      
+      // Hero-mode only when navbar overlaps the hero section's teal background
+      // Not at the very top where there might be white space
+      if (heroRect.top < navbarHeight && heroRect.bottom > navbarHeight && window.scrollY > 50) {
+        navbar.classList.add('hero-mode');
+      } else {
+        navbar.classList.remove('hero-mode');
+      }
+      
+      ticking = false;
+    }
+    
+    function requestTick() {
+      if (!ticking) {
+        requestAnimationFrame(updateNavbar);
+        ticking = true;
+      }
+    }
+    
+    window.addEventListener('scroll', requestTick);
   });
 </script>
 
 <style>
   :root {
     --header-height: 4rem;
+  }
+  
+  /* Default navbar styling - for white backgrounds with glass effect */
+  .navbar {
+    border-bottom: 1px solid rgba(115, 115, 115, 0.05);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+  
+  .navbar a,
+  .navbar button,
+  .navbar span {
+    color: rgb(55, 65, 81);
+  }
+  
+  .navbar a:hover,
+  .navbar button:hover {
+    color: rgb(17, 24, 39);
+  }
+  
+  .navbar .cta-btn {
+    background-color: rgb(13, 148, 136);
+    color: white;
+  }
+  
+  .navbar .cta-btn:hover {
+    background-color: rgb(15, 118, 110);
+  }
+  
+  .navbar #mobile-menu {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+    border-color: rgba(115, 115, 115, 0.05);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+  
+  /* Hero mode - white text on glass background */
+  .navbar.hero-mode {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  
+  .navbar.hero-mode a,
+  .navbar.hero-mode button,
+  .navbar.hero-mode span {
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+  
+  .navbar.hero-mode a:hover,
+  .navbar.hero-mode button:hover {
+    color: white !important;
+  }
+  
+  .navbar.hero-mode .cta-btn {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+  }
+  
+  .navbar.hero-mode .cta-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3) !important;
+  }
+  
+  .navbar.hero-mode #mobile-menu {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
   }
 </style>
