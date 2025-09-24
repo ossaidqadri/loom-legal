@@ -280,6 +280,22 @@ const {
     iconOverlay: HTMLElement;
   }
 
+  interface CardEventHandlers {
+    mouseEnter: (e: Event) => void;
+    mouseMove: (e: MouseEvent) => void;
+    mouseLeave: () => void;
+    touchStart: () => void;
+    touchEnd: () => void;
+  }
+
+  interface CardTimelines {
+    master: gsap.core.Timeline;
+    icon: gsap.core.Timeline;
+    title: gsap.core.Timeline;
+    hover?: gsap.core.Timeline;
+    isActive: boolean;
+  }
+
   interface AnimationConfig {
     cycle: number;
     overlayDuration: number;
@@ -438,29 +454,52 @@ const {
     // Advanced card animation system with cleanup tracking
     const cards = document.querySelectorAll('[data-card-id]') as NodeListOf<HTMLElement>;
     const particleSystems = new Map<HTMLElement, ParticlePool>();
+    const cardTimelines = new Map<HTMLElement, CardTimelines>();
+    const cardEventHandlers = new Map<HTMLElement, CardEventHandlers>();
     const cleanupFunctions: Array<() => void> = [];
+    const rafIds = new Set<number>();
     
-    // Throttled mouse move handler
-    let mouseMoveRaf: number | null = null;
-    const throttledMouseMove = (card: HTMLElement, cardInner: HTMLElement) => (e: MouseEvent) => {
-      if (mouseMoveRaf) return;
+    // Enhanced throttled mouse move handler with proper cleanup
+    const createThrottledMouseMove = (card: HTMLElement, cardInner: HTMLElement) => {
+      let rafId: number | null = null;
       
-      mouseMoveRaf = requestAnimationFrame(() => {
-        const rect = card.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const deltaX = (e.clientX - centerX) / rect.width;
-        const deltaY = (e.clientY - centerY) / rect.height;
+      const handler = (e: MouseEvent) => {
+        if (rafId) return;
         
-        gsap.to(cardInner, {
-          rotationX: deltaY * -10,
-          rotationY: deltaX * 10,
-          duration: 0.3,
-          ease: "power2.out"
+        rafId = requestAnimationFrame(() => {
+          const rect = card.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          const deltaX = (e.clientX - centerX) / rect.width;
+          const deltaY = (e.clientY - centerY) / rect.height;
+          
+          gsap.to(cardInner, {
+            rotationX: deltaY * -10,
+            rotationY: deltaX * 10,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          
+          if (rafId) {
+            rafIds.delete(rafId);
+            rafId = null;
+          }
         });
         
-        mouseMoveRaf = null;
-      });
+        if (rafId) rafIds.add(rafId);
+      };
+      
+      // Return both handler and cleanup function
+      return {
+        handler,
+        cleanup: () => {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafIds.delete(rafId);
+            rafId = null;
+          }
+        }
+      };
     };
     
     cards.forEach((card, cardIndex) => {
@@ -469,9 +508,6 @@ const {
       
       const particlePool = createParticlePool(card);
       particleSystems.set(card, particlePool);
-      
-      // Master timeline for each card
-      const cardMasterTl = gsap.timeline({ repeat: -1 });
       
       // Enhanced icon animations with morphing and error handling
       const checkIcon = card.querySelector('.check-icon') as HTMLElement | null;
@@ -486,18 +522,20 @@ const {
       
       const delay = parseFloat(checkIcon.dataset?.delay || '0');
       
-      // Icon animation with advanced physics
-      const iconPhysicsTl = gsap.timeline({ repeat: -1 });
+      // Coordinated timeline system - all animations synchronized
+      const masterTl = gsap.timeline({ repeat: -1 });
+      const iconTl = gsap.timeline();
+      const titleTl = gsap.timeline();
       
-      iconPhysicsTl
+      // Build icon timeline
+      iconTl
         // Smooth entrance with gentle bounce
         .to(checkIcon, {
           opacity: 1,
           x: 0,
           scale: 1.2,
           duration: 0.5,
-          ease: "back.out(1.5)",
-          delay: delay
+          ease: "back.out(1.5)"
         })
         // Gentle settle
         .to(checkIcon, {
@@ -505,12 +543,10 @@ const {
           duration: 0.2,
           ease: "power2.out"
         })
-        // Activate card systems with icon morphing
+        // Activation phase
         .call(() => {
           cardInner.classList.add('active');
           animateParticlePool(particlePool, true);
-          
-          // Card activation without glow effects
           
           // Icon morphing effect - slower and more elegant
           gsap.to(mainIcon, {
@@ -536,17 +572,19 @@ const {
             ease: "power2.out",
             delay: 1.0
           });
-        }, undefined, delay + 0.8)
+        }, undefined, 0.8)
         // Smooth transformation with z-index management
         .to(card, {
           scale: 1.03,
           y: -2,
           duration: 0.3,
           ease: "power2.out"
-        }, delay + 0.6)
+        }, 0.6)
         .call(() => {
           card.classList.add('scaling');
-        }, undefined, delay + 0.8)
+        }, undefined, 0.8)
+        // Hold active state
+        .to({}, { duration: config.cycle - 2.0 })
         // Smooth exit sequence
         .to([checkIcon, card], {
           opacity: checkIcon === card ? 1 : 0.4,
@@ -555,13 +593,11 @@ const {
           y: checkIcon === card ? 0 : 0,
           duration: 0.4,
           ease: "power2.in"
-        }, delay + config.cycle - 0.8)
+        })
         .call(() => {
           cardInner.classList.remove('active');
           card.classList.remove('scaling');
           animateParticlePool(particlePool, false);
-          
-          // Card deactivation
           
           // Reverse icon morphing - slower and more elegant
           gsap.to(iconOverlay, {
@@ -579,49 +615,71 @@ const {
             ease: "back.out(1.2)",
             delay: 0.4
           });
-        }, undefined, delay + config.cycle - 0.6);
+        }, undefined, config.cycle - 0.6);
       
-      // Advanced title text with character animation
-      const titlePhysicsTl = gsap.timeline({ repeat: -1 });
-      
-      titlePhysicsTl
+      // Build title timeline
+      titleTl
         .to(titleText, {
           opacity: 1,
           x: 0,
           scale: 1.05,
           duration: 0.4,
-          ease: "back.out(1.2)",
-          delay: delay + 0.3
-        })
+          ease: "back.out(1.2)"
+        }, 0.3)
         .to(titleText, {
           scale: 1,
           duration: 0.15,
           ease: "power2.out"
         })
+        // Hold visible state
+        .to({}, { duration: config.cycle - 1.2 })
         .to(titleText, {
           opacity: 0,
           x: 12,
           scale: 0.95,
           duration: 0.3,
           ease: "power2.in"
-        }, delay + config.cycle - 0.6);
+        }, config.cycle - 0.6);
+      
+      // Add coordinated timelines to master timeline
+      masterTl
+        .add(iconTl, delay)
+        .add(titleTl, delay);
+      
+      // Store timelines for cleanup and interaction management
+      const timelines: CardTimelines = {
+        master: masterTl,
+        icon: iconTl,
+        title: titleTl,
+        isActive: false
+      };
+      
+      cardTimelines.set(card, timelines);
     });
     
-    // Enhanced gesture-based interactions with cleanup tracking
+    // Enhanced gesture-based interactions with timeline priority system
     cards.forEach((card) => {
       const cardInner = card.querySelector('.card-base') as HTMLElement | null;
       const particlePool = particleSystems.get(card);
-      if (!cardInner || !particlePool) return;
+      const timelines = cardTimelines.get(card);
       
-      let hoverTl: gsap.core.Timeline | undefined;
-      const throttledMouseMoveHandler = throttledMouseMove(card, cardInner);
+      if (!cardInner || !particlePool || !timelines) return;
       
-      // Mouse enter with momentum
-      card.addEventListener('mouseenter', (e: Event) => {
-        if (hoverTl) hoverTl.kill();
-        hoverTl = gsap.timeline();
+      // Create throttled mouse move with cleanup
+      const mouseMoveData = createThrottledMouseMove(card, cardInner);
+      
+      // Create event handlers with proper priority management
+      const mouseEnterHandler = (e: Event) => {
+        // Kill existing hover timeline if it exists
+        if (timelines.hover) {
+          timelines.hover.kill();
+        }
         
-        hoverTl
+        // Create new hover timeline with priority over main animations
+        timelines.hover = gsap.timeline();
+        timelines.isActive = true;
+        
+        timelines.hover
           .to(cardInner, {
             y: -4,
             scale: 1.02,
@@ -629,16 +687,22 @@ const {
             duration: 0.3,
             ease: "power2.out"
           })
-          .call(() => animateParticlePool(particlePool, true), undefined, 0.1);
-      });
+          .call(() => {
+            if (!timelines.isActive) return; // Check if still active
+            animateParticlePool(particlePool, true);
+          }, undefined, 0.1);
+      };
       
-      // Mouse move with throttled tracking
-      card.addEventListener('mousemove', throttledMouseMoveHandler, { passive: true });
-      
-      // Mouse leave with physics
-      card.addEventListener('mouseleave', () => {
-        if (hoverTl) hoverTl.kill();
+      const mouseLeaveHandler = () => {
+        timelines.isActive = false;
         
+        // Kill hover timeline
+        if (timelines.hover) {
+          timelines.hover.kill();
+          timelines.hover = undefined;
+        }
+        
+        // Reset to neutral state without interfering with main timeline
         gsap.to(cardInner, {
           y: 0,
           scale: 1,
@@ -649,11 +713,13 @@ const {
           ease: "power2.out"
         });
         
+        // Stop particles but keep main animation running
         animateParticlePool(particlePool, false);
-      });
+      };
       
-      // Touch interactions for mobile with passive events
       const touchStartHandler = () => {
+        if (timelines.hover) timelines.hover.kill();
+        
         gsap.to(cardInner, {
           scale: 0.95,
           duration: 0.1,
@@ -669,31 +735,97 @@ const {
         });
       };
       
-      card.addEventListener('touchstart', touchStartHandler, { passive: true });
-      card.addEventListener('touchend', touchEndHandler, { passive: true });
+      // Store event handlers for proper cleanup
+      const eventHandlers: CardEventHandlers = {
+        mouseEnter: mouseEnterHandler,
+        mouseMove: mouseMoveData.handler,
+        mouseLeave: mouseLeaveHandler,
+        touchStart: touchStartHandler,
+        touchEnd: touchEndHandler
+      };
       
-      // Store cleanup functions
+      cardEventHandlers.set(card, eventHandlers);
+      
+      // Add event listeners
+      card.addEventListener('mouseenter', eventHandlers.mouseEnter);
+      card.addEventListener('mousemove', eventHandlers.mouseMove, { passive: true });
+      card.addEventListener('mouseleave', eventHandlers.mouseLeave);
+      card.addEventListener('touchstart', eventHandlers.touchStart, { passive: true });
+      card.addEventListener('touchend', eventHandlers.touchEnd, { passive: true });
+      
+      // Store cleanup functions with proper references
       cleanupFunctions.push(() => {
-        card.removeEventListener('mouseenter', card.addEventListener as any);
-        card.removeEventListener('mousemove', throttledMouseMoveHandler);
-        card.removeEventListener('mouseleave', card.addEventListener as any);
-        card.removeEventListener('touchstart', touchStartHandler);
-        card.removeEventListener('touchend', touchEndHandler);
-        if (hoverTl) hoverTl.kill();
-        if (mouseMoveRaf) {
-          cancelAnimationFrame(mouseMoveRaf);
-          mouseMoveRaf = null;
-        }
+        // Remove event listeners with proper function references
+        card.removeEventListener('mouseenter', eventHandlers.mouseEnter);
+        card.removeEventListener('mousemove', eventHandlers.mouseMove);
+        card.removeEventListener('mouseleave', eventHandlers.mouseLeave);
+        card.removeEventListener('touchstart', eventHandlers.touchStart);
+        card.removeEventListener('touchend', eventHandlers.touchEnd);
+        
+        // Cleanup timelines
+        if (timelines.hover) timelines.hover.kill();
+        timelines.master.kill();
+        timelines.icon.kill();
+        timelines.title.kill();
+        
+        // Cleanup mouse move RAF
+        mouseMoveData.cleanup();
       });
     });
     
+    // Enhanced particle cleanup with timeline restart handling
+    const cleanupParticlesForCard = (card: HTMLElement) => {
+      const pool = particleSystems.get(card);
+      if (!pool) return;
+      
+      // Stop all active particles
+      pool.activeParticles.forEach(particle => {
+        gsap.killTweensOf(particle);
+        pool.returnParticle(particle);
+      });
+      
+      // Reset particle pool state
+      pool.activeParticles.clear();
+    };
+    
+    // Enhanced animateParticlePool with proper cleanup on restart
+    const originalAnimateParticlePool = animateParticlePool;
+    animateParticlePool = function(pool: ParticlePool, isActive: boolean = false): void {
+      // Clean up any existing particle animations before starting new ones
+      if (isActive) {
+        pool.activeParticles.forEach(particle => {
+          gsap.killTweensOf(particle);
+        });
+      }
+      
+      // Call original function
+      return originalAnimateParticlePool(pool, isActive);
+    };
+    
     // Global cleanup function for page navigation/component unmount
     const globalCleanup = () => {
+      // Cleanup all RAF IDs
+      rafIds.forEach(id => cancelAnimationFrame(id));
+      rafIds.clear();
+      
+      // Cleanup all event handlers and timelines
       cleanupFunctions.forEach(cleanup => cleanup());
-      particleSystems.forEach(pool => {
-        pool.particles.forEach(particle => particle.remove());
+      
+      // Enhanced particle system cleanup
+      particleSystems.forEach((pool, card) => {
+        cleanupParticlesForCard(card);
+        pool.particles.forEach(particle => {
+          gsap.killTweensOf(particle);
+          particle.remove();
+        });
       });
+      
+      // Clear all maps
       particleSystems.clear();
+      cardTimelines.clear();
+      cardEventHandlers.clear();
+      
+      // Kill all GSAP animations and ScrollTriggers
       gsap.killTweensOf('*');
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
     };
