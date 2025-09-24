@@ -30,22 +30,23 @@ const {
   <div class="flex h-12 bg-transparent">
     <div class="flex justify-between items-center w-full px-4 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
       <!-- Logo -->
-      <a href="/home" class="flex items-center md:justify-self-start pr-2">
+      <a href="/home" class="flex items-center md:justify-self-start pr-2" id="header-logo">
         <img 
           src={logo.src} 
           alt={logo.alt} 
           class="h-6 w-auto sm:h-8" 
+          id="logo-image"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
         />
         <span class="hidden text-lg sm:text-xl font-bold transition-colors" id="logo-text">{logo.alt}</span>
       </a>
       
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center space-x-8">
+      <nav class="hidden md:flex items-center space-x-8" id="desktop-nav">
         {navigation.map((item) => (
           <a 
             href={item.url}
-            class="text-sm font-medium transition-colors"
+            class="text-sm font-medium transition-colors nav-item"
           >
             {item.title}
           </a>
@@ -65,6 +66,7 @@ const {
             <a 
               href="/auth/login"
               class="cta-btn hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg transition-all"
+              id="cta-button"
             >
               Get Started Today
             </a>
@@ -91,7 +93,7 @@ const {
       {navigation.map((item) => (
         <a 
           href={item.url}
-          class="block text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors"
+          class="block text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors mobile-nav-item"
         >
           {item.title}
         </a>
@@ -117,52 +119,178 @@ const {
 </header>
 
 <script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
   document.addEventListener('DOMContentLoaded', function() {
     const button = document.getElementById('mobile-menu-button');
     const menu = document.getElementById('mobile-menu');
     const navbar = document.getElementById('main-header');
     const heroSection = document.querySelector('section');
+    const logo = document.getElementById('header-logo');
+    const logoImage = document.getElementById('logo-image');
+    const ctaButton = document.getElementById('cta-button');
+    const navItems = document.querySelectorAll('.nav-item');
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+
+    // Header Entrance Animation
+    const headerTimeline = gsap.timeline();
     
-    // Mobile menu toggle
+    // Set initial state
+    gsap.set(navbar, { y: -10, opacity: 0 });
+    gsap.set(navItems, { y: -10, opacity: 0 });
+    
+    // Header entrance animation
+    headerTimeline
+      .to(navbar, { 
+        y: 0, 
+        opacity: 1, 
+        duration: 0.6, 
+        ease: "power2.out" 
+      })
+      .to(navItems, { 
+        y: 0, 
+        opacity: 1, 
+        duration: 0.4, 
+        stagger: 0.05, 
+        ease: "power2.out" 
+      }, "-=0.3");
+
+    // Logo Micro-Interaction
+    if (logo && logoImage) {
+      logo.addEventListener('mouseenter', () => {
+        gsap.to(logoImage, { 
+          scale: 1.05, 
+          duration: 0.3, 
+          ease: "power2.out",
+          filter: "drop-shadow(0 0 8px rgba(13, 148, 136, 0.4))"
+        });
+      });
+
+      logo.addEventListener('mouseleave', () => {
+        gsap.to(logoImage, { 
+          scale: 1, 
+          duration: 0.3, 
+          ease: "power2.out",
+          filter: "drop-shadow(0 0 0px rgba(13, 148, 136, 0))"
+        });
+      });
+    }
+
+    // CTA Button Micro-Animation
+    if (ctaButton) {
+      ctaButton.addEventListener('mouseenter', () => {
+        gsap.to(ctaButton, { 
+          scale: 1.05, 
+          duration: 0.3, 
+          ease: "power2.out",
+          boxShadow: "0 8px 25px rgba(0, 0, 0, 0.15)"
+        });
+      });
+
+      ctaButton.addEventListener('mouseleave', () => {
+        gsap.to(ctaButton, { 
+          scale: 1, 
+          duration: 0.3, 
+          ease: "power2.out",
+          boxShadow: "0 0 0 rgba(0, 0, 0, 0)"
+        });
+      });
+    }
+
+    // Mobile Menu Animation
+    let mobileMenuOpen = false;
     if (button && menu) {
-      button.addEventListener('click', () => menu.classList.toggle('hidden'));
+      button.addEventListener('click', () => {
+        if (!mobileMenuOpen) {
+          // Open menu
+          menu.classList.remove('hidden');
+          gsap.set(mobileNavItems, { y: -10, opacity: 0 });
+          gsap.to(mobileNavItems, { 
+            y: 0, 
+            opacity: 1, 
+            duration: 0.4, 
+            stagger: 0.05, 
+            ease: "power2.out" 
+          });
+          mobileMenuOpen = true;
+        } else {
+          // Close menu
+          gsap.to(mobileNavItems, { 
+            y: -10, 
+            opacity: 0, 
+            duration: 0.3, 
+            stagger: 0.02, 
+            ease: "power2.in",
+            onComplete: () => {
+              menu.classList.add('hidden');
+            }
+          });
+          mobileMenuOpen = false;
+        }
+      });
     }
-    
-    // Early exit if no hero section
-    if (!navbar || !heroSection) return;
-    
-    // Simple scroll-based detection (most reliable)
-    let ticking = false;
-    
-    function updateNavbar() {
-      const heroRect = heroSection.getBoundingClientRect();
-      const navbarHeight = navbar.offsetHeight;
-      
-      // Hero-mode only when navbar overlaps the hero section's teal background
-      // Not at the very top where there might be white space
-      if (heroRect.top < navbarHeight && heroRect.bottom > navbarHeight && window.scrollY > 50) {
-        navbar.classList.add('hero-mode');
-      } else {
-        navbar.classList.remove('hero-mode');
-      }
-      
-      ticking = false;
+
+    // Scroll-Aware Effects with GSAP ScrollTrigger
+    if (navbar && heroSection) {
+      ScrollTrigger.create({
+        trigger: heroSection,
+        start: "top 48px",
+        end: "bottom 48px",
+        onEnter: () => {
+          gsap.to(navbar, {
+            backgroundColor: "rgba(255, 255, 255, 0.1)",
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          navbar.classList.add('hero-mode');
+        },
+        onLeave: () => {
+          gsap.to(navbar, {
+            backgroundColor: "rgba(255, 255, 255, 0.25)",
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          navbar.classList.remove('hero-mode');
+        },
+        onEnterBack: () => {
+          gsap.to(navbar, {
+            backgroundColor: "rgba(255, 255, 255, 0.1)",
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          navbar.classList.add('hero-mode');
+        },
+        onLeaveBack: () => {
+          gsap.to(navbar, {
+            backgroundColor: "rgba(255, 255, 255, 0.25)",
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          navbar.classList.remove('hero-mode');
+        }
+      });
     }
-    
-    function requestTick() {
-      if (!ticking) {
-        requestAnimationFrame(updateNavbar);
-        ticking = true;
-      }
-    }
-    
-    window.addEventListener('scroll', requestTick);
   });
 </script>
 
 <style>
   :root {
     --header-height: 4rem;
+  }
+  
+  /* Hardware acceleration for GSAP animations */
+  #main-header,
+  #header-logo,
+  #logo-image,
+  #cta-button,
+  .nav-item,
+  .mobile-nav-item {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
   
   /* Default navbar styling - for white backgrounds with glass effect */
