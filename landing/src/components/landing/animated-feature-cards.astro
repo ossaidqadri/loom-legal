@@ -14,7 +14,7 @@ export interface Props {
 }
 
 // Timing. Adjust to taste.
-const CYCLE = 8; // full loop in seconds
+const CYCLE = 14; // full loop in seconds - extended to allow all cards to complete before restart
 const TEXT_OFFSET = 2; // when the text animation starts relative to feature.delay
 const OVERLAY_DURATION = 0.9; // how long the marching overlay remains visible
 
@@ -95,45 +95,18 @@ const {
     position: absolute;
     inset: 0;
     border: 2px dashed #14b8a6;
+    border-radius: 12px;
     pointer-events: none;
     z-index: 5;
     opacity: 0.5;
   }
 
-  /* Active state - enhanced animated marching ants with morphing effect */
+  /* Active state - solid border without animation */
   .card-base.active::after {
-    border: 2px solid transparent;
+    border: 2px solid #14b8a6;
     border-radius: 12px;
-    background: 
-      linear-gradient(90deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 0 0/16px 2px repeat-x,
-      linear-gradient(90deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 0 100%/16px 2px repeat-x,
-      linear-gradient(0deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 0 0/2px 16px repeat-y,
-      linear-gradient(0deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 100% 0/2px 16px repeat-y;
-    background-clip: border-box;
-    animation: enhanced-marching-ants 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     opacity: 1;
     filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4));
-  }
-
-  @keyframes enhanced-marching-ants {
-    0% { 
-      background-position: 0 0, 0 100%, 0 0, 100% 0;
-      filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4)) hue-rotate(0deg);
-    }
-    25% {
-      filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.6)) hue-rotate(15deg);
-    }
-    50% {
-      background-position: 8px 0, -8px 100%, 0 -8px, 100% 8px;
-      filter: drop-shadow(0 0 16px rgba(20, 184, 166, 0.8)) hue-rotate(30deg);
-    }
-    75% {
-      filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.6)) hue-rotate(15deg);
-    }
-    100% { 
-      background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px;
-      filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4)) hue-rotate(0deg);
-    }
   }
   
   /* Particle effects with performance optimizations */
@@ -218,7 +191,7 @@ const {
                   <div class="flex items-center gap-2 mb-0.5">
                     <div
                       class="flex items-center justify-center text-white check-icon"
-                      style="width: 16px; height: 16px; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateX(-10px);"
+                      style="width: 16px; height: 16px; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; transform: translateX(-10px);"
                       data-delay={delay + TEXT_OFFSET}
                     >
                       <LucideIcon name="Check" size={10} className="text-white" client:load />
@@ -226,7 +199,7 @@ const {
 
                     <h3
                       class="font-medium text-white title-text whitespace-nowrap text-base sm:text-base lg:text-sm"
-                      style="opacity: 0; transform: translateX(-5px);"
+                      style="transform: translateX(-5px);"
                       data-delay={delay + TEXT_OFFSET + 0.3}
                     >
                       {title}
@@ -290,8 +263,25 @@ const {
 
   interface CardTimelines {
     master: gsap.core.Timeline;
-    icon: gsap.core.Timeline;
-    title: gsap.core.Timeline;
+    cardReveal: gsap.core.Timeline;
+    plus: gsap.core.Timeline;
+    checkIconEntrance: gsap.core.Timeline;
+    checkIconSettle: gsap.core.Timeline;
+    mainIconExit: gsap.core.Timeline;
+    iconOverlayEntrance: gsap.core.Timeline;
+    iconOverlaySettle: gsap.core.Timeline;
+    titleEntrance: gsap.core.Timeline;
+    titleSettle: gsap.core.Timeline;
+    cardTransform: gsap.core.Timeline;
+    stateActivation: gsap.core.Timeline;
+    holdState: gsap.core.Timeline;
+    checkIconExit: gsap.core.Timeline;
+    titleExit: gsap.core.Timeline;
+    iconOverlayExit: gsap.core.Timeline;
+    mainIconReturn: gsap.core.Timeline;
+    stateDeactivation: gsap.core.Timeline;
+    cardExit: gsap.core.Timeline;
+    cardHide: gsap.core.Timeline;
     hover?: gsap.core.Timeline;
     isActive: boolean;
   }
@@ -412,44 +402,6 @@ const {
       }
     }
     
-    // ScrollTrigger for entrance animations
-    ScrollTrigger.create({
-      trigger: "section",
-      start: "top 80%",
-      onEnter: () => {
-        // Sophisticated entrance sequence
-        const masterEntranceTl = gsap.timeline();
-        
-        // Smooth staggered card entrance
-        gsap.set('[data-card-id]', { 
-          y: 60, 
-          opacity: 0, 
-          scale: 0.9
-        });
-        
-        masterEntranceTl.to('[data-card-id]', {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          stagger: {
-            amount: 0.6,
-            from: "center",
-            ease: "power2.out"
-          },
-          ease: "back.out(1.2)"
-        });
-        
-        // Header entrance with sophisticated easing
-        masterEntranceTl.from("h2, p, button", {
-          y: 50,
-          opacity: 0,
-          duration: 1,
-          stagger: 0.2,
-          ease: "expo.out"
-        }, "-=0.8");
-      }
-    });
     
     // Advanced card animation system with cleanup tracking
     const cards = document.querySelectorAll('[data-card-id]') as NodeListOf<HTMLElement>;
@@ -458,6 +410,21 @@ const {
     const cardEventHandlers = new Map<HTMLElement, CardEventHandlers>();
     const cleanupFunctions: Array<() => void> = [];
     const rafIds = new Set<number>();
+    
+    // CRITICAL: Hide all cards initially using GSAP - only show when their turn comes
+    cards.forEach((card) => {
+      const cardInner = card.querySelector('.card-base') as HTMLElement;
+      const checkIcon = card.querySelector('.check-icon') as HTMLElement;
+      const titleText = card.querySelector('.title-text') as HTMLElement;
+      const mainIcon = card.querySelector('.main-icon') as HTMLElement;
+      const iconOverlay = card.querySelector('.icon-overlay') as HTMLElement;
+      
+      if (cardInner && checkIcon && titleText && mainIcon) {
+        gsap.set(cardInner, { opacity: 0, y: 20 });
+        gsap.set([checkIcon, titleText, mainIcon], { opacity: 0 });
+        if (iconOverlay) gsap.set(iconOverlay, { opacity: 0 });
+      }
+    });
     
     // Enhanced throttled mouse move handler with proper cleanup
     const createThrottledMouseMove = (card: HTMLElement, cardInner: HTMLElement) => {
@@ -509,6 +476,11 @@ const {
       const particlePool = createParticlePool(card);
       particleSystems.set(card, particlePool);
       
+      // Get the plus icon that precedes this card (between previous card and this card)
+      const allPlusIcons = document.querySelectorAll('[data-card-id] + div svg') as NodeListOf<SVGElement>;
+      const precedingPlusIndex = cardIndex > 0 ? cardIndex - 1 : allPlusIcons.length - 1;
+      const precedingPlusIcon = allPlusIcons[precedingPlusIndex] as SVGElement | null;
+      
       // Enhanced icon animations with morphing and error handling
       const checkIcon = card.querySelector('.check-icon') as HTMLElement | null;
       const titleText = card.querySelector('.title-text') as HTMLElement | null;
@@ -522,140 +494,285 @@ const {
       
       const delay = parseFloat(checkIcon.dataset?.delay || '0');
       
-      // Coordinated timeline system - all animations synchronized
-      const masterTl = gsap.timeline({ repeat: -1 });
-      const iconTl = gsap.timeline();
-      const titleTl = gsap.timeline();
+      // Hierarchical timeline system - individual card timeline (no repeat here)
+      const masterTl = gsap.timeline();
+      const cardRevealTl = gsap.timeline();
+      const plusIconTl = gsap.timeline();
+      const checkIconEntranceTl = gsap.timeline();
+      const checkIconSettleTl = gsap.timeline();
+      const mainIconExitTl = gsap.timeline();
+      const iconOverlayEntranceTl = gsap.timeline();
+      const iconOverlaySettleTl = gsap.timeline();
+      const titleEntranceTl = gsap.timeline();
+      const titleSettleTl = gsap.timeline();
+      const cardTransformTl = gsap.timeline();
+      const stateActivationTl = gsap.timeline();
+      const holdStateTl = gsap.timeline();
+      const checkIconExitTl = gsap.timeline();
+      const titleExitTl = gsap.timeline();
+      const iconOverlayExitTl = gsap.timeline();
+      const mainIconReturnTl = gsap.timeline();
+      const stateDeactivationTl = gsap.timeline();
+      const cardExitTl = gsap.timeline();
+      const cardHideTl = gsap.timeline();
       
-      // Build icon timeline
-      iconTl
-        // Smooth entrance with gentle bounce
-        .to(checkIcon, {
+      // 0. Card reveal - make this card visible when its turn begins
+      cardRevealTl
+        .to(cardInner, {
           opacity: 1,
-          x: 0,
-          scale: 1.2,
-          duration: 0.5,
-          ease: "back.out(1.5)"
-        })
-        // Gentle settle
-        .to(checkIcon, {
-          scale: 1,
-          duration: 0.2,
+          y: 0,
+          duration: 0.3,
           ease: "power2.out"
         })
-        // Activation phase
-        .call(() => {
-          cardInner.classList.add('active');
-          animateParticlePool(particlePool, true);
-          
-          // Icon morphing effect - slower and more elegant
-          gsap.to(mainIcon, {
-            scale: 0,
-            rotation: 180,
-            duration: 0.6,
-            ease: "back.in(1.5)"
-          });
-          
-          gsap.to(iconOverlay, {
-            opacity: 1,
-            scale: 1.1,
-            rotation: -180,
-            duration: 0.8,
-            ease: "back.out(1.2)",
-            delay: 0.4
-          });
-          
-          gsap.to(iconOverlay, {
+        .to([mainIcon, checkIcon, titleText], {
+          opacity: 1,
+          duration: 0.1,
+          ease: "power2.out"
+        }, 0.1);
+      
+      // 1. Plus icon animation - hierarchical structure
+      if (precedingPlusIcon) {
+        plusIconTl
+          .to(precedingPlusIcon, {
+            scale: 1.3,
+            rotation: 90,
+            duration: 0.4,
+            ease: "back.out(1.7)",
+            transformOrigin: "center center"
+          })
+          .to(precedingPlusIcon, {
             scale: 1,
             rotation: 0,
-            duration: 0.4,
-            ease: "power2.out",
-            delay: 1.0
+            duration: 0.3,
+            ease: "power2.out"
           });
-        }, undefined, 0.8)
-        // Smooth transformation with z-index management
+      }
+      
+      // 2. Check icon entrance - first element animation (already visible from reveal)
+      checkIconEntranceTl.to(checkIcon, {
+        x: 0,
+        scale: 1.2,
+        duration: 0.5,
+        ease: "back.out(1.5)"
+      });
+      
+      // 3. Check icon settle - waits for entrance
+      checkIconSettleTl.to(checkIcon, {
+        scale: 1,
+        duration: 0.2,
+        ease: "power2.out"
+      });
+      
+      // 4. State activation - waits for check icon
+      stateActivationTl.call(() => {
+        cardInner.classList.add('active');
+        animateParticlePool(particlePool, true);
+      });
+      
+      // 5. Main icon exit - sequential after state activation
+      mainIconExitTl.to(mainIcon, {
+        scale: 0,
+        rotation: 180,
+        duration: 0.6,
+        ease: "back.in(1.5)"
+      });
+      
+      // 6. Icon overlay entrance - waits for main icon exit
+      iconOverlayEntranceTl.to(iconOverlay, {
+        opacity: 1,
+        scale: 1.1,
+        rotation: -180,
+        duration: 0.8,
+        ease: "back.out(1.2)"
+      });
+      
+      // 7. Icon overlay settle - waits for entrance
+      iconOverlaySettleTl.to(iconOverlay, {
+        scale: 1,
+        rotation: 0,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+      
+      // 8. Card transformation - after icon overlay entrance
+      cardTransformTl
         .to(card, {
           scale: 1.03,
           y: -2,
           duration: 0.3,
           ease: "power2.out"
-        }, 0.6)
+        })
         .call(() => {
           card.classList.add('scaling');
-        }, undefined, 0.8)
-        // Hold active state
-        .to({}, { duration: config.cycle - 2.0 })
-        // Smooth exit sequence
-        .to([checkIcon, card], {
-          opacity: checkIcon === card ? 1 : 0.4,
-          x: checkIcon === card ? 0 : -8,
-          scale: checkIcon === card ? 1 : 0.98,
-          y: checkIcon === card ? 0 : 0,
-          duration: 0.4,
-          ease: "power2.in"
-        })
-        .call(() => {
-          cardInner.classList.remove('active');
-          card.classList.remove('scaling');
-          animateParticlePool(particlePool, false);
-          
-          // Reverse icon morphing - slower and more elegant
-          gsap.to(iconOverlay, {
-            opacity: 0,
-            scale: 0,
-            rotation: 180,
-            duration: 0.6,
-            ease: "back.in(1.5)"
-          });
-          
-          gsap.to(mainIcon, {
-            scale: 1,
-            rotation: 0,
-            duration: 0.8,
-            ease: "back.out(1.2)",
-            delay: 0.4
-          });
-        }, undefined, config.cycle - 0.6);
+        }, undefined, 0.2);
       
-      // Build title timeline
-      titleTl
-        .to(titleText, {
-          opacity: 1,
-          x: 0,
-          scale: 1.05,
-          duration: 0.4,
-          ease: "back.out(1.2)"
-        }, 0.3)
-        .to(titleText, {
-          scale: 1,
-          duration: 0.15,
-          ease: "power2.out"
-        })
-        // Hold visible state
-        .to({}, { duration: config.cycle - 1.2 })
-        .to(titleText, {
-          opacity: 0,
-          x: 12,
-          scale: 0.95,
-          duration: 0.3,
-          ease: "power2.in"
-        }, config.cycle - 0.6);
+      // 9. Title entrance - already visible, just animate position (already revealed from card reveal)
+      titleEntranceTl.to(titleText, {
+        x: 0,
+        scale: 1.05,
+        duration: 0.4,
+        ease: "back.out(1.2)"
+      });
       
-      // Add coordinated timelines to master timeline
+      // 10. Title settle - waits for entrance
+      titleSettleTl.to(titleText, {
+        scale: 1,
+        duration: 0.15,
+        ease: "power2.out"
+      });
+      
+      // 11. Hold active state - after all entrance animations
+      holdStateTl.to({}, { duration: config.cycle - 2.0 });
+      
+      // 12. Title exit - sequential exit phase
+      titleExitTl.to(titleText, {
+        opacity: 0,
+        x: 12,
+        scale: 0.95,
+        duration: 0.3,
+        ease: "power2.in"
+      });
+      
+      // 13. Check icon exit - after hold state
+      checkIconExitTl.to(checkIcon, {
+        opacity: 0,
+        x: -8,
+        scale: 0.98,
+        duration: 0.4,
+        ease: "power2.in"
+      });
+      
+      // 14. Card exit - parallel with check icon exit
+      cardExitTl.to(card, {
+        scale: 0.98,
+        y: 0,
+        duration: 0.4,
+        ease: "power2.in"
+      });
+      
+      // 15. Icon overlay exit - sequential exit
+      iconOverlayExitTl.to(iconOverlay, {
+        opacity: 0,
+        scale: 0,
+        rotation: 180,
+        duration: 0.6,
+        ease: "back.in(1.5)"
+      });
+      
+      // 16. Main icon return - waits for overlay exit
+      mainIconReturnTl.to(mainIcon, {
+        scale: 1,
+        rotation: 0,
+        duration: 0.8,
+        ease: "back.out(1.2)"
+      });
+      
+      // 17. State deactivation - cleanup
+      stateDeactivationTl.call(() => {
+        cardInner.classList.remove('active');
+        card.classList.remove('scaling');
+        animateParticlePool(particlePool, false);
+      });
+      
+      // 18. Card hide - make card invisible again until next cycle
+      cardHideTl.to(cardInner, {
+        opacity: 0,
+        y: 20,
+        duration: 0.3,
+        ease: "power2.in"
+      });
+      
+      
+      // Add all hierarchical timelines to master timeline with strict sequential timing
+      // Each animation waits for previous to complete to prevent conflicts (1→2→3→4→5...)
+      // IMPORTANT: Card only becomes visible when its turn begins, stays hidden otherwise
       masterTl
-        .add(iconTl, delay)
-        .add(titleTl, delay);
+        .add(cardRevealTl, delay)                         // 0. Card reveal - show this card only
+        .add(plusIconTl, delay + 0.3)                     // 1. Plus icon (0.7s)
+        .add(checkIconEntranceTl, delay + 1.0)            // 2. Check icon entrance (0.5s)
+        .add(checkIconSettleTl, delay + 1.5)              // 3. Check icon settle (0.2s)
+        .add(titleEntranceTl, delay + 1.5)                // 4. Title entrance parallel (0.4s)
+        .add(titleSettleTl, delay + 1.9)                  // 5. Title settle (0.15s)
+        .add(stateActivationTl, delay + 2.05)             // 6. State activation
+        .add(mainIconExitTl, delay + 2.05)                // 7. Main icon exit (0.6s)
+        .add(iconOverlayEntranceTl, delay + 2.65)         // 8. Icon overlay entrance (0.8s)
+        .add(iconOverlaySettleTl, delay + 3.45)           // 9. Icon overlay settle (0.4s)
+        .add(cardTransformTl, delay + 3.45)               // 10. Card transform parallel (0.3s)
+        .add(holdStateTl, delay + 3.85)                   // 11. Hold state
+        .add(titleExitTl, delay + config.cycle - 1.2)     // 12. Title exit
+        .add(checkIconExitTl, delay + config.cycle - 0.9) // 13. Check icon exit
+        .add(cardExitTl, delay + config.cycle - 0.9)      // 14. Card exit parallel
+        .add(iconOverlayExitTl, delay + config.cycle - 0.5) // 15. Icon overlay exit
+        .add(mainIconReturnTl, delay + config.cycle + 0.1)  // 16. Main icon return
+        .add(stateDeactivationTl, delay + config.cycle + 0.9) // 17. State deactivation
+        .add(cardHideTl, delay + config.cycle + 1.2);     // 18. Card hide - hide until next cycle
       
-      // Store timelines for cleanup and interaction management
+      // Store all hierarchical timelines for cleanup and interaction management
       const timelines: CardTimelines = {
         master: masterTl,
-        icon: iconTl,
-        title: titleTl,
+        cardReveal: cardRevealTl,
+        plus: plusIconTl,
+        checkIconEntrance: checkIconEntranceTl,
+        checkIconSettle: checkIconSettleTl,
+        mainIconExit: mainIconExitTl,
+        iconOverlayEntrance: iconOverlayEntranceTl,
+        iconOverlaySettle: iconOverlaySettleTl,
+        titleEntrance: titleEntranceTl,
+        titleSettle: titleSettleTl,
+        cardTransform: cardTransformTl,
+        stateActivation: stateActivationTl,
+        holdState: holdStateTl,
+        checkIconExit: checkIconExitTl,
+        titleExit: titleExitTl,
+        iconOverlayExit: iconOverlayExitTl,
+        mainIconReturn: mainIconReturnTl,
+        stateDeactivation: stateDeactivationTl,
+        cardExit: cardExitTl,
+        cardHide: cardHideTl,
         isActive: false
       };
       
       cardTimelines.set(card, timelines);
     });
+    
+    // Create variable to track if header animation is complete
+    let headerComplete = false;
+    
+    // ScrollTrigger for entrance animations - header first, then cards
+    ScrollTrigger.create({
+      trigger: "section",
+      start: "top 80%",
+      onEnter: () => {
+        // Create header entrance timeline
+        const headerEntranceTl = gsap.timeline({
+          onComplete: () => {
+            // Mark header as complete and start card animations
+            headerComplete = true;
+            startCardAnimations();
+          }
+        });
+        
+        // Header entrance with sophisticated easing - happens first
+        headerEntranceTl.from("h2, p, button", {
+          y: 50,
+          opacity: 0,
+          duration: 1,
+          stagger: 0.2,
+          ease: "expo.out"
+        });
+      }
+    });
+    
+    // Function to start card animations after header completes
+    const startCardAnimations = () => {
+      // Create global master timeline that repeats the entire 1→2→3→4 sequence
+      const globalMasterTl = gsap.timeline({ repeat: -1 });
+      
+      // Add all card timelines to the global master timeline  
+      cardTimelines.forEach((timelines, card) => {
+        globalMasterTl.add(timelines.master, 0); // All start at time 0, but individual delays handle sequence
+      });
+    };
     
     // Enhanced gesture-based interactions with timeline priority system
     cards.forEach((card) => {
@@ -762,11 +879,28 @@ const {
         card.removeEventListener('touchstart', eventHandlers.touchStart);
         card.removeEventListener('touchend', eventHandlers.touchEnd);
         
-        // Cleanup timelines
+        // Cleanup all timelines hierarchically
         if (timelines.hover) timelines.hover.kill();
         timelines.master.kill();
-        timelines.icon.kill();
-        timelines.title.kill();
+        timelines.cardReveal.kill();
+        timelines.plus.kill();
+        timelines.checkIconEntrance.kill();
+        timelines.checkIconSettle.kill();
+        timelines.mainIconExit.kill();
+        timelines.iconOverlayEntrance.kill();
+        timelines.iconOverlaySettle.kill();
+        timelines.titleEntrance.kill();
+        timelines.titleSettle.kill();
+        timelines.cardTransform.kill();
+        timelines.stateActivation.kill();
+        timelines.holdState.kill();
+        timelines.checkIconExit.kill();
+        timelines.titleExit.kill();
+        timelines.iconOverlayExit.kill();
+        timelines.mainIconReturn.kill();
+        timelines.stateDeactivation.kill();
+        timelines.cardExit.kill();
+        timelines.cardHide.kill();
         
         // Cleanup mouse move RAF
         mouseMoveData.cleanup();
@@ -807,6 +941,9 @@ const {
       // Cleanup all RAF IDs
       rafIds.forEach(id => cancelAnimationFrame(id));
       rafIds.clear();
+      
+      // Kill global master timeline
+      if (globalMasterTl) globalMasterTl.kill();
       
       // Cleanup all event handlers and timelines
       cleanupFunctions.forEach(cleanup => cleanup());
