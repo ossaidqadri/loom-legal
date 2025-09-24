@@ -136,7 +136,7 @@ const {
     }
   }
   
-  /* Particle effects */
+  /* Particle effects with performance optimizations */
   .particle {
     position: absolute;
     width: 4px;
@@ -145,6 +145,9 @@ const {
     border-radius: 50%;
     pointer-events: none;
     z-index: 1;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
   }
   
   /* Icon morphing container */
@@ -153,12 +156,27 @@ const {
     overflow: hidden;
   }
   
-  /* Enhanced hover states */
+  /* Enhanced hover states with performance optimizations */
   .card-base:hover {
     transform: translateY(-2px) scale(1.01);
     box-shadow: 
       0 4px 12px rgba(0, 0, 0, 0.12),
       inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+
+  /* Performance optimizations for animated elements */
+  .card-base, .check-icon, .title-text, .icon-morph {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-base.active::after {
+      animation: none;
+    }
+    .particle {
+      display: none;
+    }
   }
 
 </style>
@@ -246,10 +264,11 @@ const {
   import { Physics2DPlugin } from 'gsap/Physics2DPlugin';
   import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
   
-  // TypeScript interfaces for better type safety
+  // Enhanced TypeScript interfaces for better type safety
   interface ParticleSystem {
     particles: HTMLDivElement[];
     isActive: boolean;
+    cleanup: () => void;
   }
   
   interface CardElements {
@@ -260,22 +279,52 @@ const {
     mainIcon: HTMLElement;
     iconOverlay: HTMLElement;
   }
+
+  interface AnimationConfig {
+    cycle: number;
+    overlayDuration: number;
+    particleCount: number;
+    textOffset: number;
+    reducedMotion: boolean;
+  }
+
+  interface ParticlePool {
+    particles: HTMLDivElement[];
+    activeParticles: Set<HTMLDivElement>;
+    getParticle: () => HTMLDivElement | null;
+    returnParticle: (particle: HTMLDivElement) => void;
+  }
   
   // Register GSAP plugins
   gsap.registerPlugin(ScrollTrigger, Physics2DPlugin, MorphSVGPlugin);
   
   // Enhanced animation system with advanced GSAP features
   document.addEventListener('DOMContentLoaded', () => {
-    const CYCLE = 6; // Reduced from 8 for snappier feel
-    const OVERLAY_DURATION = 0.7; // Reduced overlay duration
-    const PARTICLE_COUNT = 15; // Reduced particles for performance
+    // Configuration with responsive adjustments
+    const getAnimationConfig = (): AnimationConfig => {
+      const isMobile = window.innerWidth < 768;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      
+      return {
+        cycle: reducedMotion ? 10 : (isMobile ? 7 : 6),
+        overlayDuration: reducedMotion ? 2 : 0.7,
+        particleCount: reducedMotion ? 0 : (isMobile ? 8 : 15),
+        textOffset: 2,
+        reducedMotion
+      };
+    };
+
+    const config = getAnimationConfig();
     
-    // Create particle system
-    function createParticleSystem(container: HTMLElement): HTMLDivElement[] {
+    // Enhanced particle system with object pooling
+    function createParticlePool(container: HTMLElement): ParticlePool {
       const particles: HTMLDivElement[] = [];
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const activeParticles = new Set<HTMLDivElement>();
+      
+      for (let i = 0; i < config.particleCount; i++) {
         const particle = document.createElement('div');
         particle.className = 'particle';
+        particle.style.display = 'none';
         container.appendChild(particle);
         particles.push(particle);
         
@@ -283,38 +332,68 @@ const {
           x: Math.random() * container.offsetWidth,
           y: Math.random() * container.offsetHeight,
           scale: Math.random() * 0.5 + 0.5,
-          opacity: 0
+          opacity: 0,
+          force3D: true
         });
       }
-      return particles;
+      
+      return {
+        particles,
+        activeParticles,
+        getParticle: () => {
+          const particle = particles.find(p => !activeParticles.has(p));
+          if (particle) {
+            activeParticles.add(particle);
+            particle.style.display = 'block';
+          }
+          return particle || null;
+        },
+        returnParticle: (particle: HTMLDivElement) => {
+          activeParticles.delete(particle);
+          particle.style.display = 'none';
+          gsap.set(particle, { opacity: 0 });
+        }
+      };
     }
     
-    // Physics-based floating animation
-    function animateParticles(particles: HTMLDivElement[], isActive: boolean = false): void {
-      particles.forEach((particle: HTMLDivElement, i: number) => {
-        const tl = gsap.timeline({ repeat: -1, yoyo: true });
-        
-        if (isActive) {
-          tl.to(particle, {
+    // Optimized particle animation with pooling
+    function animateParticlePool(pool: ParticlePool, isActive: boolean = false): void {
+      if (config.reducedMotion) return;
+      
+      if (isActive) {
+        pool.particles.forEach((particle, i) => {
+          const activeParticle = pool.getParticle();
+          if (!activeParticle) return;
+          
+          const tl = gsap.timeline({ 
+            repeat: -1, 
+            yoyo: true,
+            onComplete: () => pool.returnParticle(activeParticle)
+          });
+          
+          tl.to(activeParticle, {
             opacity: Math.random() * 0.8 + 0.2,
             duration: 0.5 + Math.random() * 0.5,
             ease: "sine.inOut"
           })
-          .to(particle, {
+          .to(activeParticle, {
             x: `+=${(Math.random() - 0.5) * 100}`,
             y: `+=${(Math.random() - 0.5) * 60}`,
             rotation: Math.random() * 360,
             duration: 2 + Math.random() * 3,
             ease: "sine.inOut"
           }, 0);
-        } else {
-          tl.to(particle, {
+        });
+      } else {
+        pool.activeParticles.forEach(particle => {
+          gsap.to(particle, {
             opacity: 0,
             duration: 0.3,
-            ease: "power2.out"
+            ease: "power2.out",
+            onComplete: () => pool.returnParticle(particle)
           });
-        }
-      });
+        });
+      }
     }
     
     // ScrollTrigger for entrance animations
@@ -356,22 +435,55 @@ const {
       }
     });
     
-    // Advanced card animation system
+    // Advanced card animation system with cleanup tracking
     const cards = document.querySelectorAll('[data-card-id]') as NodeListOf<HTMLElement>;
-    const particleSystems = new Map<HTMLElement, HTMLDivElement[]>();
+    const particleSystems = new Map<HTMLElement, ParticlePool>();
+    const cleanupFunctions: Array<() => void> = [];
+    
+    // Throttled mouse move handler
+    let mouseMoveRaf: number | null = null;
+    const throttledMouseMove = (card: HTMLElement, cardInner: HTMLElement) => (e: MouseEvent) => {
+      if (mouseMoveRaf) return;
+      
+      mouseMoveRaf = requestAnimationFrame(() => {
+        const rect = card.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const deltaX = (e.clientX - centerX) / rect.width;
+        const deltaY = (e.clientY - centerY) / rect.height;
+        
+        gsap.to(cardInner, {
+          rotationX: deltaY * -10,
+          rotationY: deltaX * 10,
+          duration: 0.3,
+          ease: "power2.out"
+        });
+        
+        mouseMoveRaf = null;
+      });
+    };
     
     cards.forEach((card, cardIndex) => {
-      const cardInner = card.querySelector('.card-base');
-      const particles = createParticleSystem(card);
-      particleSystems.set(card, particles);
+      const cardInner = card.querySelector('.card-base') as HTMLElement | null;
+      if (!cardInner) return;
+      
+      const particlePool = createParticlePool(card);
+      particleSystems.set(card, particlePool);
       
       // Master timeline for each card
       const cardMasterTl = gsap.timeline({ repeat: -1 });
       
-      // Enhanced icon animations with morphing
+      // Enhanced icon animations with morphing and error handling
       const checkIcon = card.querySelector('.check-icon') as HTMLElement | null;
       const titleText = card.querySelector('.title-text') as HTMLElement | null;
-      if (!checkIcon || !titleText) return;
+      const mainIcon = card.querySelector('.main-icon') as HTMLElement | null;
+      const iconOverlay = card.querySelector('.icon-overlay') as HTMLElement | null;
+      
+      if (!checkIcon || !titleText || !mainIcon || !iconOverlay) {
+        console.warn('Missing required elements for card animation:', card);
+        return;
+      }
+      
       const delay = parseFloat(checkIcon.dataset?.delay || '0');
       
       // Icon animation with advanced physics
@@ -395,43 +507,35 @@ const {
         })
         // Activate card systems with icon morphing
         .call(() => {
-          cardInner?.classList.add('active');
-          animateParticles(particles, true);
+          cardInner.classList.add('active');
+          animateParticlePool(particlePool, true);
           
           // Card activation without glow effects
           
-          // Icon morphing effect
-          const mainIcon = card.querySelector('.main-icon') as HTMLElement | null;
-          const iconOverlay = card.querySelector('.icon-overlay') as HTMLElement | null;
-          if (!mainIcon || !iconOverlay) return;
+          // Icon morphing effect - slower and more elegant
+          gsap.to(mainIcon, {
+            scale: 0,
+            rotation: 180,
+            duration: 0.6,
+            ease: "back.in(1.5)"
+          });
           
-          if (mainIcon) {
-            gsap.to(mainIcon, {
-              scale: 0,
-              rotation: 180,
-              duration: 0.3,
-              ease: "back.in(2)"
-            });
-          }
+          gsap.to(iconOverlay, {
+            opacity: 1,
+            scale: 1.1,
+            rotation: -180,
+            duration: 0.8,
+            ease: "back.out(1.2)",
+            delay: 0.4
+          });
           
-          if (iconOverlay) {
-            gsap.to(iconOverlay, {
-              opacity: 1,
-              scale: 1.2,
-              rotation: -180,
-              duration: 0.4,
-              ease: "back.out(2)",
-              delay: 0.2
-            });
-            
-            gsap.to(iconOverlay, {
-              scale: 1,
-              rotation: 0,
-              duration: 0.2,
-              ease: "power2.out",
-              delay: 0.6
-            });
-          }
+          gsap.to(iconOverlay, {
+            scale: 1,
+            rotation: 0,
+            duration: 0.4,
+            ease: "power2.out",
+            delay: 1.0
+          });
         }, undefined, delay + 0.8)
         // Smooth transformation with z-index management
         .to(card, {
@@ -451,38 +555,31 @@ const {
           y: checkIcon === card ? 0 : 0,
           duration: 0.4,
           ease: "power2.in"
-        }, delay + CYCLE - 0.8)
+        }, delay + config.cycle - 0.8)
         .call(() => {
-          cardInner?.classList.remove('active');
-          card?.classList.remove('scaling'); // Remove scaling class
-          animateParticles(particles, false);
+          cardInner.classList.remove('active');
+          card.classList.remove('scaling');
+          animateParticlePool(particlePool, false);
           
           // Card deactivation
           
-          // Reverse icon morphing
-          const mainIcon = card.querySelector('.main-icon') as HTMLElement | null;
-          const iconOverlay = card.querySelector('.icon-overlay') as HTMLElement | null;
+          // Reverse icon morphing - slower and more elegant
+          gsap.to(iconOverlay, {
+            opacity: 0,
+            scale: 0,
+            rotation: 180,
+            duration: 0.6,
+            ease: "back.in(1.5)"
+          });
           
-          if (iconOverlay) {
-            gsap.to(iconOverlay, {
-              opacity: 0,
-              scale: 0,
-              rotation: 180,
-              duration: 0.3,
-              ease: "back.in(2)"
-            });
-          }
-          
-          if (mainIcon) {
-            gsap.to(mainIcon, {
-              scale: 1,
-              rotation: 0,
-              duration: 0.4,
-              ease: "back.out(2)",
-              delay: 0.2
-            });
-          }
-        }, null, delay + CYCLE - 0.3);
+          gsap.to(mainIcon, {
+            scale: 1,
+            rotation: 0,
+            duration: 0.8,
+            ease: "back.out(1.2)",
+            delay: 0.4
+          });
+        }, undefined, delay + config.cycle - 0.6);
       
       // Advanced title text with character animation
       const titlePhysicsTl = gsap.timeline({ repeat: -1 });
@@ -507,15 +604,17 @@ const {
           scale: 0.95,
           duration: 0.3,
           ease: "power2.in"
-        }, delay + CYCLE - 0.6);
+        }, delay + config.cycle - 0.6);
     });
     
-    // Enhanced gesture-based interactions
+    // Enhanced gesture-based interactions with cleanup tracking
     cards.forEach((card) => {
       const cardInner = card.querySelector('.card-base') as HTMLElement | null;
-      const particles = particleSystems.get(card);
-      if (!cardInner || !particles) return;
+      const particlePool = particleSystems.get(card);
+      if (!cardInner || !particlePool) return;
+      
       let hoverTl: gsap.core.Timeline | undefined;
+      const throttledMouseMoveHandler = throttledMouseMove(card, cardInner);
       
       // Mouse enter with momentum
       card.addEventListener('mouseenter', (e: Event) => {
@@ -530,24 +629,11 @@ const {
             duration: 0.3,
             ease: "power2.out"
           })
-          .call(() => animateParticles(particles, true), undefined, 0.1);
+          .call(() => animateParticlePool(particlePool, true), undefined, 0.1);
       });
       
-      // Mouse move with subtle tracking
-      card.addEventListener('mousemove', (e: MouseEvent) => {
-        const rect = card.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const deltaX = (e.clientX - centerX) / rect.width;
-        const deltaY = (e.clientY - centerY) / rect.height;
-        
-        gsap.to(cardInner, {
-          rotationX: deltaY * -10,
-          rotationY: deltaX * 10,
-          duration: 0.3,
-          ease: "power2.out"
-        });
-      });
+      // Mouse move with throttled tracking
+      card.addEventListener('mousemove', throttledMouseMoveHandler, { passive: true });
       
       // Mouse leave with physics
       card.addEventListener('mouseleave', () => {
@@ -563,26 +649,58 @@ const {
           ease: "power2.out"
         });
         
-        animateParticles(particles, false);
+        animateParticlePool(particlePool, false);
       });
       
-      // Touch interactions for mobile
-      card.addEventListener('touchstart', () => {
+      // Touch interactions for mobile with passive events
+      const touchStartHandler = () => {
         gsap.to(cardInner, {
           scale: 0.95,
           duration: 0.1,
           ease: "power2.out"
         });
-      });
+      };
       
-      card.addEventListener('touchend', () => {
+      const touchEndHandler = () => {
         gsap.to(cardInner, {
           scale: 1,
           duration: 0.3,
           ease: "back.out(1.7)"
         });
+      };
+      
+      card.addEventListener('touchstart', touchStartHandler, { passive: true });
+      card.addEventListener('touchend', touchEndHandler, { passive: true });
+      
+      // Store cleanup functions
+      cleanupFunctions.push(() => {
+        card.removeEventListener('mouseenter', card.addEventListener as any);
+        card.removeEventListener('mousemove', throttledMouseMoveHandler);
+        card.removeEventListener('mouseleave', card.addEventListener as any);
+        card.removeEventListener('touchstart', touchStartHandler);
+        card.removeEventListener('touchend', touchEndHandler);
+        if (hoverTl) hoverTl.kill();
+        if (mouseMoveRaf) {
+          cancelAnimationFrame(mouseMoveRaf);
+          mouseMoveRaf = null;
+        }
       });
     });
+    
+    // Global cleanup function for page navigation/component unmount
+    const globalCleanup = () => {
+      cleanupFunctions.forEach(cleanup => cleanup());
+      particleSystems.forEach(pool => {
+        pool.particles.forEach(particle => particle.remove());
+      });
+      particleSystems.clear();
+      gsap.killTweensOf('*');
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+    
+    // Register cleanup for various scenarios
+    window.addEventListener('beforeunload', globalCleanup, { passive: true });
+    document.addEventListener('astro:before-swap', globalCleanup, { passive: true });
     
     // Performance optimization
     gsap.ticker.fps(60);
