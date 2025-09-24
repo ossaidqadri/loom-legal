@@ -17,6 +17,7 @@ const envSchema = z.object({
   PUBLIC_ALLOWED_ORIGINS: z.string().optional(),
   PUBLIC_CDN_URL: z.string().url().optional().or(z.literal('')),
   PUBLIC_SENTRY_DSN: z.string().optional().or(z.literal('')),
+  PUBLIC_CLOUDSTORE_SERVER_URL: z.string().url().default('http://localhost:8080'),
   
   // Server-side only environment variables
   JWT_SECRET: z.string().min(32, 'JWT secret must be at least 32 characters').optional(),

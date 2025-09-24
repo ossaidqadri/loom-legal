@@ -1,0 +1,40 @@
+---
+import HomeLayout from "@/layouts/home-layout.astro";
+import { FoldersView } from "@/components/shared/ui/folders-view";
+import { CreateFolderTest } from "@/components/test/CreateFolderTest";
+---
+
+<HomeLayout title="CloudStore Test">
+    <div class="p-4 min-h-screen">
+        <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
+            <h1 class="text-2xl font-bold">CloudStore Real-time Test</h1>
+            
+            <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">
+                <strong>Test Instructions:</strong>
+                <ul class="list-disc ml-6 mt-2">
+                    <li>Make sure CloudStore backend is running on localhost:8080</li>
+                    <li>This page uses real-time CloudStore data</li>
+                    <li>Try creating/deleting folders - they should update in real-time</li>
+                    <li>Open multiple browser tabs to see live collaboration</li>
+                </ul>
+            </div>
+
+            <CreateFolderTest client:visible />
+
+            <FoldersView
+                parentId={null}
+                showHeadline={true}
+                headlineText="Real-time Folders (CloudStore)"
+                initialFolderCount={10}
+                enableRename={true}
+                enableShare={true}
+                enableCopy={false}
+                enableDownload={true}
+                enableDelete={true}
+                enableContextMenu={true}
+                enableDropdownMenu={true}
+                client:visible
+            />
+        </div>
+    </div>
+</HomeLayout>
