@@ -32,17 +32,22 @@ const {
   /* Card base with enhanced visual effects and proper z-index */
   .card-base {
     position: relative;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     overflow: visible;
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     --glow-intensity: 0;
     --particle-count: 0;
     box-shadow: 
-      0 2px 8px rgba(0, 0, 0, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      0 4px 16px rgba(0, 0, 0, 0.12),
+      0 1px 4px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     z-index: 10;
+    min-height: 88px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
   
   /* Ensure card containers have proper stacking */
@@ -57,38 +62,85 @@ const {
     z-index: 100 !important;
   }
 
-  .card-inner {
-    padding: 1rem;
-  }
-  
-  /* Mobile-specific improvements and polish */
-  @media (max-width: 640px) {
-    .card-inner {
-      padding: 1rem 1.25rem;
-    }
-    
+  /* Mobile-first responsive design */
+  @media (max-width: 480px) {
     .card-base {
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
-      backdrop-filter: blur(24px);
-      box-shadow: 
-        0 4px 20px rgba(0, 0, 0, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.15),
-        0 0 0 0.5px rgba(255, 255, 255, 0.1);
-    }
-    
-    .card-base::after {
-      border-radius: 16px;
-      border-width: 1.5px;
-      opacity: 0.6;
-    }
-    
-    .card-base.active::after {
-      border-radius: 16px;
-      border-width: 1.5px;
+      border-radius: 18px;
+      min-height: 78px;
     }
   }
 
+  /* Mobile-specific improvements and polish */
+  @media (max-width: 640px) {
+    .card-base {
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.06) 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.16),
+        0 2px 8px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      min-height: 84px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+  }
+
+  /* Tablet responsive adjustments */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .card-base {
+      min-height: 86px;
+      border-radius: 14px;
+    }
+  }
+
+  /* Mobile enhancements */
+  @media (max-width: 640px) {
+    .card-base::after {
+      border-radius: 20px;
+      border-width: 2px;
+      opacity: 0.7;
+      border-color: #0f766e;
+    }
+    
+    .card-base.active::after {
+      border-radius: 20px;
+      border-width: 2px;
+      opacity: 1;
+      border-color: #14b8a6;
+      box-shadow: 
+        0 0 0 1px rgba(20, 184, 166, 0.2),
+        0 0 12px rgba(20, 184, 166, 0.3);
+    }
+
+    /* Enhanced hover state for mobile */
+    .card-base:hover {
+      transform: translateY(-2px) scale(1.003);
+      box-shadow: 
+        0 12px 40px rgba(0, 0, 0, 0.20),
+        0 4px 12px rgba(0, 0, 0, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+    
+    /* Enhanced active scaling */
+    .card-base.scaling {
+      transform: scale(1.008) translateY(-2px) !important;
+    }
+    
+    /* Remove any scroll indicators on mobile */
+    .card-base::-webkit-scrollbar {
+      display: none;
+    }
+    .card-base {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  }
   /* Main border - static dashed border when inactive */
   .card-base::after {
     content: "";
@@ -141,6 +193,29 @@ const {
   .card-base, .check-icon, .title-text, .icon-morph {
     will-change: transform, opacity;
     backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+  
+  /* Loading state for smooth entrance */
+  .card-base {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  
+  .card-base.loaded {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Enhanced mobile performance */
+  @media (max-width: 640px) {
+    .card-base, .check-icon, .title-text, .icon-morph {
+      will-change: auto;
+    }
+    
+    .card-base:not(.scaling):not(.active) {
+      will-change: auto;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -149,6 +224,9 @@ const {
     }
     .particle {
       display: none;
+    }
+    .card-base {
+      transition: none;
     }
   }
 
@@ -170,35 +248,34 @@ const {
     </div>
     
     <!-- Responsive animated cards -->
-    <!-- overflow-hidden => -overflow-hidden: Removed class overflow hidden to accomodate card scaling @kabeer11000 -->
-    <div class="flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-row sm:gap-4 md:gap-6 w-full max-w-sm mx-auto sm:max-w-full justify-center relative z-10">
+    <div class="flex flex-col items-center sm:grid sm:grid-cols-2 lg:flex lg:flex-row sm:gap-4 md:gap-6 w-full max-w-lg mx-auto sm:max-w-full justify-center relative z-10 px-4 sm:px-0">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
         <>
-        <div class="flex-1 w-full max-w-80 sm:max-w-sm min-w-0 relative z-20" data-card-id={id}>
+        <div class="flex-1 w-full max-w-md sm:max-w-sm min-w-0 relative z-20 mx-auto sm:mx-0 mb-6 sm:mb-0" data-card-id={id}>
           <div class="relative w-full" style="z-index: inherit;">
 
             <!-- Card base with visible static dashed border -->
-            <div class="card-base card-inner relative" style="z-index: 30;">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 flex items-center justify-center icon-morph" data-icon={icon}>
-                  <LucideIcon name={icon} size={20} className="text-white/80 main-icon" client:load />
+            <div class="card-base relative px-5 py-4 sm:px-4 sm:py-4" style="z-index: 30;">
+              <div class="flex items-center gap-4 w-full">
+                <div class="w-9 h-9 flex items-center justify-center icon-morph flex-shrink-0" data-icon={icon}>
+                  <LucideIcon name={icon} size={22} className="text-white/90 main-icon" client:load />
                   <div class="icon-overlay absolute inset-0 flex items-center justify-center opacity-0">
-                    <LucideIcon name="Scale" size={20} className="text-white/90" client:load />
+                    <LucideIcon name="Scale" size={22} className="text-white" client:load />
                   </div>
                 </div>
 
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2 mb-0.5">
+                  <div class="flex items-center gap-3 mb-1.5">
                     <div
-                      class="flex items-center justify-center text-white check-icon"
-                      style="width: 16px; height: 16px; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; transform: translateX(-10px);"
+                      class="w-4 h-4 flex items-center justify-center text-white check-icon rounded-full bg-white/25 backdrop-blur-sm"
+                      style="transform: translateX(-10px);"
                       data-delay={delay + TEXT_OFFSET}
                     >
-                      <LucideIcon name="Check" size={10} className="text-white" client:load />
+                      <LucideIcon name="Check" size={10} className="text-white font-bold" client:load />
                     </div>
 
                     <h3
-                      class="font-medium text-white title-text whitespace-nowrap text-base sm:text-base lg:text-sm"
+                      class="font-semibold text-white title-text text-base sm:text-base flex-1 leading-snug tracking-tight whitespace-nowrap"
                       style="transform: translateX(-5px);"
                       data-delay={delay + TEXT_OFFSET + 0.3}
                     >
@@ -206,7 +283,7 @@ const {
                     </h3>
                   </div>
 
-                  <p class="text-sm sm:text-sm lg:text-xs text-white/80 whitespace-nowrap">{subtitle}</p>
+                  <p class="text-sm sm:text-sm text-white/85 leading-relaxed pl-0.5 break-words font-normal">{subtitle}</p>
                 </div>
               </div>
             </div>
@@ -277,9 +354,14 @@ const {
         .to(iconOverlay, { opacity: 1, scale: 1.1, rotation: -180, duration: 0.8, ease: "iconBounce" })
         .to(iconOverlay, { scale: 1, rotation: 0, duration: 0.4, ease: "smoothOut" }),
       
-      // Card transform - working version
+      // Card transform - working version with mobile responsiveness
       cardTransform: gsap.timeline()
-        .to(card, { scale: 1.03, y: -2, duration: 0.3, ease: "cardEntrance" })
+        .to(card, { 
+          scale: window.innerWidth < 768 ? 1.005 : 1.03, 
+          y: window.innerWidth < 768 ? -2 : -2, 
+          duration: window.innerWidth < 768 ? 0.4 : 0.3, 
+          ease: window.innerWidth < 768 ? "back.out(1.4)" : "cardEntrance" 
+        })
         .call(() => card.classList.add('scaling'), undefined, 0.2),
       
       // Exit sequence - working version
@@ -357,10 +439,10 @@ const {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       
       return {
-        cycle: reducedMotion ? 10 : (isMobile ? 7 : 6),
-        overlayDuration: reducedMotion ? 2 : 0.7,
-        particleCount: reducedMotion ? 0 : (isMobile ? 8 : 15),
-        textOffset: 2,
+        cycle: reducedMotion ? 10 : (isMobile ? 8 : 6),
+        overlayDuration: reducedMotion ? 2 : (isMobile ? 0.9 : 0.7),
+        particleCount: reducedMotion ? 0 : (isMobile ? 6 : 15),
+        textOffset: isMobile ? 2.2 : 2,
         reducedMotion
       };
     };
@@ -673,11 +755,11 @@ const {
         
         timelines.hover
           .to(cardInner, {
-            y: -4,
-            scale: 1.02,
-            rotation: Math.random() * 2 - 1,
-            duration: 0.3,
-            ease: "power2.out"
+            y: window.innerWidth < 768 ? -3 : -4,
+            scale: window.innerWidth < 768 ? 1.005 : 1.02,
+            rotation: window.innerWidth < 768 ? 0 : Math.random() * 2 - 1,
+            duration: window.innerWidth < 768 ? 0.4 : 0.3,
+            ease: window.innerWidth < 768 ? "back.out(1.2)" : "power2.out"
           })
           .call(() => {
             if (!timelines.isActive) return; // Check if still active
@@ -712,18 +794,31 @@ const {
       const touchStartHandler = () => {
         if (timelines.hover) timelines.hover.kill();
         
+        // Enhanced touch feedback with visual enhancement
         gsap.to(cardInner, {
-          scale: 0.95,
-          duration: 0.1,
-          ease: "power2.out"
+          scale: 0.97,
+          y: -1,
+          duration: 0.15,
+          ease: "power2.out",
+          onComplete: () => {
+            // Brief pulse effect
+            gsap.to(cardInner, {
+              scale: 0.98,
+              duration: 0.1,
+              ease: "power2.inOut",
+              yoyo: true,
+              repeat: 1
+            });
+          }
         });
       };
       
       const touchEndHandler = () => {
         gsap.to(cardInner, {
           scale: 1,
-          duration: 0.3,
-          ease: "back.out(1.7)"
+          y: 0,
+          duration: 0.4,
+          ease: "back.out(1.4)"
         });
       };
       
