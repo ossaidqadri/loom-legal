@@ -258,7 +258,7 @@ const {
   const createTimeline = (config = {}) => gsap.timeline(config);
   
   // Fixed animation creation - working code with GSAP plugin benefits
-  const createCardAnimations = (elements, delay, particlePool) => {
+  const createCardAnimations = (elements: CardElements, delay: number, particlePool: ParticlePool) => {
     const { cardInner, checkIcon, titleText, mainIcon, iconOverlay, card } = elements;
     
     return {
@@ -318,7 +318,7 @@ const {
 
   interface CardTimelines {
     master: gsap.core.Timeline;
-    animations: ReturnType<typeof createCardTimelines>;
+    animations: ReturnType<typeof createCardAnimations>;
     plus: gsap.core.Timeline;
     state: gsap.core.Timeline;
     hold: gsap.core.Timeline;
@@ -410,6 +410,11 @@ const {
     // Optimized particle animation with pooling
     function animateParticlePool(pool: ParticlePool, isActive: boolean = false): void {
       if (config.reducedMotion) return;
+      
+      // Clean up existing particles before starting new ones
+      if (isActive) {
+        cleanupExistingParticles(pool);
+      }
       
       if (isActive) {
         pool.particles.forEach((particle, i) => {
@@ -630,14 +635,17 @@ const {
       }
     });
     
+    // Global master timeline variable
+    let globalMasterTl: gsap.core.Timeline | null = null;
+    
     // Function to start card animations after header completes
     const startCardAnimations = () => {
       // Create global master timeline that repeats the entire 1→2→3→4 sequence
-      const globalMasterTl = gsap.timeline({ repeat: -1 });
+      globalMasterTl = gsap.timeline({ repeat: -1 });
       
       // Add all card timelines to the global master timeline  
       cardTimelines.forEach((timelines, card) => {
-        globalMasterTl.add(timelines.master, 0); // All start at time 0, but individual delays handle sequence
+        globalMasterTl!.add(timelines.master, 0); // All start at time 0, but individual delays handle sequence
       });
     };
     
@@ -747,7 +755,7 @@ const {
         card.removeEventListener('touchend', eventHandlers.touchEnd);
         
         // Simplified cleanup - kill all timelines
-        const killTimeline = (tl) => tl && tl.kill();
+        const killTimeline = (tl: gsap.core.Timeline | undefined) => tl && tl.kill();
         
         killTimeline(timelines.hover);
         killTimeline(timelines.master);
@@ -778,18 +786,11 @@ const {
       pool.activeParticles.clear();
     };
     
-    // Enhanced animateParticlePool with proper cleanup on restart
-    const originalAnimateParticlePool = animateParticlePool;
-    animateParticlePool = function(pool: ParticlePool, isActive: boolean = false): void {
-      // Clean up any existing particle animations before starting new ones
-      if (isActive) {
-        pool.activeParticles.forEach(particle => {
-          gsap.killTweensOf(particle);
-        });
-      }
-      
-      // Call original function
-      return originalAnimateParticlePool(pool, isActive);
+    // Enhanced particle cleanup helper
+    const cleanupExistingParticles = (pool: ParticlePool) => {
+      pool.activeParticles.forEach(particle => {
+        gsap.killTweensOf(particle);
+      });
     };
     
     // Global cleanup function for page navigation/component unmount
