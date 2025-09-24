@@ -13,11 +13,12 @@ if (!CLOUDSTORE_CONFIG.ACCESS_KEY && process.env.NODE_ENV === 'production') {
     throw new Error('CLOUDSTORE_ACCESS_KEY is required in production');
 }
 
-const cloudStore = new CloudStore({
+const cloudStore = new CloudStore({ 
     server: {
-        uri: `${CLOUDSTORE_CONFIG.URI}?tenant_id=${CLOUDSTORE_CONFIG.TENANT_ID}`,
+        uri: `${CLOUDSTORE_CONFIG.URI}`,
         access: {
-            key: CLOUDSTORE_CONFIG.ACCESS_KEY
+            key: CLOUDSTORE_CONFIG.ACCESS_KEY,
+            tenant_id: CLOUDSTORE_CONFIG.TENANT_ID
         },
         config: {
             upgradeToBackgroundSync: true,

@@ -51,7 +51,6 @@ export function updatePageContent(pageId: string, content: any) {
   
   $documentStore.setKey('pages', updatedPages)
 }
-
 export function switchPage(pageIndex: number) {
   $documentStore.setKey('currentPage', pageIndex)
 }

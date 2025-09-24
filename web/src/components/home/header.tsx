@@ -8,6 +8,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { openSettingsDialog } from '@/state/settings-dialog'
+import { Input } from '../ui/input'
 
 interface SiteHeaderProps {
   hideSearch?: boolean;
@@ -33,6 +34,9 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           "transition-opacity duration-200",
           "opacity-100"
         )} />}
+        <div>
+          <Input className='w-full text-xl font-semibold text-underline border bg-background' placeholder='My Document.pdf' />
+        </div>
 
         {/* Show search bar unless hideSearch prop is true */}
         {!hideSearch && (
@@ -49,6 +53,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             />
           </div>
         )}
+        {hideSearch && <div className='w-full'></div>}
 
         {!shouldHideSidebarTrigger && <div className={cn(
           "items-center gap-3 transition-opacity duration-200",
