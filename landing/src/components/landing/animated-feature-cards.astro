@@ -56,7 +56,35 @@ const {
   }
 
   .card-inner {
-    padding: 0.875rem 1rem;
+    padding: 1rem;
+  }
+  
+  /* Mobile-specific improvements and polish */
+  @media (max-width: 640px) {
+    .card-inner {
+      padding: 1rem 1.25rem;
+    }
+    
+    .card-base {
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+      backdrop-filter: blur(24px);
+      box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 0 0 0.5px rgba(255, 255, 255, 0.1);
+    }
+    
+    .card-base::after {
+      border-radius: 16px;
+      border-width: 1.5px;
+      opacity: 0.6;
+    }
+    
+    .card-base.active::after {
+      border-radius: 16px;
+      border-width: 1.5px;
+    }
   }
 
   /* Main border - static dashed border when inactive */
@@ -130,12 +158,13 @@ const {
       0 4px 12px rgba(0, 0, 0, 0.12),
       inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
+
 </style>
 
-<section class="py-16 md:py-20 w-full bg-teal-800 px-6">
+<section class="py-12 md:py-16 lg:py-20 w-full bg-teal-800 px-4 overflow-x-hidden">
   <div class="max-w-6xl mx-auto">
     <!-- Content -->
-    <div class="text-center mb-12">
+    <div class="text-center mb-8 md:mb-12">
       <h2 class="text-3xl sm:text-4xl font-medium text-white mb-4">
         AI-powered legal technology for modern law firms
       </h2>
@@ -147,11 +176,11 @@ const {
       </button>
     </div>
     
-    <!-- Horizontal animated cards -->
-    <div class="flex flex-row gap-6 w-full overflow-visible justify-center relative z-10">
+    <!-- Responsive animated cards -->
+    <div class="flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-row sm:gap-4 md:gap-6 w-full max-w-sm mx-auto sm:max-w-full overflow-hidden justify-center relative z-10 px-4 sm:px-0">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
         <>
-        <div class="flex flex-col items-center gap-2 flex-1 max-w-xs relative z-20" data-card-id={id} style="margin: 20px 0;">
+        <div class="flex-1 w-full max-w-80 sm:max-w-sm min-w-0 relative z-20" data-card-id={id}>
           <div class="relative w-full" style="z-index: inherit;">
 
             <!-- Card base with visible static dashed border -->
@@ -175,7 +204,7 @@ const {
                     </div>
 
                     <h3
-                      class="font-medium text-white title-text whitespace-nowrap text-sm"
+                      class="font-medium text-white title-text whitespace-nowrap text-base sm:text-base lg:text-sm"
                       style="opacity: 0; transform: translateX(-5px);"
                       data-delay={delay + TEXT_OFFSET + 0.3}
                     >
@@ -183,7 +212,7 @@ const {
                     </h3>
                   </div>
 
-                  <p class="text-xs text-white/75 whitespace-nowrap">{subtitle}</p>
+                  <p class="text-sm sm:text-sm lg:text-xs text-white/80 whitespace-nowrap">{subtitle}</p>
                 </div>
               </div>
             </div>
@@ -194,8 +223,8 @@ const {
         </div>
         
         {index < features.length - 1 && (
-          <div class="flex items-start justify-center" style="padding-top: 0.875rem;">
-            <div class="w-6 h-6 text-white/60">
+          <div class="flex items-center justify-center py-4 sm:py-0 sm:px-2 lg:py-4 lg:px-0 relative z-25">
+            <div class="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white/40 sm:text-white/50">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
               </svg>
@@ -278,26 +307,24 @@ const {
         // Sophisticated entrance sequence
         const masterEntranceTl = gsap.timeline();
         
-        // Staggered card entrance with physics
+        // Smooth staggered card entrance
         gsap.set('[data-card-id]', { 
-          y: 100, 
+          y: 60, 
           opacity: 0, 
-          rotation: -5,
-          scale: 0.8 
+          scale: 0.9
         });
         
         masterEntranceTl.to('[data-card-id]', {
           y: 0,
           opacity: 1,
-          rotation: 0,
           scale: 1,
-          duration: 1.2,
+          duration: 0.8,
           stagger: {
-            amount: 0.8,
-            from: "start",
-            ease: "back.out(1.7)"
+            amount: 0.6,
+            from: "center",
+            ease: "power2.out"
           },
-          ease: "back.out(1.7)"
+          ease: "back.out(1.2)"
         });
         
         // Header entrance with sophisticated easing
@@ -332,22 +359,20 @@ const {
       const iconPhysicsTl = gsap.timeline({ repeat: -1 });
       
       iconPhysicsTl
-        // Dramatic entrance with elastic bounce
+        // Smooth entrance with gentle bounce
         .to(checkIcon, {
           opacity: 1,
           x: 0,
-          scale: 1.4,
-          rotation: 360,
-          duration: 0.8,
-          ease: "elastic.out(1, 0.5)",
+          scale: 1.2,
+          duration: 0.5,
+          ease: "back.out(1.5)",
           delay: delay
         })
-        // Micro bounce settle
+        // Gentle settle
         .to(checkIcon, {
           scale: 1,
-          rotation: 0,
-          duration: 0.3,
-          ease: "back.out(2)"
+          duration: 0.2,
+          ease: "power2.out"
         })
         // Activate card systems with icon morphing
         .call(() => {
@@ -384,24 +409,25 @@ const {
             delay: 0.6
           });
         }, null, delay + 0.8)
-        // Enhanced transformation with z-index management
+        // Smooth transformation with z-index management
         .to(card, {
-          scale: 1.02,
-          duration: 0.4,
+          scale: 1.03,
+          y: -2,
+          duration: 0.3,
           ease: "power2.out"
-        }, delay + 0.8)
+        }, delay + 0.6)
         .call(() => {
           card.classList.add('scaling');
         }, null, delay + 0.8)
-        // Sophisticated exit sequence
+        // Smooth exit sequence
         .to([checkIcon, card], {
-          opacity: checkIcon === card ? 1 : 0.3,
-          x: checkIcon === card ? 0 : -15,
-          scale: checkIcon === card ? 1 : 0.95,
-          rotation: checkIcon === card ? 0 : -10,
-          duration: 0.6,
-          ease: "expo.in"
-        }, delay + CYCLE - 1)
+          opacity: checkIcon === card ? 1 : 0.4,
+          x: checkIcon === card ? 0 : -8,
+          scale: checkIcon === card ? 1 : 0.98,
+          y: checkIcon === card ? 0 : 0,
+          duration: 0.4,
+          ease: "power2.in"
+        }, delay + CYCLE - 0.8)
         .call(() => {
           cardInner.classList.remove('active');
           card.classList.remove('scaling'); // Remove scaling class
@@ -437,23 +463,23 @@ const {
         .to(titleText, {
           opacity: 1,
           x: 0,
-          scale: 1.1,
-          duration: 0.6,
-          ease: "elastic.out(1, 0.3)",
-          delay: delay + 0.5
+          scale: 1.05,
+          duration: 0.4,
+          ease: "back.out(1.2)",
+          delay: delay + 0.3
         })
         .to(titleText, {
           scale: 1,
-          duration: 0.2,
+          duration: 0.15,
           ease: "power2.out"
         })
         .to(titleText, {
           opacity: 0,
-          x: 20,
-          scale: 0.9,
-          duration: 0.5,
-          ease: "expo.in"
-        }, delay + CYCLE - 1.2);
+          x: 12,
+          scale: 0.95,
+          duration: 0.3,
+          ease: "power2.in"
+        }, delay + CYCLE - 0.6);
     });
     
     // Enhanced gesture-based interactions
