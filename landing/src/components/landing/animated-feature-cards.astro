@@ -1,13 +1,15 @@
 ---
 import { LucideIcon } from '@/components/ui/LucideIcon';
 
+import type { LucideIconProps } from '@/components/ui/LucideIcon';
+
 export interface Props {
   features?: Array<{
     id: string;
     title: string;
     subtitle: string;
     delay: number;
-    icon: string;
+    icon: LucideIconProps['name'];
   }>;
 }
 
@@ -177,6 +179,7 @@ const {
     </div>
     
     <!-- Responsive animated cards -->
+    <!-- overflow-hidden => -overflow-hidden: Removed class overflow hidden to accomodate card scaling @kabeer11000 -->
     <div class="flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-row sm:gap-4 md:gap-6 w-full max-w-sm mx-auto sm:max-w-full overflow-hidden justify-center relative z-10 px-4 sm:px-0">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
         <>
@@ -189,7 +192,7 @@ const {
                 <div class="w-8 h-8 flex items-center justify-center icon-morph" data-icon={icon}>
                   <LucideIcon name={icon} size={20} className="text-white/80 main-icon" client:load />
                   <div class="icon-overlay absolute inset-0 flex items-center justify-center opacity-0">
-                    <LucideIcon name="Sparkles" size={20} className="text-white/90" client:load />
+                    <LucideIcon name="Scale" size={20} className="text-white/90" client:load />
                   </div>
                 </div>
 
@@ -243,6 +246,21 @@ const {
   import { Physics2DPlugin } from 'gsap/Physics2DPlugin';
   import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
   
+  // TypeScript interfaces for better type safety
+  interface ParticleSystem {
+    particles: HTMLDivElement[];
+    isActive: boolean;
+  }
+  
+  interface CardElements {
+    card: HTMLElement;
+    cardInner: HTMLElement;
+    checkIcon: HTMLElement;
+    titleText: HTMLElement;
+    mainIcon: HTMLElement;
+    iconOverlay: HTMLElement;
+  }
+  
   // Register GSAP plugins
   gsap.registerPlugin(ScrollTrigger, Physics2DPlugin, MorphSVGPlugin);
   
@@ -253,8 +271,8 @@ const {
     const PARTICLE_COUNT = 15; // Reduced particles for performance
     
     // Create particle system
-    function createParticleSystem(container) {
-      const particles = [];
+    function createParticleSystem(container: HTMLElement): HTMLDivElement[] {
+      const particles: HTMLDivElement[] = [];
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const particle = document.createElement('div');
         particle.className = 'particle';
@@ -272,8 +290,8 @@ const {
     }
     
     // Physics-based floating animation
-    function animateParticles(particles, isActive = false) {
-      particles.forEach((particle, i) => {
+    function animateParticles(particles: HTMLDivElement[], isActive: boolean = false): void {
+      particles.forEach((particle: HTMLDivElement, i: number) => {
         const tl = gsap.timeline({ repeat: -1, yoyo: true });
         
         if (isActive) {
@@ -339,8 +357,8 @@ const {
     });
     
     // Advanced card animation system
-    const cards = document.querySelectorAll('[data-card-id]');
-    const particleSystems = new Map();
+    const cards = document.querySelectorAll('[data-card-id]') as NodeListOf<HTMLElement>;
+    const particleSystems = new Map<HTMLElement, HTMLDivElement[]>();
     
     cards.forEach((card, cardIndex) => {
       const cardInner = card.querySelector('.card-base');
@@ -351,9 +369,10 @@ const {
       const cardMasterTl = gsap.timeline({ repeat: -1 });
       
       // Enhanced icon animations with morphing
-      const checkIcon = card.querySelector('.check-icon');
-      const titleText = card.querySelector('.title-text');
-      const delay = parseFloat(checkIcon.dataset.delay);
+      const checkIcon = card.querySelector('.check-icon') as HTMLElement | null;
+      const titleText = card.querySelector('.title-text') as HTMLElement | null;
+      if (!checkIcon || !titleText) return;
+      const delay = parseFloat(checkIcon.dataset?.delay || '0');
       
       // Icon animation with advanced physics
       const iconPhysicsTl = gsap.timeline({ repeat: -1 });
@@ -376,39 +395,44 @@ const {
         })
         // Activate card systems with icon morphing
         .call(() => {
-          cardInner.classList.add('active');
+          cardInner?.classList.add('active');
           animateParticles(particles, true);
           
           // Card activation without glow effects
           
           // Icon morphing effect
-          const mainIcon = card.querySelector('.main-icon');
-          const iconOverlay = card.querySelector('.icon-overlay');
+          const mainIcon = card.querySelector('.main-icon') as HTMLElement | null;
+          const iconOverlay = card.querySelector('.icon-overlay') as HTMLElement | null;
+          if (!mainIcon || !iconOverlay) return;
           
-          gsap.to(mainIcon, {
-            scale: 0,
-            rotation: 180,
-            duration: 0.3,
-            ease: "back.in(2)"
-          });
+          if (mainIcon) {
+            gsap.to(mainIcon, {
+              scale: 0,
+              rotation: 180,
+              duration: 0.3,
+              ease: "back.in(2)"
+            });
+          }
           
-          gsap.to(iconOverlay, {
-            opacity: 1,
-            scale: 1.2,
-            rotation: -180,
-            duration: 0.4,
-            ease: "back.out(2)",
-            delay: 0.2
-          });
-          
-          gsap.to(iconOverlay, {
-            scale: 1,
-            rotation: 0,
-            duration: 0.2,
-            ease: "power2.out",
-            delay: 0.6
-          });
-        }, null, delay + 0.8)
+          if (iconOverlay) {
+            gsap.to(iconOverlay, {
+              opacity: 1,
+              scale: 1.2,
+              rotation: -180,
+              duration: 0.4,
+              ease: "back.out(2)",
+              delay: 0.2
+            });
+            
+            gsap.to(iconOverlay, {
+              scale: 1,
+              rotation: 0,
+              duration: 0.2,
+              ease: "power2.out",
+              delay: 0.6
+            });
+          }
+        }, undefined, delay + 0.8)
         // Smooth transformation with z-index management
         .to(card, {
           scale: 1.03,
@@ -418,7 +442,7 @@ const {
         }, delay + 0.6)
         .call(() => {
           card.classList.add('scaling');
-        }, null, delay + 0.8)
+        }, undefined, delay + 0.8)
         // Smooth exit sequence
         .to([checkIcon, card], {
           opacity: checkIcon === card ? 1 : 0.4,
@@ -429,31 +453,35 @@ const {
           ease: "power2.in"
         }, delay + CYCLE - 0.8)
         .call(() => {
-          cardInner.classList.remove('active');
-          card.classList.remove('scaling'); // Remove scaling class
+          cardInner?.classList.remove('active');
+          card?.classList.remove('scaling'); // Remove scaling class
           animateParticles(particles, false);
           
           // Card deactivation
           
           // Reverse icon morphing
-          const mainIcon = card.querySelector('.main-icon');
-          const iconOverlay = card.querySelector('.icon-overlay');
+          const mainIcon = card.querySelector('.main-icon') as HTMLElement | null;
+          const iconOverlay = card.querySelector('.icon-overlay') as HTMLElement | null;
           
-          gsap.to(iconOverlay, {
-            opacity: 0,
-            scale: 0,
-            rotation: 180,
-            duration: 0.3,
-            ease: "back.in(2)"
-          });
+          if (iconOverlay) {
+            gsap.to(iconOverlay, {
+              opacity: 0,
+              scale: 0,
+              rotation: 180,
+              duration: 0.3,
+              ease: "back.in(2)"
+            });
+          }
           
-          gsap.to(mainIcon, {
-            scale: 1,
-            rotation: 0,
-            duration: 0.4,
-            ease: "back.out(2)",
-            delay: 0.2
-          });
+          if (mainIcon) {
+            gsap.to(mainIcon, {
+              scale: 1,
+              rotation: 0,
+              duration: 0.4,
+              ease: "back.out(2)",
+              delay: 0.2
+            });
+          }
         }, null, delay + CYCLE - 0.3);
       
       // Advanced title text with character animation
@@ -484,12 +512,13 @@ const {
     
     // Enhanced gesture-based interactions
     cards.forEach((card) => {
-      const cardInner = card.querySelector('.card-base');
+      const cardInner = card.querySelector('.card-base') as HTMLElement | null;
       const particles = particleSystems.get(card);
-      let hoverTl;
+      if (!cardInner || !particles) return;
+      let hoverTl: gsap.core.Timeline | undefined;
       
       // Mouse enter with momentum
-      card.addEventListener('mouseenter', (e) => {
+      card.addEventListener('mouseenter', (e: Event) => {
         if (hoverTl) hoverTl.kill();
         hoverTl = gsap.timeline();
         
@@ -501,11 +530,11 @@ const {
             duration: 0.3,
             ease: "power2.out"
           })
-          .call(() => animateParticles(particles, true), null, 0.1);
+          .call(() => animateParticles(particles, true), undefined, 0.1);
       });
       
       // Mouse move with subtle tracking
-      card.addEventListener('mousemove', (e) => {
+      card.addEventListener('mousemove', (e: MouseEvent) => {
         const rect = card.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
