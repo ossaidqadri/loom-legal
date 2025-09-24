@@ -89,8 +89,8 @@ const {
     
     <!-- Main content -->
     <div class="px-4">
-      <div class="mx-auto flex min-h-[288px] max-w-6xl shrink-0 flex-col items-center justify-center gap-6 px-2 py-6 sm:px-6 sm:py-8">
-        <h1 id="hero-main-title" class="!max-w-5xl text-pretty text-center text-[clamp(28px,5.5vw,56px)] font-medium leading-tight tracking-[-1.2px] text-white md:leading-none md:tracking-[-1.8px] px-4">
+      <div class="mx-auto flex max-w-6xl shrink-0 flex-col items-center justify-center gap-4 px-2 py-5 sm:px-6 sm:py-7 sm:gap-5">
+        <h1 id="hero-main-title" class="!max-w-5xl text-pretty text-center text-[clamp(28px,5.5vw,56px)] font-medium leading-tight tracking-[-1.2px] text-white md:leading-none md:tracking-[-1.8px] px-4 relative z-20">
           Draft, Share and Store your contracts in 
           <span 
             id="cycling-text"
@@ -110,15 +110,15 @@ const {
             English
           </span>
         </h1>
-        <h2 id="hero-subtitle" class="text-base max-w-2xl text-pretty text-center text-white/90 md:text-lg mt-2 px-4 leading-relaxed">
+        <h2 id="hero-subtitle" class="text-base max-w-2xl text-pretty text-center text-white/90 md:text-lg px-4 leading-relaxed relative z-20">
           {subtitle}
         </h2>
       </div>
     </div>
     
     <!-- Actions -->
-    <div class="flex items-start justify-center px-4">
-      <div id="hero-cta-container" class="flex w-full max-w-md flex-col items-center justify-start gap-0">
+    <div class="flex items-start justify-center px-4 -mt-1">
+      <div id="hero-cta-container" class="flex w-full max-w-md flex-col items-center justify-start gap-0 relative z-10">
         {actions.map(({ href, label, type }) => (
           <a
             href={href}
@@ -158,54 +158,85 @@ const {
     // Hero Text Entrance Animation Timeline
     const heroEntranceTimeline = gsap.timeline();
 
-    // Set initial states for entrance animation
+    // Set initial states for entrance animation - reduced movement for faster perception
     gsap.set([heroTag, heroWhyLexa, heroSatisfactionBanner, heroMainTitle, heroSubtitle], { 
-      y: 20, 
-      opacity: 0 
-    });
-    gsap.set(heroCTAContainer, { 
       y: 10, 
       opacity: 0 
     });
+    gsap.set(heroCTAContainer, { 
+      y: 8, 
+      opacity: 0 
+    });
+    
+    // Monitor and protect subtitle visibility using GSAP ticker
+    let subtitleProtection;
+    heroEntranceTimeline.call(() => {
+      subtitleProtection = gsap.ticker.add(() => {
+        if (heroSubtitle && gsap.getProperty(heroSubtitle, "opacity") < 0.9) {
+          gsap.set(heroSubtitle, { 
+            opacity: 1, 
+            y: 0,
+            immediateRender: true
+          });
+        }
+      });
+      
+      // Stop protection after 5 seconds
+      gsap.delayedCall(5, () => {
+        if (subtitleProtection) {
+          gsap.ticker.remove(subtitleProtection);
+        }
+      });
+    }, null, "+=2");
 
-    // Hero entrance animation sequence
+    // Hero entrance animation sequence - faster and more responsive
     heroEntranceTimeline
       .to(heroTag, { 
         y: 0, 
         opacity: 1, 
-        duration: 0.8, 
-        ease: "power3.out" 
+        duration: 0.4, 
+        ease: "power2.out" 
       })
       .to(heroWhyLexa, { 
         y: 0, 
         opacity: 1, 
-        duration: 0.8, 
-        ease: "power3.out" 
-      }, "-=0.6")
+        duration: 0.4, 
+        ease: "power2.out" 
+      }, "-=0.3")
       .to(heroSatisfactionBanner, { 
         y: 0, 
         opacity: 1, 
-        duration: 0.8, 
-        ease: "power3.out" 
-      }, "-=0.6")
+        duration: 0.4, 
+        ease: "power2.out" 
+      }, "-=0.3")
       .to(heroMainTitle, { 
         y: 0, 
         opacity: 1, 
-        duration: 0.8, 
-        ease: "power3.out" 
-      }, "-=0.6")
+        duration: 0.5, 
+        ease: "power2.out" 
+      }, "-=0.3")
       .to(heroSubtitle, { 
         y: 0, 
         opacity: 1, 
-        duration: 0.8, 
-        ease: "power3.out" 
-      }, "-=0.6")
+        duration: 0.4, 
+        ease: "power2.out"
+      }, "-=0.4")
       .to(heroCTAContainer, { 
         y: 0, 
         opacity: 1, 
-        duration: 0.6, 
+        duration: 0.3, 
         ease: "power2.out" 
-      }, "-=0.2");
+      }, "-=0.3");
+
+    // Ensure subtitle remains visible with independent protection
+    heroEntranceTimeline.call(() => {
+      gsap.set(heroSubtitle, { 
+        opacity: 1, 
+        y: 0,
+        zIndex: 20,
+        position: "relative"
+      });
+    }, null, "+=0.1");
 
     // Language Cycling Text Animation with GSAP
     if (cyclingTextElement) {
@@ -252,10 +283,10 @@ const {
         currentCyclingAnimation = createCyclingTimeline(currentLanguage);
       });
       
-      // Start cycling after hero entrance completes
+      // Start cycling after hero entrance completes - earlier start
       heroEntranceTimeline.call(() => {
         cyclingTextActions.startCycling(2800);
-      });
+      }, null, "-=0.5");
       
       // Cleanup function for when page unloads
       window.addEventListener('beforeunload', () => {
