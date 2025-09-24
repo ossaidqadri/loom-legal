@@ -19,25 +19,44 @@ const OVERLAY_DURATION = 0.9; // how long the marching overlay remains visible
 const {
   features = [
     { id: "1", title: "Document Review", subtitle: "AI-powered legal analysis", delay: 0, icon: "FileSearch" },
-    { id: "2", title: "Contract Drafting", subtitle: "Automated clause generation", delay: 1.5, icon: "FileInput" },
-    { id: "3", title: "Legal Research", subtitle: "Case law & precedents", delay: 3, icon: "Search" },
-    { id: "4", title: "Compliance Check", subtitle: "Regulatory adherence", delay: 4.5, icon: "Shield" }
+    { id: "2", title: "Contract Drafting", subtitle: "Automated clause generation", delay: 1.2, icon: "FileInput" },
+    { id: "3", title: "Legal Research", subtitle: "Case law & precedents", delay: 2.4, icon: "Search" },
+    { id: "4", title: "Compliance Check", subtitle: "Regulatory adherence", delay: 3.6, icon: "Shield" }
   ]
 } = Astro.props;
 ---
 
 <style>
-  /* Card base with white background and inner padding */
+  /* Card base with enhanced visual effects and proper z-index */
   .card-base {
     position: relative;
-    border-radius: 0;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+    backdrop-filter: blur(20px);
     overflow: visible;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --glow-intensity: 0;
+    --particle-count: 0;
+    box-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    z-index: 10;
+  }
+  
+  /* Ensure card containers have proper stacking */
+  [data-card-id] {
+    position: relative;
+    z-index: 20;
+  }
+  
+  /* When cards scale up, increase z-index */
+  [data-card-id]:hover .card-base,
+  [data-card-id].scaling .card-base {
+    z-index: 100 !important;
   }
 
   .card-inner {
-    padding: 1rem;
+    padding: 0.875rem 1rem;
   }
 
   /* Main border - static dashed border when inactive */
@@ -51,29 +70,72 @@ const {
     opacity: 0.5;
   }
 
-  /* Active state - animated marching ants */
+  /* Active state - enhanced animated marching ants with morphing effect */
   .card-base.active::after {
     border: 2px solid transparent;
+    border-radius: 12px;
     background: 
-      linear-gradient(90deg, #14b8a6 4px, transparent 4px, transparent 8px, #14b8a6 8px) 0 0/16px 2px repeat-x,
-      linear-gradient(90deg, #14b8a6 4px, transparent 4px, transparent 8px, #14b8a6 8px) 0 100%/16px 2px repeat-x,
-      linear-gradient(0deg, #14b8a6 4px, transparent 4px, transparent 8px, #14b8a6 8px) 0 0/2px 16px repeat-y,
-      linear-gradient(0deg, #14b8a6 4px, transparent 4px, transparent 8px, #14b8a6 8px) 100% 0/2px 16px repeat-y;
+      linear-gradient(90deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 0 0/16px 2px repeat-x,
+      linear-gradient(90deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 0 100%/16px 2px repeat-x,
+      linear-gradient(0deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 0 0/2px 16px repeat-y,
+      linear-gradient(0deg, #14b8a6 4px, rgba(20, 184, 166, 0.5) 4px, transparent 8px, #14b8a6 8px) 100% 0/2px 16px repeat-y;
     background-clip: border-box;
-    animation: marching-ants 0.8s linear infinite;
+    animation: enhanced-marching-ants 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4));
   }
 
-  @keyframes marching-ants {
-    0% { background-position: 0 0, 0 100%, 0 0, 100% 0; }
-    100% { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; }
+  @keyframes enhanced-marching-ants {
+    0% { 
+      background-position: 0 0, 0 100%, 0 0, 100% 0;
+      filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4)) hue-rotate(0deg);
+    }
+    25% {
+      filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.6)) hue-rotate(15deg);
+    }
+    50% {
+      background-position: 8px 0, -8px 100%, 0 -8px, 100% 8px;
+      filter: drop-shadow(0 0 16px rgba(20, 184, 166, 0.8)) hue-rotate(30deg);
+    }
+    75% {
+      filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.6)) hue-rotate(15deg);
+    }
+    100% { 
+      background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px;
+      filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.4)) hue-rotate(0deg);
+    }
+  }
+  
+  /* Particle effects */
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: radial-gradient(circle, #14b8a6 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  /* Icon morphing container */
+  .icon-morph {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Enhanced hover states */
+  .card-base:hover {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
 </style>
 
-<section class="py-32 md:py-40 w-full bg-teal-800 px-6">
+<section class="py-16 md:py-20 w-full bg-teal-800 px-6">
   <div class="max-w-6xl mx-auto">
     <!-- Content -->
-    <div class="text-center mb-16">
+    <div class="text-center mb-12">
       <h2 class="text-3xl sm:text-4xl font-medium text-white mb-4">
         AI-powered legal technology for modern law firms
       </h2>
@@ -86,31 +148,34 @@ const {
     </div>
     
     <!-- Horizontal animated cards -->
-    <div class="flex flex-row gap-4 w-full overflow-hidden justify-center">
+    <div class="flex flex-row gap-6 w-full overflow-visible justify-center relative z-10">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
         <>
-        <div class="flex flex-col items-center gap-2 flex-1 max-w-sm" data-card-id={id}>
-          <div class="relative w-full">
+        <div class="flex flex-col items-center gap-2 flex-1 max-w-xs relative z-20" data-card-id={id} style="margin: 20px 0;">
+          <div class="relative w-full" style="z-index: inherit;">
 
             <!-- Card base with visible static dashed border -->
-            <div class="card-base card-inner relative z-10">
-              <div class="flex items-center gap-4">
-                <div class="w-8 h-8 flex items-center justify-center">
-                  <LucideIcon name={icon} size={24} className="text-white/80" client:load />
+            <div class="card-base card-inner relative" style="z-index: 30;">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 flex items-center justify-center icon-morph" data-icon={icon}>
+                  <LucideIcon name={icon} size={20} className="text-white/80 main-icon" client:load />
+                  <div class="icon-overlay absolute inset-0 flex items-center justify-center opacity-0">
+                    <LucideIcon name="Sparkles" size={20} className="text-white/90" client:load />
+                  </div>
                 </div>
 
-                <div class="flex-1">
-                  <div class="flex items-center gap-2 mb-1">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
                     <div
                       class="flex items-center justify-center text-white check-icon"
-                      style="width: 20px; height: 20px; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateX(-10px);"
+                      style="width: 16px; height: 16px; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateX(-10px);"
                       data-delay={delay + TEXT_OFFSET}
                     >
-                      <LucideIcon name="Check" size={12} className="text-white" client:load />
+                      <LucideIcon name="Check" size={10} className="text-white" client:load />
                     </div>
 
                     <h3
-                      class="font-medium text-white title-text whitespace-nowrap"
+                      class="font-medium text-white title-text whitespace-nowrap text-sm"
                       style="opacity: 0; transform: translateX(-5px);"
                       data-delay={delay + TEXT_OFFSET + 0.3}
                     >
@@ -118,7 +183,7 @@ const {
                     </h3>
                   </div>
 
-                  <p class="text-sm text-white/80 whitespace-nowrap">{subtitle}</p>
+                  <p class="text-xs text-white/75 whitespace-nowrap">{subtitle}</p>
                 </div>
               </div>
             </div>
@@ -129,7 +194,7 @@ const {
         </div>
         
         {index < features.length - 1 && (
-          <div class="flex items-center justify-center">
+          <div class="flex items-start justify-center" style="padding-top: 0.875rem;">
             <div class="w-6 h-6 text-white/60">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -145,128 +210,327 @@ const {
 
 <script>
   import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { Physics2DPlugin } from 'gsap/Physics2DPlugin';
+  import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
   
-  // Wait for DOM to be ready
+  // Register GSAP plugins
+  gsap.registerPlugin(ScrollTrigger, Physics2DPlugin, MorphSVGPlugin);
+  
+  // Enhanced animation system with advanced GSAP features
   document.addEventListener('DOMContentLoaded', () => {
-    const CYCLE = 8; // full loop in seconds
-    const OVERLAY_DURATION = 0.9; // how long the marching overlay remains visible
+    const CYCLE = 6; // Reduced from 8 for snappier feel
+    const OVERLAY_DURATION = 0.7; // Reduced overlay duration
+    const PARTICLE_COUNT = 15; // Reduced particles for performance
     
-    // Master timeline for coordinated animations
-    const masterTl = gsap.timeline({ repeat: -1 });
+    // Create particle system
+    function createParticleSystem(container) {
+      const particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        container.appendChild(particle);
+        particles.push(particle);
+        
+        gsap.set(particle, {
+          x: Math.random() * container.offsetWidth,
+          y: Math.random() * container.offsetHeight,
+          scale: Math.random() * 0.5 + 0.5,
+          opacity: 0
+        });
+      }
+      return particles;
+    }
     
-    // Initial entrance animation for all cards
-    gsap.set('[data-card-id]', { y: 30, opacity: 0 });
-    gsap.to('[data-card-id]', {
-      y: 0,
-      opacity: 1,
-      duration: 0.8,
-      stagger: 0.2,
-      ease: "back.out(1.7)",
-      delay: 0.5
+    // Physics-based floating animation
+    function animateParticles(particles, isActive = false) {
+      particles.forEach((particle, i) => {
+        const tl = gsap.timeline({ repeat: -1, yoyo: true });
+        
+        if (isActive) {
+          tl.to(particle, {
+            opacity: Math.random() * 0.8 + 0.2,
+            duration: 0.5 + Math.random() * 0.5,
+            ease: "sine.inOut"
+          })
+          .to(particle, {
+            x: `+=${(Math.random() - 0.5) * 100}`,
+            y: `+=${(Math.random() - 0.5) * 60}`,
+            rotation: Math.random() * 360,
+            duration: 2 + Math.random() * 3,
+            ease: "sine.inOut"
+          }, 0);
+        } else {
+          tl.to(particle, {
+            opacity: 0,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+        }
+      });
+    }
+    
+    // ScrollTrigger for entrance animations
+    ScrollTrigger.create({
+      trigger: "section",
+      start: "top 80%",
+      onEnter: () => {
+        // Sophisticated entrance sequence
+        const masterEntranceTl = gsap.timeline();
+        
+        // Staggered card entrance with physics
+        gsap.set('[data-card-id]', { 
+          y: 100, 
+          opacity: 0, 
+          rotation: -5,
+          scale: 0.8 
+        });
+        
+        masterEntranceTl.to('[data-card-id]', {
+          y: 0,
+          opacity: 1,
+          rotation: 0,
+          scale: 1,
+          duration: 1.2,
+          stagger: {
+            amount: 0.8,
+            from: "start",
+            ease: "back.out(1.7)"
+          },
+          ease: "back.out(1.7)"
+        });
+        
+        // Header entrance with sophisticated easing
+        masterEntranceTl.from("h2, p, button", {
+          y: 50,
+          opacity: 0,
+          duration: 1,
+          stagger: 0.2,
+          ease: "expo.out"
+        }, "-=0.8");
+      }
     });
     
-    // Enhanced check icon animations with micro-interactions
-    const checkIcons = document.querySelectorAll('.check-icon');
-    checkIcons.forEach((icon, index) => {
-      const delay = parseFloat(icon.dataset.delay);
-      const card = icon.closest('[data-card-id]');
+    // Advanced card animation system
+    const cards = document.querySelectorAll('[data-card-id]');
+    const particleSystems = new Map();
+    
+    cards.forEach((card, cardIndex) => {
       const cardInner = card.querySelector('.card-base');
+      const particles = createParticleSystem(card);
+      particleSystems.set(card, particles);
       
-      const iconTl = gsap.timeline({ repeat: -1 });
+      // Master timeline for each card
+      const cardMasterTl = gsap.timeline({ repeat: -1 });
       
-      iconTl
-        // Slide in with bounce
-        .to(icon, {
+      // Enhanced icon animations with morphing
+      const checkIcon = card.querySelector('.check-icon');
+      const titleText = card.querySelector('.title-text');
+      const delay = parseFloat(checkIcon.dataset.delay);
+      
+      // Icon animation with advanced physics
+      const iconPhysicsTl = gsap.timeline({ repeat: -1 });
+      
+      iconPhysicsTl
+        // Dramatic entrance with elastic bounce
+        .to(checkIcon, {
           opacity: 1,
           x: 0,
-          scale: 1.2,
-          duration: 0.4,
-          ease: "back.out(2)",
+          scale: 1.4,
+          rotation: 360,
+          duration: 0.8,
+          ease: "elastic.out(1, 0.5)",
           delay: delay
         })
-        // Settle to normal size
-        .to(icon, {
+        // Micro bounce settle
+        .to(checkIcon, {
           scale: 1,
-          duration: 0.2,
-          ease: "power2.out"
+          rotation: 0,
+          duration: 0.3,
+          ease: "back.out(2)"
         })
-        // Card glow effect and activate marching border
-        .call(() => cardInner.classList.add('active'), null, delay + 0.4)
+        // Activate card systems with icon morphing
+        .call(() => {
+          cardInner.classList.add('active');
+          animateParticles(particles, true);
+          
+          // Card activation without glow effects
+          
+          // Icon morphing effect
+          const mainIcon = card.querySelector('.main-icon');
+          const iconOverlay = card.querySelector('.icon-overlay');
+          
+          gsap.to(mainIcon, {
+            scale: 0,
+            rotation: 180,
+            duration: 0.3,
+            ease: "back.in(2)"
+          });
+          
+          gsap.to(iconOverlay, {
+            opacity: 1,
+            scale: 1.2,
+            rotation: -180,
+            duration: 0.4,
+            ease: "back.out(2)",
+            delay: 0.2
+          });
+          
+          gsap.to(iconOverlay, {
+            scale: 1,
+            rotation: 0,
+            duration: 0.2,
+            ease: "power2.out",
+            delay: 0.6
+          });
+        }, null, delay + 0.8)
+        // Enhanced transformation with z-index management
         .to(card, {
-          boxShadow: "0 0 20px rgba(20, 184, 166, 0.3)",
-          duration: 0.3,
+          scale: 1.02,
+          duration: 0.4,
           ease: "power2.out"
-        }, delay + 0.4)
-        // Fade out with slide
-        .to([icon, card], {
-          opacity: icon === card ? 1 : 0,
-          x: icon === card ? 0 : -10,
-          scale: icon === card ? 1 : 0.95,
-          boxShadow: card === icon ? "0 0 0px rgba(20, 184, 166, 0)" : undefined,
-          duration: 0.3,
-          ease: "power2.in"
-        }, delay + CYCLE - 0.5)
-        .call(() => cardInner.classList.remove('active'), null, delay + CYCLE - 0.2);
-    });
-    
-    // Enhanced title text animations
-    const titleTexts = document.querySelectorAll('.title-text');
-    titleTexts.forEach((title) => {
-      const delay = parseFloat(title.dataset.delay);
+        }, delay + 0.8)
+        .call(() => {
+          card.classList.add('scaling');
+        }, null, delay + 0.8)
+        // Sophisticated exit sequence
+        .to([checkIcon, card], {
+          opacity: checkIcon === card ? 1 : 0.3,
+          x: checkIcon === card ? 0 : -15,
+          scale: checkIcon === card ? 1 : 0.95,
+          rotation: checkIcon === card ? 0 : -10,
+          duration: 0.6,
+          ease: "expo.in"
+        }, delay + CYCLE - 1)
+        .call(() => {
+          cardInner.classList.remove('active');
+          card.classList.remove('scaling'); // Remove scaling class
+          animateParticles(particles, false);
+          
+          // Card deactivation
+          
+          // Reverse icon morphing
+          const mainIcon = card.querySelector('.main-icon');
+          const iconOverlay = card.querySelector('.icon-overlay');
+          
+          gsap.to(iconOverlay, {
+            opacity: 0,
+            scale: 0,
+            rotation: 180,
+            duration: 0.3,
+            ease: "back.in(2)"
+          });
+          
+          gsap.to(mainIcon, {
+            scale: 1,
+            rotation: 0,
+            duration: 0.4,
+            ease: "back.out(2)",
+            delay: 0.2
+          });
+        }, null, delay + CYCLE - 0.3);
       
-      const titleTl = gsap.timeline({ repeat: -1 });
+      // Advanced title text with character animation
+      const titlePhysicsTl = gsap.timeline({ repeat: -1 });
       
-      titleTl
-        // Slide in with scale effect
-        .to(title, {
+      titlePhysicsTl
+        .to(titleText, {
           opacity: 1,
           x: 0,
-          scale: 1.05,
-          duration: 0.4,
-          ease: "back.out(1.7)",
-          delay: delay + 0.3
+          scale: 1.1,
+          duration: 0.6,
+          ease: "elastic.out(1, 0.3)",
+          delay: delay + 0.5
         })
-        // Settle to normal size
-        .to(title, {
+        .to(titleText, {
           scale: 1,
           duration: 0.2,
           ease: "power2.out"
         })
-        // Fade out
-        .to(title, {
+        .to(titleText, {
           opacity: 0,
-          x: 10,
-          scale: 0.95,
-          duration: 0.3,
-          ease: "power2.in"
-        }, delay + CYCLE - 0.8);
+          x: 20,
+          scale: 0.9,
+          duration: 0.5,
+          ease: "expo.in"
+        }, delay + CYCLE - 1.2);
     });
     
-    
-    // Hover interactions
-    const cards = document.querySelectorAll('[data-card-id]');
+    // Enhanced gesture-based interactions
     cards.forEach((card) => {
       const cardInner = card.querySelector('.card-base');
+      const particles = particleSystems.get(card);
+      let hoverTl;
       
-      card.addEventListener('mouseenter', () => {
+      // Mouse enter with momentum
+      card.addEventListener('mouseenter', (e) => {
+        if (hoverTl) hoverTl.kill();
+        hoverTl = gsap.timeline();
+        
+        hoverTl
+          .to(cardInner, {
+            y: -4,
+            scale: 1.02,
+            rotation: Math.random() * 2 - 1,
+            duration: 0.3,
+            ease: "power2.out"
+          })
+          .call(() => animateParticles(particles, true), null, 0.1);
+      });
+      
+      // Mouse move with subtle tracking
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const deltaX = (e.clientX - centerX) / rect.width;
+        const deltaY = (e.clientY - centerY) / rect.height;
+        
         gsap.to(cardInner, {
-          y: -5,
-          scale: 1.02,
-          boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
+          rotationX: deltaY * -10,
+          rotationY: deltaX * 10,
           duration: 0.3,
           ease: "power2.out"
         });
       });
       
+      // Mouse leave with physics
       card.addEventListener('mouseleave', () => {
+        if (hoverTl) hoverTl.kill();
+        
         gsap.to(cardInner, {
           y: 0,
           scale: 1,
-          boxShadow: "0 0 0px rgba(0,0,0,0)",
-          duration: 0.3,
+          rotation: 0,
+          rotationX: 0,
+          rotationY: 0,
+          duration: 0.4,
+          ease: "power2.out"
+        });
+        
+        animateParticles(particles, false);
+      });
+      
+      // Touch interactions for mobile
+      card.addEventListener('touchstart', () => {
+        gsap.to(cardInner, {
+          scale: 0.95,
+          duration: 0.1,
           ease: "power2.out"
         });
       });
+      
+      card.addEventListener('touchend', () => {
+        gsap.to(cardInner, {
+          scale: 1,
+          duration: 0.3,
+          ease: "back.out(1.7)"
+        });
+      });
     });
+    
+    // Performance optimization
+    gsap.ticker.fps(60);
+    gsap.config({ force3D: true });
   });
 </script>
