@@ -49,11 +49,26 @@ export function initCloudStore(): CloudStore {
   return cloudStoreInstance;
 }
 
-// Get CloudStore instance (creates if doesn't exist)
-export function getCloudStore(): CloudStore {
-  return cloudStoreInstance || initCloudStore();
-}
+const cloudStore = new CloudStore({ 
+    server: {
+        uri: `${CLOUDSTORE_CONFIG.URI}`,
+        access: {
+            key: CLOUDSTORE_CONFIG.ACCESS_KEY,
+            tenant_id: CLOUDSTORE_CONFIG.TENANT_ID
+        },
+        config: {
+            upgradeToBackgroundSync: true,
+        }
+    },
+    cache: {
+        storage: {
+            adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
+        }
+    },
+    database: {
+        name: CLOUDSTORE_CONFIG.DATABASE_NAME
+    },
+});
 
 // Default export for backward compatibility
-const cloudStore = getCloudStore();
 export default cloudStore;
