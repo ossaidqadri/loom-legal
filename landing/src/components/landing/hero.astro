@@ -262,7 +262,7 @@ const {
           });
 
           // Add individual character colors and effects
-          splitTextInstance.chars.forEach((char: HTMLElement, index: number) => {
+          splitTextInstance.chars.forEach((char: Element, index: number) => {
             // Create a gradient of colors across the text
             const hue = (index * 15) % 360;
             gsap.set(char, {
@@ -286,7 +286,7 @@ const {
       if (heroWhyLexa) {
         gsap.set(heroWhyLexa, { 
           scale: 0.8, 
-          opacity: 0 
+          opacity: 1 
         });
       }
       if (heroSatisfactionBanner) {
@@ -341,17 +341,17 @@ const {
             }
           });
         }
-      }, [], "+=1"); // Fixed null parameter issue
+      }, [], "+=0.5"); // Small delay for subtitle protection
 
       // Hero entrance animation sequence with varied directions and effects
-      // Start animations immediately with shorter delays
+      // Start animations immediately
       if (heroTag) {
         heroEntranceTimeline.to(heroTag, { 
           x: 0, 
           opacity: 1, 
           duration: 0.5, 
           ease: "back.out(1.2)" 
-        }, "+=0.1"); // Start after just 0.1s
+        }, "+=0"); // Start immediately
       }
       if (heroWhyLexa) {
         heroEntranceTimeline.to(heroWhyLexa, { 
@@ -359,7 +359,7 @@ const {
           opacity: 1, 
           duration: 0.5, 
           ease: "elastic.out(1, 0.5)" 
-        }, "-=0.4");
+        }, "-=0.3");
       }
       if (heroSatisfactionBanner) {
         heroEntranceTimeline.to(heroSatisfactionBanner, { 
@@ -484,7 +484,7 @@ const {
         }
       }
 
-      // Ensure subtitle remains visible with independent protection
+      // Ensure subtitle and Why Lexa remain visible with independent protection
       heroEntranceTimeline.call(() => {
         if (heroSubtitle) {
           gsap.set(heroSubtitle, { 
@@ -494,7 +494,15 @@ const {
             position: "relative"
           });
         }
-      }, [], "+=0.1"); // Fixed null parameter issue
+        if (heroWhyLexa) {
+          gsap.set(heroWhyLexa, { 
+            opacity: 1, 
+            scale: 1,
+            zIndex: 20,
+            position: "relative"
+          });
+        }
+      }, [], "+=0.1");
 
       // Language Cycling Text Animation with GSAP
       if (cyclingTextElement) {
@@ -531,13 +539,17 @@ const {
         // Subscribe to state changes
         try {
           unsubscribe = $cyclingTextState.subscribe((state) => {
+            console.log('Cycling text state changed:', state);
+            
             // Only animate if the index actually changed
             if (state.currentIndex === lastIndex || !cyclingTextElement) {
+              console.log('Skipping animation - same index or no element');
               return;
             }
             
             lastIndex = state.currentIndex;
             const currentLanguage = languages[state.currentIndex];
+            console.log('Animating to language:', currentLanguage);
             
             if (currentCyclingAnimation) {
               currentCyclingAnimation.kill();
@@ -549,6 +561,7 @@ const {
           // Start cycling after hero entrance completes - with fallback
           heroEntranceTimeline.call(() => {
             try {
+              console.log('Timeline call: Starting cycling text...');
               cyclingTextActions.startCycling(2800);
             } catch (error) {
               console.error('Error starting cycling animation:', error);
@@ -558,7 +571,9 @@ const {
           // Fallback timer to ensure cycling starts
           setTimeout(() => {
             try {
-              if (!$cyclingTextState.get().isActive) {
+              const currentState = $cyclingTextState.get();
+              if (!currentState.intervalId) {
+                console.log('Fallback starting cycling text...');
                 cyclingTextActions.startCycling(2800);
               }
             } catch (error) {
