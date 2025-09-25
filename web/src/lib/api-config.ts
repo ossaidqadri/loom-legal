@@ -72,9 +72,8 @@ export const getCurrentUserId = (): string => {
 // Get authentication headers for API requests
 export const getAuthHeaders = (): Record<string, string> => {
   const headers: Record<string, string> = {};
-  
+
   if (typeof window !== 'undefined') {
-    // Extract token from cookies (similar to AI adapter pattern)
     const cookies = document.cookie.split(';');
     for (const cookie of cookies) {
       const trimmed = cookie.trim();
@@ -85,7 +84,7 @@ export const getAuthHeaders = (): Record<string, string> => {
       }
     }
   }
-  
+
   return headers;
 };
 

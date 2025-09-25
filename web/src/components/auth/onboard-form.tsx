@@ -2,23 +2,24 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useStore } from "@nanostores/react"
-import { $signUpFormData, $authState, authActions } from "@/state/auth"
 import { useState } from "react"
+import { useStore } from "@nanostores/react"
+import { $auth } from "@/state/auth"
+import { auth } from "@/state/auth"
 import { Eye, EyeOff, Loader2, Mail, Lock, User } from 'lucide-react'
 
 export function OnboardForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
-  const signUpFormData = useStore($signUpFormData)
-  const authState = useStore($authState)
+  const authState = useStore($auth)
+  const [formData, setFormData] = useState({ displayName: '', email: '', password: '', confirmPassword: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const success = await authActions.signUp(signUpFormData)
+    const success = await auth.signUp(formData)
     if (success) {
       setTimeout(() => {
         window.location.href = "/home"
@@ -26,17 +27,17 @@ export function OnboardForm({
     }
   }
 
-  const handleInputChange = (field: keyof typeof signUpFormData) => (
+  const handleInputChange = (field: keyof typeof formData) => (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    authActions.updateSignUpForm(field, e.target.value)
+    setFormData(prev => ({ ...prev, [field]: e.target.value }))
   }
 
-  const passwordsMatch = signUpFormData.password === signUpFormData.confirmPassword
-  const isFormValid = signUpFormData.displayName && 
-                     signUpFormData.email && 
-                     signUpFormData.password && 
-                     signUpFormData.confirmPassword && 
+  const passwordsMatch = formData.password === formData.confirmPassword
+  const isFormValid = formData.displayName && 
+                     formData.email && 
+                     formData.password && 
+                     formData.confirmPassword && 
                      passwordsMatch
 
   return (
@@ -64,7 +65,7 @@ export function OnboardForm({
               type="text" 
               placeholder="John Doe" 
               required 
-              value={signUpFormData.displayName}
+              value={formData.displayName}
               onChange={handleInputChange('displayName')}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -81,7 +82,7 @@ export function OnboardForm({
               type="email" 
               placeholder="m@example.com" 
               required 
-              value={signUpFormData.email}
+              value={formData.email}
               onChange={handleInputChange('email')}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -98,7 +99,7 @@ export function OnboardForm({
               type={showPassword ? "text" : "password"} 
               required 
               placeholder="Create a secure password"
-              value={signUpFormData.password}
+              value={formData.password}
               onChange={handleInputChange('password')}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -129,12 +130,12 @@ export function OnboardForm({
               type={showConfirmPassword ? "text" : "password"} 
               required 
               placeholder="Confirm your password"
-              value={signUpFormData.confirmPassword}
+              value={formData.confirmPassword}
               onChange={handleInputChange('confirmPassword')}
               disabled={authState.isLoading}
               className={cn(
                 "h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl",
-                signUpFormData.confirmPassword && !passwordsMatch && "border-destructive focus-visible:ring-destructive"
+                formData.confirmPassword && !passwordsMatch && "border-destructive focus-visible:ring-destructive"
               )}
             />
             <Button
@@ -152,7 +153,7 @@ export function OnboardForm({
               )}
             </Button>
           </div>
-          {signUpFormData.confirmPassword && !passwordsMatch && (
+          {formData.confirmPassword && !passwordsMatch && (
             <p className="text-xs text-destructive">Passwords do not match</p>
           )}
         </div>

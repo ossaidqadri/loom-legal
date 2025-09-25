@@ -2,36 +2,34 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useStore } from "@nanostores/react"
-import { $loginFormData, $authState, authActions } from "@/state/auth"
 import { useState } from "react"
 import { Eye, EyeOff, Loader2, Mail, Lock } from 'lucide-react'
+import { auth } from "@/state/auth"
+import { useStore } from "@nanostores/react"
+import { $auth } from "@/state/auth"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
-  const loginFormData = useStore($loginFormData)
-  const authState = useStore($authState)
+  const authState = useStore($auth)
   const [showPassword, setShowPassword] = useState(false)
+  const [formData, setFormData] = useState({ email: '', password: '' })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const success = await authActions.login(loginFormData)
+    const success = await auth.login(formData)
     if (success) {
-      // Small delay to ensure auth state is updated
-      setTimeout(() => {
-        const urlParams = new URLSearchParams(window.location.search)
-        const redirectTo = urlParams.get('redirect') || '/home'
-        window.location.href = redirectTo
-      }, 100)
+      const urlParams = new URLSearchParams(window.location.search)
+      const redirectTo = urlParams.get('redirect') || '/home'
+      window.location.href = redirectTo
     }
   }
 
-  const handleInputChange = (field: keyof typeof loginFormData) => (
+  const handleInputChange = (field: keyof typeof formData) => (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    authActions.updateLoginForm(field, e.target.value)
+    setFormData(prev => ({ ...prev, [field]: e.target.value }))
   }
 
   return (
@@ -54,12 +52,12 @@ export function LoginForm({
           <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              id="email" 
-              type="email" 
-              placeholder="m@example.com" 
-              required 
-              value={loginFormData.email}
+            <Input
+              id="email"
+              type="email"
+              placeholder="m@example.com"
+              required
+              value={formData.email}
               onChange={handleInputChange('email')}
               disabled={authState.isLoading}
               className="h-10 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -78,11 +76,11 @@ export function LoginForm({
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              id="password" 
-              type={showPassword ? "text" : "password"} 
-              required 
-              value={loginFormData.password}
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              required
+              value={formData.password}
               onChange={handleInputChange('password')}
               disabled={authState.isLoading}
               className="h-10 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -103,10 +101,10 @@ export function LoginForm({
             </Button>
           </div>
         </div>
-        <Button 
-          type="submit" 
-          className="w-full h-10 rounded-xl text-sm" 
-          disabled={authState.isLoading || !loginFormData.email || !loginFormData.password}
+        <Button
+          type="submit"
+          className="w-full h-10 rounded-xl text-sm"
+          disabled={authState.isLoading || !formData.email || !formData.password}
         >
           {authState.isLoading ? (
             <>

@@ -1,5 +1,5 @@
 import { atom, computed } from 'nanostores';
-import { $currentUser } from '@/state/auth';
+import { $auth } from '@/state/auth';
 
 export type SettingsSection = 'general' | 'notifications' | 'personalization' | 'connected-apps' | 'data-controls' | 'security' | 'account';
 
@@ -48,12 +48,12 @@ const $baseSettingsState = atom<Omit<SettingsState, 'name' | 'email' | 'profileP
 });
 
 // Computed settings state that combines base settings with auth user data
-export const $settingsState = computed([$baseSettingsState, $currentUser], (baseSettings, currentUser) => {
+export const $settingsState = computed([$baseSettingsState, $auth], (baseSettings, authState) => {
   return {
     ...baseSettings,
-    name: currentUser?.displayName || 'User',
-    email: currentUser?.email || 'user@example.com',
-    profilePicture: currentUser?.photoURL || '',
+    name: authState.user?.displayName || 'User',
+    email: authState.user?.email || 'user@example.com',
+    profilePicture: authState.user?.photoURL || '',
   };
 });
 
