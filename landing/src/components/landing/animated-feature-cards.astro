@@ -345,7 +345,7 @@ const {
         .to([mainIcon, checkIcon, titleText], { opacity: 1, duration: 0.1, ease: "smoothOut" }, 0.1),
       
       // Working animations with custom eases
-      checkEntrance: gsap.timeline().to(checkIcon, { x: 0, scale: 1.2, duration: 0.5, ease: "iconBounce" }),
+      checkEntrance: gsap.timeline(),
       titleEntrance: gsap.timeline().to(titleText, { x: 0, scale: 1.05, duration: 0.4, ease: "iconBounce" }),
       
       // Icon morphing - working version
