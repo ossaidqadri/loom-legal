@@ -248,7 +248,7 @@ const {
     </div>
     
     <!-- Responsive animated cards -->
-    <div class="flex flex-col items-center sm:grid sm:grid-cols-2 lg:flex lg:flex-row sm:gap-4 md:gap-6 w-full max-w-lg mx-auto sm:max-w-full justify-center relative z-10 px-4 sm:px-0">
+    <div class="flex flex-col items-center sm:grid sm:grid-cols-2 lg:flex lg:flex-row sm:gap-4 md:gap-6 w-full max-w-lg mx-auto sm:max-w-full justify-center relative z-10 px-4 sm:px-0 overflow-hidden">
       {features.map(({ id, title, subtitle, delay, icon }, index) => (
         <>
         <div class="flex-1 w-full max-w-md sm:max-w-sm min-w-0 relative z-20 mx-auto sm:mx-0 mb-6 sm:mb-0" data-card-id={id}>
@@ -696,7 +696,10 @@ const {
     ScrollTrigger.create({
       trigger: "section",
       start: "top 80%",
+      end: "bottom 20%",
       onEnter: () => {
+        if (headerComplete) return; // Prevent duplicate execution
+        
         // Create header entrance timeline
         const headerEntranceTl = gsap.timeline({
           onComplete: () => {
@@ -714,7 +717,23 @@ const {
           stagger: 0.2,
           ease: "expo.out"
         });
-      }
+      },
+      onLeave: () => {
+        // Pause global animation when leaving section
+        if (globalMasterTl) globalMasterTl.pause();
+      },
+      onEnterBack: () => {
+        // Resume animation when coming back
+        if (globalMasterTl && headerComplete) {
+          globalMasterTl.resume();
+        }
+      },
+      onLeaveBack: () => {
+        // Pause when scrolling back past
+        if (globalMasterTl) globalMasterTl.pause();
+      },
+      refreshPriority: -1,
+      fastScrollEnd: true
     });
     
     // Global master timeline variable
