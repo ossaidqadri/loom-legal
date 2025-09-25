@@ -92,7 +92,7 @@ const {
     <div class="px-4">
       <div class="mx-auto flex max-w-6xl shrink-0 flex-col items-center justify-center gap-4 px-2 py-5 sm:px-6 sm:py-7 sm:gap-5">
         <h1 id="hero-main-title" class="max-w-5xl text-pretty text-center text-[clamp(28px,5.5vw,56px)] font-medium leading-tight tracking-[-1.2px] text-white md:leading-none md:tracking-[-1.8px] px-4 relative z-20">
-          Draft, Share and Store your contracts in 
+          <span id="split-text-container">Draft, Share and Store your contracts in</span>
           <span 
             id="cycling-text"
             class="inline-block whitespace-nowrap"
@@ -143,7 +143,11 @@ const {
 
 <script>
   import { gsap } from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
   import { $cyclingTextState, cyclingTextActions, languages } from '@/state/cycling-text';
+  
+  // Register SplitText plugin
+  gsap.registerPlugin(SplitText);
   
   // Error handling utility
   const safelyGetElement = (id: string): HTMLElement | null => {
@@ -213,6 +217,7 @@ const {
     const heroCTAContainer = safelyGetElement('hero-cta-container');
     const heroCTAButtons = document.querySelectorAll('.hero-cta-button');
     const cyclingTextElement = safelyGetElement('cycling-text');
+    const splitTextContainer = safelyGetElement('split-text-container');
     const floatingBlur1 = safelyGetElement('floating-blur-1');
     const floatingBlur2 = safelyGetElement('floating-blur-2');
     
@@ -231,6 +236,45 @@ const {
       // Hero Text Entrance Animation Timeline
       const heroEntranceTimeline = gsap.timeline();
       cleanupManager.add('timelines', heroEntranceTimeline);
+
+      // Initialize SplitText for the main text with advanced splitting
+      let splitTextInstance: SplitText | null = null;
+      if (splitTextContainer) {
+        try {
+          splitTextInstance = new SplitText(splitTextContainer, { 
+            type: "words,chars,lines", 
+            wordsClass: "split-word",
+            charsClass: "split-char",
+            linesClass: "split-line"
+          });
+          
+          // Set initial state for split characters with more dramatic effects
+          gsap.set(splitTextInstance.chars, {
+            opacity: 0,
+            scale: 0.3,
+            y: 100,
+            rotationY: 45,
+            rotationX: -45,
+            z: -100,
+            transformOrigin: "50% 50% -100px",
+            filter: "blur(8px)",
+            textShadow: "0 0 20px rgba(255,255,255,0.5)"
+          });
+
+          // Add individual character colors and effects
+          splitTextInstance.chars.forEach((char: HTMLElement, index: number) => {
+            // Create a gradient of colors across the text
+            const hue = (index * 15) % 360;
+            gsap.set(char, {
+              color: `hsl(${hue}, 70%, 90%)`,
+              position: "relative",
+              display: "inline-block"
+            });
+          });
+        } catch (error) {
+          console.error('Error initializing SplitText:', error);
+        }
+      }
 
       // Set initial states for entrance animation with varied directions
       if (heroTag) {
@@ -333,6 +377,80 @@ const {
           duration: 0.7, 
           ease: "power3.out" 
         }, "-=0.2");
+        
+        // Advanced multi-layered SplitText animation
+        if (splitTextInstance && splitTextInstance.chars) {
+          // Create multiple animation layers
+          const splitTimeline = gsap.timeline();
+          cleanupManager.add('timelines', splitTimeline);
+          
+          // Layer 1: Scale and position animation
+          splitTimeline.to(splitTextInstance.chars, {
+            scale: 1,
+            y: 0,
+            z: 0,
+            duration: 1.2,
+            stagger: {
+              each: 0.05,
+              from: "random",
+              ease: "power2.out"
+            },
+            ease: "elastic.out(1, 0.6)"
+          })
+          
+          // Layer 2: Rotation and opacity animation (overlapping)
+          .to(splitTextInstance.chars, {
+            rotationY: 0,
+            rotationX: 0,
+            opacity: 1,
+            duration: 1.0,
+            stagger: {
+              each: 0.04,
+              from: "center"
+            },
+            ease: "power3.out"
+          }, "-=1.0")
+          
+          // Layer 3: Blur and glow effects
+          .to(splitTextInstance.chars, {
+            filter: "blur(0px)",
+            textShadow: "0 0 10px rgba(255,255,255,0.3), 0 0 20px rgba(0,255,255,0.2)",
+            duration: 0.8,
+            stagger: {
+              each: 0.02,
+              from: "start"
+            },
+            ease: "sine.out"
+          }, "-=0.8")
+          
+          // Layer 4: Final color transition to white
+          .to(splitTextInstance.chars, {
+            color: "#ffffff",
+            textShadow: "0 0 5px rgba(255,255,255,0.1)",
+            duration: 0.6,
+            stagger: {
+              each: 0.03,
+              from: "end"
+            },
+            ease: "power2.inOut"
+          }, "-=0.4")
+          
+          // Layer 5: Subtle floating animation loop (excluding spaces near cycling text)
+          .to(splitTextInstance.chars.slice(0, -3), {
+            y: "-=2",
+            duration: 3,
+            repeat: -1,
+            yoyo: true,
+            stagger: {
+              each: 0.15,
+              from: "random"
+            },
+            ease: "sine.inOut"
+          }, "-=0.2");
+          
+          // Add the split timeline to the main hero timeline
+          heroEntranceTimeline.add(splitTimeline, "-=0.5");
+        }
       }
       if (heroSubtitle) {
         heroEntranceTimeline.to(heroSubtitle, { 
@@ -428,19 +546,31 @@ const {
             currentCyclingAnimation = createCyclingTimeline(currentLanguage);
           });
           
-          // Start cycling after hero entrance completes - earlier start
+          // Start cycling after hero entrance completes - with fallback
           heroEntranceTimeline.call(() => {
             try {
               cyclingTextActions.startCycling(2800);
             } catch (error) {
               console.error('Error starting cycling animation:', error);
             }
-          }, [], "-=0.8"); // Start cycling earlier - fixed null parameter
+          }, [], "+=1.0");
+          
+          // Fallback timer to ensure cycling starts
+          setTimeout(() => {
+            try {
+              if (!$cyclingTextState.get().isActive) {
+                cyclingTextActions.startCycling(2800);
+              }
+            } catch (error) {
+              console.error('Fallback cycling start failed:', error);
+            }
+          }, 3000);
           
           // Add cleanup to manager
           cleanupManager.add('intervals', () => {
             if (unsubscribe) unsubscribe();
             if (currentCyclingAnimation) currentCyclingAnimation.kill();
+            if (splitTextInstance) splitTextInstance.revert();
             cyclingTextActions.stopCycling();
           });
         } catch (error) {
@@ -527,10 +657,43 @@ const {
   .hero-cta-button,
   #cycling-text,
   #floating-blur-1,
-  #floating-blur-2 {
+  #floating-blur-2,
+  .split-char,
+  .split-word {
     will-change: transform, opacity;
     transform: translateZ(0);
     backface-visibility: hidden;
+  }
+  
+  /* Advanced SplitText styles for 3D effects */
+  #split-text-container {
+    perspective: 2000px;
+    transform-style: preserve-3d;
+  }
+  
+  .split-char {
+    display: inline-block;
+    transform-style: preserve-3d;
+    perspective: 1000px;
+    transform-origin: 50% 50% 0;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  
+  .split-char:hover {
+    transform: translateY(-2px) rotateY(5deg);
+    text-shadow: 0 5px 15px rgba(255,255,255,0.3);
+  }
+  
+  .split-word {
+    display: inline-block;
+    white-space: nowrap;
+    transform-style: preserve-3d;
+  }
+  
+  .split-line {
+    display: block;
+    transform-style: preserve-3d;
   }
   
   /* Ensure smooth text rendering during animations */
@@ -540,6 +703,14 @@ const {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+  
+  /* Cycling text specific isolation */
+  #cycling-text {
+    position: relative;
+    z-index: 30;
+    transform-style: flat;
+    isolation: isolate;
   }
   
   /* Responsive blur elements */
