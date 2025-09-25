@@ -12,7 +12,7 @@ const CLOUDSTORE_CONFIG = {
 function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
     console.log(accessToken, tenantId)
     if (!accessToken || !tenantId) return null;
-    return new CloudStore({
+    const cl = new CloudStore({
         server: {
             uri: CLOUDSTORE_CONFIG.URI,
             access: {
@@ -32,6 +32,8 @@ function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
             name: CLOUDSTORE_CONFIG.DATABASE_NAME
         },
     });
+    cl.connect();
+    return cl;
 }
 
 function initializeCloudStore(): CloudStore {
@@ -82,15 +84,15 @@ const cloudStoreProxy = new Proxy({} as CloudStore, {
         // Bind methods to the current cloudStore instance
         return typeof value === 'function' ? value.bind(cloudStore) : value;
     },
-    
+
     has(target, prop) {
         return cloudStore ? prop in cloudStore : false;
     },
-    
+
     ownKeys(target) {
         return cloudStore ? Reflect.ownKeys(cloudStore) : [];
     },
-    
+
     getOwnPropertyDescriptor(target, prop) {
         return cloudStore ? Reflect.getOwnPropertyDescriptor(cloudStore, prop) : undefined;
     }

@@ -1,20 +1,14 @@
 ---
 import { FoldersView } from "@/components/shared/ui/folders-view";
-import { ListView } from "@/components/shared/ui/list-view";
+import { DocumentsProvider } from "@/components/home/documents-provider";
 import HomeLayout from "@/layouts/home-layout.astro";
 import folders from "@/data/home/home/folders.json";
-import files from "@/data/home/home/files.json";
 import { Banner } from "@/components/home/banner";
 
 const folderConfig = {
     openInNew: false,
     initialFolderCount: 3,
 };
-
-const items = [
-    ...files.map((f) => ({ ...f, itemType: "file" as const })),
-    ...folders.map((f) => ({ ...f, itemType: "folder" as const })),
-];
 ---
 
 <HomeLayout>
@@ -37,9 +31,8 @@ const items = [
                 enableDropdownMenu={true}
                 client:visible
             />
-            <ListView
+            <DocumentsProvider
                 headlineText="My Files"
-                items={items}
                 showHeadline={true}
                 defaultSortField="modified"
                 collapsible={true}
