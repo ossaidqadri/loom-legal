@@ -52,12 +52,12 @@ const data = {
   otherMenus: [
     {
       title: "Privacy Policy",
-      url: "#",
+      url: "/privacy",
       icon: Shield,
     },
     {
       title: "Terms & Conditions",
-      url: "#",
+      url: "/terms",
       icon: FileText,
     },
   ]
@@ -216,7 +216,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
               </a>
             </SidebarMenuButton>
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href={'item.url'}>
+              <a href="/about">
                 <InfoIcon className="w-4 h-4" />
                 <span>About Lexa Pro</span>
               </a>
