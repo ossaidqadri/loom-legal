@@ -15,7 +15,6 @@ export interface Props {
     avatar?: string;
     rating?: number;
   }>;
-  columns?: 2 | 3 | 4;
 }
 
 const { 
@@ -79,8 +78,7 @@ const {
       avatar: "/avatars/avatar-3.png",
       rating: 5
     }
-  ],
-  columns = 3
+  ]
 } = Astro.props;
 
 const alignmentClasses = {
@@ -104,17 +102,11 @@ const generateGradient = (index: number) => {
   ];
   return gradients[index % gradients.length];
 };
-
-const gridClasses = {
-  2: "md:grid-cols-2",
-  3: "md:grid-cols-2 lg:grid-cols-3",
-  4: "md:grid-cols-2 lg:grid-cols-4"
-};
 ---
 
 <section class="px-6 py-20 max-w-6xl mx-auto">
   <!-- Heading -->
-  <div class="text-center mb-16">
+  <div class={`mb-16 ${alignmentClasses[heading.align]}`}>
     <h4 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
       {heading.title}
     </h4>
@@ -125,17 +117,26 @@ const gridClasses = {
     )}
   </div>
   
-  <!-- Testimonials Grid -->
-  <div class="relative overflow-hidden">
-    <div id="testimonials-container" class="flex gap-8 w-max">
+  <!-- Testimonials Carousel -->
+  <div class="relative overflow-hidden" role="region" aria-label="Customer testimonials carousel" tabindex="0">
+    <div 
+      id="testimonials-track" 
+      class="flex gap-6 w-max will-change-transform"
+      role="group"
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      <!-- First set of testimonials -->
       {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
       <article
-        key={id}
-        class="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white"
+        key={`original-${id}`}
+        class="w-72 sm:w-80 flex-shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white transform-gpu"
+        role="article"
+        aria-labelledby={`testimonial-author-${id}`}
       >
         <!-- Quote Section -->
         <div class="flex items-start border-b border-neutral-200 p-6 lg:p-8">
-          <blockquote class="text-pretty text-base font-light text-neutral-600 md:text-lg">
+          <blockquote class="text-pretty text-base font-light text-neutral-600 md:text-lg" cite={name}>
             "{quote}"
           </blockquote>
         </div>
@@ -143,7 +144,7 @@ const gridClasses = {
         <!-- Author Section -->
         <div class="flex items-center bg-neutral-50 px-6 py-4 lg:px-8 lg:py-5">
           <div class="flex flex-1 flex-col gap-0.5">
-            <h5 class="text-xs font-medium text-neutral-500 md:text-sm">
+            <h5 id={`testimonial-author-${id}`} class="text-xs font-medium text-neutral-500 md:text-sm">
               {name}
             </h5>
             <p class="text-pretty text-xs text-neutral-500 md:text-sm">
@@ -154,14 +155,69 @@ const gridClasses = {
             <figure class="aspect-square size-8 rounded-full">
               {avatar ? (
                 <img
-                  alt={name}
+                  alt={`${name} headshot`}
                   class="size-8 rounded-full object-cover"
                   src={avatar}
                   width={32}
                   height={32}
+                  loading="lazy"
                 />
               ) : (
-                <div class={`size-8 rounded-full bg-gradient-to-br ${generateGradient(index)} flex items-center justify-center text-white text-xs font-medium`}>
+                <div 
+                  class={`size-8 rounded-full bg-gradient-to-br ${generateGradient(index)} flex items-center justify-center text-white text-xs font-medium`}
+                  aria-label={`${name} avatar with initials`}
+                >
+                  {getInitials(name)}
+                </div>
+              )}
+            </figure>
+          </div>
+        </div>
+      </article>
+      ))}
+      
+      <!-- Cloned set for seamless infinite scroll -->
+      {testimonials.map(({ id, name, role, company, quote, avatar }, index) => (
+      <article
+        key={`clone-${id}`}
+        class="w-72 sm:w-80 flex-shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white transform-gpu"
+        role="article"
+        aria-labelledby={`testimonial-author-clone-${id}`}
+        aria-hidden="true"
+      >
+        <!-- Quote Section -->
+        <div class="flex items-start border-b border-neutral-200 p-6 lg:p-8">
+          <blockquote class="text-pretty text-base font-light text-neutral-600 md:text-lg" cite={name}>
+            "{quote}"
+          </blockquote>
+        </div>
+        
+        <!-- Author Section -->
+        <div class="flex items-center bg-neutral-50 px-6 py-4 lg:px-8 lg:py-5">
+          <div class="flex flex-1 flex-col gap-0.5">
+            <h5 id={`testimonial-author-clone-${id}`} class="text-xs font-medium text-neutral-500 md:text-sm">
+              {name}
+            </h5>
+            <p class="text-pretty text-xs text-neutral-500 md:text-sm">
+              {role}, {company}
+            </p>
+          </div>
+          <div class="pl-4">
+            <figure class="aspect-square size-8 rounded-full">
+              {avatar ? (
+                <img
+                  alt={`${name} headshot`}
+                  class="size-8 rounded-full object-cover"
+                  src={avatar}
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                />
+              ) : (
+                <div 
+                  class={`size-8 rounded-full bg-gradient-to-br ${generateGradient(index)} flex items-center justify-center text-white text-xs font-medium`}
+                  aria-label={`${name} avatar with initials`}
+                >
                   {getInitials(name)}
                 </div>
               )}
@@ -171,32 +227,135 @@ const gridClasses = {
       </article>
       ))}
     </div>
+    
+    <!-- Keyboard navigation hint (visually hidden) -->
+    <div class="sr-only">
+      Press Tab to focus testimonials, Space to pause/resume scrolling
+    </div>
   </div>
 </section>
 
 <script>
-  import { animate } from 'motion';
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-  const container = document.getElementById('testimonials-container');
+  gsap.registerPlugin(ScrollTrigger);
+
+  const track = document.getElementById('testimonials-track');
+  const container = track?.parentElement;
   
-  if (container) {
-    let animation = animate(
-      container,
-      { x: [0, "-50%"] },
-      { 
-        duration: 30, 
-        easing: "linear",
-        repeat: Infinity
+  if (track && container) {
+    const cards = track.children;
+    const cardWidth = cards[0]?.offsetWidth || 320;
+    const gap = 24;
+    const totalWidth = (cardWidth + gap) * (cards.length / 2);
+    
+    let tl = gsap.timeline({ repeat: -1 });
+    
+    tl.set(track, { 
+      x: 0,
+      force3D: true
+    });
+    
+    tl.to(track, {
+      x: -totalWidth,
+      duration: 40,
+      ease: "none",
+      onComplete: () => {
+        gsap.set(track, { x: 0 });
       }
+    });
+
+    let isPlaying = true;
+
+    const pauseAnimation = () => {
+      if (isPlaying) {
+        tl.pause();
+        isPlaying = false;
+      }
+    };
+
+    const resumeAnimation = () => {
+      if (!isPlaying) {
+        tl.resume();
+        isPlaying = true;
+      }
+    };
+
+    container.addEventListener('mouseenter', pauseAnimation);
+    container.addEventListener('mouseleave', resumeAnimation);
+    container.addEventListener('focusin', pauseAnimation);
+    container.addEventListener('focusout', resumeAnimation);
+
+    container.addEventListener('keydown', (e) => {
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (isPlaying) {
+          pauseAnimation();
+        } else {
+          resumeAnimation();
+        }
+      }
+    });
+
+    ScrollTrigger.create({
+      trigger: container,
+      start: "top bottom-=100",
+      end: "bottom top+=100",
+      onEnter: () => gsap.from(cards, {
+        opacity: 0,
+        y: 50,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power2.out"
+      }),
+      onLeave: () => {
+        tl.pause();
+        isPlaying = false;
+      },
+      onEnterBack: () => {
+        if (!isPlaying) {
+          tl.resume();
+          isPlaying = true;
+        }
+      }
+    });
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    
+    if (prefersReducedMotion.matches) {
+      tl.pause();
+      isPlaying = false;
+    }
+
+    prefersReducedMotion.addEventListener('change', (e) => {
+      if (e.matches) {
+        tl.pause();
+        isPlaying = false;
+      } else {
+        tl.resume();
+        isPlaying = true;
+      }
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!prefersReducedMotion.matches && !isPlaying) {
+              tl.resume();
+              isPlaying = true;
+            }
+          } else {
+            tl.pause();
+            isPlaying = false;
+          }
+        });
+      },
+      { threshold: 0.1 }
     );
 
-    container.addEventListener('mouseenter', () => {
-      animation.pause();
-    });
-
-    container.addEventListener('mouseleave', () => {
-      animation.play();
-    });
+    observer.observe(container);
   }
 </script>
 

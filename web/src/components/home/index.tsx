@@ -28,6 +28,6 @@ export default function HomePage({ children, pathname, hideSearch = false }: Pag
                     {children}
                 </div>
             </SidebarInset>
-        </SidebarProvider >
+        </SidebarProvider>
     )
 }

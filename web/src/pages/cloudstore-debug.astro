@@ -1,0 +1,28 @@
+---
+import HomeLayout from "@/layouts/home-layout.astro";
+import { CloudStoreStatus } from "@/components/test/CloudStoreStatus";
+import { CreateFolderTest } from "@/components/test/CreateFolderTest";
+import { FoldersView } from "@/components/shared/ui/folders-view";
+---
+
+<HomeLayout title="CloudStore Debug">
+    <div class="p-4 min-h-screen">
+        <div class="mx-auto max-w-4xl flex flex-col gap-y-6">
+            <h1 class="text-3xl font-bold">CloudStore Debug Page</h1>
+            
+            <CloudStoreStatus client:load />
+            
+            <CreateFolderTest client:load />
+            
+            <FoldersView
+                parentId={null}
+                showHeadline={true}
+                headlineText="CloudStore Folders"
+                initialFolderCount={5}
+                enableRename={true}
+                enableDelete={true}
+                client:load
+            />
+        </div>
+    </div>
+</HomeLayout>

@@ -1,10 +1,20 @@
 ---
+/**
+ * Props interface for the Companies component
+ * Displays a rotating carousel of company logos with accessible navigation
+ */
 export interface Props {
+  /** Subtitle text displayed above the company logos */
   subtitle?: string;
+  /** Array of company data for logo display */
   companies?: Array<{
+    /** Unique identifier for the company */
     id: string;
+    /** Company name for accessibility */
     name: string;
+    /** Path to company logo image */
     logo: string;
+    /** Optional URL for company website */
     url?: string;
   }>;
 }
@@ -58,24 +68,25 @@ const {
 const tripleCompanies = companies.concat(companies, companies);
 ---
 
-<section id="companies-section" class="w-full px-4 py-12 sm:px-6 sm:py-16" style="background-color: #FAF8F7;">
+<section id="companies-section" class="w-full px-4 py-12 sm:px-6 sm:py-16" style="background-color: #FAF8F7;" aria-labelledby="companies-title">
   <div class="max-w-6xl mx-auto">
     <h2 id="companies-title" class="text-center text-sm sm:text-base tracking-tight text-neutral-500 opacity-75 mb-8 px-4">
       {subtitle}
     </h2>
     
-    <div class="relative overflow-hidden">
-      <div class="absolute left-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to right, #FAF8F7, transparent);"></div>
-      <div class="absolute right-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to left, #FAF8F7, transparent);"></div>
+    <div class="relative overflow-hidden" role="region" aria-label="Company logos carousel">
+      <div class="absolute left-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to right, #FAF8F7, transparent);" aria-hidden="true"></div>
+      <div class="absolute right-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to left, #FAF8F7, transparent);" aria-hidden="true"></div>
       
-      <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4" style="transform: translateZ(0); will-change: transform;">
+      <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4" style="transform: translateZ(0); will-change: transform;" role="list" aria-live="polite" aria-label="Scrolling company logos">
         {tripleCompanies.map((company, index) => (
-          <figure key={`${company.id}-${index}`} class="company-logo flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 mx-2 sm:mx-4 flex-shrink-0">
+          <figure key={`${company.id}-${index}`} class="company-logo flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 mx-2 sm:mx-4 flex-shrink-0" role="listitem" tabindex="0" aria-label={`${company.name} company logo`}>
             <img
-              alt={company.name}
+              alt={`${company.name} logo`}
               class="company-logo-img max-w-20 sm:max-w-28 lg:max-w-40 max-h-12 sm:max-h-16 lg:max-h-24 w-auto h-auto object-contain"
               src={company.logo}
               loading="lazy"
+              draggable="false"
             />
           </figure>
         ))}
@@ -90,149 +101,472 @@ const tripleCompanies = companies.concat(companies, companies);
 
   gsap.registerPlugin(ScrollTrigger);
 
+  /**
+   * Animation configuration constants
+   * Centralized configuration for consistent timing and behavior
+   */
+  const ANIMATION_CONFIG = {
+    CAROUSEL_SPEED: 100,
+    DUPLICATE_COUNT: 3,
+    MOVE_PERCENTAGE: -33.333,
+    ENTRANCE_DURATION: 0.6,
+    ENTRANCE_STAGGER: 0.1,
+    HOVER_DURATION: 0.2,
+    HOVER_SCALE: 1.05,
+    LOGO_OPACITY_DEFAULT: 0.6,
+    LOGO_OPACITY_HOVER: 0.9,
+    ENTRANCE_Y_OFFSET: 10,
+    RESIZE_DEBOUNCE: 250,
+    CAROUSEL_START_DELAY: 100,
+    SCROLL_TRIGGER_START: "top 50%"
+  };
+
+  // Global cleanup registry
+  const cleanupFunctions = [];
+  
+  /**
+   * Adds a cleanup function to be executed when component is destroyed
+   * @param {Function} cleanupFn - Function to execute during cleanup
+   */
+  function addCleanup(cleanupFn) {
+    cleanupFunctions.push(cleanupFn);
+  }
+  
+  /**
+   * Executes all cleanup functions and clears the registry
+   * Handles component destruction and prevents memory leaks
+   */
+  function cleanup() {
+    cleanupFunctions.forEach(fn => {
+      try {
+        fn();
+      } catch (error) {
+        console.warn('Cleanup function failed:', error);
+      }
+    });
+    cleanupFunctions.length = 0;
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
+    /**
+     * Check for user's reduced motion preference
+     * Respects system-level accessibility settings
+     */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    // Cache DOM elements to avoid repeated queries
     const container = document.getElementById('companies-container');
     const companyLogos = document.querySelectorAll('.company-logo');
     const companyLogoImgs = document.querySelectorAll('.company-logo-img');
     const companiesSection = document.getElementById('companies-section');
     
+    // Early return if critical elements are missing
+    if (!container || !companiesSection || companyLogos.length === 0) {
+      console.warn('Companies component: Missing required DOM elements');
+      return;
+    }
+    
     if (container) {
       let carouselAnimation = null;
+      let scrollTriggerInstance = null;
+      let resizeHandler = null;
       
-      // Force GPU acceleration for container
+      // Optimize for GPU acceleration and performance
       gsap.set(container, {
         force3D: true,
-        transformOrigin: "0% 50%"
+        transformOrigin: "0% 50%",
+        willChange: "transform",
+        backfaceVisibility: "hidden"
       });
 
-      // Set will-change for all logo elements
+      // Set consistent GPU acceleration for all logo elements
+      gsap.set(companyLogos, {
+        force3D: true,
+        willChange: "transform, opacity",
+        backfaceVisibility: "hidden"
+      });
+      
       gsap.set(companyLogoImgs, {
-        force3D: true
+        force3D: true,
+        willChange: "transform",
+        backfaceVisibility: "hidden"
       });
 
-      // Horizontal Logo Carousel Animation
+      /**
+       * Cached container width to avoid repeated DOM measurements
+       * Reduces layout thrashing during animations
+       */
+      let cachedContainerWidth = 0;
+      
+      /**
+       * Updates cached container dimensions with error handling
+       * Called during resize events and initialization
+       */
+      const updateContainerDimensions = () => {
+        try {
+          if (container && container.scrollWidth) {
+            cachedContainerWidth = container.scrollWidth;
+          }
+        } catch (error) {
+          console.warn('Companies component: Failed to update container dimensions:', error);
+          cachedContainerWidth = 0;
+        }
+      };
+      
+      /**
+       * Starts the horizontal logo carousel animation
+       * Respects user motion preferences and handles errors gracefully
+       */
       const startCarouselAnimation = () => {
-        if (container) {
-          const containerWidth = container.scrollWidth;
-          const singleSetWidth = containerWidth / 3;
-          const duration = containerWidth / 40; // Dynamic duration based on container width
-          
-          carouselAnimation = gsap.timeline({ repeat: -1 })
-            .to(container, {
-              xPercent: -33.333, // Move exactly one set (1/3 of total width)
-              duration: duration,
-              ease: "none"
-            });
+        try {
+          if (container && !prefersReducedMotion) {
+            // Use cached width to avoid repeated layout reads
+            if (cachedContainerWidth === 0) {
+              updateContainerDimensions();
+            }
+            
+            // Validate cached width is reasonable
+            if (cachedContainerWidth <= 0) {
+              console.warn('Companies component: Invalid container width, skipping carousel');
+              return;
+            }
+            
+            const duration = cachedContainerWidth / ANIMATION_CONFIG.CAROUSEL_SPEED;
+            
+            carouselAnimation = gsap.timeline({ 
+              repeat: -1,
+              paused: false
+            })
+              .to(container, {
+                xPercent: ANIMATION_CONFIG.MOVE_PERCENTAGE,
+                duration: duration,
+                ease: "none",
+                force3D: true
+              });
+          }
+        } catch (error) {
+          console.warn('Companies component: Carousel animation failed:', error);
         }
       };
 
-      // Staggered Entrance Animation with ScrollTrigger
+      // Staggered Entrance Animation with ScrollTrigger and Intersection Observer fallback
       gsap.set(companyLogos, { 
         opacity: 0, 
-        y: 10 
+        y: ANIMATION_CONFIG.ENTRANCE_Y_OFFSET 
       });
-
-      ScrollTrigger.create({
-        trigger: companiesSection,
-        start: "top 50%", // When section is 50% visible
-        onEnter: () => {
+      
+      // Intersection Observer fallback for better browser support
+      const createIntersectionObserver = () => {
+        if (!window.IntersectionObserver) {
+          // Fallback for browsers without Intersection Observer
+          setTimeout(() => {
+            triggerEntranceAnimation();
+          }, 500);
+          return null;
+        }
+        
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                triggerEntranceAnimation();
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.1,
+            rootMargin: '0px 0px -20% 0px'
+          }
+        );
+        
+        observer.observe(companiesSection);
+        return observer;
+      };
+      
+      // Extract entrance animation logic for reuse with error handling
+      const triggerEntranceAnimation = () => {
+        try {
+          if (prefersReducedMotion) {
+            // Instant appearance for users who prefer reduced motion
+          gsap.set(companyLogos, {
+            opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT,
+            y: 0
+          });
+        } else {
           // Animate logos fading in with stagger
           gsap.to(companyLogos, {
-            opacity: 0.6, // Original opacity value
+            opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT,
             y: 0,
-            duration: 0.6,
-            stagger: 0.1,
+            duration: ANIMATION_CONFIG.ENTRANCE_DURATION,
+            stagger: ANIMATION_CONFIG.ENTRANCE_STAGGER,
             ease: "power2.out",
             onComplete: () => {
               // Start carousel after entrance animation completes
               setTimeout(() => {
                 startCarouselAnimation();
-              }, 100);
+              }, ANIMATION_CONFIG.CAROUSEL_START_DELAY);
             }
           });
         }
+        } catch (error) {
+          console.warn('Companies component: Entrance animation failed:', error);
+          // Fallback: just set opacity without animation
+          try {
+            gsap.set(companyLogos, {
+              opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT,
+              y: 0
+            });
+          } catch (fallbackError) {
+            console.error('Companies component: Fallback animation also failed:', fallbackError);
+          }
+        }
+      };
+      
+      // Try ScrollTrigger first, fallback to Intersection Observer
+      let intersectionObserver = null;
+      
+      scrollTriggerInstance = ScrollTrigger.create({
+        trigger: companiesSection,
+        start: ANIMATION_CONFIG.SCROLL_TRIGGER_START,
+        end: "bottom top",
+        invalidateOnRefresh: true,
+        onEnter: triggerEntranceAnimation,
+        onLeave: () => {
+          // Optional: pause carousel when out of view to save resources
+          if (carouselAnimation) {
+            carouselAnimation.pause();
+          }
+        },
+        onEnterBack: () => {
+          // Resume carousel when scrolling back into view
+          if (carouselAnimation) {
+            carouselAnimation.resume();
+          }
+        }
       });
+      
+      // Initialize intersection observer as fallback
+      if (!scrollTriggerInstance) {
+        intersectionObserver = createIntersectionObserver();
+      }
 
-      // Logo Hover Effects
+      /**
+       * Setup hover effects and keyboard navigation for company logos
+       * Includes accessibility support and motion preference handling
+       */
       companyLogoImgs.forEach((img, index) => {
         const logoContainer = companyLogos[index];
         
+        // Keyboard navigation support
+        logoContainer.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            // Trigger hover effect on keyboard activation
+            logoContainer.focus();
+            if (prefersReducedMotion) {
+              gsap.set(img, { scale: ANIMATION_CONFIG.HOVER_SCALE });
+              gsap.set(logoContainer, { opacity: ANIMATION_CONFIG.LOGO_OPACITY_HOVER });
+            } else {
+              gsap.to(img, {
+                scale: ANIMATION_CONFIG.HOVER_SCALE,
+                duration: ANIMATION_CONFIG.HOVER_DURATION,
+                ease: "power2.out"
+              });
+              gsap.to(logoContainer, {
+                opacity: ANIMATION_CONFIG.LOGO_OPACITY_HOVER,
+                duration: ANIMATION_CONFIG.HOVER_DURATION,
+                ease: "power2.out"
+              });
+            }
+          }
+        });
+        
+        logoContainer.addEventListener('blur', () => {
+          // Reset on blur
+          if (prefersReducedMotion) {
+            gsap.set(img, { scale: 1 });
+            gsap.set(logoContainer, { opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT });
+          } else {
+            gsap.to(img, {
+              scale: 1,
+              duration: ANIMATION_CONFIG.HOVER_DURATION,
+              ease: "power2.out"
+            });
+            gsap.to(logoContainer, {
+              opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT,
+              duration: ANIMATION_CONFIG.HOVER_DURATION,
+              ease: "power2.out"
+            });
+          }
+        });
+        
         img.addEventListener('mouseenter', () => {
-          gsap.to(img, {
-            scale: 1.05,
-            duration: 0.2,
-            ease: "power2.out"
-          });
-          gsap.to(logoContainer, {
-            opacity: 0.9,
-            duration: 0.2,
-            ease: "power2.out"
-          });
+          if (prefersReducedMotion) {
+            // Instant state change for reduced motion
+            gsap.set(img, { scale: ANIMATION_CONFIG.HOVER_SCALE });
+            gsap.set(logoContainer, { opacity: ANIMATION_CONFIG.LOGO_OPACITY_HOVER });
+          } else {
+            gsap.to(img, {
+              scale: ANIMATION_CONFIG.HOVER_SCALE,
+              duration: ANIMATION_CONFIG.HOVER_DURATION,
+              ease: "power2.out"
+            });
+            gsap.to(logoContainer, {
+              opacity: ANIMATION_CONFIG.LOGO_OPACITY_HOVER,
+              duration: ANIMATION_CONFIG.HOVER_DURATION,
+              ease: "power2.out"
+            });
+          }
         });
 
         img.addEventListener('mouseleave', () => {
-          gsap.to(img, {
-            scale: 1,
-            duration: 0.2,
-            ease: "power2.out"
-          });
-          gsap.to(logoContainer, {
-            opacity: 0.6, // Back to original opacity
-            duration: 0.2,
-            ease: "power2.out"
-          });
+          if (prefersReducedMotion) {
+            // Instant state change for reduced motion
+            gsap.set(img, { scale: 1 });
+            gsap.set(logoContainer, { opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT });
+          } else {
+            gsap.to(img, {
+              scale: 1,
+              duration: ANIMATION_CONFIG.HOVER_DURATION,
+              ease: "power2.out"
+            });
+            gsap.to(logoContainer, {
+              opacity: ANIMATION_CONFIG.LOGO_OPACITY_DEFAULT,
+              duration: ANIMATION_CONFIG.HOVER_DURATION,
+              ease: "power2.out"
+            });
+          }
         });
       });
 
-      // Pause/Resume carousel on container hover
-      container.addEventListener('mouseenter', () => {
+      /**
+       * Pauses the carousel animation
+       * Called on hover and focus events for better UX
+       */
+      const pauseCarousel = () => {
         if (carouselAnimation) {
           carouselAnimation.pause();
         }
-      });
-
-      container.addEventListener('mouseleave', () => {
+      };
+      
+      /**
+       * Resumes the carousel animation
+       * Called when hover/focus events end
+       */
+      const resumeCarousel = () => {
         if (carouselAnimation) {
           carouselAnimation.resume();
         }
-      });
+      };
+      
+      container.addEventListener('mouseenter', pauseCarousel);
+      container.addEventListener('mouseleave', resumeCarousel);
+      container.addEventListener('focusin', pauseCarousel);
+      container.addEventListener('focusout', resumeCarousel);
 
-      // Handle resize
+      // Handle resize with proper cleanup
       let resizeTimeout;
-      window.addEventListener('resize', () => {
+      resizeHandler = () => {
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => {
+          // Update cached dimensions on resize
+          updateContainerDimensions();
+          
+          // Refresh ScrollTrigger on resize
+          ScrollTrigger.refresh();
+          
           if (carouselAnimation) {
             carouselAnimation.kill();
             startCarouselAnimation();
           }
-        }, 250);
+        }, ANIMATION_CONFIG.RESIZE_DEBOUNCE);
+      };
+      window.addEventListener('resize', resizeHandler);
+      
+      // Register cleanup functions
+      addCleanup(() => {
+        if (carouselAnimation) {
+          carouselAnimation.kill();
+          carouselAnimation = null;
+        }
+        if (scrollTriggerInstance) {
+          scrollTriggerInstance.kill();
+          scrollTriggerInstance = null;
+        }
+        if (intersectionObserver) {
+          intersectionObserver.disconnect();
+          intersectionObserver = null;
+        }
+        if (resizeHandler) {
+          window.removeEventListener('resize', resizeHandler);
+          resizeHandler = null;
+        }
+        clearTimeout(resizeTimeout);
       });
     }
+    
+    // Cleanup on page unload and navigation
+    addCleanup(() => {
+      // Additional cleanup for any remaining animations
+      gsap.killTweensOf([container, companyLogos, companyLogoImgs]);
+    });
   });
+  
+  // Handle cleanup on page unload and Astro navigation
+  window.addEventListener('beforeunload', cleanup);
+  document.addEventListener('astro:before-preparation', cleanup);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>
 
 <style>
-  /* Hardware acceleration for performance */
-  #companies-container,
-  .company-logo,
-  .company-logo-img {
+  /* Hardware acceleration and performance optimization */
+  #companies-container {
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent layout shifts during animation */
+    contain: layout style paint;
+  }
+
+  .company-logo {
     will-change: transform, opacity;
     transform: translateZ(0);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
+    /* Optimize for focus states */
+    transition: outline 0.15s ease;
   }
 
-  /* Ensure smooth scaling on mobile devices */
+  .company-logo:focus {
+    outline: 2px solid #0066cc;
+    outline-offset: 2px;
+  }
+
   .company-logo-img {
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    /* Ensure smooth scaling on mobile devices */
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
+    /* Prevent image dragging for better UX */
+    -webkit-user-drag: none;
+    user-select: none;
   }
 
-  /* Optimize for iOS performance */
-  #companies-container {
-    -webkit-transform: translateZ(0);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    #companies-container,
+    .company-logo,
+    .company-logo-img {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 </style>

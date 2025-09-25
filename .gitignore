@@ -6,3 +6,4 @@ CLAUDE.local.md
 *.claude
 DEPLOYMENT-CONFIG.md
 **node_modules/
+.astro
