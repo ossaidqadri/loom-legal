@@ -12,27 +12,27 @@ import AnimatedFeatureCards from "@/components/landing/animated-feature-cards.as
 ---
 
 <LandingLayout title="Lexa">
-  <!-- 1. hero Section - Critical, loads immediately -->
-  <Hero client:load />
+  <!-- 1. hero Section -->
+  <Hero />
   
-  <!-- 2. companies Section - Static, no JS needed -->
+  <!-- 2. companies Section -->
   <Companies />
   
-  <!-- 3. Communication Features Section - Static, no JS needed -->
+  <!-- 3. Communication Features Section -->
   <FeaturesList />
   
-  <!-- 6. Collaboration Section - Loads when idle -->
-  <BigFeature client:idle />
+  <!-- 6. Collaboration Section -->
+  <BigFeature />
   
-  <!-- 6.5. Animated Feature Cards Section - Loads when visible -->
-  <AnimatedFeatureCards client:visible />
+  <!-- 6.5. Animated Feature Cards Section -->
+  <AnimatedFeatureCards />
   
-  <!-- 7. Productivity Section - Static, no JS needed -->
+  <!-- 7. Productivity Section -->
   <SideFeatures />
   
-  <!-- 9. Testimonials Slider Section - Loads when visible -->
-  <TestimonialsGrid client:visible />
+  <!-- 9. Testimonials Slider Section -->
+  <TestimonialsGrid />
   
-  <!-- 11. f-a-q Section - Static, no JS needed -->
+  <!-- 11. f-a-q Section -->
   <FAQ />
 </LandingLayout>
