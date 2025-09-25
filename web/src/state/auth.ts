@@ -29,7 +29,7 @@ export const $signUpFormData = atom<SignUpFormData>({
   displayName: '', 
   email: '', 
   password: '', 
-  confirmPassword: '' 
+  confirmPassword: '',
 });
 
 // =============================================================================

@@ -21,6 +21,7 @@ export interface IBackendUser {
   name: string;
   auth_methods: string[];      // []AuthMethod serialized as string array
   google_id?: string;          // Optional Google ID
+  tenant_id: string;           // Tenant_id Added in #5c1e5b8
   credentials?: any[];         // WebAuthn credentials (omitted for security)
   email_verified: boolean;     // Snake_case from Go JSON tag
   subscription: IBackendSubscription;
@@ -37,6 +38,7 @@ export interface IMongoUser {
   password_hash?: string;
   auth_methods: string[];
   email_verified: boolean;
+  tenant_id: string;
   subscription: {
     plan: 'free' | 'pro' | 'enterprise';
     status: string;
@@ -52,6 +54,7 @@ export interface IMongoUser {
 // Frontend user interface - transformed from backend
 export interface IUser {
   id: string;
+  tenant_id: string;
   displayName: string | null;
   email: string | null;
   photoURL: string | null;
@@ -68,6 +71,7 @@ export interface IUserProfile extends IUser {
   createdAt: string;
   updatedAt: string;
   lastLoginAt?: string;
+  tenant_id: string;
   subscription: IUserSubscription;
   preferences?: IUserPreferences;
   stats?: IUserStats;

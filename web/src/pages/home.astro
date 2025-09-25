@@ -51,7 +51,9 @@ const items = [
 
 <script>
     import { searchActions } from "@/state/search";
+    import cloudStore from "../lib/cloudstore";
 
     // Set the current page context for search
     searchActions.setCurrentPage("home");
+    console.log(cloudStore)
 </script>
