@@ -103,7 +103,7 @@ const alignmentClasses = {
   </div>
   
   <!-- Large Feature Image (order-3 on desktop) -->
-  <div class="relative md:order-3 md:w-full overflow-hidden rounded-xl" id="collaboration-image-container">
+  <div class="relative md:order-3 md:w-full overflow-hidden rounded-xl animate-fade-in" id="collaboration-image-container">
     <img
       src="/media/document-collaboration-cropped.webp"
       alt="A group of people with speech bubbles above them showing collaboration features"
@@ -114,11 +114,35 @@ const alignmentClasses = {
       id="collaboration-image"
     />
   </div>
+  
+  <style>
+    /* CSS Fallback for no-JS experience */
+    .animate-fade-in {
+      animation: fadeInUp 1s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    /* Hide CSS animation when JS is available */
+    .js .animate-fade-in {
+      animation: none;
+    }
+  </style>
 </section>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  // Optimized GSAP imports - only what we need
+  import { gsap } from 'gsap/dist/gsap';
+  import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 
   gsap.registerPlugin(ScrollTrigger);
 
@@ -195,10 +219,21 @@ const alignmentClasses = {
     });
   }
 
+  // Progressive enhancement - mark JS as available and initialize
+  function initWhenReady() {
+    // Mark that JS is available (for CSS fallback hiding)
+    document.documentElement.classList.add('js');
+    
+    const container = document.getElementById('collaboration-image-container');
+    if (container) {
+      initCollaborationImageReveal();
+    }
+  }
+
   // Initialize when DOM is ready
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCollaborationImageReveal);
+    document.addEventListener('DOMContentLoaded', initWhenReady);
   } else {
-    initCollaborationImageReveal();
+    initWhenReady();
   }
 </script>
