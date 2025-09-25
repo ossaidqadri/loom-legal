@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useState } from "react"
 import {
   MessageSquare,
   Shield,
@@ -9,6 +10,7 @@ import {
   InfoIcon,
   HomeIcon,
 } from "lucide-react"
+import { useCloudStore } from "@/hooks/use-cloudstore"
 import {
   Sidebar,
   SidebarContent,
@@ -62,6 +64,28 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string }) {
+  const { createDocument, isReady } = useCloudStore();
+  const [isCreating, setIsCreating] = useState(false);
+
+  const handleNewDocument = async () => {
+    if (!isReady || isCreating) return;
+
+    setIsCreating(true);
+    try {
+      const docId = await createDocument({
+        title: `Untitled Document ${new Date().toLocaleDateString()}`,
+      });
+
+      if (docId) {
+        window.location.href = `/editor/${docId}`;
+      }
+    } catch (error) {
+      console.error('Failed to create document:', error);
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
   return (
     <Sidebar
       collapsible="offcanvas"
@@ -89,8 +113,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
           <Button
             variant="outline"
             className="border shadow-sm hover:shadow-lg tranition-all duration-300 hover:scale-[1.02] cursor-pointer"
-            // className="border-0 relative overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer"
             size="lg"
+            onClick={handleNewDocument}
+            disabled={!isReady || isCreating}
           >
             {/* <MeshGradient
             className="hover:brightness-110"
@@ -120,7 +145,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
             /> */}
             <div className="relative z-10 flex items-center gap-2 font-medium">
               <PlusIcon className="w-4 h-4" />
-              New Document
+              {isCreating ? 'Creating...' : 'New Document'}
             </div>
           </Button>
         </div>

@@ -183,7 +183,7 @@ export class AuthService {
 
       // Transform backend response to frontend format
       return {
-        user: transformBackendUserToUser(backendResponse.user),
+        user: (backendResponse.user), //transformBackendUserToUser
         accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
         refreshToken: backendResponse.refresh_token,
         idToken: backendResponse.id_token,

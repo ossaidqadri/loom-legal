@@ -9,8 +9,6 @@ import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { openSettingsDialog } from '@/state/settings-dialog'
 import { Input } from '../ui/input'
-import { useCollection } from '@repo/shadcn-ui/hooks/use-collection'
-import cloudStore from '@repo/shadcn-ui/lib/cloudstore'
 import { computed } from 'nanostores'
 
 interface SiteHeaderProps {
@@ -23,8 +21,6 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
   const currentUser = useStore(computed($auth, (state) => state.user));
   const userInitials = getUserInitials(currentUser)
   const isMobile = useIsMobile();
-  const query = cloudStore?.query.orderBy('createdAt', 'DESCENDING');
-  const d = useCollection(cloudStore.collection('todos'), query);
 
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile
@@ -66,7 +62,6 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           "items-center gap-3 transition-opacity duration-200",
         )}>
           <div className="hidden md:flex items-center gap-3">
-            <div>{JSON.stringify(currentUser)}</div>
             <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
             <div className="flex items-center gap-2">
               {/* <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span> */}
@@ -77,7 +72,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             </div>
           </div>
           <div className="md:hidden flex items-center gap-2">
-            <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */}
+            <NotificationsPopover /> {/* TEMP DISABLED: Returns null, see component file */} 
             <Avatar className="cursor-pointer bg-neutral-200" onClick={() => openSettingsDialog()}>
               <AvatarImage src="/avatars/avatar-3.png" />
               <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
