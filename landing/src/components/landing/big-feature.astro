@@ -103,12 +103,137 @@ const alignmentClasses = {
   </div>
   
   <!-- Large Feature Image (order-3 on desktop) -->
-  <img
-    src="/media/document-collaboration-cropped.webp"
-    alt="A group of people with speech bubbles above them showing collaboration features"
-    width="1400"
-    height="800"
-    class="block rounded-xl border border-neutral-200 md:order-3 md:w-full"
-    loading="lazy"
-  />
+  <div class="relative md:order-3 md:w-full overflow-hidden rounded-xl animate-fade-in" id="collaboration-image-container">
+    <img
+      src="/media/document-collaboration-cropped.webp"
+      alt="A group of people with speech bubbles above them showing collaboration features"
+      width="1400"
+      height="800"
+      class="block w-full border border-neutral-200 rounded-xl"
+      loading="lazy"
+      id="collaboration-image"
+    />
+  </div>
+  
+  <style>
+    /* CSS Fallback for no-JS experience */
+    .animate-fade-in {
+      animation: fadeInUp 1s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    /* Hide CSS animation when JS is available */
+    .js .animate-fade-in {
+      animation: none;
+    }
+  </style>
 </section>
+
+<script>
+  // Optimized GSAP imports - only what we need
+  import { gsap } from 'gsap/dist/gsap';
+  import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Check for reduced motion preference
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function initCollaborationImageReveal() {
+    const container = document.getElementById('collaboration-image-container');
+    const image = document.getElementById('collaboration-image');
+    
+    if (!container || !image) return;
+
+    // Set initial state
+    gsap.set(image, { 
+      scale: 0.7,
+      opacity: 0,
+      y: 30,
+      force3D: true,
+      willChange: 'transform, opacity'
+    });
+
+    // Create animation timeline
+    const tl = gsap.timeline({ paused: true });
+
+    if (prefersReducedMotion) {
+      // Simple fade for reduced motion
+      tl.to(image, {
+        opacity: 1,
+        y: 0,
+        duration: 1.0,
+        ease: "power2.out"
+      });
+    } else {
+      // Elastic scale animation
+      tl.to(image, {
+        scale: 1,
+        opacity: 1,
+        y: 0,
+        duration: 2.2,
+        ease: "elastic.out(1, 0.4)"
+      })
+      .to(container, {
+        filter: "drop-shadow(0 20px 40px rgba(0,0,0,0.1))",
+        duration: 0.8,
+        ease: "power2.out"
+      }, "-=1.2");
+    }
+
+    // ScrollTrigger integration
+    ScrollTrigger.create({
+      trigger: container,
+      start: "top 75%",
+      end: "bottom 25%",
+      onEnter: () => {
+        if (tl.progress() === 0) tl.play();
+      },
+      onLeave: () => {
+        if (tl.progress() === 1) tl.reverse();
+      },
+      onEnterBack: () => {
+        if (tl.progress() === 0) tl.play();
+      },
+      onLeaveBack: () => {
+        if (tl.progress() === 1) tl.reverse();
+      },
+      refreshPriority: -1,
+      fastScrollEnd: true
+    });
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      tl.kill();
+    });
+  }
+
+  // Progressive enhancement - mark JS as available and initialize
+  function initWhenReady() {
+    // Mark that JS is available (for CSS fallback hiding)
+    document.documentElement.classList.add('js');
+    
+    const container = document.getElementById('collaboration-image-container');
+    if (container) {
+      initCollaborationImageReveal();
+    }
+  }
+
+  // Initialize when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWhenReady);
+  } else {
+    initWhenReady();
+  }
+</script>

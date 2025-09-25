@@ -74,11 +74,11 @@ const tripleCompanies = companies.concat(companies, companies);
       {subtitle}
     </h2>
     
-    <div class="relative overflow-hidden" role="region" aria-label="Company logos carousel">
-      <div class="absolute left-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to right, #FAF8F7, transparent);" aria-hidden="true"></div>
-      <div class="absolute right-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none" style="background: linear-gradient(to left, #FAF8F7, transparent);" aria-hidden="true"></div>
+    <div class="relative overflow-hidden sm:overflow-hidden" role="region" aria-label="Company logos carousel">
+      <div class="absolute left-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none hidden sm:block" style="background: linear-gradient(to right, #FAF8F7, transparent);" aria-hidden="true"></div>
+      <div class="absolute right-0 top-0 h-full w-12 sm:w-20 z-10 pointer-events-none hidden sm:block" style="background: linear-gradient(to left, #FAF8F7, transparent);" aria-hidden="true"></div>
       
-      <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4" style="transform: translateZ(0); will-change: transform;" role="list" aria-live="polite" aria-label="Scrolling company logos">
+      <div id="companies-container" class="flex items-center gap-4 sm:gap-8 py-4 overflow-x-auto sm:overflow-x-visible scrollbar-hide" style="transform: translateZ(0); will-change: transform; -webkit-overflow-scrolling: touch;" role="list" aria-live="polite" aria-label="Scrolling company logos">
         {tripleCompanies.map((company, index) => (
           <figure key={`${company.id}-${index}`} class="company-logo flex h-16 sm:h-20 lg:h-28 items-center justify-center px-4 py-2 sm:px-6 sm:py-3 lg:px-12 lg:py-6 opacity-60 mx-2 sm:mx-4 flex-shrink-0" role="listitem" tabindex="0" aria-label={`${company.name} company logo`}>
             <img
@@ -106,7 +106,7 @@ const tripleCompanies = companies.concat(companies, companies);
    * Centralized configuration for consistent timing and behavior
    */
   const ANIMATION_CONFIG = {
-    CAROUSEL_SPEED: 100,
+    CAROUSEL_SPEED: 150,
     DUPLICATE_COUNT: 3,
     MOVE_PERCENTAGE: -33.333,
     ENTRANCE_DURATION: 0.6,
@@ -231,7 +231,10 @@ const tripleCompanies = companies.concat(companies, companies);
               return;
             }
             
-            const duration = cachedContainerWidth / ANIMATION_CONFIG.CAROUSEL_SPEED;
+            // Mobile-responsive speed adjustment
+            const isMobile = window.innerWidth < 768;
+            const responsiveSpeed = isMobile ? ANIMATION_CONFIG.CAROUSEL_SPEED * 1.8 : ANIMATION_CONFIG.CAROUSEL_SPEED;
+            const duration = cachedContainerWidth / responsiveSpeed;
             
             carouselAnimation = gsap.timeline({ 
               repeat: -1,
@@ -558,6 +561,31 @@ const tripleCompanies = companies.concat(companies, companies);
     /* Prevent image dragging for better UX */
     -webkit-user-drag: none;
     user-select: none;
+  }
+
+  /* Hide scrollbar while maintaining functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Mobile scroll support */
+  @media (max-width: 640px) {
+    #companies-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      /* Add scroll snap for better UX */
+      scroll-snap-type: x mandatory;
+    }
+    
+    .company-logo {
+      scroll-snap-align: center;
+    }
   }
 
   /* Reduced motion support */
