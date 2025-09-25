@@ -7,7 +7,7 @@ import type { DocumentCreateInput, Document } from '@shared-types';
 
 export function useCloudStore() {
   const { user } = useStore($auth);
-
+  console.log(cloudStore)
   const createDocument = useCallback(async (input: Partial<DocumentCreateInput> = {}): Promise<string | null> => {
     if (!cloudStore || !user) {
       console.error('CloudStore not available or user not authenticated');
@@ -90,6 +90,6 @@ export function useCloudStore() {
     cloudStore,
     createDocument,
     getDocument,
-    isReady: !!cloudStore && !!user,
+    isReady: cloudStore,
   };
 }
