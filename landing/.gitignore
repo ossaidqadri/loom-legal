@@ -5,6 +5,7 @@ bun.lockb
 # Build output
 dist/
 .astro/
+.astro
 
 # Environment variables
 .env
