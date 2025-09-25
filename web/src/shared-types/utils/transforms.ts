@@ -7,8 +7,9 @@ import type { IBackendUser, IUser, IUserProfile, IUserSubscription } from '../co
 /**
  * Transform backend user to frontend user format
  */
-export function transformBackendUserToUser(backendUser: IBackendUser): IUser {
+export function transformBackendUserToUser(backendUser: IBackendUser): IUser & { [x: string]: any } {
   return {
+    ...backendUser,
     id: backendUser.id,                    // Already a string from Go service
     displayName: backendUser.name,
     email: backendUser.email,
@@ -17,6 +18,7 @@ export function transformBackendUserToUser(backendUser: IBackendUser): IUser {
       isPremium: backendUser.subscription.plan !== 'free',
       plan: backendUser.subscription.plan,
     },
+    tenant_id: backendUser.tenant_id,
   };
 }
 
