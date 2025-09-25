@@ -12,8 +12,7 @@ import {
   type UploadedFile
 } from '@/state/ai-chat';
 import aiButtonBackground from "@/assets/ai-button-bg.png"
-
-import { $currentUser } from '@/state/auth';
+import { $auth } from '@/state/auth';
 import { MessageItem } from '@/components/ai/message-item';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -61,6 +60,7 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
   const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
+  const { user: currentUser } = useStore($auth);
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -75,7 +75,7 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
 
     const initializeAdapter = async () => {
       try {
-        const currentUser = $currentUser.get();
+        // Use currentUser from hook
         // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
         const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
         const userId = hex2dec(hashString(userIdString));

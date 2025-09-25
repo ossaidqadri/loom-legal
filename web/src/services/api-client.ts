@@ -1,5 +1,4 @@
-import { getAuthHeader } from '@/state/auth';
-import { authActions } from '@/state/auth';
+import { getAuthHeader, auth } from '@/state/auth';
 import { API_CONFIG } from '@/lib/endpoints';
 
 export interface ApiResponse<T> {
@@ -46,7 +45,7 @@ export class ApiClient {
       if (!response.ok) {
         // Handle 401 Unauthorized - try to refresh token
         if (response.status === 401 && authHeader) {
-          const refreshSuccess = await authActions.refreshToken();
+          const refreshSuccess = await auth.refreshToken();
           
           if (refreshSuccess) {
             // Retry request with new token
@@ -72,8 +71,7 @@ export class ApiClient {
             
             return retryData;
           } else {
-            // Refresh failed, clear auth and redirect
-            authActions.clearAuth();
+            // Refresh failed, redirect to login (auth already cleared in refreshToken)
             if (typeof window !== 'undefined') {
               window.location.href = '/auth/login';
             }

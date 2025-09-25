@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { User, Settings, Bell, LogOut, HelpCircle, CreditCard, ChevronRight, Shield, Moon, Sun, Globe, Database } from "lucide-react";
 import { useStore } from '@nanostores/react';
-import { $currentUser, authActions } from '@/state/auth';
+import { $auth } from '@/state/auth';
+import { auth } from '@/state/auth';
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -21,7 +22,7 @@ function formatBytes(bytes: number): string {
 
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
-  const user = useStore($currentUser);
+  const { user } = useStore($auth);
   const [theme, setTheme] = useState(user?.preferences?.theme || currentUser.preferences.theme);
 
   // Use auth store user data if available, fallback to static data
@@ -187,7 +188,7 @@ export function AccountPopover() {
             className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
             onClick={async () => {
               setOpen(false);
-              await authActions.logout();
+              await auth.logout();
               window.location.href = '/auth/login';
             }}
           >

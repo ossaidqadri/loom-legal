@@ -17,7 +17,8 @@ import {
   $isStreaming,
   type UploadedFile
 } from '@/state/ai-chat';
-import { $currentUser } from '@/state/auth';
+import { useStore } from '@nanostores/react';
+import { $auth } from '@/state/auth';
 import { API_CONFIG } from '@/lib/api-config';
 import { Sparkles, Upload } from 'lucide-react';
 import { File, Scale, Building, Shield } from 'lucide-react';
@@ -55,6 +56,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
+  const { user: currentUser } = useStore($auth);
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
@@ -68,7 +70,6 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
     const initializeAdapter = async () => {
       try {
-        const currentUser = $currentUser.get();
         // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
         const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
         const userId = hex2dec(hashString(userIdString));
@@ -222,7 +223,6 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       formData.append('file', file);
 
       try {
-        const currentUser = $currentUser.get();
         // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
         const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
         const userId = hex2dec(hashString(userIdString));

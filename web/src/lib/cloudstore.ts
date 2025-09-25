@@ -1,74 +1,72 @@
-import CloudStore, { Adapters } from '@kabeersnetwork/cloudstore';
-import { env } from '@/lib/env';
+import CloudStore, { Adapters } from "cloudstore";
+import { $auth } from '@/state/auth';
 
-// Get auth token from cookies (existing lexa auth)
-const getAuthToken = (): string => {
-  if (typeof document !== 'undefined') {
-    const cookies = document.cookie.split(';');
-    for (const cookie of cookies) {
-      const trimmed = cookie.trim();
-      if (trimmed.startsWith('lexa_access_token=')) {
-        return trimmed.substring('lexa_access_token='.length);
-      }
-    }
-  }
-  // Fallback token for development
-  return "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.tyh-VfuzIxCyGYDlkBA7DfyjrqmSHu6pQ2hoZuFqUSLPNY2N0mpHb3nk5K17HWP_3cYHBw7AhHale5wky6-sVA";
+let cloudStore: CloudStore | null = null;
+
+// Environment configuration
+const CLOUDSTORE_CONFIG = {
+  URI: "http://localhost:8080",
+  DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
-// Global CloudStore instance
-let cloudStoreInstance: CloudStore | null = null;
-
-// Initialize CloudStore
-export function initCloudStore(): CloudStore {
-  if (!cloudStoreInstance) {
-    cloudStoreInstance = new CloudStore({
-      server: {
-        uri: env.PUBLIC_CLOUDSTORE_SERVER_URL,
-        access: { 
-          key: getAuthToken(),
-          tenant_id: "12"
-        },
-        config: { upgradeToBackgroundSync: true }
-      },
-      cache: {
-        active: "IF_NO_NETWORK",
-        storage: { adapter: new Adapters.IndexedDB("lexa_folders") }
-      },
-      database: { name: "lexa_documents" }
-    });
-
-    // Auto-connect
-    try {
-      cloudStoreInstance.connect();
-    } catch (error) {
-      console.error('CloudStore connection failed:', error);
-    }
-  }
-  
-  return cloudStoreInstance;
-}
-
-const cloudStore = new CloudStore({ 
+function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
+  return new CloudStore({
     server: {
-        uri: `${CLOUDSTORE_CONFIG.URI}`,
-        access: {
-            key: CLOUDSTORE_CONFIG.ACCESS_KEY,
-            tenant_id: CLOUDSTORE_CONFIG.TENANT_ID
-        },
-        config: {
-            upgradeToBackgroundSync: true,
-        }
+      uri: CLOUDSTORE_CONFIG.URI,
+      access: {
+        key: accessToken || '',
+        tenant_id: tenantId || 'default'
+      },
+      config: {
+        upgradeToBackgroundSync: true,
+      }
     },
     cache: {
-        storage: {
-            adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
-        }
+      storage: {
+        adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
+      }
     },
     database: {
-        name: CLOUDSTORE_CONFIG.DATABASE_NAME
+      name: CLOUDSTORE_CONFIG.DATABASE_NAME
     },
+  });
+}
+
+function initializeCloudStore(): CloudStore {
+  const authState = $auth.get();
+
+  if (cloudStore) {
+    cloudStore.destroy();
+  }
+
+  cloudStore = createCloudStore(
+    authState.tokens?.accessToken,
+    authState.user?.tenant_id
+  );
+
+  return cloudStore;
+}
+
+// Initialize with current auth state
+cloudStore = initializeCloudStore();
+
+// Subscribe to auth changes
+$auth.subscribe((authState) => {
+  console.log('CloudStore: Auth state changed, reinitializing...', {
+    isAuthenticated: authState.isAuthenticated,
+    hasTokens: !!authState.tokens,
+    hasUser: !!authState.user
+  });
+
+  if (cloudStore) {
+    cloudStore.destroy();
+  }
+
+  cloudStore = createCloudStore(
+    authState.tokens?.accessToken,
+    authState.user?.tenant_id
+  );
 });
 
-// Default export for backward compatibility
 export default cloudStore;
+export { initializeCloudStore };

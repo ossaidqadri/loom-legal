@@ -20,7 +20,7 @@ import TableRowPlus from "tiptap-pagination-plus/dist/TableRowPlus";
 import CollaborationCaret from "tiptap-collaboration-caret-plus/dist";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import { cn } from "@/lib/utils";
-import { $currentUser } from "@repo/shadcn-ui/state/auth";
+import { $auth } from "@/state/auth";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -57,7 +57,7 @@ const DocumentEditor = ({
     // Subscribe to AI panel state for responsive layout
     const isAIPanelOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
 
-    const currentUser = useStore($currentUser)
+    const { user: currentUser } = useStore($auth)
 
     // Initialize provider with cleanup
     useEffect(() => {

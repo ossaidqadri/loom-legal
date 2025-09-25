@@ -72,7 +72,7 @@
     "ai": "^5.0.25",
     "astro": "^5.13.3",
     "class-variance-authority": "^0.7.1",
-    "cloudstore": "github:kabeer11000/cloudstore",
+    "cloudstore": "github:kabeer11000/cloudstore#a7bc727",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",

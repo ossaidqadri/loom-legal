@@ -5,7 +5,8 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { openSettingsDialog } from '@/state/settings-dialog'
-import { $currentUser, $userInitials } from '@/state/auth'
+import { useStore } from '@nanostores/react'
+import { $auth, getUserInitials } from '@/state/auth'
 
 interface SiteHeaderProps {
   chatId?: string | number;
@@ -13,8 +14,8 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ chatId }: SiteHeaderProps) {
   const isMobile = useIsMobile()
-  const currentUser = useStore($currentUser)
-  const userInitials = useStore($userInitials)
+  const { user: currentUser } = useStore($auth)
+  const userInitials = getUserInitials(currentUser)
 
   return (
     <header className="justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

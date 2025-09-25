@@ -1,11 +1,10 @@
-import { getCloudStore } from '@/lib/cloudstore';
+import cloudStore from '@/lib/cloudstore';
 import { useCollection } from '@/hooks/useCollection';
 import type { IFolderItem } from '@shared-types';
 // Generate ID function (simple implementation)
 const generateId = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
 
 export function useFolders(parentId?: string | null) {
-  const cloudStore = getCloudStore();
   
   // Skip if parentId is undefined (legacy mode)
   const query = parentId !== undefined ? cloudStore.query

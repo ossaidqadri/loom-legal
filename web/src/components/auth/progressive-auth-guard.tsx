@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
-import { $isAuthenticated, $authLoading } from '@/state/auth';
+import { $auth } from '@/state/auth';
 import { isAuthInitialized } from '@/lib/auth-init';
 
 interface ProgressiveAuthGuardProps {
@@ -20,8 +20,7 @@ export function ProgressiveAuthGuard({
   requireAuth = true,
   showContentImmediately = true
 }: ProgressiveAuthGuardProps) {
-  const isAuthenticated = useStore($isAuthenticated);
-  const authLoading = useStore($authLoading);
+  const { isAuthenticated, isLoading: authLoading } = useStore($auth);
   const [isInitialized, setIsInitialized] = useState(false);
   const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
 

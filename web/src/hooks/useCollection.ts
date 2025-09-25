@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getCloudStore } from '@/lib/cloudstore';
-import type QueryBuilder from '@kabeersnetwork/cloudstore/build/esm/classes/QueryBuilder';
+import cloudStore from '@/lib/cloudstore';
+import type QueryBuilder from 'cloudstore/classes/QueryBuilder';
 
 export function useCollection(collectionName: string, query?: QueryBuilder | null) {
-  const cloudStore = getCloudStore();
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

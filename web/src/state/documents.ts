@@ -1,6 +1,6 @@
 import { atom, computed } from 'nanostores';
 import { useCollection } from '@/hooks/use-collection';
-import { $authState } from './auth';
+import { $auth } from './auth';
 import cloudStore from '@/lib/cloudstore';
 import type { IListItem } from '@/components/shared/ui/list-view';
 import { v4 } from 'uuid';
@@ -88,7 +88,7 @@ export const documentsActions = {
 
   // CRUD Operations
   createDocument: async (name: string, itemType: 'file' | 'folder' = 'file') => {
-    const authState = $authState.get();
+    const authState = $auth.get();
     if (!authState.user) {
       documentsActions.setError('User not authenticated');
       return false;
@@ -182,7 +182,7 @@ export const documentsActions = {
 
 // Hook to use CloudStore collection with reactive updates
 export const useDocumentsCollection = () => {
-  const authState = $authState.get();
+  const authState = $auth.get();
   
   // Only query user's documents or shared documents
   const query = authState.user 

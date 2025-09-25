@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useStore } from '@nanostores/react';
 import { Loader2 } from 'lucide-react';
-import { $isAuthenticated, $authLoading } from '@/state/auth';
+import { useStore } from '@nanostores/react';
+import { $auth } from '@/state/auth';
 import { isAuthInitialized } from '@/lib/auth-init';
 
 interface AuthGuardProps {
@@ -19,8 +19,7 @@ export function AuthGuard({
   requireAuth = true,
   loadingComponent
 }: AuthGuardProps) {
-  const isAuthenticated = useStore($isAuthenticated);
-  const authLoading = useStore($authLoading);
+  const { isAuthenticated, isLoading: authLoading } = useStore($auth);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -93,7 +92,6 @@ export function withAuthGuard<P extends object>(
   };
 }
 
-// Note: useAuth hook moved to @/hooks/use-auth for Fast Refresh compatibility
 
 // Component for conditionally rendering content based on auth state
 interface AuthStateProps {
@@ -103,8 +101,7 @@ interface AuthStateProps {
 }
 
 export function AuthState({ authenticated, unauthenticated, loading }: AuthStateProps) {
-  const isAuthenticated = useStore($isAuthenticated);
-  const authLoading = useStore($authLoading);
+  const { isAuthenticated, isLoading: authLoading } = useStore($auth);
 
   if (authLoading) {
     return <>{loading || <AuthLoadingSpinner />}</>;
