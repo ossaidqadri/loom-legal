@@ -1,6 +1,6 @@
 ---
 import { FoldersView } from "@/components/shared/ui/folders-view";
-import { DocumentsProvider } from "@/components/home/documents-provider";
+import { LiveListView } from "@repo/shadcn-ui/components/home/live-list-view";
 import HomeLayout from "@/layouts/home-layout.astro";
 import folders from "@/data/home/home/folders.json";
 import { Banner } from "@/components/home/banner";
@@ -31,11 +31,12 @@ const folderConfig = {
                 enableDropdownMenu={true}
                 client:visible
             />
-            <DocumentsProvider
+            <LiveListView
                 headlineText="My Files"
                 showHeadline={true}
+                parent="68c671266e720818c6432227"
                 defaultSortField="modified"
-                collapsible={true}
+                collapsible={false}
                 sortable={true}
                 client:visible
             />

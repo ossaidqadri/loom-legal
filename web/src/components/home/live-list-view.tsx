@@ -1,22 +1,24 @@
 import { ListView } from '@/components/shared/ui/list-view';
 import { useDocuments } from '@/hooks/use-documents';
 
-interface DocumentsProviderProps {
+interface LiveListViewProps {
   headlineText?: string;
   showHeadline?: boolean;
   defaultSortField?: 'name' | 'modified' | 'size' | 'created';
   collapsible?: boolean;
+  parent?: string, // parent-folder.id
   sortable?: boolean;
 }
 
-export function DocumentsProvider({
+export function LiveListView({
   headlineText = 'My Files',
+  parent,
   showHeadline = true,
   defaultSortField = 'modified',
   collapsible = true,
   sortable = true,
-}: DocumentsProviderProps) {
-  const { documents, isLoading } = useDocuments();
+}: LiveListViewProps) {
+  const { documents, isLoading } = useDocuments(parent);
 
   return (
     <ListView
