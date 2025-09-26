@@ -186,7 +186,7 @@ export function ListView({
       icon: Share,
       onClick: (item: IListItem) => {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          const shareUrl = item.itemType === 'folder' 
+          const shareUrl = item.itemType === 'folder'
             ? `${window.location.origin}/folder/${item.id}/share`
             : `${window.location.origin}/document/${item.name.replace(/\s+/g, '-').toLowerCase()}/share`;
           navigator.clipboard
@@ -210,7 +210,7 @@ export function ListView({
       label: 'Download',
       icon: Download,
       onClick: (item: IListItem) => {
-        const downloadUrl = item.itemType === 'folder' 
+        const downloadUrl = item.itemType === 'folder'
           ? `/api/folders/${item.id}/download`
           : `/api/files/${item.id}/download`;
         window.open(downloadUrl, '_blank');
@@ -286,7 +286,7 @@ export function ListView({
 
   const handleSort = (field: SortField) => {
     if (!enableSorting) return;
-    
+
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
@@ -299,7 +299,7 @@ export function ListView({
     if (!enableSorting || sortField !== field) {
       return <ArrowUpDown className="w-4 h-4 opacity-50" />;
     }
-    return sortDirection === 'asc' 
+    return sortDirection === 'asc'
       ? <ArrowUp className="w-4 h-4" />
       : <ArrowDown className="w-4 h-4" />;
   };
@@ -336,11 +336,10 @@ export function ListView({
   };
 
   const handleItemClick = (item: IListItem) => {
-    if (item.itemType === 'folder') {
-      window.location.href = `/folder/${item.id}`;
-    } else {
-      window.location.href = `/document/${item.id}`;
-    }
+    if (item.itemType === 'folder')
+      window.open(`/folder/${item.id}`, '_blank');
+    else window.open(`/document/${item.id}`, '_blank');
+
   };
 
   const renderMenuItems = (item: IListItem, isContextMenu: boolean = false) => {
@@ -352,7 +351,7 @@ export function ListView({
         {action.separator === 'before' || action.separator === 'both' ? (
           <SeparatorComponent />
         ) : null}
-        <MenuItemComponent 
+        <MenuItemComponent
           onClick={(e) => handleItemAction(action, item, e)}
           className={action.variant === 'destructive' ? 'text-destructive focus:text-destructive' : ''}
         >
@@ -407,9 +406,9 @@ export function ListView({
           <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
             <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
               {item.itemType === 'folder' ? (
-                <FolderIcon 
+                <FolderIcon
                   folder={item as IFolderItem}
-                  className="w-6 h-6" 
+                  className="w-6 h-6"
                 />
               ) : (
                 (() => {
@@ -428,7 +427,7 @@ export function ListView({
                 )}
               </div>
               <div className="sm:hidden text-sm text-muted-foreground mt-1">
-                {item.itemType === 'folder' 
+                {item.itemType === 'folder'
                   ? `${item.category} • ${item.meta?.fileCount || 0} Files`
                   : `You edited • ${formatDistanceToNow(new Date(item.timestamp.createdAt), { addSuffix: true })}`
                 }
@@ -438,7 +437,7 @@ export function ListView({
         </TableCell>
 
         <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
-          {item.itemType === 'folder' 
+          {item.itemType === 'folder'
             ? `${item.category} • ${item.meta?.fileCount || 0} Files`
             : `You edited • ${formatDistanceToNow(new Date(item.timestamp.createdAt), { addSuffix: true })}`
           }
