@@ -7,3 +7,6 @@ CLAUDE.local.md
 DEPLOYMENT-CONFIG.md
 **node_modules/
 .astro
+
+# Package dist files
+packages/*/dist/
