@@ -680,9 +680,9 @@ export function ListView({
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       {showHeadline && (
-        <div className="flex items-center justify-between mb-0">
+        <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
           <div className="flex-1">
-            <CollapsibleTrigger className="flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
+            <CollapsibleTrigger className="backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
               {isLoading ? (
                 <Skeleton className="h-7 w-48" />
               ) : (
