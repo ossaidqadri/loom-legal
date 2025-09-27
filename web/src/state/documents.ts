@@ -181,14 +181,13 @@ export const documentsActions = {
 };
 
 // Hook to use CloudStore collection with reactive updates
-export const useDocumentsCollection = () => {
+export const getDocumentsCollection = () => {
   const authState = $auth.get();
   
   // Only query user's documents or shared documents
   const query = authState.user 
     ? cloudStore.query
         .where("ownerId", "EQUAL", authState.user.id)
-        .limit(50)
         .orderBy("timestamp.updatedAt", "DESCENDING")
     : null;
 
