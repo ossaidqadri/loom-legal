@@ -1,7 +1,6 @@
 ---
 import Editor from "@/components/editor/editor";
 import HomeLayout from "@/layouts/home-layout.astro";
-import allFiles from "@/data/home/home/files.json";
 
 const { id } = Astro.params;
 
@@ -9,15 +8,8 @@ if (!id) {
     return Astro.redirect("/home");
 }
 
-// Find file by slug
-const file = allFiles.find((a) => a.id === id); //findFileBySlug(allFiles, id);
-
-if (!file) {
-    return Astro.redirect("/home");
-}
-
-// Use the file ID for the editor (collaboration provider needs consistent ID)
-const documentId = file.id;
+// Use the provided ID for the editor (collaboration provider needs consistent ID)
+const documentId = id;
 
 export const prerender = false;
 ---

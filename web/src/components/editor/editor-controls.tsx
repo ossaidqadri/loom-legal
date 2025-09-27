@@ -162,7 +162,7 @@ export function EditorControls() {
   // const canRedoAction = useStore(canRedo);
 
   return (
-    <div className="flex justify-center items-center bg-background/10 backdrop-blur-sm shadow-sm">
+    <div className="flex-justify-center-items-center bg-background/10-backdrop-blur-sm-shadow-sm">
       <div className="w-auto  mx-auto px-2 sm:px-4 py-1 sm:py-2">
         <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none min-w-0">
           {/* Undo/Redo */}
@@ -393,7 +393,6 @@ export function EditorStatusBar({ className }: EditorStatusBarProps) {
       <div className="flex items-center gap-4">
         <span>Words: {wordCount}</span>
         <span>Characters: {characterCount}</span>
-        <span>Last Saved: {characterCount}</span>
       </div>
       <div className="flex items-center gap-2">
         <span>Pages: {totalPages ?? 1}</span>

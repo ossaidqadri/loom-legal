@@ -69,10 +69,11 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
   }, [documentsData, allFolders, mode, parent, user, getFoldersByParent]);
 
   useEffect(() => {
-    if (!cloudStore) {
+    if (!cloudStore || !user.user?.id) {
       return;
     }
 
+    setIsLoading(true); // Ensure loading state is set when starting
     let documentsWatcher: any = null;
 
     const startWatching = () => {

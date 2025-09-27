@@ -45,7 +45,7 @@ import {
 } from "@/components/ui/sheet";
 import { DeleteConfirmationDialog, RenameDialog } from "@/components/ui/confirmation-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Fragment, useState, useMemo, type ReactNode } from "react";
+import React, { Fragment, useState, useMemo, useCallback, type ReactNode } from "react";
 import type { IFileItem, IFolderItem, SortField, SortDirection, IMenuAction } from '@shared-types';
 import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "../../ui/avatar";
@@ -115,7 +115,7 @@ function getFileIcon(fileName: string) {
   }
 }
 
-export function ListView({
+export const ListView = React.memo(function ListView({
   showHeadline,
   headlineText,
   items,
@@ -140,7 +140,23 @@ export function ListView({
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   const [renameDialog, setRenameDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   const [sheetOpen, setSheetOpen] = useState<{ open: boolean; item?: IListItem }>({ open: false });
+  // Optimized dropdown state management
   const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set());
+
+  const toggleDropdown = useCallback((itemId: string, open: boolean) => {
+    setOpenDropdowns(prev => {
+      if (open && !prev.has(itemId)) {
+        const newSet = new Set(prev);
+        newSet.add(itemId);
+        return newSet;
+      } else if (!open && prev.has(itemId)) {
+        const newSet = new Set(prev);
+        newSet.delete(itemId);
+        return newSet;
+      }
+      return prev; // No change needed, return same reference
+    });
+  }, []);
   const [sortField, setSortField] = useState<SortField>(defaultSortField);
   const [sortDirection, setSortDirection] = useState<SortDirection>(defaultSortDirection);
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
@@ -148,8 +164,8 @@ export function ListView({
   const { getLocationName } = useLocationNames();
   const { deleteDocument, deleteFolder, updateDocument, updateFolder, duplicateDocument, duplicateFolder } = useCloudStore();
 
-  // Define menu actions internally
-  const menuActions: IMenuAction[] = [
+  // Define menu actions internally - memoized to prevent recreation
+  const menuActions: IMenuAction[] = useMemo(() => [
     ...(enableOpen ? [{
       id: 'open',
       label: 'Open',
@@ -296,13 +312,21 @@ export function ListView({
         setDeleteDialog({ open: true, item });
       }
     }] : [])
-  ];
+  ], [enableOpen, enableOpenNewTab, enableDetails, enableRename, enableShare, enableCopy, enableDownload, enableDelete, deleteDocument, deleteFolder, updateDocument, updateFolder, duplicateDocument, duplicateFolder]);
+
+  // Pre-compute formatted dates for performance
+  const itemsWithFormattedDates = useMemo(() => {
+    return items.map(item => ({
+      ...item,
+      formattedDate: formatDistanceToNow(new Date(item.timestamp.modifiedAt), { addSuffix: true })
+    }));
+  }, [items]);
 
   // Sorting logic
   const sortedItems = useMemo(() => {
-    if (!enableSorting) return items;
+    if (!enableSorting) return itemsWithFormattedDates;
 
-    const sorted = [...items].sort((a, b) => {
+    const sorted = [...itemsWithFormattedDates].sort((a, b) => {
       let aValue: any;
       let bValue: any;
 
@@ -346,9 +370,9 @@ export function ListView({
       if (a.itemType === 'file' && b.itemType === 'folder') return 1;
       return 0;
     });
-  }, [items, sortField, sortDirection, enableSorting]);
+  }, [itemsWithFormattedDates, sortField, sortDirection, enableSorting]);
 
-  const handleSort = (field: SortField) => {
+  const handleSort = useCallback((field: SortField) => {
     if (!enableSorting) return;
 
     if (sortField === field) {
@@ -357,18 +381,18 @@ export function ListView({
       setSortField(field);
       setSortDirection('asc');
     }
-  };
+  }, [enableSorting, sortField, sortDirection]);
 
-  const getSortIcon = (field: SortField) => {
+  const getSortIcon = useCallback((field: SortField) => {
     if (!enableSorting || sortField !== field) {
       return <ArrowUpDown className="w-4 h-4 opacity-50" />;
     }
     return sortDirection === 'asc'
       ? <ArrowUp className="w-4 h-4" />
       : <ArrowDown className="w-4 h-4" />;
-  };
+  }, [enableSorting, sortField, sortDirection]);
 
-  const handleItemAction = (action: IMenuAction, item: IListItem, event?: React.MouseEvent) => {
+  const handleItemAction = useCallback((action: IMenuAction, item: IListItem, event?: React.MouseEvent) => {
     event?.preventDefault();
     event?.stopPropagation();
 
@@ -386,16 +410,16 @@ export function ListView({
 
     // Execute the action
     action.onClick(item);
-  };
+  }, [setOpenDropdowns, setSheetOpen]);
 
-  const handleDotsClick = (item: IListItem, event: React.MouseEvent) => {
+  const handleDotsClick = useCallback((item: IListItem, event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
 
     if (isMobile) {
       setSheetOpen({ open: true, item });
     }
-  };
+  }, [isMobile]);
 
   const handleDeleteConfirm = async () => {
     if (!deleteDialog.item) return;
@@ -458,14 +482,13 @@ export function ListView({
     }
   };
 
-  const handleItemClick = (item: IListItem) => {
+  const handleItemClick = useCallback((item: IListItem) => {
     if (item.itemType === 'folder')
       window.open(`/folder/${item.id}`, '_blank');
     else window.open(`/document/${item.id}`, '_blank');
+  }, []);
 
-  };
-
-  const renderMenuItems = (item: IListItem, isContextMenu: boolean = false) => {
+  const renderMenuItems = useCallback((item: IListItem, isContextMenu: boolean = false) => {
     const MenuItemComponent = isContextMenu ? ContextMenuItem : DropdownMenuItem;
     const SeparatorComponent = isContextMenu ? ContextMenuSeparator : DropdownMenuSeparator;
 
@@ -486,7 +509,7 @@ export function ListView({
         ) : null}
       </Fragment>
     ));
-  };
+  }, [menuActions, handleItemAction]);
 
   const ItemRowSkeleton = () => (
     <TableRow className="group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors">
@@ -560,7 +583,8 @@ export function ListView({
     );
   };
 
-  const renderItem = (item: IListItem) => {
+  // Memoized individual row component for maximum performance
+  const TableRowItem = React.memo(({ item }: { item: IListItem }) => {
     const isItemProcessing = isProcessing.has(item.id);
     const itemElement = (
       <TableRow className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? 'opacity-50 pointer-events-none' : ''}`}>
@@ -664,17 +688,7 @@ export function ListView({
             enableDropdownMenu && (
               <DropdownMenu
                 open={openDropdowns.has(item.id)}
-                onOpenChange={(open) => {
-                  setOpenDropdowns(prev => {
-                    const newSet = new Set(prev);
-                    if (open) {
-                      newSet.add(item.id);
-                    } else {
-                      newSet.delete(item.id);
-                    }
-                    return newSet;
-                  });
-                }}
+                onOpenChange={(open) => toggleDropdown(item.id, open)}
               >
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -702,25 +716,161 @@ export function ListView({
 
     if (enableContextMenu) {
       return (
-        <TooltipProvider key={item.id}>
-          <ContextMenu>
-            <ContextMenuTrigger asChild>
-              {itemElement}
-            </ContextMenuTrigger>
-            <ContextMenuContent>
-              {renderMenuItems(item, true)}
-            </ContextMenuContent>
-          </ContextMenu>
-        </TooltipProvider>
+        <ContextMenu key={item.id}>
+          <ContextMenuTrigger asChild>
+            {itemElement}
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            {renderMenuItems(item, true)}
+          </ContextMenuContent>
+        </ContextMenu>
       );
     }
 
-    return (
-      <TooltipProvider key={item.id}>
-        {itemElement}
-      </TooltipProvider>
+    return itemElement;
+  });
+
+  const renderItem = useCallback((item: IListItem) => {
+    const isItemProcessing = isProcessing.has(item.id);
+    const itemElement = (
+      <TableRow key={item.id} className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? 'opacity-50 pointer-events-none' : ''}`}>
+        <TableCell className="p-0 sm:p-2 md:p-4 rounded-l-md" onClick={() => handleItemClick(item)}>
+          <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
+            <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+              {item.itemType === 'folder' ? (
+                <FolderIcon
+                  folder={item as IFolderItem}
+                  className="w-6 h-6"
+                />
+              ) : (
+                (() => {
+                  const IconComponent = getFileIcon(item.name);
+                  return <IconComponent className="w-6 h-6 text-muted-foreground" />;
+                })()
+              )}
+            </div>
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-foreground truncate">
+                  {item.name}
+                </span>
+                {item.sharing?.isShared && (
+                  <Users className="w-4 h-4 text-muted-foreground" />
+                )}
+              </div>
+              <div className="sm:hidden text-sm text-muted-foreground mt-1">
+                {item.itemType === 'folder'
+                  ? `${item.category} • ${item.meta?.fileCount || 0} Files`
+                  : `You edited • ${(item as any).formattedDate}`
+                }
+              </div>
+            </div>
+          </div>
+        </TableCell>
+
+        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
+          {item.itemType === 'folder'
+            ? `${item.category} • ${item.meta?.fileCount || 0} Files`
+            : `You edited • ${(item as any).formattedDate}`
+          }
+        </TableCell>
+
+        <TableCell className="hidden md:table-cell p-2 md:p-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Tooltip>
+              <TooltipTrigger>
+                <Avatar className="bg-primary/60 text-white border text-center items-center flex justify-center">
+                  me
+                </Avatar>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>You</p>
+              </TooltipContent>
+            </Tooltip>
+            <span className="truncate">me</span>
+          </div>
+        </TableCell>
+
+        <TableCell className="hidden lg:table-cell p-2 md:p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant={'ghost'} size={'sm'}
+                className="flex items-center transition-colors rounded-full cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const folderPath = item.sharing?.isShared ? "/shared" : "/drive";
+                  window.open(folderPath, '_blank');
+                }}
+              >
+                <Folder className="w-3 h-3" />
+                <span className="truncate">
+                  {item.sharing?.isShared ? "Shared with me" : getLocationName(item.location)}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Go to {item.sharing?.isShared ? "Shared with me" : getLocationName(item.location)}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TableCell>
+
+        <TableCell className="text-center rounded-r-md p-2 md:p-4">
+          {isMobile ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="p-1 h-auto aspect-square text-muted-foreground group-hover:text-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity rounded-full"
+              onClick={(e) => handleDotsClick(item, e)}
+              aria-label={`More actions for ${item.name}`}
+            >
+              <MoreVertical className="w-4 h-4" />
+            </Button>
+          ) : (
+            enableDropdownMenu && (
+              <DropdownMenu
+                open={openDropdowns.has(item.id)}
+                onOpenChange={(open) => toggleDropdown(item.id, open)}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="p-1 aspect-square h-auto text-muted-foreground group-hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    aria-label={`More actions for ${item.name}`}
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {renderMenuItems(item, false)}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )
+          )}
+        </TableCell>
+      </TableRow>
     );
-  };
+
+    if (enableContextMenu) {
+      return (
+        <ContextMenu key={item.id}>
+          <ContextMenuTrigger asChild>
+            {itemElement}
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            {renderMenuItems(item, true)}
+          </ContextMenuContent>
+        </ContextMenu>
+      );
+    }
+
+    return itemElement;
+  }, [isProcessing, openDropdowns, isMobile, enableDropdownMenu, enableContextMenu, renderMenuItems, handleDotsClick, handleItemClick, getLocationName]);
 
   const content = (
     <div className=" rounded-lg overflow-hidden">
@@ -870,7 +1020,8 @@ export function ListView({
   }
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+    <TooltipProvider>
+      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       {showHeadline && (
         <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
           <div className="flex-1">
@@ -933,6 +1084,7 @@ export function ListView({
           </div>
         </SheetContent>
       </Sheet>
-    </Collapsible>
+      </Collapsible>
+    </TooltipProvider>
   );
-}
+});

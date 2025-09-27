@@ -54,14 +54,14 @@ export function useCloudStore() {
     }
   }, [user]);
 
-  const createDocument = useCallback(async (input: Partial<DocumentCreateInput> = {}): Promise<string | null> => {
+  const createDocument = useCallback(async (input: Partial<DocumentCreateInput> & { _id?: string } = {}): Promise<string | null> => {
     if (!cloudStore || !user) {
       console.error('CloudStore not available or user not authenticated');
       return null;
     }
 
     try {
-      const docId = nanoid();
+      const docId = input._id || nanoid(); // Use provided ID or generate new one
       const defaultPageSettings = {
         pageSize: 'Letter' as const,
         orientation: 'portrait' as const,
@@ -119,15 +119,31 @@ export function useCloudStore() {
   }, [user]);
 
   const getDocument = useCallback(async (id: string): Promise<Document | null> => {
-    if (!cloudStore) return null;
+    if (!cloudStore) {
+      console.error('CloudStore not available for getDocument');
+      return null;
+    }
 
     try {
+      console.log('CloudStore getDocument - Searching for document with ID:', id);
       const documentsCollection = cloudStore.collection('documents');
-      const query = cloudStore.query.where('_id', '==', id);
+      const query = cloudStore.query.where('_id', 'EQUAL', id);
+
+      console.log('CloudStore getDocument - Executing query...');
       const results = await documentsCollection.get(query) as Document[];
-      return results.length > 0 ? results[0] : null;
+
+      console.log('CloudStore getDocument - Query results:', results);
+      console.log('CloudStore getDocument - Results length:', results.length);
+
+      if (results.length > 0) {
+        console.log('CloudStore getDocument - Document found:', results[0]);
+        return results[0];
+      } else {
+        console.log('CloudStore getDocument - No document found with ID:', id);
+        return null;
+      }
     } catch (error) {
-      console.error('Failed to get document:', error);
+      console.error('CloudStore getDocument - Error occurred:', error);
       return null;
     }
   }, []);
@@ -261,7 +277,7 @@ export function useCloudStore() {
 
     try {
       const foldersCollection = cloudStore.collection('folders');
-      const query = cloudStore.query.where('id', '==', originalId);
+      const query = cloudStore.query.where('id', 'EQUAL', originalId);
       const results = await foldersCollection.get(query) as IFolderItem[];
 
       if (results.length === 0) return null;
