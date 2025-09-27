@@ -255,23 +255,40 @@ export function FoldersView({
   }
 
   const FolderSkeleton = () => (
-    <div className="flex flex-col items-center p-4 bg-white border rounded-md">
-      <Skeleton className="h-8 w-12 rounded-lg mb-3" />
-      <Skeleton className="h-4 w-20 mb-1" />
-      <Skeleton className="h-3 w-16" />
+    <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border bg-white w-full rounded-md">
+      <div className="mr-4">
+        <Skeleton className="w-6 h-6 rounded" />
+      </div>
+      <div className="w-full relative overflow-hidden">
+        <Skeleton className="h-4 w-20 mb-1 rounded" />
+        <Skeleton className="h-3 w-16 rounded" />
+      </div>
     </div>
   )
 
   if (isLoading) {
     return (
       <Fragment>
-        {showHeadline && <Skeleton className="h-12 w-full mb-6" />}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-4 mb-4">
-          {Array.from({ length: initialFolderCount }, (_, i) => (
-            <FolderSkeleton key={i} />
-          ))}
+        <div>
+          {/* Header with title - always visible during loading */}
+          <div className="flex items-center justify-between mb-4">
+            {showHeadline && (
+              <h2 className="text-lg font-semibold">
+                {headlineText}
+              </h2>
+            )}
+            {showViewMoreButton && (
+              <Skeleton className="h-8 w-20 rounded-full" />
+            )}
+          </div>
+
+          {/* Skeleton folder grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
+            {Array.from({ length: initialFolderCount }, (_, i) => (
+              <FolderSkeleton key={i} />
+            ))}
+          </div>
         </div>
-        <Skeleton className="h-8 w-40" />
       </Fragment>
     )
   }

@@ -132,10 +132,171 @@ export function useCloudStore() {
     }
   }, []);
 
+  const deleteDocument = useCallback(async (id: string): Promise<boolean> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available');
+      return false;
+    }
+
+    try {
+      console.log('Attempting to delete document with ID:', id);
+      const documentsCollection = cloudStore.collection('documents');
+
+      // CloudStore uses remove() with a query, not delete() with an ID
+      const query = cloudStore.query.where('_id', 'EQUAL', id);
+      const result = await documentsCollection.remove(query);
+
+      console.log('Document delete result:', result);
+      return true;
+    } catch (error) {
+      console.error('Failed to delete document:', error);
+      console.error('Error details:', error);
+      return false;
+    }
+  }, []);
+
+  const deleteFolder = useCallback(async (id: string): Promise<boolean> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available');
+      return false;
+    }
+
+    try {
+      console.log('Attempting to delete folder with ID:', id);
+      const foldersCollection = cloudStore.collection('folders');
+
+      // CloudStore uses remove() with a query, not delete() with an ID
+      const query = cloudStore.query.where('id', 'EQUAL', id);
+      const result = await foldersCollection.remove(query);
+
+      console.log('Folder delete result:', result);
+      return true;
+    } catch (error) {
+      console.error('Failed to delete folder:', error);
+      console.error('Error details:', error);
+      return false;
+    }
+  }, []);
+
+  const updateDocument = useCallback(async (id: string, updates: Partial<Document>): Promise<boolean> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available');
+      return false;
+    }
+
+    try {
+      console.log('Attempting to update document with ID:', id, 'updates:', updates);
+      const documentsCollection = cloudStore.collection('documents');
+
+      // CloudStore uses update() with a query, not an ID
+      const query = cloudStore.query.where('_id', 'EQUAL', id);
+      const result = await documentsCollection.update(query, { ...updates, updatedAt: new Date() });
+
+      console.log('Document update result:', result);
+      return true;
+    } catch (error) {
+      console.error('Failed to update document:', error);
+      console.error('Error details:', error);
+      return false;
+    }
+  }, []);
+
+  const updateFolder = useCallback(async (id: string, updates: Partial<IFolderItem>): Promise<boolean> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available');
+      return false;
+    }
+
+    try {
+      console.log('Attempting to update folder with ID:', id, 'updates:', updates);
+      const foldersCollection = cloudStore.collection('folders');
+
+      // CloudStore uses update() with a query, not an ID
+      const query = cloudStore.query.where('id', 'EQUAL', id);
+      const result = await foldersCollection.update(query, {
+        ...updates,
+        timestamp: {
+          ...updates.timestamp,
+          updatedAt: new Date().toISOString()
+        }
+      });
+
+      console.log('Folder update result:', result);
+      return true;
+    } catch (error) {
+      console.error('Failed to update folder:', error);
+      console.error('Error details:', error);
+      return false;
+    }
+  }, []);
+
+  const duplicateDocument = useCallback(async (originalId: string): Promise<string | null> => {
+    if (!cloudStore || !user) return null;
+
+    try {
+      const original = await getDocument(originalId);
+      if (!original) return null;
+
+      const newId = nanoid();
+      const duplicated: Document = {
+        ...original,
+        _id: newId,
+        title: `${original.title} (Copy)`,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastSaved: new Date(),
+      };
+
+      const documentsCollection = cloudStore.collection('documents');
+      await documentsCollection.insert(duplicated);
+      return newId;
+    } catch (error) {
+      console.error('Failed to duplicate document:', error);
+      return null;
+    }
+  }, [user, getDocument]);
+
+  const duplicateFolder = useCallback(async (originalId: string): Promise<string | null> => {
+    if (!cloudStore || !user) return null;
+
+    try {
+      const foldersCollection = cloudStore.collection('folders');
+      const query = cloudStore.query.where('id', '==', originalId);
+      const results = await foldersCollection.get(query) as IFolderItem[];
+
+      if (results.length === 0) return null;
+
+      const original = results[0];
+      const newId = nanoid();
+      const duplicated: IFolderItem = {
+        ...original,
+        id: newId,
+        name: `${original.name} (Copy)`,
+        timestamp: {
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      };
+
+      await foldersCollection.insert(duplicated);
+      return newId;
+    } catch (error) {
+      console.error('Failed to duplicate folder:', error);
+      return null;
+    }
+  }, [user]);
+
   return {
     cloudStore,
-    createDocument,createFolder,
+    createDocument,
+    createFolder,
     getDocument,
+    deleteDocument,
+    deleteFolder,
+    updateDocument,
+    updateFolder,
+    duplicateDocument,
+    duplicateFolder,
     isReady: cloudStore,
   };
 }

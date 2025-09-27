@@ -3,12 +3,14 @@ import cloudStore from '@/lib/cloudstore';
 import { useStore } from '@nanostores/react';
 import { $auth } from '@/state/auth';
 import type { IFolderItem } from '@shared-types';
+import { useFolderFileCounts } from './use-folder-file-counts';
 
 // Shared folders data hook to prevent multiple watchers
 export function useSharedFolders() {
-  const [folders, setFolders] = useState<IFolderItem[]>([]);
+  const [rawFolders, setRawFolders] = useState<IFolderItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useStore($auth);
+  const { getFileCount } = useFolderFileCounts();
 
   useEffect(() => {
     if (!cloudStore || !user) {
@@ -27,7 +29,7 @@ export function useSharedFolders() {
           .where('permissions.owner', 'EQUAL', user.id);
 
         watchableCollection = foldersCollection.watch(query, ({ collection: data }: { collection: IFolderItem[] }) => {
-          setFolders(data || []);
+          setRawFolders(data || []);
           setIsLoading(false);
         });
 
@@ -45,6 +47,17 @@ export function useSharedFolders() {
       }
     };
   }, [cloudStore, user]);
+
+  // Memoized folders with updated file counts
+  const folders = useMemo(() => {
+    return rawFolders.map(folder => ({
+      ...folder,
+      meta: {
+        ...folder.meta,
+        fileCount: getFileCount(folder.id)
+      }
+    }));
+  }, [rawFolders, getFileCount]);
 
   // Memoized location map for performance
   const locationMap = useMemo(() => {

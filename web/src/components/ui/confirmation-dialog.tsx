@@ -9,6 +9,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
 
 interface ConfirmationDialogProps {
   open: boolean
@@ -47,7 +56,7 @@ export function ConfirmationDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent className="bg-background">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -130,5 +139,104 @@ export function MoveConfirmationDialog({
       onConfirm={onConfirm}
       isLoading={isLoading}
     />
+  )
+}
+
+export function RenameDialog({
+  open,
+  onOpenChange,
+  itemName,
+  itemType = 'item',
+  onConfirm,
+  isLoading = false,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  itemName: string
+  itemType?: 'file' | 'folder' | 'item'
+  onConfirm: (newName: string) => void
+  isLoading?: boolean
+}) {
+  const [newName, setNewName] = React.useState(itemName)
+  const inputRef = React.useRef<HTMLInputElement>(null)
+
+  React.useEffect(() => {
+    if (open) {
+      setNewName(itemName)
+      // Small delay to ensure the dialog is fully rendered
+      setTimeout(() => {
+        if (inputRef.current) {
+          inputRef.current.focus()
+          inputRef.current.select()
+        }
+      }, 50)
+    }
+  }, [open, itemName])
+
+  const handleConfirm = () => {
+    const trimmedName = newName.trim()
+    if (trimmedName && trimmedName !== itemName) {
+      onConfirm(trimmedName)
+    } else {
+      onOpenChange(false)
+    }
+  }
+
+  const handleCancel = () => {
+    setNewName(itemName) // Reset to original name
+    onOpenChange(false)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      handleConfirm()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      handleCancel()
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleCancel}>
+      <DialogContent className="bg-background">
+        <DialogHeader>
+          <DialogTitle>Rename {itemType}</DialogTitle>
+          <DialogDescription>
+            Enter a new name for "{itemName}"
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="py-4">
+          <input
+            ref={inputRef}
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary/20 focus:outline-none"
+            placeholder={`Enter ${itemType} name`}
+            autoFocus
+            disabled={isLoading}
+          />
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={handleCancel}
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirm}
+            disabled={isLoading || !newName.trim() || newName.trim() === itemName}
+          >
+            {isLoading ? 'Renaming...' : 'Rename'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

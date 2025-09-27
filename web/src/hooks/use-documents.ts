@@ -70,7 +70,6 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
 
   useEffect(() => {
     if (!cloudStore) {
-      setIsLoading(false);
       return;
     }
 

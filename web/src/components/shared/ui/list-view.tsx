@@ -43,13 +43,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { DeleteConfirmationDialog, RenameDialog } from "@/components/ui/confirmation-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Fragment, useState, useMemo, type ReactNode } from "react";
 import type { IFileItem, IFolderItem, SortField, SortDirection, IMenuAction } from '@shared-types';
 import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "../../ui/avatar";
 import { useLocationNames } from "@/hooks/use-location-names";
+import { useCloudStore } from "@/hooks/use-cloudstore";
 
 export interface IListItem extends IFileItem {
   // Extend with folder-specific properties when it's a folder
@@ -136,12 +137,16 @@ export function ListView({
   defaultSortDirection = 'asc',
 }: IListViewProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem; action?: IMenuAction }>({ open: false });
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
+  const [renameDialog, setRenameDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   const [sheetOpen, setSheetOpen] = useState<{ open: boolean; item?: IListItem }>({ open: false });
+  const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set());
   const [sortField, setSortField] = useState<SortField>(defaultSortField);
   const [sortDirection, setSortDirection] = useState<SortDirection>(defaultSortDirection);
+  const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const isMobile = useIsMobile();
   const { getLocationName } = useLocationNames();
+  const { deleteDocument, deleteFolder, updateDocument, updateFolder, duplicateDocument, duplicateFolder } = useCloudStore();
 
   // Define menu actions internally
   const menuActions: IMenuAction[] = [
@@ -182,23 +187,62 @@ export function ListView({
       icon: Edit,
       separator: 'before' as const,
       onClick: (item: IListItem) => {
+        setRenameDialog({ open: true, item });
       }
     }] : []),
     ...(enableShare ? [{
       id: 'share',
       label: 'Share',
       icon: Share,
-      onClick: (item: IListItem) => {
-        if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          const shareUrl = item.itemType === 'folder'
-            ? `${window.location.origin}/folder/${item.id}/share`
-            : `${window.location.origin}/document/${item.name.replace(/\s+/g, '-').toLowerCase()}/share`;
-          navigator.clipboard
-            .writeText(shareUrl)
-            .then(() => alert(`Share link for ${item.name} copied to clipboard!`))
-            .catch(() => alert('Failed to copy share link'));
-        } else {
-          alert('Clipboard not supported');
+      onClick: async (item: IListItem) => {
+        setIsProcessing(prev => new Set(prev).add(item.id));
+        try {
+          // Update sharing status in CloudStore
+          const updates = item.itemType === 'folder'
+            ? {
+                permissions: {
+                  ...item.permissions,
+                  sharedWith: [{
+                    userId: 'public',
+                    access: 'read'
+                  }]
+                }
+              }
+            : {
+                sharing: {
+                  isShared: true,
+                  sharedWith: [{
+                    userId: 'public',
+                    access: 'read'
+                  }]
+                }
+              };
+
+          const success = item.itemType === 'folder'
+            ? await updateFolder(item.id, updates)
+            : await updateDocument(item.id, updates);
+
+          if (success && typeof navigator !== 'undefined' && navigator.clipboard) {
+            const shareUrl = item.itemType === 'folder'
+              ? `${window.location.origin}/folder/${item.id}/share`
+              : `${window.location.origin}/document/${item.id}/share`;
+
+            await navigator.clipboard.writeText(shareUrl);
+            alert(`Share link for ${item.name} copied to clipboard!`);
+          } else if (success) {
+            alert(`${item.name} is now shared publicly`);
+          } else {
+            alert('Failed to share item');
+          }
+        } catch (error) {
+          console.error('Share error:', error);
+          alert('Failed to share item');
+        } finally {
+          setIsProcessing(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(item.id);
+            return newSet;
+          });
         }
       }
     }] : []),
@@ -206,7 +250,29 @@ export function ListView({
       id: 'copy',
       label: 'Make a copy',
       icon: Copy,
-      onClick: (item: IListItem) => {
+      onClick: async (item: IListItem) => {
+        setIsProcessing(prev => new Set(prev).add(item.id));
+        try {
+          const newId = item.itemType === 'folder'
+            ? await duplicateFolder(item.id)
+            : await duplicateDocument(item.id);
+
+          if (newId) {
+            // Show success message
+            console.log(`${item.itemType} copied successfully`);
+          } else {
+            alert(`Failed to copy ${item.name}`);
+          }
+        } catch (error) {
+          console.error('Copy error:', error);
+          alert(`Failed to copy ${item.name}`);
+        } finally {
+          setIsProcessing(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(item.id);
+            return newSet;
+          });
+        }
       }
     }] : []),
     ...(enableDownload ? [{
@@ -227,13 +293,7 @@ export function ListView({
       variant: 'destructive' as const,
       separator: 'before' as const,
       onClick: (item: IListItem) => {
-        const endpoint = item.itemType === 'folder' ? `/api/folders/${item.id}` : `/api/files/${item.id}`;
-        fetch(endpoint, { method: 'DELETE' })
-          .then(() => {
-            alert(`${item.name} has been deleted`);
-            window.location.reload();
-          })
-          .catch(() => alert(`Failed to delete ${item.name}`));
+        setDeleteDialog({ open: true, item });
       }
     }] : [])
   ];
@@ -312,15 +372,20 @@ export function ListView({
     event?.preventDefault();
     event?.stopPropagation();
 
+    // Close mobile sheet if open
     if (sheetOpen.open) {
       setSheetOpen({ open: false });
     }
 
-    if (action.variant === 'destructive') {
-      setDeleteDialog({ open: true, item, action });
-    } else {
-      action.onClick(item);
-    }
+    // Close dropdown for this item
+    setOpenDropdowns(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(item.id);
+      return newSet;
+    });
+
+    // Execute the action
+    action.onClick(item);
   };
 
   const handleDotsClick = (item: IListItem, event: React.MouseEvent) => {
@@ -332,10 +397,64 @@ export function ListView({
     }
   };
 
-  const handleDeleteConfirm = () => {
-    if (deleteDialog.item && deleteDialog.action) {
-      deleteDialog.action.onClick(deleteDialog.item);
-      setDeleteDialog({ open: false });
+  const handleDeleteConfirm = async () => {
+    if (!deleteDialog.item) return;
+
+    const item = deleteDialog.item;
+    setIsProcessing(prev => new Set(prev).add(item.id));
+
+    try {
+      const success = item.itemType === 'folder'
+        ? await deleteFolder(item.id)
+        : await deleteDocument(item.id);
+
+      if (success) {
+        console.log(`${item.name} has been deleted`);
+        setDeleteDialog({ open: false });
+      } else {
+        alert(`Failed to delete ${item.name}`);
+      }
+    } catch (error) {
+      console.error('Delete error:', error);
+      alert(`Failed to delete ${item.name}`);
+    } finally {
+      setIsProcessing(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(item.id);
+        return newSet;
+      });
+    }
+  };
+
+  const handleRename = async (newName: string) => {
+    if (!renameDialog.item) return;
+
+    const item = renameDialog.item;
+    setIsProcessing(prev => new Set(prev).add(item.id));
+
+    try {
+      console.log('Renaming item:', item.itemType, 'from', item.name, 'to', newName);
+
+      const success = item.itemType === 'folder'
+        ? await updateFolder(item.id, { name: newName })
+        : await updateDocument(item.id, { title: newName });
+
+      if (success) {
+        console.log('Rename successful');
+        setRenameDialog({ open: false });
+      } else {
+        console.error('Rename failed');
+        alert('Failed to rename item');
+      }
+    } catch (error) {
+      console.error('Rename error:', error);
+      alert('Failed to rename item');
+    } finally {
+      setIsProcessing(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(item.id);
+        return newSet;
+      });
     }
   };
 
@@ -370,32 +489,43 @@ export function ListView({
   };
 
   const ItemRowSkeleton = () => (
-    <TableRow className="border-t border-neutral-400">
-      <TableCell className="p-2 md:p-4">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-6 w-6 rounded" />
-          <div className="flex flex-col gap-1 flex-1">
-            <Skeleton className="h-4 w-32" />
-            <div className="sm:hidden">
-              <Skeleton className="h-3 w-24" />
+    <TableRow className="group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors">
+      <TableCell className="p-0 sm:p-2 md:p-4 rounded-l-md">
+        <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
+          <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+            <Skeleton className="h-6 w-6 rounded" />
+          </div>
+          <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-4 w-32 rounded" />
+            </div>
+            <div className="sm:hidden mt-1">
+              <Skeleton className="h-3 w-24 rounded" />
             </div>
           </div>
         </div>
       </TableCell>
-      <TableCell className="hidden sm:table-cell p-2 md:p-4">
-        <Skeleton className="h-3 w-24" />
+
+      <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
+        <Skeleton className="h-3 w-28 rounded" />
       </TableCell>
+
       <TableCell className="hidden md:table-cell p-2 md:p-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Skeleton className="h-6 w-6 rounded-full" />
-          <Skeleton className="h-3 w-8" />
+          <Skeleton className="h-3 w-6 rounded" />
         </div>
       </TableCell>
+
       <TableCell className="hidden lg:table-cell p-2 md:p-4">
-        <Skeleton className="h-6 w-20 rounded" />
+        <div className="flex items-center transition-colors rounded-full">
+          <Skeleton className="h-3 w-3 rounded-full mr-1" />
+          <Skeleton className="h-3 w-16 rounded" />
+        </div>
       </TableCell>
-      <TableCell className="p-2 md:p-4">
-        <Skeleton className="h-4 w-4" />
+
+      <TableCell className="text-center rounded-r-md p-2 md:p-4">
+        <Skeleton className="h-4 w-4 rounded mx-auto" />
       </TableCell>
     </TableRow>
   );
@@ -431,8 +561,9 @@ export function ListView({
   };
 
   const renderItem = (item: IListItem) => {
+    const isItemProcessing = isProcessing.has(item.id);
     const itemElement = (
-      <TableRow className="group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer">
+      <TableRow className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? 'opacity-50 pointer-events-none' : ''}`}>
         <TableCell
           className="p-0 sm:p-2 md:p-4 rounded-l-md"
           onClick={() => handleItemClick(item)}
@@ -513,7 +644,7 @@ export function ListView({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Go to {item.sharing?.isShared ? "Shared with me" : "Vault"}</p>
+              <p>Go to {item.sharing?.isShared ? "Shared with me" : getLocationName(item.location)}</p>
             </TooltipContent>
           </Tooltip>
         </TableCell>
@@ -531,7 +662,20 @@ export function ListView({
             </Button>
           ) : (
             enableDropdownMenu && (
-              <DropdownMenu>
+              <DropdownMenu
+                open={openDropdowns.has(item.id)}
+                onOpenChange={(open) => {
+                  setOpenDropdowns(prev => {
+                    const newSet = new Set(prev);
+                    if (open) {
+                      newSet.add(item.id);
+                    } else {
+                      newSet.delete(item.id);
+                    }
+                    return newSet;
+                  });
+                }}
+              >
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
@@ -670,13 +814,9 @@ export function ListView({
       <Fragment>
         {showHeadline && (
           <div className="flex items-center justify-between mb-0">
-            {isLoading ? (
-              <Skeleton className="h-7 w-48" />
-            ) : (
-              <h2 className="text-lg font-semibold mb-0">
-                {headlineText}
-              </h2>
-            )}
+            <h2 className="text-lg font-semibold mb-0">
+              {headlineText}
+            </h2>
           </div>
         )}
         {content}
@@ -688,6 +828,18 @@ export function ListView({
             itemName={deleteDialog.item?.name || ''}
             itemType={deleteDialog.item?.itemType || 'file'}
             onConfirm={handleDeleteConfirm}
+            isLoading={deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false}
+          />
+        )}
+
+        {enableRename && (
+          <RenameDialog
+            open={renameDialog.open}
+            onOpenChange={(open) => setRenameDialog({ open })}
+            itemName={renameDialog.item?.name || ''}
+            itemType={renameDialog.item?.itemType || 'file'}
+            onConfirm={handleRename}
+            isLoading={renameDialog.item ? isProcessing.has(renameDialog.item.id) : false}
           />
         )}
 
@@ -723,18 +875,12 @@ export function ListView({
         <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
           <div className="flex-1">
             <CollapsibleTrigger className="backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
-              {isLoading ? (
-                <Skeleton className="h-7 w-48" />
-              ) : (
-                <>
-                  <h2 className="text-lg font-semibold">
-                    {headlineText}
-                  </h2>
-                  <ChevronDown
-                    className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                  />
-                </>
-              )}
+              <h2 className="text-lg font-semibold">
+                {headlineText}
+              </h2>
+              <ChevronDown
+                className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+              />
             </CollapsibleTrigger>
           </div>
         </div>
@@ -750,6 +896,18 @@ export function ListView({
           itemName={deleteDialog.item?.name || ''}
           itemType={deleteDialog.item?.itemType || 'file'}
           onConfirm={handleDeleteConfirm}
+          isLoading={deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false}
+        />
+      )}
+
+      {enableRename && (
+        <RenameDialog
+          open={renameDialog.open}
+          onOpenChange={(open) => setRenameDialog({ open })}
+          itemName={renameDialog.item?.name || ''}
+          itemType={renameDialog.item?.itemType || 'file'}
+          onConfirm={handleRename}
+          isLoading={renameDialog.item ? isProcessing.has(renameDialog.item.id) : false}
         />
       )}
 
