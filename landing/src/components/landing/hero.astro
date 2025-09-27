@@ -435,17 +435,11 @@ const {
             ease: "power2.inOut"
           }, "-=0.4")
           
-          // Layer 5: Subtle floating animation loop (excluding spaces near cycling text)
-          .to(splitTextInstance.chars.slice(0, -3), {
-            y: "-=2",
-            duration: 3,
-            repeat: -1,
-            yoyo: true,
-            stagger: {
-              each: 0.15,
-              from: "random"
-            },
-            ease: "sine.inOut"
+          // Layer 5: Final position settling
+          .to(splitTextInstance.chars, {
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out"
           }, "-=0.2");
           
           // Add the split timeline to the main hero timeline
