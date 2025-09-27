@@ -5,7 +5,6 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { openSettingsDialog } from '@/state/settings-dialog'
-import { useStore } from '@nanostores/react'
 import { $auth, getUserInitials } from '@/state/auth'
 
 interface SiteHeaderProps {
