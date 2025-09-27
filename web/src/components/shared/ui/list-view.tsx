@@ -1,4 +1,4 @@
-import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown, FolderOpen, FileText } from "lucide-react";
+import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown, FolderOpen, FileText, Folder } from "lucide-react";
 import { FolderIcon } from "@/lib/folder-icons";
 import { PiFilePdf, PiFileDoc, PiInfo } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,7 @@ import { Fragment, useState, useMemo, type ReactNode } from "react";
 import type { IFileItem, IFolderItem, SortField, SortDirection, IMenuAction } from '@shared-types';
 import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "../../ui/avatar";
+import { useLocationNames } from "@/hooks/use-location-names";
 
 export interface IListItem extends IFileItem {
   // Extend with folder-specific properties when it's a folder
@@ -140,6 +141,7 @@ export function ListView({
   const [sortField, setSortField] = useState<SortField>(defaultSortField);
   const [sortDirection, setSortDirection] = useState<SortDirection>(defaultSortDirection);
   const isMobile = useIsMobile();
+  const { getLocationName } = useLocationNames();
 
   // Define menu actions internally
   const menuActions: IMenuAction[] = [
@@ -259,8 +261,8 @@ export function ListView({
           bValue = 'me';
           break;
         case 'location':
-          aValue = a.sharing?.isShared ? 'Shared with me' : a.parents?.at(-1);
-          bValue = b.sharing?.isShared ? 'Shared with me' : b.parents?.at(-1);
+          aValue = a.sharing?.isShared ? 'Shared with me' : getLocationName(a.location);
+          bValue = b.sharing?.isShared ? 'Shared with me' : getLocationName(b.location);
           break;
         default:
           return 0;
@@ -504,14 +506,14 @@ export function ListView({
                   // window.location.href = folderPath;
                 }}
               >
-                <FolderIcon folder={item as IFolderItem} className="w-3 h-3" />
+                <Folder className="w-3 h-3" />
                 <span className="truncate">
-                  {item.sharing?.isShared ? "Shared with me" : item.parents?.at(-1)}
+                  {item.sharing?.isShared ? "Shared with me" : getLocationName(item.location)}
                 </span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Go to {item.sharing?.isShared ? "Shared with me" : "My Drive"}</p>
+              <p>Go to {item.sharing?.isShared ? "Shared with me" : "Vault"}</p>
             </TooltipContent>
           </Tooltip>
         </TableCell>

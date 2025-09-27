@@ -1,3 +1,4 @@
+import React from 'react';
 import { ListView } from '@/components/shared/ui/list-view';
 import { useDocuments } from '@/hooks/use-documents';
 
@@ -11,7 +12,7 @@ interface LiveListViewProps {
   mode?: 'recent-files' | 'folder-contents';
 }
 
-export function LiveListView({
+export const LiveListView = React.memo(function LiveListView({
   headlineText = 'My Files',
   parent,
   showHeadline = true,
@@ -44,4 +45,4 @@ export function LiveListView({
       enableDelete={true}
     />
   );
-}
+});

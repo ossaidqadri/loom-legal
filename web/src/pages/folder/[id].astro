@@ -2,6 +2,7 @@
 import HomeLayout from "@/layouts/home-layout.astro";
 import { LiveListView } from "@/components/shared/ui/live-list-view";
 import { FolderBreadcrumbs } from "@/components/shared/ui/folder-breadcrumbs";
+import { FolderOptions } from "@/components/shared/ui/folder-options";
 
 const id = Astro.params.id;
 ---
@@ -16,6 +17,9 @@ const id = Astro.params.id;
                             <FolderBreadcrumbs folderId={id} client:load />
                         </button>
                     </div>
+                </div>
+                <div>
+                    <FolderOptions folderId={id} client:load />
                 </div>
             </div>
 

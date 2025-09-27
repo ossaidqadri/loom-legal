@@ -12,14 +12,14 @@ const folderConfig = {
 ---
 
 <HomeLayout>
-    <div class="px-2 md:px-4 py-2 min-h-screen">
+    <div class="px-2 md:px-4 py-2">
         <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
             {!Astro.cookies.get("lx.popups.0152.cl") && <Banner client:idle />}
 
             <LiveFoldersView
                 showHeadline={true}
                 headlineText="Recent Folders"
-                parent="68c671266e720818c6432227"
+                mode="recent-folders"
                 initialFolderCount={folderConfig.initialFolderCount}
                 openInNew={folderConfig.openInNew}
                 enableRename={true}
