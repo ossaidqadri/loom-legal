@@ -104,9 +104,14 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
     return () => {
       mounted = false;
       if (adapterInstance) {
-        adapterInstance.disconnect();
+        try {
+          adapterInstance.disconnect();
+        } catch (error) {
+          console.error('Error disconnecting AI adapter:', error);
+        } finally {
+          setAdapter(null);
+        }
       }
-      setAdapter(null);
     };
   }, [chatId]);
 

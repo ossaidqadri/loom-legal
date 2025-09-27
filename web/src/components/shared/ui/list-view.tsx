@@ -174,7 +174,7 @@ export const ListView = React.memo(function ListView({
         if (item.itemType === 'folder') {
           window.location.href = `/folder/${item.id}`;
         } else {
-          window.location.href = `/document/${item.name.replace(/\s+/g, '-').toLowerCase()}`;
+          window.location.href = `/document/${item.id}`;
         }
       }
     }] : []),
@@ -186,7 +186,7 @@ export const ListView = React.memo(function ListView({
         if (item.itemType === 'folder') {
           window.open(`/folder/${item.id}`, '_blank');
         } else {
-          window.open(`/document/${item.name.replace(/\s+/g, '-').toLowerCase()}`, '_blank');
+          window.open(`/document/${item.id}`, '_blank');
         }
       }
     }] : []),
@@ -483,9 +483,11 @@ export const ListView = React.memo(function ListView({
   };
 
   const handleItemClick = useCallback((item: IListItem) => {
-    if (item.itemType === 'folder')
+    if (item.itemType === 'folder') {
       window.open(`/folder/${item.id}`, '_blank');
-    else window.open(`/document/${item.id}`, '_blank');
+    } else {
+      window.open(`/document/${item.id}`, '_blank');
+    }
   }, []);
 
   const renderMenuItems = useCallback((item: IListItem, isContextMenu: boolean = false) => {
@@ -656,9 +658,13 @@ export const ListView = React.memo(function ListView({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  const folderPath = item.sharing?.isShared ? "/shared" : "/drive";
-                  window.open(folderPath, '_blank');
-                  // window.location.href = folderPath;
+                  // Navigate to the actual folder location
+                  if (item.location && item.location !== 'root') {
+                    window.open(`/folder/${item.location}`, '_blank');
+                  } else {
+                    // If no location or root, go to vault
+                    window.open('/vault', '_blank');
+                  }
                 }}
               >
                 <Folder className="w-3 h-3" />
@@ -799,8 +805,13 @@ export const ListView = React.memo(function ListView({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  const folderPath = item.sharing?.isShared ? "/shared" : "/drive";
-                  window.open(folderPath, '_blank');
+                  // Navigate to the actual folder location
+                  if (item.location && item.location !== 'root') {
+                    window.open(`/folder/${item.location}`, '_blank');
+                  } else {
+                    // If no location or root, go to vault
+                    window.open('/vault', '_blank');
+                  }
                 }}
               >
                 <Folder className="w-3 h-3" />

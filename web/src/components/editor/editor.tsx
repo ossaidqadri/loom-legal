@@ -5,7 +5,7 @@ import Underline from "@tiptap/extension-underline";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
-import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState } from "react";
+import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState, useCallback } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
 import { editorActions, editorFormatState, editorUIState } from '@/state/editor';
@@ -25,11 +25,15 @@ import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import type { Document } from '@shared-types';
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { DocumentHeader } from "./document-header";
+import { CollaborationAvatars } from "./collaboration-avatars";
+import { EditableTitle } from "./editable-title";
+import { PageSetup } from "./page-setup";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -54,7 +58,6 @@ const PAGINATION_CONFIG = {
     contentMarginTop: 0,
     contentMarginBottom: 0,
 };
-const yDoc = new Y.Doc();
 
 // Debug flag - set to true for development debugging
 const DEBUG = false;
@@ -68,16 +71,22 @@ const DocumentEditor = ({
     documentId: string,
     hocusPocusHost: string
 }) => {
+    // Create YJS document per component instance to prevent memory leaks
+    const yDocRef = useRef<Y.Doc | null>(null);
+    if (!yDocRef.current) {
+        yDocRef.current = new Y.Doc();
+    }
     const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
     const [documentData, setDocumentData] = useState<Document | null>(null);
     const [isLoadingDocument, setIsLoadingDocument] = useState(true);
     const [documentError, setDocumentError] = useState<string | null>(null);
 
     // Subscribe to AI panel state for responsive layout
-    const isAIPanelOpen = useStore(computed(editorUIState, (state) => state.isAIPanelOpen));
+    const editorUI = useStore(editorUIState);
+    const isAIPanelOpen = editorUI.isAIPanelOpen;
 
     const { user: currentUser } = useStore($auth);
-    const { getDocument, createDocument } = useCloudStore();
+    const { getDocument } = useCloudStore();
 
     // Initialize provider with cleanup
     useEffect(() => {
@@ -103,7 +112,7 @@ const DocumentEditor = ({
                         if (!mounted) return;
                         editorUIState.set({ ...editorUIState.get(), isConnected: false });
                     },
-                    document: yDoc,
+                    document: yDocRef.current,
                     onSynced: () => {
                         if (!mounted) return;
                         editorUIState.set({ ...editorUIState.get(), isConnected: true });
@@ -120,83 +129,41 @@ const DocumentEditor = ({
         return () => {
             mounted = false;
             if (hp) {
-                editorUIState.set({ ...editorUIState.get(), isConnected: false });
-                hp.destroy();
-                setProvider(null);
+                try {
+                    // Update state before destroying to avoid React warnings
+                    editorUIState.set({ ...editorUIState.get(), isConnected: false });
+                    hp.destroy();
+                } catch (error) {
+                    debugError('Error destroying provider:', error);
+                } finally {
+                    setProvider(null);
+                }
             }
         };
     }, [documentId, hocusPocusHost]);
 
     // Load document from CloudStore
     useEffect(() => {
-        if (!documentId) {
-            debug('No documentId provided');
-            return;
-        }
+        if (!documentId || !getDocument) return;
 
         const loadDocument = async () => {
+            setIsLoadingDocument(true);
             try {
-                setIsLoadingDocument(true);
-                setDocumentError(null);
-
-
-                debug('Loading document with ID:', documentId);
-                debug('CloudStore available:', !!getDocument);
-                debug('Current user:', currentUser);
-
-                // Check if CloudStore is available
-                if (!getDocument) {
-                    throw new Error('CloudStore not available - user may not be authenticated');
-                }
-
                 const doc = await getDocument(documentId);
-                debug('CloudStore getDocument result:', doc);
-
                 if (doc) {
                     setDocumentData(doc);
-                    debug('Document loaded successfully');
                 } else {
-                    // Document not found - try to create a new one with this ID
-                    debug('Document not found, attempting to create new document with ID:', documentId);
-
-                    try {
-                        // Create a new document with the provided ID
-                        const newDocId = await createDocument({
-                            title: 'Untitled Document',
-                            initialContent: { type: 'doc', content: [] }
-                        });
-
-                        if (newDocId) {
-                            // If creation succeeded but ID is different, that's expected
-                            debug('New document created with ID:', newDocId);
-                            // Try to load the document we just created
-                            const newDoc = await getDocument(newDocId);
-                            if (newDoc) {
-                                setDocumentData(newDoc);
-                                debug('New document loaded');
-                            } else {
-                                throw new Error('Failed to load newly created document');
-                            }
-                        } else {
-                            throw new Error('Failed to create new document');
-                        }
-                    } catch (createError) {
-                        debugError('Failed to create new document:', createError);
-                        setDocumentError(`Document "${documentId}" not found and failed to create new document: ${createError instanceof Error ? createError.message : 'Unknown error'}`);
-                    }
+                    setDocumentError('Document not found');
                 }
             } catch (error) {
-                const errorMessage = error instanceof Error ? error.message : 'Failed to load document';
-                setDocumentError(errorMessage);
-                debugError('Failed to load document:', error);
-                debugError('Error details:', { documentId, hasGetDocument: !!getDocument, currentUser: currentUser?.id, error });
+                setDocumentError('Failed to load document');
             } finally {
                 setIsLoadingDocument(false);
             }
         };
 
         loadDocument();
-    }, [documentId, getDocument, currentUser]);
+    }, [documentId, getDocument]);
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
@@ -208,7 +175,9 @@ const DocumentEditor = ({
     const editor = useEditor({
         immediatelyRender: false,
         shouldRerenderOnTransaction: false,
-        autofocus: true,
+        autofocus: "start",
+        enableInputRules: false,
+        enablePasteRules: false,
         extensions: [
             StarterKit.configure({
                 // @ts-ignore
@@ -234,19 +203,27 @@ const DocumentEditor = ({
                 user: {
                     id: currentUser?.id,
                     name: currentUser?.displayName,
-                    color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,                
+                    color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
                 },
             }),
             // @ts-ignore
             Collaboration.configure({
-                document: yDoc,
+                document: yDocRef.current,
             }),
         ],
         onSelectionUpdate: debounce(({ editor }) => {
             const { view, state } = editor;
             const { from, to } = view.state.selection;
-            const selectedText = state.doc.textBetween(from, to, '');
-            if (selectedText) editorActions.setSelectedText(selectedText);
+            // Only get selected text if there's actually a selection
+            if (from !== to) {
+                const selectedText = state.doc.textBetween(from, to, '');
+                if (selectedText.trim()) {
+                    editorActions.setSelectedText(selectedText);
+                }
+            } else {
+                // Clear selection if no text selected
+                editorActions.setSelectedText('');
+            }
         }, 300),
         onCreate: ({ editor }) => {
             editorActions.setEditor(editor);
@@ -260,7 +237,7 @@ const DocumentEditor = ({
         },
         content: documentData?.pages?.[0]?.content || {},
         editorProps,
-    }, [provider?.isAttached, documentData]); // Recreate editor when provider or documentData changes
+    }, [provider?.isAttached]); // Only recreate when provider changes, not documentData
 
     // Initialize CloudStore saver
     const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
@@ -268,6 +245,19 @@ const DocumentEditor = ({
         documentId,
         documentData
     );
+
+    // Memoize title change handler
+    const handleTitleChange = useCallback((newTitle: string) => {
+        setDocumentData(prev => prev ? { ...prev, title: newTitle } : null);
+    }, []);
+
+    // Handle template selection
+    const handleTemplateSelect = useCallback((templateContent: string, templateTitle: string) => {
+        if (editor) {
+            editor.commands.setContent(templateContent);
+            debug('Template content applied to editor:', templateTitle);
+        }
+    }, [editor]);
 
     // Add keyboard shortcut for manual save (Ctrl+S)
     useEffect(() => {
@@ -285,6 +275,17 @@ const DocumentEditor = ({
             document.removeEventListener('keydown', handleKeyDown);
         };
     }, [forceSave]);
+
+    // Cleanup YJS document on unmount
+    useEffect(() => {
+        return () => {
+            if (yDocRef.current) {
+                yDocRef.current.destroy();
+                yDocRef.current = null;
+            }
+        };
+    }, []);
+
     // Show loading state while document is loading
     if (isLoadingDocument) {
         return (
@@ -297,122 +298,116 @@ const DocumentEditor = ({
         );
     }
 
-    // Show error state if document failed to load
-    if (documentError) {
-        return (
-            <div className="flex items-center justify-center h-full p-8">
-                <div className="text-center max-w-md">
-                    <div className="mb-4">
-                        <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span className="text-destructive text-2xl">⚠</span>
-                        </div>
-                        <h3 className="text-lg font-semibold text-destructive mb-2">Failed to load document</h3>
-                        <p className="text-muted-foreground text-sm mb-4">{documentError}</p>
-                        <div className="text-xs text-muted-foreground space-y-1">
-                            <p>Document ID: {documentId}</p>
-                            <p>CloudStore available: {getDocument ? 'Yes' : 'No'}</p>
-                            <p>User authenticated: {currentUser ? 'Yes' : 'No'}</p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={() => window.location.reload()}
-                        className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90"
-                    >
-                        Retry
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
-    // Don't render editor until document is loaded
-    if (!documentData) {
+    if (documentError || !documentData) {
         return (
             <div className="flex items-center justify-center h-full">
-                <p className="text-muted-foreground">Document not found</p>
+                <p className="text-muted-foreground">{documentError || 'Document not found'}</p>
             </div>
         );
     }
 
     return (
         <Fragment>
-            {/* Editor Controls Toolbar - Position fixed to handle sidebar properly */}
+            {/* Editor Toolbar */}
             <div className="sticky top-0 z-[10] bg-background/10 backdrop-blur-sm shadow-sm">
                 <div
                     className={cn(
-                        "transition-all duration-300 ease-in-out flex items-center justify-between",
+                        "transition-all duration-300 ease-in-out",
                         isAIPanelOpen ? "mr-80" : "mr-0"
                     )}
                 >
-                    <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse flex-1" />}>
-                        <EditorControls />
-                    </Suspense>
+                    <div className="flex items-center w-full px-4 py-2">
+                        <div className="flex items-center gap-2">
+                            <EditableTitle
+                                title={documentData.title}
+                                onTitleChange={handleTitleChange}
+                                documentId={documentData._id}
+                                onTemplateSelect={handleTemplateSelect}
+                            />
+                        </div>
 
-                    {/* Save Status Indicator */}
-                    <div className="flex items-center gap-2 px-4 py-2 text-sm">
-                        {saveStatus === 'saving' && (
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                                <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                                <span>Saving...</span>
-                            </div>
-                        )}
-                        {saveStatus === 'saved' && (
-                            <div className="flex items-center gap-2 text-green-600">
-                                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                <span>Saved</span>
-                                {lastSaved && (
-                                    <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap">
-                                        {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <div className="flex-1">
+                            <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
+                                <EditorControls />
+                            </Suspense>
+
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {/* Save Status Indicator */}
+                            <div className="flex items-center gap-2 text-sm">
+                            {saveStatus === 'saving' && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                    <span>Saving...</span>
+                                </div>
+                            )}
+                            {saveStatus === 'saved' && (
+                                <div className="flex items-center gap-2 text-green-600">
+                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span>Saved</span>
+                                    {lastSaved && (
+                                        <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap">
+                                            {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+                            {saveStatus !== 'saving' && saveStatus !== 'saved' && lastSaved && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <span className="text-xs whitespace-nowrap">
+                                        Last saved: {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                     </span>
-                                )}
+                                </div>
+                            )}
+                            {saveStatus === 'error' && (
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className="flex items-center gap-2 text-destructive cursor-help">
+                                                <div className="w-2 h-2 bg-destructive rounded-full"></div>
+                                                <span>Save failed</span>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{errorMessage || 'Unknown error occurred'}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            )}
                             </div>
-                        )}
-                        {saveStatus !== 'saving' && saveStatus !== 'saved' && lastSaved && (
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                                <span className="text-xs whitespace-nowrap">
-                                    Last saved: {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </span>
-                            </div>
-                        )}
-                        {saveStatus === 'error' && (
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className="flex items-center gap-2 text-destructive cursor-help">
-                                            <div className="w-2 h-2 bg-destructive rounded-full"></div>
-                                            <span>Save failed</span>
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>{errorMessage || 'Unknown error occurred'}</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        )}
+
+                            <DocumentHeader
+                                document={documentData}
+                                provider={provider}
+                                currentUser={currentUser}
+                                onTitleChange={handleTitleChange}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {/* Document content area with responsive padding */}
+            {/* Document Content Area */}
             <div
                 className={cn(
-                    "md:py-[2.5rem] max-h-full overflow-y-scroll transition-all duration-300 ease-in-out",
-                    isAIPanelOpen ? "pr-80" : "pr-0"
+                    "flex-1 overflow-y-auto p-8",
+                    isAIPanelOpen ? "mr-80" : "mr-0"
                 )}
             >
-                <div className="max-w-2xl mx-auto">
+                <div className="max-w-4xl mx-auto">
                     <EditorContent
                         editor={editor}
-                        className="unset-all w-full bg-white"
+                        className="w-full bg-white"
                     />
                 </div>
             </div>
 
-            {/* Editor Status Bar */}
+            {/* Status Bar */}
             <div
                 className={cn(
-                    "sticky bottom-0 right-0 w-full bg-background/10 backdrop-blur-sm transition-all duration-300 ease-in-out",
-                    isAIPanelOpen ? "pr-80" : "pr-0"
+                    "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t",
+                    isAIPanelOpen ? "mr-80" : "mr-0"
                 )}
             >
                 <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
@@ -420,15 +415,16 @@ const DocumentEditor = ({
                 </Suspense>
             </div>
 
-            {/* AI Floating Action Button */}
+            {/* AI Components */}
             <Suspense fallback={null}>
                 <AIFab />
             </Suspense>
-
-            {/* AI Chat Panel - Now as a sidebar */}
             <Suspense fallback={null}>
                 <EditorAIChatPanel />
             </Suspense>
+
+            {/* Collaboration Avatars */}
+            <CollaborationAvatars provider={provider} />
         </Fragment>
     );
 };

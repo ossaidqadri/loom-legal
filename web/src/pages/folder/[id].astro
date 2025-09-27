@@ -5,6 +5,20 @@ import { FolderBreadcrumbs } from "@/components/shared/ui/folder-breadcrumbs";
 import { FolderOptions } from "@/components/shared/ui/folder-options";
 
 const id = Astro.params.id;
+
+// Get current user ID from session/cookies
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Redirect root folders to vault
+if (id === 'root' || id === 'home' || !id) {
+  return Astro.redirect('/vault');
+}
+
+// Redirect if folder ID matches current user ID (accessing root user folder)
+if (id && currentUserId && id === currentUserId) {
+  return Astro.redirect('/vault');
+}
 ---
 
 <HomeLayout folderId={id}>

@@ -39,8 +39,15 @@ interface TempPageSettings extends PageSettings {
   // Add any temporary state we might need
 }
 
-export function PageSetupEnhanced() {
-  const [open, setOpen] = useState(false);
+interface PageSetupProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const setOpen = onOpenChange || setInternalOpen;
   const currentSettings = useStore(pageSettingsState);
   
   // Convert nano store format to our PageSettings format

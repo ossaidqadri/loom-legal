@@ -280,7 +280,7 @@ export function AccountStorage() {
         </span>
         <span className="text-neutral-800 text-[16px] font-medium">{size}</span>
       </div>
-      <Progress value={100 * ((size) / 30)} className="mb-2 h-2 bg-neutral-300" />
+      <Progress value={100 * ((size) / 20)} className="mb-2 h-2 bg-neutral-300" />
       <p className="text-[#727272] text-[12px] font-medium">{size} out of 20 free files used</p>
     </div>
 

@@ -35,8 +35,6 @@ import { FontSelector } from './font-selector';
 import { FontSizeSelector } from './font-size-selector';
 import { TableControls } from './table-controls';
 import { ListControls } from './list-controls';
-import { PageSetupEnhanced as PageSetup } from './page-setup-enhanced';
-import { PrintButton } from './print-button';
 import { computed } from 'nanostores';
 import { showToast } from '@/lib/toast';
 
@@ -101,10 +99,10 @@ const SummarizeButton = () => {
             const errorMessage = response.status === 404
               ? 'Summary service not available'
               : response.status === 500
-              ? 'Server error occurred'
-              : response.status === 429
-              ? 'Too many requests, please try again later'
-              : `Request failed (${response.status})`;
+                ? 'Server error occurred'
+                : response.status === 429
+                  ? 'Too many requests, please try again later'
+                  : `Request failed (${response.status})`;
 
             throw new Error(errorMessage);
           }
@@ -150,23 +148,22 @@ const SummarizeButton = () => {
       <ShipWheel className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
       <span>
         {isLoading ? 'Summarizing...' :
-         pendingSummary ? 'Place Summary' :
-         'Summarize'}
+          pendingSummary ? 'Place Summary' :
+            'Summarize'}
       </span>
     </Button>
   );
 };
 export function EditorControls() {
-  const formatState = useStore(computed(editorFormatState, state => state));
+  const formatState = useStore(editorFormatState);
   // const canUndoAction = useStore(canUndo);
   // const canRedoAction = useStore(canRedo);
 
   return (
-    <div className="flex-justify-center-items-center bg-background/10-backdrop-blur-sm-shadow-sm">
-      <div className="w-auto  mx-auto px-2 sm:px-4 py-1 sm:py-2">
-        <div className="flex items-center gap-x-0.5 sm:gap-x-1 overflow-x-auto scrollbar-none min-w-0">
-          {/* Undo/Redo */}
-          {/* <div className="flex items-center gap-0.5 flex-shrink-0">
+    <div>
+      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+        {/* Undo/Redo */}
+        {/* <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button
               variant="ghost"
               size="sm"
@@ -189,118 +186,92 @@ export function EditorControls() {
             </Button>
           </div> */}
 
-          {/* <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0" /> */}
+        {/* <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0" /> */}
 
-          {/* Typography & Font Controls */}
-          <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
-            <TypographySelector />
-            <div className="hidden sm:block">
-              <FontSelector />
-            </div>
-            <FontSizeSelector />
-          </div>
+        {/* Typography & Font Controls */}
+        <div className="flex items-center gap-1">
+          <TypographySelector />
+          <FontSelector />
+          <FontSizeSelector />
+        </div>
 
-          <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0" />
+        <div className="w-px h-5 bg-border mx-2" />
 
-          {/* Text Formatting */}
-          <div className="flex items-center gap-0.5 flex-shrink-0">
-            <Button
-              variant={formatState.isBold ? "default" : "ghost"}
-              size="sm"
-              onClick={editorActions.toggleBold}
-              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isBold
-                ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                : "hover:bg-muted"
-                }`}
-              aria-label="Bold"
-            >
-              <Bold className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
-            </Button>
-            <Button
-              variant={formatState.isItalic ? "default" : "ghost"}
-              size="sm"
-              onClick={editorActions.toggleItalic}
-              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isItalic
-                ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                : "hover:bg-muted"
-                }`}
-              aria-label="Italic"
-            >
-              <Italic className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
-            </Button>
-            <Button
-              variant={formatState.isUnderline ? "default" : "ghost"}
-              size="sm"
-              onClick={editorActions.toggleUnderline}
-              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isUnderline
-                ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                : "hover:bg-muted"
-                }`}
-              aria-label="Underline"
-            >
-              <UnderlineIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
-            </Button>
-            <div className="hidden sm:block">
-              <Button
-                variant={formatState.isStrikethrough ? "default" : "ghost"}
-                size="sm"
-                onClick={editorActions.toggleStrikethrough}
-                className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isStrikethrough
-                  ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                  : "hover:bg-muted"
-                  }`}
-                aria-label="Strikethrough"
-              >
-                <Strikethrough className="h-4 w-4 transition-transform duration-200" />
-              </Button>
-            </div>
-          </div>
+        {/* Text Formatting */}
+        <div className="flex items-center gap-1">
+          <Button
+            variant={formatState.isBold ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleBold}
+            className="h-8 w-8 p-0"
+            aria-label="Bold"
+          >
+            <Bold className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={formatState.isItalic ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleItalic}
+            className="h-8 w-8 p-0"
+            aria-label="Italic"
+          >
+            <Italic className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={formatState.isUnderline ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleUnderline}
+            className="h-8 w-8 p-0"
+            aria-label="Underline"
+          >
+            <UnderlineIcon className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={formatState.isStrikethrough ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleStrikethrough}
+            className="h-8 w-8 p-0"
+            aria-label="Strikethrough"
+          >
+            <Strikethrough className="h-4 w-4" />
+          </Button>
+        </div>
 
-          <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0" />
+        <div className="w-px h-5 bg-border mx-2" />
 
-          {/* List Controls */}
-          <ListControls />
+        {/* List Controls */}
+        <ListControls />
 
-          <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0 hidden sm:block" />
+        <div className="w-px h-5 bg-border mx-2" />
 
-          {/* Quote & Code - Hidden on mobile */}
-          <div className="hidden sm:flex items-center gap-0.5">
-            <Button
-              variant={formatState.isBlockquote ? "default" : "ghost"}
-              size="sm"
-              onClick={editorActions.toggleBlockquote}
-              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isBlockquote
-                ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                : "hover:bg-muted"
-                }`}
-              aria-label="Blockquote"
-            >
-              <Quote className="h-4 w-4 transition-transform duration-200" />
-            </Button>
-            <Button
-              variant={formatState.isCode ? "default" : "ghost"}
-              size="sm"
-              onClick={editorActions.toggleCode}
-              className={`h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:scale-105 active:scale-95 ${formatState.isCode
-                ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                : "hover:bg-muted"
-                }`}
-              aria-label="Code"
-            >
-              <Code className="h-4 w-4 transition-transform duration-200" />
-            </Button>
-          </div>
+        {/* Quote & Code */}
+        <div className="flex items-center gap-1">
+          <Button
+            variant={formatState.isBlockquote ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleBlockquote}
+            className="h-8 w-8 p-0"
+            aria-label="Blockquote"
+          >
+            <Quote className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={formatState.isCode ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleCode}
+            className="h-8 w-8 p-0"
+            aria-label="Code"
+          >
+            <Code className="h-4 w-4" />
+          </Button>
+        </div>
 
-          <div className="w-px h-5 bg-border mx-2 flex-shrink-0 hidden sm:block" />
+        <div className="w-px h-5 bg-border mx-2" />
 
-          {/* Page Setup & Table Controls - Hidden on mobile */}
-          <div className="hidden sm:flex items-center gap-0.5">
-            <PageSetup />
-            <PrintButton />
-            <TableControls />
-            <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0 hidden sm:block" />
-            <SummarizeButton />
-            {/* <Button
+        {/* Table Controls */}
+        <div className="flex items-center gap-1">
+          <TableControls />
+          {/* <Button
               variant={"ghost"}
               size="sm"
               onClick={() => editorActions.setAIBarOpen(true)}
@@ -312,70 +283,10 @@ export function EditorControls() {
             >
               <ShipWheel className="h-4 w-4" /><span>Co-Pilot</span>
             </Button> */}
-          </div>
-
-          {/* Mobile More Menu */}
-          <div className="w-px h-4 bg-border mx-1 flex-shrink-0 sm:hidden" />
-          <div className="sm:hidden flex-shrink-0">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 w-7 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
-                  aria-label="More options"
-                >
-                  <MoreHorizontal className="h-3.5 w-3.5 transition-transform duration-200" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => editorActions.setAIBarOpen(true)}>
-                  <ShipWheel className="h-4 w-4 mr-2" />
-                  <span className={"font-medium"}>
-                    Co-Pilot
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={editorActions.toggleStrikethrough}>
-                  <Strikethrough className="h-4 w-4 mr-2" />
-                  <span className={formatState.isStrikethrough ? "font-medium" : ""}>
-                    Strikethrough
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
-                  <Quote className="h-4 w-4 mr-2" />
-                  <span className={formatState.isBlockquote ? "font-medium" : ""}>
-                    Quote
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={editorActions.toggleCode}>
-                  <Code className="h-4 w-4 mr-2" />
-                  <span className={formatState.isCode ? "font-medium" : ""}>
-                    Code
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={editorActions.insertTable}>
-                  <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <path d="M3 9h18" />
-                    <path d="M3 15h18" />
-                    <path d="M9 3v18" />
-                    <path d="M15 3v18" />
-                  </svg>
-                  Insert Table
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => { }}>
-                  <FileText className="h-4 w-4 mr-2" />
-                  Page Setup
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
         </div>
+
       </div>
-    </div >
+    </div>
   );
 }
 
