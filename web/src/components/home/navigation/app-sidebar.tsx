@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   MessageSquare,
   Shield,
@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   InfoIcon,
   HomeIcon,
+  ArrowDown,
 } from "lucide-react"
 import { useCloudStore } from "@/hooks/use-cloudstore"
 import {
@@ -28,6 +29,11 @@ import {
 } from "@/components/ui/accordion"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "../../ui/button"
+import { $auth } from "@repo/shadcn-ui/state/auth"
+import { useStore } from "@nanostores/react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui/dropdown-menu"
+import cloudStore from "@repo/shadcn-ui/lib/cloudstore"
+import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents"
 
 const data = {
   user: {
@@ -64,8 +70,29 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string }) {
-  const { createDocument, isReady } = useCloudStore();
+  const { createDocument, createFolder, isReady } = useCloudStore();
+  const user = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
+
+  const handleNewFolder = async () => {
+    if (!isReady || isCreating) return;
+
+    setIsCreating(true);
+    try {
+      const docId = await createFolder({
+        folderId: user.user?.id,
+        title: `Untitled Folder`,
+      });
+
+      if (docId) {
+        window.location.href = `/folder/${docId}`;
+      }
+    } catch (error) {
+      console.error('Failed to create document:', error);
+    } finally {
+      setIsCreating(false);
+    }
+  };
 
   const handleNewDocument = async () => {
     if (!isReady || isCreating) return;
@@ -73,11 +100,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
     setIsCreating(true);
     try {
       const docId = await createDocument({
+        folderId: user.user?.id,
         title: `Untitled Document ${new Date().toLocaleDateString()}`,
       });
 
       if (docId) {
-        window.location.href = `/editor/${docId}`;
+        window.location.href = `/document/${docId}`;
       }
     } catch (error) {
       console.error('Failed to create document:', error);
@@ -110,44 +138,27 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         className="flex flex-col overflow-y-auto scrollbar-hide"
       >
         <div className="px-2 mt-4">
-          <Button
-            variant="outline"
-            className="border shadow-sm hover:shadow-lg tranition-all duration-300 hover:scale-[1.02] cursor-pointer"
-            size="lg"
-            onClick={handleNewDocument}
-            disabled={!isReady || isCreating}
-          >
-            {/* <MeshGradient
-            className="hover:brightness-110"
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: '100%',
-                width: '100%',
-                zIndex: 0
-              }}
-              distortion={0}
-              swirl={0.6}
-              offsetX={0.1}
-              offsetY={0.1}
-              scale={5}
-              rotation={25}
-              speed={0.3}
-              colors={[
-                "hsl(167, 50%, 65%)",
-                "hsl(126, 45%, 35%)",
-                "hsl(190, 40%, 70%)",
-                "hsl(140, 35%, 40%)"
-              ]}
-            /> */}
-            <div className="relative z-10 flex items-center gap-2 font-medium">
-              <PlusIcon className="w-4 h-4" />
-              {isCreating ? 'Creating...' : 'New Document'}
-            </div>
-          </Button>
+          <div className="flex items-center">
+            <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={handleNewDocument}
+              disabled={!isReady || isCreating}
+            >            <div className="relative z-10 flex items-center gap-2 font-medium">
+                <PlusIcon className="w-4 h-4" />
+                {isCreating ? 'Creating...' : 'New Document'}
+              </div>
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className={'border rounded-l-none border-l-0 px-2'}>
+                  <ArrowDown />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleNewFolder}>Create Folder</DropdownMenuItem>
+                {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
+                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
         {/* <NavMain items={data.navMain} /> */}
         <div className="px-2">
@@ -241,17 +252,35 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         </div>
       </SidebarContent>
       <SidebarFooter>
-        <div className="mt-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-              Account Storage
-            </span>
-            <span className="text-neutral-800 text-[16px] font-medium">12</span>
-          </div>
-          <Progress value={100 * (12 / 30)} className="mb-2 h-2 bg-neutral-300" />
-          <p className="text-[#727272] text-[12px] font-medium">12 out of 20 free files used</p>
-        </div>
+        <AccountStorage />
       </SidebarFooter>
     </Sidebar>
+  )
+}
+
+export function AccountStorage() {
+  const [size, setSize] = useState(0);
+  const { user } = useStore($auth);
+  useEffect(() => {
+    if (!user) return;
+    cloudStore.collection('documents').watch(cloudStore.query
+      .where("owner", "EQUAL", user.id)
+      .orderBy("timestamp.updatedAt", "DESCENDING"), (d) => {
+        if (d.error) return;
+        setSize(d.collection.length);
+      });
+  }, [user]);
+  return (
+    <div className="mt-8">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+          Account Storage
+        </span>
+        <span className="text-neutral-800 text-[16px] font-medium">{size}</span>
+      </div>
+      <Progress value={100 * ((size) / 30)} className="mb-2 h-2 bg-neutral-300" />
+      <p className="text-[#727272] text-[12px] font-medium">{size} out of 20 free files used</p>
+    </div>
+
   )
 }

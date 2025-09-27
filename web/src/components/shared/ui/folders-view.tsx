@@ -20,7 +20,6 @@ import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog"
 import { Fragment, useState, type ReactNode } from "react"
 import type { IFolderItem, IMenuAction } from '@shared-types'
 import { Button } from "../../ui/button"
-import { useFolders } from "@/hooks/useFolders"
 
 // Folder-specific menu action interface
 export interface IFolderMenuAction extends IMenuAction {
@@ -31,9 +30,7 @@ export interface IFolderViewProps {
   showHeadline?: boolean
   headlineText?: string | ReactNode
   initialFolderCount?: number
-  parentId?: string // For real-time CloudStore data
-  // Legacy props for backward compatibility
-  folders?: IFolderItem[]
+  folders: IFolderItem[]
   openInNew?: boolean
   isLoading?: boolean
   onFolderOpen?: (folder: IFolderItem) => void
@@ -53,10 +50,9 @@ export function FoldersView({
   showHeadline,
   headlineText,
   initialFolderCount = 3,
-  parentId,
-  folders: legacyFolders,
+  folders,
   openInNew,
-  isLoading: legacyLoading,
+  isLoading,
   onFolderOpen,
   generateFolderUrl = (name: string) => `/folder/${name}`,
   enableContextMenu = true,
@@ -70,13 +66,6 @@ export function FoldersView({
 }: IFolderViewProps) {
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; folder?: IFolderItem; action?: IMenuAction }>({ open: false })
 
-  // Always call useFolders hook (React rules)
-  const { folders: realTimeFolders, loading: realTimeLoading, operations } = useFolders(parentId);
-
-  // Choose data source: real-time vs legacy
-  const folders = parentId !== undefined ? realTimeFolders : (legacyFolders || []);
-  const isLoading = parentId !== undefined ? realTimeLoading : (legacyLoading || false);
-
   const displayFolders = folders.slice(0, initialFolderCount)
   const hasMoreFolders = folders.length > initialFolderCount
 
@@ -87,13 +76,7 @@ export function FoldersView({
       label: 'Rename',
       icon: Edit,
       onClick: (folder: IFolderItem) => {
-        if (operations) {
-          const newName = prompt('Enter new folder name:', folder.name);
-          if (newName && newName.trim()) {
-            operations.updateFolder(folder.id, { name: newName.trim() })
-              .catch(() => alert('Failed to rename folder'));
-          }
-        }
+        // TODO: Implement rename functionality
       }
     }] : []),
     ...(enableShare ? [{
@@ -135,13 +118,12 @@ export function FoldersView({
       variant: 'destructive' as const,
       separator: 'before' as const,
       onClick: (folder: IFolderItem) => {
-        if (operations) {
-          operations.deleteFolder(folder.id)
-            .then(() => {
-              // Folder automatically removed from UI via real-time updates
-            })
-            .catch(() => alert('Failed to delete folder'));
-        }
+        fetch(`/api/folders/${folder.id}`, { method: 'DELETE' })
+          .then(() => {
+            alert(`${folder.name} has been deleted`)
+            window.location.reload()
+          })
+          .catch(() => alert('Failed to delete folder'))
       }
     }] : [])
   ]

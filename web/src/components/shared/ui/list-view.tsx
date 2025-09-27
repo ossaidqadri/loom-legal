@@ -257,8 +257,8 @@ export function ListView({
           bValue = 'me';
           break;
         case 'location':
-          aValue = a.sharing?.isShared ? 'Shared with me' : 'My Drive';
-          bValue = b.sharing?.isShared ? 'Shared with me' : 'My Drive';
+          aValue = a.sharing?.isShared ? 'Shared with me' : a.parents?.at(-1);
+          bValue = b.sharing?.isShared ? 'Shared with me' : b.parents?.at(-1);
           break;
         default:
           return 0;
@@ -474,7 +474,7 @@ export function ListView({
               >
                 <FolderIcon folder={item as IFolderItem} className="w-3 h-3" />
                 <span className="truncate">
-                  {item.sharing?.isShared ? "Shared with me" : "My Drive"}
+                  {item.sharing?.isShared ? "Shared with me" : item.parents?.at(-1)}
                 </span>
               </Button>
             </TooltipTrigger>

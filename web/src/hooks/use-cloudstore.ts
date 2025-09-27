@@ -3,11 +3,56 @@ import { useCallback } from 'react';
 import { nanoid } from 'nanoid';
 import cloudStore from '@/lib/cloudstore';
 import { $auth } from '@/state/auth';
-import type { DocumentCreateInput, Document } from '@shared-types';
+import type { DocumentCreateInput, Document, IFolderItem } from '@shared-types';
 
 export function useCloudStore() {
   const { user } = useStore($auth);
-  console.log(cloudStore)
+  
+  const createFolder = useCallback(async (input: Partial<DocumentCreateInput> = {}): Promise<string | null> => {
+    if (!cloudStore || !user) {
+      console.error('CloudStore not available or user not authenticated');
+      return null;
+    }
+
+    try {
+      const docId = nanoid();
+      const newDocument: IFolderItem = 
+      {
+        "id": docId,
+        "name": input.name ?? "Untitiled Folder",
+        "tags": [],
+        "category": "legal",
+        "parents": [
+          user.id
+        ],
+        "parent": user.id,
+        "meta": {
+          "fileCount": 0,
+          "color": "hsl(142.1 76.2% 36.3%)",
+          "icon": "scale"
+        },
+        "permissions": {
+          "owner": user.id,
+          "canRead": true,
+          "canWrite": true,
+          "canDelete": true,
+          "sharedWith": []
+        },
+        "timestamp": {
+          "createdAt": new Date().toISOString(),
+          "updatedAt": new Date().toISOString()
+        }
+      };
+
+      const folders = cloudStore.collection('folders');
+      await folders.insert(newDocument);
+      return docId;
+    } catch (error) {
+      console.error('Failed to create document:', error);
+      return null;
+    }
+  }, [user]);
+
   const createDocument = useCallback(async (input: Partial<DocumentCreateInput> = {}): Promise<string | null> => {
     if (!cloudStore || !user) {
       console.error('CloudStore not available or user not authenticated');
@@ -88,7 +133,7 @@ export function useCloudStore() {
 
   return {
     cloudStore,
-    createDocument,
+    createDocument,createFolder,
     getDocument,
     isReady: cloudStore,
   };

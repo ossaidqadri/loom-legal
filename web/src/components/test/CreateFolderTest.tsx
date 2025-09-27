@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFolders } from '@/hooks/useFolders';
+import { useFolders } from '@repo/shadcn-ui/hooks/use-folders';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
