@@ -8,6 +8,7 @@ interface LiveListViewProps {
   collapsible?: boolean;
   parent?: string, // parent-folder.id
   sortable?: boolean;
+  mode?: 'recent-files' | 'folder-contents';
 }
 
 export function LiveListView({
@@ -17,8 +18,9 @@ export function LiveListView({
   defaultSortField = 'modified',
   collapsible = true,
   sortable = true,
+  mode = 'folder-contents',
 }: LiveListViewProps) {
-  const { documents, isLoading } = useDocuments(parent);
+  const { documents, isLoading } = useDocuments(parent, mode);
 
   return (
     <ListView
@@ -29,6 +31,7 @@ export function LiveListView({
       collapsible={collapsible}
       sortable={sortable}
       isLoading={isLoading}
+      mode={mode}
       enableContextMenu={true}
       enableDropdownMenu={true}
       enableOpen={true}

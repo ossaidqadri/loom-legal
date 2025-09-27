@@ -11,7 +11,7 @@ import { ProgressiveAuthGuard } from "@/components/auth/progressive-auth-guard";
 import { AuthInitializer } from "@/components/common/auth-init";
 import { Toaster } from "@/components/ui/sonner";
 
-const { title, hideSearch = false } = Astro.props;
+const { title, folderId, hideSearch = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,19 +22,22 @@ const { title, hideSearch = false } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title ?? "Lexa - Home"}</title>
-    <ClientRouter /> 
+    <ClientRouter />
     <ConsoleRedirect />
     <StatsJs />
-    <ReactScan/>
+    <ReactScan />
   </head>
   <body>
-
     <AuthInitializer client:idle />
     <SettingsDialog client:idle />
     <Toaster client:idle />
 
     <ProgressiveAuthGuard client:idle requireAuth={true} showContentImmediately={true}>
-      <ReactHome pathname={Astro.url.pathname} client:idle hideSearch={hideSearch}>
+      <ReactHome
+        pathname={Astro.url.pathname}
+        folderId={folderId}
+        client:idle
+        hideSearch={hideSearch}>
         <slot />
       </ReactHome>
     </ProgressiveAuthGuard>

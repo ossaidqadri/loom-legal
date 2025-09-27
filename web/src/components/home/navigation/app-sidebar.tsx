@@ -69,7 +69,7 @@ const data = {
   ]
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string }) {
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string; folderId?: string }) {
   const { createDocument, createFolder, isReady } = useCloudStore();
   const user = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
@@ -79,14 +79,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
 
     setIsCreating(true);
     try {
+      const parentFolder = props.folderId || user.user?.id;
       const docId = await createFolder({
-        folderId: user.user?.id,
+        folderId: parentFolder,
         title: `Untitled Folder`,
       });
 
-      if (docId) {
-        window.location.href = `/folder/${docId}`;
-      }
+      // if (docId) {
+      //   window.location.href = `/folder/${docId}`;
+      // }
     } catch (error) {
       console.error('Failed to create document:', error);
     } finally {
@@ -99,13 +100,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
 
     setIsCreating(true);
     try {
+      const parentFolder = props.folderId || user.user?.id;
       const docId = await createDocument({
-        folderId: user.user?.id,
+        folderId: parentFolder,
         title: `Untitled Document ${new Date().toLocaleDateString()}`,
       });
 
       if (docId) {
-        window.location.href = `/document/${docId}`;
+        window.location.href = `/document/${docId}/templates`;
       }
     } catch (error) {
       console.error('Failed to create document:', error);

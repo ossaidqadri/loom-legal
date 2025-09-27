@@ -1,4 +1,4 @@
-import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown, FolderOpen, FileText } from "lucide-react";
 import { FolderIcon } from "@/lib/folder-icons";
 import { PiFilePdf, PiFileDoc, PiInfo } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
@@ -81,6 +81,7 @@ export interface IListViewProps {
   headlineText?: string | ReactNode;
   items: IListItem[];
   isLoading?: boolean;
+  mode?: 'recent-files' | 'folder-contents';
   enableContextMenu?: boolean;
   enableDropdownMenu?: boolean;
   collapsible?: boolean;
@@ -117,6 +118,7 @@ export function ListView({
   headlineText,
   items,
   isLoading,
+  mode = 'folder-contents',
   enableContextMenu = true,
   enableDropdownMenu = true,
   collapsible = true,
@@ -396,6 +398,36 @@ export function ListView({
     </TableRow>
   );
 
+  const EmptyState = () => {
+    const getEmptyStateContent = () => {
+      if (mode === 'recent-files') {
+        return {
+          icon: FileText,
+          title: "No recent files",
+          description: "Create your first document to get started"
+        };
+      } else {
+        return {
+          icon: FolderOpen,
+          title: "This folder is empty",
+          description: "Create folders and files to organize your content"
+        };
+      }
+    };
+
+    const { icon: Icon, title, description } = getEmptyStateContent();
+
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+        <div className="mb-4 p-3 rounded-full bg-muted">
+          <Icon className="w-8 h-8 text-muted-foreground" />
+        </div>
+        <h3 className="text-lg font-medium text-foreground mb-2">{title}</h3>
+        <p className="text-sm text-muted-foreground max-w-sm">{description}</p>
+      </div>
+    );
+  };
+
   const renderItem = (item: IListItem) => {
     const itemElement = (
       <TableRow className="group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer">
@@ -617,6 +649,12 @@ export function ListView({
             Array.from({ length: 5 }, (_, i) => (
               <ItemRowSkeleton key={i} />
             ))
+          ) : sortedItems.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={5} className="p-0">
+                <EmptyState />
+              </TableCell>
+            </TableRow>
           ) : (
             sortedItems.map(renderItem)
           )}

@@ -16,16 +16,17 @@ export function useCloudStore() {
 
     try {
       const docId = nanoid();
-      const newDocument: IFolderItem = 
+      const parentFolder = input.folderId || user.id;
+      const newDocument: IFolderItem =
       {
         "id": docId,
         "name": input.name ?? "Untitiled Folder",
         "tags": [],
         "category": "legal",
         "parents": [
-          user.id
+          parentFolder
         ],
-        "parent": user.id,
+        "parent": parentFolder,
         "meta": {
           "fileCount": 0,
           "color": "hsl(142.1 76.2% 36.3%)",
