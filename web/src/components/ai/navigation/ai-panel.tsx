@@ -1,4 +1,4 @@
-import { MessageSquare, X, Search, Settings, Upload, File } from "lucide-react"
+import { MessageSquare, X, Search, Settings, Upload, File, Loader2 } from "lucide-react"
 import { SidebarMenuButton, SidebarMenu, SidebarMenuItem, SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,6 +9,8 @@ import { useRef, useCallback, useState, useEffect } from 'react'
 import { nanoid } from 'nanoid'
 import { API_CONFIG } from '@/lib/api-config'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useChats } from '@/hooks/use-chats'
+import { useCloudStore } from '@/hooks/use-cloudstore'
 
 export interface AIPanelProps {
   isLoading?: boolean;
@@ -30,90 +32,36 @@ const ConversationSkeleton = () => (
   </div>
 );
 
-const EmptyConversations = () => (
+const EmptyConversations = ({ onCreateChat }: { onCreateChat: () => void }) => (
   <div className="text-center py-8 px-4">
     <MessageSquare className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
     <p className="text-sm text-muted-foreground mb-1">No conversations yet</p>
-    <p className="text-xs text-muted-foreground/75">Start a new chat to see it here</p>
+    <p className="text-xs text-muted-foreground/75 mb-4">Start a new chat to see it here</p>
+    <Button
+      onClick={onCreateChat}
+      size="sm"
+      variant="outline"
+      className="text-xs"
+    >
+      <MessageSquare className="w-3 h-3 mr-2" />
+      New Chat
+    </Button>
   </div>
 );
 
 
-// Mock conversations data (in production, this would come from API)
-const mockConversations = [
-  {
-    id: 'uuid-1',
-    isActive: true,
-    title: 'Creating Lexa the ultimate AI client',
-    timestamp: '2m ago',
-    preview: 'I need help building a modern chat interface with AI capabilities...',
-    tags: ['development', 'ai', 'ui', 'react']
-  },
-  {
-    id: 'uuid-2',
-    isActive: false,
-    title: 'React component optimization',
-    timestamp: '1h ago',
-    preview: 'Can you help me optimize these React components for better performance?',
-    tags: ['react', 'optimization', 'performance', 'components']
-  },
-  {
-    id: 'uuid-3',
-    isActive: false,
-    title: 'Database schema design',
-    timestamp: '3h ago',
-    preview: 'I need to design a database schema for a legal document management...',
-    tags: ['database', 'schema', 'design', 'legal']
-  },
-  {
-    id: 'uuid-4',
-    isActive: false,
-    title: 'API integration help',
-    timestamp: '1d ago',
-    preview: 'How do I integrate this third-party API into my application?',
-    tags: ['api', 'integration', 'third-party', 'help']
-  },
-  {
-    id: 'uuid-5',
-    isActive: false,
-    title: 'TypeScript best practices',
-    timestamp: '2d ago',
-    preview: 'What are the current TypeScript best practices for large applications?',
-    tags: ['typescript', 'best-practices', 'large-apps', 'development']
-  },
-  {
-    id: 'uuid-6',
-    isActive: false,
-    title: 'Legal contract analysis',
-    timestamp: '3d ago',
-    preview: 'Please review this employment contract and highlight key clauses...',
-    tags: ['legal', 'contract', 'analysis', 'employment']
-  },
-  {
-    id: 'uuid-7',
-    isActive: false,
-    title: 'CSS Grid layout help',
-    timestamp: '1w ago',
-    preview: 'I need help creating a responsive grid layout using CSS Grid...',
-    tags: ['css', 'grid', 'layout', 'responsive']
-  },
-  {
-    id: 'uuid-8',
-    isActive: false,
-    title: 'Node.js authentication system',
-    timestamp: '1w ago',
-    preview: 'Building a secure authentication system with JWT tokens...',
-    tags: ['nodejs', 'authentication', 'jwt', 'security']
-  }
-];
 
-export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: AIPanelProps) => {
+export const AIPanel = ({ chatId }: AIPanelProps) => {
   const uploadedFiles = useStore($uploadedFiles);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filteredChats, setFilteredChats] = useState(mockConversations);
+  const [filteredChats, setFilteredChats] = useState<any[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Use real chat data from CloudStore
+  const { chats, isLoading, hasChats } = useChats();
+  const { createChat } = useCloudStore();
 
   const formatFileSize = useCallback((bytes: number) => {
     const mb = bytes / (1024 * 1024);
@@ -196,11 +144,11 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
   // Debounced search function
   const performSearch = useCallback((query: string) => {
     if (!query.trim()) {
-      setFilteredChats(mockConversations);
+      setFilteredChats(chats);
       return;
     }
 
-    const filtered = mockConversations.filter(chat => {
+    const filtered = chats.filter(chat => {
       const searchTerm = query.toLowerCase();
       return (
         chat.title.toLowerCase().includes(searchTerm) ||
@@ -211,9 +159,17 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
 
     setFilteredChats(filtered);
     setSelectedIndex(0);
-  }, []);
+  }, [chats]);
 
   const debouncedSearch = useDebounce(performSearch, 300);
+
+  const handleCreateChat = useCallback(async () => {
+    const newChatId = await createChat();
+    if (newChatId) {
+      // Use proper navigation instead of hard reload
+      window.location.href = `/chat/${newChatId}`;
+    }
+  }, [createChat]);
 
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -242,7 +198,7 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
       } else if (e.key === 'Escape') {
         e.preventDefault();
         setSearchQuery('');
-        setFilteredChats(mockConversations);
+        setFilteredChats(chats);
         searchInputRef.current?.blur();
       }
     };
@@ -255,6 +211,15 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
   useEffect(() => {
     setSelectedIndex(0);
   }, [filteredChats]);
+
+  // Update filtered chats when chats data changes
+  useEffect(() => {
+    if (!searchQuery) {
+      setFilteredChats(chats);
+    } else {
+      performSearch(searchQuery);
+    }
+  }, [chats, searchQuery, performSearch]);
 
   return (
     <div className="w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
@@ -276,9 +241,10 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
             size="icon"
             variant="ghost"
             className="w-8 h-8 hover:bg-background/80"
-            aria-label="Settings"
+            aria-label="New Chat"
+            onClick={handleCreateChat}
           >
-            <Settings className="w-4 h-4" />
+            <MessageSquare className="w-4 h-4" />
           </Button>
         </div>
       </div>
@@ -295,8 +261,8 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
             <div className="p-2">
               {isLoading ? (
                 <ConversationSkeleton />
-              ) : !hasConversations ? (
-                <EmptyConversations />
+              ) : !hasChats ? (
+                <EmptyConversations onCreateChat={handleCreateChat} />
               ) : filteredChats.length === 0 && searchQuery ? (
                 <div className="text-center py-8 px-4">
                   <MessageSquare className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
@@ -305,26 +271,33 @@ export const AIPanel = ({ isLoading = false, hasConversations = true, chatId }: 
                 </div>
               ) : (
                 <div className="space-y-1">
-                  {filteredChats.map((chat, index) => (
-                    <a
-                      key={chat.id}
-                      href={`/chat/${chat.id}`}
-                      className={`block p-3 rounded-md hover:bg-secondary/50 transition-colors ${
-                        chat.isActive ? 'bg-secondary' : ''
-                      } ${
-                        selectedIndex === index && typeof window !== 'undefined' && document.activeElement === searchInputRef.current ? 'bg-accent' : ''
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <MessageSquare className="w-4 h-4 mt-0.5 flex-shrink-0 text-muted-foreground" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate mb-1">{chat.title}</p>
-                          <p className="text-xs text-muted-foreground truncate leading-relaxed mb-1">{chat.preview}</p>
-                          <p className="text-xs text-muted-foreground/70">{chat.timestamp}</p>
+                  {filteredChats.map((chat, index) => {
+                    const isActive = chatId === chat.id;
+                    const timeAgo = new Date(chat.updatedAt).toLocaleDateString() === new Date().toLocaleDateString()
+                      ? new Date(chat.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : new Date(chat.updatedAt).toLocaleDateString();
+
+                    return (
+                      <a
+                        key={chat.id}
+                        href={`/chat/${chat.id}`}
+                        className={`block p-3 rounded-md hover:bg-secondary/50 transition-colors ${
+                          isActive ? 'bg-secondary' : ''
+                        } ${
+                          selectedIndex === index && typeof window !== 'undefined' && document.activeElement === searchInputRef.current ? 'bg-accent' : ''
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <MessageSquare className="w-4 h-4 mt-0.5 flex-shrink-0 text-muted-foreground" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate mb-1">{chat.title}</p>
+                            <p className="text-xs text-muted-foreground truncate leading-relaxed mb-1">{chat.preview}</p>
+                            <p className="text-xs text-muted-foreground/70">{timeAgo}</p>
+                          </div>
                         </div>
-                      </div>
-                    </a>
-                  ))}
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </div>

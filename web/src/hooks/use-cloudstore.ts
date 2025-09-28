@@ -5,6 +5,23 @@ import cloudStore from '@/lib/cloudstore';
 import { $auth } from '@/state/auth';
 import type { DocumentCreateInput, Document, IFolderItem } from '@shared-types';
 
+export interface ChatConversation {
+  id: string;
+  title: string;
+  preview: string;
+  owner: string;
+  messages: Array<{
+    id: string;
+    content: string;
+    role: 'user' | 'assistant';
+    timestamp: string;
+  }>;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+  lastMessageAt: string;
+}
+
 export function useCloudStore() {
   const { user } = useStore($auth);
   
@@ -302,6 +319,98 @@ export function useCloudStore() {
     }
   }, [user]);
 
+  const createChat = useCallback(async (chatId?: string, title?: string): Promise<string | null> => {
+    if (!cloudStore || !user) {
+      console.error('CloudStore not available or user not authenticated');
+      return null;
+    }
+
+    try {
+      const finalChatId = chatId || nanoid();
+      const timestamp = new Date().toISOString();
+
+      const newChat: ChatConversation = {
+        id: finalChatId,
+        title: title || `New Chat ${new Date().toLocaleDateString()}`,
+        preview: 'Start a conversation...',
+        owner: user.user?.id || user.id,
+        messages: [],
+        tags: [],
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        lastMessageAt: timestamp,
+      };
+
+      const chatsCollection = cloudStore.collection('chats');
+      await chatsCollection.insert(newChat);
+      return finalChatId;
+    } catch (error) {
+      console.error('Failed to create chat:', error);
+      return null;
+    }
+  }, [user]);
+
+  const getChat = useCallback(async (id: string): Promise<ChatConversation | null> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available for getChat');
+      return null;
+    }
+
+    try {
+      const chatsCollection = cloudStore.collection('chats');
+      const query = cloudStore.query.where('id', 'EQUAL', id);
+      const results = await chatsCollection.get(query) as ChatConversation[];
+
+      if (results.length > 0) {
+        return results[0];
+      } else {
+        console.log('No chat found with ID:', id);
+        return null;
+      }
+    } catch (error) {
+      console.error('Failed to get chat:', error);
+      return null;
+    }
+  }, []);
+
+  const updateChat = useCallback(async (id: string, updates: Partial<ChatConversation>): Promise<boolean> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available');
+      return false;
+    }
+
+    try {
+      const chatsCollection = cloudStore.collection('chats');
+      const query = cloudStore.query.where('id', 'EQUAL', id);
+      const result = await chatsCollection.update(query, {
+        ...updates,
+        updatedAt: new Date().toISOString()
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Failed to update chat:', error);
+      return false;
+    }
+  }, []);
+
+  const deleteChat = useCallback(async (id: string): Promise<boolean> => {
+    if (!cloudStore) {
+      console.error('CloudStore not available');
+      return false;
+    }
+
+    try {
+      const chatsCollection = cloudStore.collection('chats');
+      const query = cloudStore.query.where('id', 'EQUAL', id);
+      const result = await chatsCollection.remove(query);
+      return true;
+    } catch (error) {
+      console.error('Failed to delete chat:', error);
+      return false;
+    }
+  }, []);
+
   return {
     cloudStore,
     createDocument,
@@ -313,6 +422,10 @@ export function useCloudStore() {
     updateFolder,
     duplicateDocument,
     duplicateFolder,
+    createChat,
+    getChat,
+    updateChat,
+    deleteChat,
     isReady: cloudStore,
   };
 }

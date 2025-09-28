@@ -1,4 +1,13 @@
 ---
-return Astro.redirect('/chat/id')
+// Import necessary modules for creating a new chat
+import { nanoid } from 'nanoid';
+
+// Get the user session/cookie to create a chat for the current user
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Generate a new chat ID and redirect to it
+const newChatId = nanoid();
+return Astro.redirect(`/chat/${newChatId}`);
 ---
 <div/>

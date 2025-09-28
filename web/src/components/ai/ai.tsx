@@ -24,6 +24,8 @@ import { File, Scale, Building, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AIAdapter } from '@/lib/ai/ai-adapter';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useCloudStore } from '@/hooks/use-cloudstore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
@@ -50,6 +52,34 @@ const hex2dec = (hex: string): number => {
   return parseInt(hex, 16);
 };
 
+// Loading skeleton for messages
+const MessagesSkeleton = () => (
+  <div className="max-w-3xl mx-auto px-4 py-4 pb-2 space-y-6 animate-in fade-in duration-300">
+    {[1, 2, 3].map((i) => (
+      <div key={i} className="space-y-4">
+        {/* User message skeleton */}
+        <div className="flex justify-end">
+          <div className="max-w-xs lg:max-w-md">
+            <Skeleton className="h-4 w-20 mb-2" />
+            <Skeleton className="h-16 w-full rounded-lg" />
+          </div>
+        </div>
+        {/* AI message skeleton */}
+        <div className="flex justify-start">
+          <div className="max-w-xs lg:max-w-md w-full">
+            <Skeleton className="h-4 w-16 mb-2" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 const AI = ({ id: chatId }: { id: string | number }) => {
   const messages = useStore($messages);
   const inputValue = useStore($inputValue);
@@ -61,14 +91,60 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
+  const [isLoadingChat, setIsLoadingChat] = useState(false);
+  const [previousMessages, setPreviousMessages] = useState<any[]>([]);
+  const { updateChat, getChat, createChat } = useCloudStore();
 
-  // Initialize AI WebSocket connection on component mount
+  // Initialize AI WebSocket connection and load chat data
   useEffect(() => {
     let adapterInstance: AIAdapter | null = null;
     let mounted = true;
 
     const initializeAdapter = async () => {
       try {
+        // Store current messages before doing anything to prevent flash
+        const currentMessages = $messages.get();
+
+        // Only set loading if we're switching from an existing chat
+        if (currentMessages.length > 0) {
+          setIsLoadingChat(true);
+          setPreviousMessages(currentMessages);
+        }
+
+        // Load chat data
+        let newMessages: any[] = [];
+
+        if (chatId && typeof chatId === 'string' && currentUser) {
+          let chat = await getChat(chatId);
+
+          if (!chat) {
+            // Chat doesn't exist, create it with the specific ID
+            console.log('Creating new chat with ID:', chatId);
+            await createChat(chatId);
+            newMessages = []; // New chat has no messages
+          } else {
+            // Load existing messages if any
+            console.log('Loading existing chat:', chat);
+            if (chat.messages && chat.messages.length > 0) {
+              // Convert stored messages to ChatMessage format
+              newMessages = chat.messages.map(msg => ({
+                ...msg,
+                timestamp: new Date(msg.timestamp)
+              }));
+            }
+          }
+        }
+
+        // Update messages immediately - no delays
+        aiChatActions.resetChat();
+        newMessages.forEach(message => {
+          aiChatActions.addMessage(message);
+        });
+
+        // Clear loading state
+        setIsLoadingChat(false);
+        setPreviousMessages([]);
+
         // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
         const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
         const userId = hex2dec(hashString(userIdString));
@@ -88,6 +164,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         if (mounted) {
           aiChatActions.setIsTyping(false);
           aiChatActions.setIsStreaming(false);
+          setIsLoadingChat(false);
         }
       }
     };
@@ -101,7 +178,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       }
       setAdapter(null);
     };
-  }, [chatId]);
+  }, [chatId, currentUser]);
 
   // Set up event listeners when adapter changes
   useEffect(() => {
@@ -129,6 +206,30 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           isThinking: false,
           sources: data?.first_doc?.sources ? transformSources(data.first_doc.sources) : undefined,
         });
+
+        // Save updated messages to CloudStore when assistant response is complete
+        const saveUpdatedMessages = async () => {
+          if (!chatId || typeof chatId !== 'string') return;
+
+          try {
+            const allMessages = $messages.get();
+            const messagesToSave = allMessages.map(msg => ({
+              id: msg.id,
+              content: msg.content,
+              role: msg.role,
+              timestamp: msg.timestamp.toISOString()
+            }));
+
+            await updateChat(chatId, {
+              messages: messagesToSave,
+              lastMessageAt: new Date().toISOString(),
+            });
+          } catch (error) {
+            console.error('Failed to save updated messages to chat:', error);
+          }
+        };
+
+        saveUpdatedMessages();
       }
 
       // Reset streaming states
@@ -145,6 +246,27 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       adapter.removeEventListener('onmessage', handleMessage);
     };
   }, [adapter, currentAssistantMessageId]);
+
+  // Update chat title and preview when messages change
+  const updateChatMetadata = useCallback(async (userMessage: string) => {
+    if (!chatId || typeof chatId !== 'string') return;
+
+    try {
+      // Extract first few words for title, limit preview
+      const title = userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      const preview = userMessage.slice(0, 120) + (userMessage.length > 120 ? '...' : '');
+
+      console.log('Updating chat metadata:', { chatId, title, preview });
+
+      await updateChat(chatId, {
+        title,
+        preview,
+        lastMessageAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error('Failed to update chat metadata:', error);
+    }
+  }, [chatId, updateChat]);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(async (event) => {
     event.preventDefault();
@@ -180,6 +302,40 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     aiChatActions.setInputValue('');
     aiChatActions.setIsTyping(true);
     setCurrentAssistantMessageId(assistantMessageId);
+
+    // Update chat metadata if this is the first message or we want to update the preview
+    const currentMessages = $messages.get();
+    if (currentMessages.length <= 2) { // First exchange
+      updateChatMetadata(messageContent);
+    }
+
+    // Save messages to CloudStore
+    const saveMessagesToChat = async () => {
+      if (!chatId || typeof chatId !== 'string') return;
+
+      try {
+        const allMessages = [...currentMessages, userMessage, assistantMessage];
+        const messagesToSave = allMessages.map(msg => ({
+          id: msg.id,
+          content: msg.content,
+          role: msg.role,
+          timestamp: msg.timestamp.toISOString()
+        }));
+
+        console.log('Saving messages to chat:', { chatId, messageCount: messagesToSave.length });
+
+        await updateChat(chatId, {
+          messages: messagesToSave,
+          lastMessageAt: new Date().toISOString(),
+        });
+
+        console.log('Messages saved successfully');
+      } catch (error) {
+        console.error('Failed to save messages to chat:', error);
+      }
+    };
+
+    saveMessagesToChat();
 
     try {
       await adapter.message({ id: assistantMessageId, content: messageContent });
@@ -322,11 +478,20 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       {/* Messages Area - flex-1 to take remaining space, with proper scrolling */}
       <ScrollArea className="flex-1 h-0">
         <div className="max-w-3xl mx-auto px-4 py-4 pb-2 min-h-full">
-          {messages.length > 0 ? (
+          {isLoadingChat && previousMessages.length > 0 ? (
+            // Show previous messages with fade while loading new chat
+            <div className="opacity-30 transition-opacity duration-200">
+              {previousMessages.map((message) => (
+                <MessageItem key={message.id} message={message} />
+              ))}
+            </div>
+          ) : messages.length > 0 ? (
             // Messages list
-            messages.map((message) => (
-              <MessageItem key={message.id} message={message} />
-            ))
+            <div className="transition-opacity duration-200">
+              {messages.map((message) => (
+                <MessageItem key={message.id} message={message} />
+              ))}
+            </div>
           ) : (
             // Empty state - only shows when no messages
             <div className='min-h-[60vh] flex items-center justify-center'>
@@ -398,13 +563,13 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Message Lexa AI..."
-              disabled={isTyping || isStreaming}
+              disabled={isTyping || isStreaming || isLoadingChat}
               className="min-h-[52px] resize-none pr-20 transition-colors duration-200"
             />
             <div className="absolute right-2 bottom-2 flex items-center gap-1">
               <PromptInputSubmit
                 className='rounded-full aspect-square hover:scale-105 transition-transform duration-150'
-                disabled={!inputValue.trim() || isTyping || isStreaming}
+                disabled={!inputValue.trim() || isTyping || isStreaming || isLoadingChat}
                 variant={'ghost'}
                 status={isTyping || isStreaming ? 'streaming' : 'ready'}
                 size="sm"
