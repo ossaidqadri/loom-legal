@@ -4,6 +4,15 @@ import HomeLayout from "@/layouts/home-layout.astro";
 
 const { id } = Astro.params;
 
+
+
+// Get current user ID from session/cookies
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Redirect if folder ID matches current user ID (accessing root user folder)
+if (!currentUserId) 
+  return Astro.redirect('/auth/login');
 if (!id) {
     return Astro.redirect("/home");
 }
