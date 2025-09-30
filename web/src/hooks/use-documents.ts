@@ -36,7 +36,7 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
         sharing: {
           isShared: doc.sharing?.isShared || false,
           sharedWith: doc.sharing?.sharedWith?.map(s => ({
-            id: s.userId,
+            id: s.userId || s.email,
             access: s.access
           })) || []
         },
@@ -64,7 +64,7 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
       sharing: {
         isShared: doc.sharing?.isShared || false,
         sharedWith: doc.sharing?.sharedWith?.map(s => ({
-          id: s.userId,
+          id: s.userId || s.email,
           access: s.access
         })) || []
       },

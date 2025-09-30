@@ -24,8 +24,6 @@ export function useSharedDocuments() {
 
         const query = cloudStore.query
           .where('sharing.isShared', 'EQUAL', true)
-          //fix this issue find items shared w current user 
-          .where('sharing.isShared', 'EQUAL', true)
           .orderBy('updatedAt', 'DESCENDING')
           .limit(100);
 
@@ -40,7 +38,10 @@ export function useSharedDocuments() {
             if (doc.owner === user.id) return false;
 
             return doc.sharing?.sharedWith?.some(
-              shared => shared.userId === user.email || shared.userId === user.id
+              shared => shared.status === 'active' && (
+                shared.userId === user.id ||
+                shared.email === user.email
+              )
             );
           });
 
