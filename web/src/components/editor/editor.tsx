@@ -89,7 +89,7 @@ const DocumentEditor = ({
     const [documentError, setDocumentError] = useState<string | null>(null);
 
     // Comments state
-    const [isCommentsSidebarOpen, setIsCommentsSidebarOpen] = useState(false);
+    const isCommentsSidebarOpen = useStore(computed(editorUIState, state => state.isCommentsSidebarOpen));
     const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
     const [selectionRange, setSelectionRange] = useState<{ from: number; to: number; text: string } | null>(null);
     const [selectionMenuPosition, setSelectionMenuPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -335,6 +335,7 @@ const DocumentEditor = ({
     const handleCommentClick = useCallback(() => {
         setShowSelectionMenu(false);
         setShowCommentDialog(true);
+        editorActions.setCommentsSidebarOpen(true);
     }, []);
 
     const handleExplainClick = useCallback(() => {
@@ -606,7 +607,7 @@ const DocumentEditor = ({
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => setIsCommentsSidebarOpen(!isCommentsSidebarOpen)}
+                                onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
                                 className={cn(
                                     "relative",
                                     isCommentsSidebarOpen && "bg-accent"
@@ -695,7 +696,7 @@ const DocumentEditor = ({
             <CommentsSidebar
                 comments={comments}
                 isOpen={isCommentsSidebarOpen}
-                onClose={() => setIsCommentsSidebarOpen(false)}
+                onClose={() => editorActions.setCommentsSidebarOpen(false)}
                 onCommentClick={handleSidebarCommentClick}
                 onResolve={handleResolveComment}
                 onDelete={handleDeleteComment}
