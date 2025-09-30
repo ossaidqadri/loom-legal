@@ -7,10 +7,10 @@ interface SelectionMenuProps {
   isVisible: boolean;
   position: { x: number; y: number };
   onComment: () => void;
-  onExplain: () => void;
+  onExplain?: () => void;
   onAskLexa: () => void;
-  onSummarize: () => void;
-  onAnalyze: () => void;
+  onSummarize?: () => void;
+  onAnalyze?: () => void;
 }
 
 export const SelectionMenu: React.FC<SelectionMenuProps> = ({
@@ -67,19 +67,19 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       onClick: onAskLexa,
       className: 'text-blue-600 hover:bg-blue-50',
     },
-    {
+    onSummarize && {
       icon: FileText,
       label: 'Summarize',
       onClick: onSummarize,
       className: 'text-purple-600 hover:bg-purple-50',
     },
-    {
+    onExplain && {
       icon: HelpCircle,
       label: 'Explain',
       onClick: onExplain,
       className: 'text-green-600 hover:bg-green-50',
     },
-    {
+    onAnalyze && {
       icon: AlertTriangle,
       label: 'Analyze',
       onClick: onAnalyze,
@@ -91,7 +91,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       onClick: onComment,
       className: 'text-orange-600 hover:bg-orange-50',
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <div

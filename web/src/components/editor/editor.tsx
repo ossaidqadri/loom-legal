@@ -328,8 +328,8 @@ const DocumentEditor = ({
             const { view, state } = editor;
             const { from, to } = view.state.selection;
 
-            // Don't show menu if dialog is open or user can't edit
-            if (showCommentDialog || !permissions.canEdit) return;
+            // Don't show menu if dialog is open
+            if (showCommentDialog) return;
 
             if (from !== to) {
                 const selectedText = state.doc.textBetween(from, to, '');
@@ -1077,48 +1077,48 @@ const DocumentEditor = ({
                 </Suspense>
             </div>
 
-            {/* AI Components - Only for editors */}
+            {/* AI Components */}
+            <Suspense fallback={null}>
+                <AIFab />
+            </Suspense>
+            <Suspense fallback={null}>
+                <EditorAIChatPanel />
+            </Suspense>
+
+            {/* Selection Menu - Show Ask Lexa & Comment for all, other features for editors only */}
+            <SelectionMenu
+                isVisible={showSelectionMenu}
+                position={selectionMenuPosition}
+                onComment={handleCommentClick}
+                onExplain={permissions.canEdit ? handleExplainClick : undefined}
+                onAskLexa={handleAskLexaClick}
+                onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
+                onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
+            />
+
+            {/* Analysis Dialog - Only for editors */}
             {permissions.canEdit && (
-                <>
-                    <Suspense fallback={null}>
-                        <AIFab />
-                    </Suspense>
-                    <Suspense fallback={null}>
-                        <EditorAIChatPanel />
-                    </Suspense>
-                    <SelectionMenu
-                        isVisible={showSelectionMenu}
-                        position={selectionMenuPosition}
-                        onComment={handleCommentClick}
-                        onExplain={handleExplainClick}
-                        onAskLexa={handleAskLexaClick}
-                        onSummarize={handleSummarizeClick}
-                        onAnalyze={handleAnalyzeClick}
-                    />
-                    <AnalysisDialog
-                        isOpen={showAnalysisDialog}
-                        onClose={() => setShowAnalysisDialog(false)}
-                        data={analysisData}
-                    />
-                </>
+                <AnalysisDialog
+                    isOpen={showAnalysisDialog}
+                    onClose={() => setShowAnalysisDialog(false)}
+                    data={analysisData}
+                />
             )}
 
             {/* Collaboration Avatars */}
             <CollaborationAvatars provider={provider} />
 
-            {/* Comment Dialog - Available to all who can comment */}
-            {permissions.canComment && (
-                <CommentDialog
-                    isOpen={showCommentDialog}
-                    selectedText={selectionRange?.text || ''}
-                    onClose={() => {
-                        setShowCommentDialog(false);
-                        setSelectionRange(null);
-                    }}
-                    onSubmit={handleCreateComment}
-                    isSubmitting={isCreatingComment}
-                />
-            )}
+            {/* Comment Dialog */}
+            <CommentDialog
+                isOpen={showCommentDialog}
+                selectedText={selectionRange?.text || ''}
+                onClose={() => {
+                    setShowCommentDialog(false);
+                    setSelectionRange(null);
+                }}
+                onSubmit={handleCreateComment}
+                isSubmitting={isCreatingComment}
+            />
 
             {/* Flag Tooltip */}
             {flagTooltip && (
