@@ -410,9 +410,8 @@ export function EditableTitle({
 
   if (isEditing) {
     return (
-      <div className="flex items-center gap-2 px-2 max-w-lg flex-1">
-        {/* <FileText className="h-4 w-4 text-muted-foreground" /> */}
-        <div className="flex-1 relative">
+      <div className="w-full px-2">
+        <div className="relative w-full">
           <Input
             ref={inputRef}
             value={localTitle}
@@ -424,59 +423,53 @@ export function EditableTitle({
             onBlur={handleBlur}
             disabled={isLoading}
             className={cn(
-              "text-sm font-medium border-0 shadow-none -px-1 -pr-14 py-2 h-auto",
-              "focus:ring-0 focus:border-0 focus-visible:ring-0",
-              "bg-muted/40 rounded-md transition-all duration-200",
-              "focus:bg-muted/60",
+              "text-sm font-medium border shadow-none px-2 py-2 h-auto w-full",
+              "focus:ring-0 focus-visible:ring-2 focus-visible:ring-primary/50",
+              "bg-muted/40 rounded-lg transition-all duration-200",
+              "focus:bg-muted/60 focus:border-primary/30",
               "placeholder:text-muted-foreground/60",
-              error && "text-destructive bg-destructive/10",
+              error && "text-destructive bg-destructive/10 border-destructive/50",
               isLoading && "opacity-70"
             )}
             placeholder="Enter document title..."
             maxLength={100}
           />
-          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center">
-            {isLoading ? (
+          {isLoading && (
+            <div className="absolute right-2 top-1/2 -translate-y-1/2">
               <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
-            ) : (
-              <span className="text-xs text-muted-foreground/60 font-mono">
-                {/* {localTitle.length}/100 */}
-              </span>
-            )}
-          </div>
+            </div>
+          )}
           {error && (
             <p className="text-xs text-destructive absolute top-full left-1 mt-1 whitespace-nowrap">
               {error}
             </p>
           )}
         </div>
-        <Edit3 className="h-3 w-3 text-muted-foreground/50" />
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 px-2-pr-2 flex-1">
+    <div className="w-full px-2">
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <div
               className={cn(
-                "flex items-center gap-2 px-2 py-2 rounded-lg transition-all duration-200",
-                "hover:bg-muted/50 cursor-pointer group max-w-lg",
+                "flex items-center gap-2 px-2 py-2 rounded-lg transition-all duration-200 w-full",
+                "hover:bg-muted/50 cursor-pointer group",
                 "border border-transparent hover:border-border/30"
               )}
               onClick={() => setIsEditing(true)}
             >
-              {/* <FileText className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" /> */}
               <h2 className="text-sm font-medium truncate flex-1 group-hover:text-foreground transition-colors">
                 {title}
               </h2>
-              <Edit3 className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200" />
+              <Edit3 className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200 flex-shrink-0" />
             </div>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-xs">
-            Click to edit • Auto-saves on blur
+            {title}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

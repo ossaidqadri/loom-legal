@@ -390,3 +390,29 @@
   border: none !important;
   /* border-radius: 50% !important; */
 }
+
+/* Comment Highlighting Styles */
+.comment-highlight {
+  @apply bg-yellow-100 border-b-2 border-yellow-400 cursor-pointer transition-colors;
+}
+
+.comment-highlight:hover {
+  @apply bg-yellow-200 border-yellow-500;
+}
+
+.comment-highlighted {
+  @apply bg-blue-100 border-blue-500;
+}
+
+.comment-highlight.comment-resolved {
+  @apply bg-green-50 border-green-300;
+}
+
+/* Comment marker in margin */
+.comment-marker {
+  @apply absolute right-0 top-0 w-1 h-full bg-yellow-400;
+}
+
+.comment-marker.active {
+  @apply bg-blue-500;
+}

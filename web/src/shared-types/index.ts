@@ -35,6 +35,18 @@ export type {
   ISortConfig,
 } from './core/file-system';
 
+export type {
+  IComment,
+  ICommentReply,
+  ICommentSuggestion,
+  ICommentThread,
+  ICommentSelection,
+  ICommentCreateInput,
+  ICommentReplyInput,
+  ICommentUpdateInput,
+  ICommentEvent,
+} from './core/comments';
+
 // API types
 export type {
   IAuthTokens,

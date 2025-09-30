@@ -244,30 +244,6 @@ export function EditorControls() {
 
         <div className="w-px h-5 bg-border mx-2" />
 
-        {/* Quote & Code */}
-        <div className="flex items-center gap-1">
-          <Button
-            variant={formatState.isBlockquote ? "default" : "ghost"}
-            size="sm"
-            onClick={editorActions.toggleBlockquote}
-            className="h-8 w-8 p-0"
-            aria-label="Blockquote"
-          >
-            <Quote className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={formatState.isCode ? "default" : "ghost"}
-            size="sm"
-            onClick={editorActions.toggleCode}
-            className="h-8 w-8 p-0"
-            aria-label="Code"
-          >
-            <Code className="h-4 w-4" />
-          </Button>
-        </div>
-
-        <div className="w-px h-5 bg-border mx-2" />
-
         {/* Table Controls */}
         <div className="flex items-center gap-1">
           <TableControls />

@@ -34,6 +34,12 @@ import { DocumentHeader } from "./document-header";
 import { CollaborationAvatars } from "./collaboration-avatars";
 import { EditableTitle } from "./editable-title";
 import { PageSetup } from "./page-setup";
+import { CommentsSidebar } from "./comments/comments-sidebar";
+import { SelectionMenu } from "./selection-menu";
+import { CommentDialog } from "./comment-dialog";
+import { useComments } from "@/hooks/use-comments";
+import { MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -81,12 +87,35 @@ const DocumentEditor = ({
     const [isLoadingDocument, setIsLoadingDocument] = useState(true);
     const [documentError, setDocumentError] = useState<string | null>(null);
 
+    // Comments state
+    const [isCommentsSidebarOpen, setIsCommentsSidebarOpen] = useState(false);
+    const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
+    const [selectionRange, setSelectionRange] = useState<{ from: number; to: number; text: string } | null>(null);
+    const [selectionMenuPosition, setSelectionMenuPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+    const [showSelectionMenu, setShowSelectionMenu] = useState(false);
+    const [showCommentDialog, setShowCommentDialog] = useState(false);
+    const [isCreatingComment, setIsCreatingComment] = useState(false);
+    const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const editorContainerRef = useRef<HTMLDivElement | null>(null);
+
     // Subscribe to AI panel state for responsive layout
     const editorUI = useStore(editorUIState);
     const isAIPanelOpen = editorUI.isAIPanelOpen;
 
     const { user: currentUser } = useStore($auth);
     const { getDocument } = useCloudStore();
+
+    // Comments hook
+    const {
+        comments,
+        isLoading: isLoadingComments,
+        createComment,
+        addReply,
+        updateComment,
+        resolveComment,
+        deleteComment,
+        getComment,
+    } = useComments(documentId);
 
     // Initialize provider with cleanup
     useEffect(() => {
@@ -214,15 +243,34 @@ const DocumentEditor = ({
         onSelectionUpdate: debounce(({ editor }) => {
             const { view, state } = editor;
             const { from, to } = view.state.selection;
-            // Only get selected text if there's actually a selection
+
+            // Don't show menu if dialog is open
+            if (showCommentDialog) return;
+
             if (from !== to) {
                 const selectedText = state.doc.textBetween(from, to, '');
                 if (selectedText.trim()) {
                     editorActions.setSelectedText(selectedText);
+                    setSelectionRange({ from, to, text: selectedText });
+
+                    // Show menu after selection
+                    setTimeout(() => {
+                        const domSelection = window.getSelection();
+                        if (domSelection && domSelection.rangeCount > 0 && !showCommentDialog) {
+                            const range = domSelection.getRangeAt(0);
+                            const rect = range.getBoundingClientRect();
+
+                            setSelectionMenuPosition({
+                                x: rect.left + rect.width / 2 - 150,
+                                y: rect.top - 60,
+                            });
+                            setShowSelectionMenu(true);
+                        }
+                    }, 100);
                 }
             } else {
-                // Clear selection if no text selected
                 editorActions.setSelectedText('');
+                setShowSelectionMenu(false);
             }
         }, 300),
         onCreate: ({ editor }) => {
@@ -259,6 +307,106 @@ const DocumentEditor = ({
         }
     }, [editor]);
 
+    // Selection menu handlers
+    const handleCommentClick = useCallback(() => {
+        setShowSelectionMenu(false);
+        setShowCommentDialog(true);
+    }, []);
+
+    const handleExplainClick = useCallback(() => {
+        if (!selectionRange?.text) return;
+        setShowSelectionMenu(false);
+        // TODO: Open AI panel with explain prompt
+        console.log('Explain:', selectionRange.text);
+    }, [selectionRange]);
+
+    const handleAskLexaClick = useCallback(() => {
+        if (!selectionRange?.text) return;
+        setShowSelectionMenu(false);
+        // TODO: Open AI panel with selected text
+        console.log('Ask Lexa:', selectionRange.text);
+    }, [selectionRange]);
+
+    const handleSummarizeClick = useCallback(() => {
+        if (!selectionRange?.text) return;
+        setShowSelectionMenu(false);
+        // TODO: Open AI panel with summarize prompt
+        console.log('Summarize:', selectionRange.text);
+    }, [selectionRange]);
+
+    // Comment handlers
+    const handleCreateComment = useCallback(async (content: string) => {
+        if (!selectionRange || !documentId || isCreatingComment) return;
+
+        setIsCreatingComment(true);
+
+        try {
+            const commentId = await createComment({
+                documentId,
+                content,
+                range: { from: selectionRange.from, to: selectionRange.to },
+            });
+
+            if (commentId) {
+                setShowCommentDialog(false);
+                setSelectionRange(null);
+                setActiveCommentId(commentId);
+                setIsCommentsSidebarOpen(true);
+            }
+        } catch (error) {
+            console.error('Failed to create comment:', error);
+        } finally {
+            setIsCreatingComment(false);
+        }
+    }, [selectionRange, documentId, createComment, isCreatingComment]);
+
+    const handleSidebarCommentClick = useCallback((commentId: string) => {
+        setActiveCommentId(commentId);
+        const comment = getComment(commentId);
+
+        if (comment && editor) {
+            // Hide selection menu before jumping to comment
+            setShowSelectionMenu(false);
+
+            // Focus editor and scroll to the comment range
+            editor.view.focus();
+            editor.commands.setTextSelection({ from: comment.range.from, to: comment.range.to });
+
+            // Scroll into view
+            editor.commands.scrollIntoView();
+        }
+    }, [getComment, editor]);
+
+    const handleResolveComment = useCallback(async (commentId: string) => {
+        try {
+            const success = await resolveComment(commentId);
+            if (success) {
+                setActiveCommentId(null);
+            }
+        } catch (error) {
+            console.error('Failed to resolve comment:', error);
+        }
+    }, [resolveComment]);
+
+    const handleDeleteComment = useCallback(async (commentId: string) => {
+        try {
+            const success = await deleteComment(commentId);
+            if (success) {
+                setActiveCommentId(null);
+            }
+        } catch (error) {
+            console.error('Failed to delete comment:', error);
+        }
+    }, [deleteComment]);
+
+    const handleEditComment = useCallback(async (commentId: string, content: string) => {
+        await updateComment(commentId, content);
+    }, [updateComment]);
+
+    const handleReplyComment = useCallback(async (commentId: string, content: string) => {
+        await addReply({ commentId, content });
+    }, [addReply]);
+
     // Add keyboard shortcut for manual save (Ctrl+S)
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -276,12 +424,44 @@ const DocumentEditor = ({
         };
     }, [forceSave]);
 
+    // Click outside handler to close selection menu
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+
+            // Don't close if clicking on the menu itself or dialog
+            if (
+                target.closest('[data-selection-menu]') ||
+                target.closest('[role="dialog"]')
+            ) {
+                return;
+            }
+
+            setShowSelectionMenu(false);
+        };
+
+        if (showSelectionMenu) {
+            // Use a slight delay to prevent immediate closing
+            const timeoutId = setTimeout(() => {
+                document.addEventListener('mousedown', handleClickOutside);
+            }, 100);
+
+            return () => {
+                clearTimeout(timeoutId);
+                document.removeEventListener('mousedown', handleClickOutside);
+            };
+        }
+    }, [showSelectionMenu]);
+
     // Cleanup YJS document on unmount
     useEffect(() => {
         return () => {
             if (yDocRef.current) {
                 yDocRef.current.destroy();
                 yDocRef.current = null;
+            }
+            if (selectionTimeoutRef.current) {
+                clearTimeout(selectionTimeoutRef.current);
             }
         };
     }, []);
@@ -316,8 +496,8 @@ const DocumentEditor = ({
                         isAIPanelOpen ? "mr-80" : "mr-0"
                     )}
                 >
-                    <div className="flex items-center w-full px-4 py-2">
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center w-full px-4 py-2 gap-2">
+                        <div className="w-60 flex-shrink-0">
                             <EditableTitle
                                 title={documentData.title}
                                 onTitleChange={handleTitleChange}
@@ -326,7 +506,7 @@ const DocumentEditor = ({
                             />
                         </div>
 
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                             <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
                                 <EditorControls />
                             </Suspense>
@@ -383,6 +563,24 @@ const DocumentEditor = ({
                                 currentUser={currentUser}
                                 onTitleChange={handleTitleChange}
                             />
+
+                            {/* Comments Toggle Button */}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setIsCommentsSidebarOpen(!isCommentsSidebarOpen)}
+                                className={cn(
+                                    "relative",
+                                    isCommentsSidebarOpen && "bg-accent"
+                                )}
+                            >
+                                <MessageSquare className="w-4 h-4" />
+                                {comments.length > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                                        {comments.length}
+                                    </span>
+                                )}
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -390,9 +588,13 @@ const DocumentEditor = ({
 
             {/* Document Content Area */}
             <div
+                ref={editorContainerRef}
                 className={cn(
-                    "flex-1 overflow-y-auto p-8",
-                    isAIPanelOpen ? "mr-80" : "mr-0"
+                    "flex-1 overflow-y-auto p-8 transition-all duration-300",
+                    isAIPanelOpen && isCommentsSidebarOpen ? "mr-[640px]" :
+                    isAIPanelOpen ? "mr-80" :
+                    isCommentsSidebarOpen ? "mr-80" :
+                    "mr-0"
                 )}
             >
                 <div className="max-w-4xl mx-auto">
@@ -406,8 +608,11 @@ const DocumentEditor = ({
             {/* Status Bar */}
             <div
                 className={cn(
-                    "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t",
-                    isAIPanelOpen ? "mr-80" : "mr-0"
+                    "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
+                    isAIPanelOpen && isCommentsSidebarOpen ? "mr-[640px]" :
+                    isAIPanelOpen ? "mr-80" :
+                    isCommentsSidebarOpen ? "mr-80" :
+                    "mr-0"
                 )}
             >
                 <Suspense fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}>
@@ -425,6 +630,42 @@ const DocumentEditor = ({
 
             {/* Collaboration Avatars */}
             <CollaborationAvatars provider={provider} />
+
+            {/* Selection Menu - iOS-style popup */}
+            <SelectionMenu
+                isVisible={showSelectionMenu}
+                position={selectionMenuPosition}
+                onComment={handleCommentClick}
+                onExplain={handleExplainClick}
+                onAskLexa={handleAskLexaClick}
+                onSummarize={handleSummarizeClick}
+            />
+
+            {/* Comment Dialog */}
+            <CommentDialog
+                isOpen={showCommentDialog}
+                selectedText={selectionRange?.text || ''}
+                onClose={() => {
+                    setShowCommentDialog(false);
+                    setSelectionRange(null);
+                }}
+                onSubmit={handleCreateComment}
+                isSubmitting={isCreatingComment}
+            />
+
+            {/* Comments Sidebar */}
+            <CommentsSidebar
+                comments={comments}
+                isOpen={isCommentsSidebarOpen}
+                onClose={() => setIsCommentsSidebarOpen(false)}
+                onCommentClick={handleSidebarCommentClick}
+                onResolve={handleResolveComment}
+                onDelete={handleDeleteComment}
+                onEdit={handleEditComment}
+                onReply={handleReplyComment}
+                currentUserId={currentUser?.id || ''}
+                activeCommentId={activeCommentId}
+            />
         </Fragment>
     );
 };
