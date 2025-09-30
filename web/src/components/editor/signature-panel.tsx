@@ -6,6 +6,13 @@ import { cn } from "@/lib/utils";
 import type { Document } from '@shared-types';
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 interface SignaturePanelProps {
   isOpen: boolean;
@@ -43,99 +50,95 @@ export function SignaturePanel({
     }
   };
 
-  if (!isOpen) return null;
-
   const canSign = document && user && (
     document.owner === user.id ||
     document.sharing?.sharedWith?.some(s => s.userId === user.email || s.userId === user.id)
   );
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] bg-background border-t shadow-lg transition-transform duration-300">
-      <div className="max-w-5xl mx-auto">
-        <div className="p-2 px-4 flex justify-between w-full items-center border-b">
-          <div className="flex items-center gap-2">
-            <MousePointer className="w-4 h-4" />
-            <div className="flex flex-col">
-              <p className="font-medium">
-                {isSignatureRequest ? 'Signature Required' : 'Sign Document'}
-              </p>
-              {isSignatureRequest && (
-                <p className="text-xs text-muted-foreground">
-                  You've been requested to sign this document
-                </p>
-              )}
-            </div>
-            {signatureCount > 0 && (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-2xl bg-background">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <MousePointer className="w-5 h-5" />
+            {isSignatureRequest ? 'Signature Required' : 'Sign Document'}
+          </DialogTitle>
+          {isSignatureRequest && (
+            <DialogDescription>
+              You've been requested to sign this document. Draw your signature below and click on the document to place it.
+            </DialogDescription>
+          )}
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Signature count badge */}
+          {signatureCount > 0 && (
+            <div className="flex items-center gap-2">
               <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
-                {signatureCount} signature{signatureCount > 1 ? 's' : ''}
+                {signatureCount} signature{signatureCount > 1 ? 's' : ''} on document
               </span>
-            )}
-          </div>
-          <div className="flex items-center gap-x-2">
-            {canSign && (
-              <>
-                <Button
-                  disabled={!signActive}
-                  onClick={placeSignature}
-                  size="sm"
-                  variant="default"
-                >
-                  Place Signature
-                </Button>
+            </div>
+          )}
+
+          {canSign ? (
+            <>
+              {/* Signature canvas */}
+              <div className="border-2 border-dashed border-gray-300 bg-gray-50 w-full h-[250px] relative overflow-hidden rounded-md">
+                <SignatureCanvas
+                  onEnd={() => setSignActive(true)}
+                  onBegin={() => console.log('Started drawing signature')}
+                  ref={sigCanvas}
+                  canvasProps={{
+                    className: "w-full h-full",
+                    style: { touchAction: 'none' }
+                  }}
+                  backgroundColor="rgb(249, 250, 251)"
+                  penColor="#000000"
+                />
+                {!signActive && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <p className="text-gray-500 text-sm">Draw your signature here</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex items-center justify-between pt-2">
                 <Button
                   disabled={!signActive}
                   onClick={clearSignature}
-                  size="icon"
-                  variant="secondary"
-                  title="Clear signature"
+                  variant="outline"
+                  size="sm"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Clear
                 </Button>
-              </>
-            )}
-            <Button
-              onClick={onClose}
-              size="icon"
-              variant="ghost"
-              title="Close signature panel"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-
-        <div className="h-[40vh] relative">
-          {canSign ? (
-            <div className="border-2 border-dashed border-gray-300 bg-gray-50 w-full h-full relative overflow-hidden">
-              <SignatureCanvas
-                onEnd={() => setSignActive(true)}
-                onBegin={() => console.log('Started drawing signature')}
-                ref={sigCanvas}
-                canvasProps={{
-                  className: "w-full h-full",
-                  style: { touchAction: 'none' }
-                }}
-                backgroundColor="rgb(249, 250, 251)"
-                penColor="#000000"
-              />
-              {!signActive && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <p className="text-gray-500 text-sm">Draw your signature here</p>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={onClose}
+                    variant="outline"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    disabled={!signActive}
+                    onClick={placeSignature}
+                    variant="default"
+                  >
+                    Place Signature
+                  </Button>
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center justify-center h-full bg-gray-50">
-              <div className="text-center">
-                <Users className="w-12 h-12 mx-auto text-gray-400 mb-2" />
-                <p className="text-gray-600 font-medium">You don't have permission to sign this document</p>
-                <p className="text-gray-500 text-sm mt-1">Only collaborators can add signatures</p>
               </div>
+            </>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-[250px] bg-gray-50 rounded-md">
+              <Users className="w-12 h-12 text-gray-400 mb-3" />
+              <p className="text-gray-600 font-medium">You don't have permission to sign this document</p>
+              <p className="text-gray-500 text-sm mt-1">Only invited collaborators can add signatures</p>
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

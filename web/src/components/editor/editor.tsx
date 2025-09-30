@@ -78,7 +78,7 @@ const debugError = (...args: any[]) => DEBUG && console.error('[Editor]', ...arg
 
 const DocumentEditor = ({
     documentId,
-    hocusPocusHost = 'http://localhost:1234/',
+    hocusPocusHost = 'https://4ec6674f5d54.ngrok-free.app',
 }: {
     documentId: string,
     hocusPocusHost: string
@@ -192,50 +192,64 @@ const DocumentEditor = ({
         };
     }, [documentId, hocusPocusHost]);
 
-    // Load document from CloudStore with access control
+    // Load document from CloudStore with real-time updates
     useEffect(() => {
-        if (!documentId || !getDocument || !currentUser) return;
+        if (!documentId || !currentUser) return;
 
-        const loadDocument = async () => {
-            setIsLoadingDocument(true);
+        setIsLoadingDocument(true);
+        let watcher: any = null;
+
+        const startWatching = async () => {
             try {
-                const doc = await getDocument(documentId);
-                if (doc) {
-                    // Check access: owner OR shared with user
-                    const isOwner = doc.owner === currentUser.id;
-                    const isSharedWithUser = doc.sharing?.sharedWith?.some(
-                        shared => shared.userId === currentUser.email || shared.userId === currentUser.id
-                    );
+                const documentsCollection = cloudStore.collection('documents');
+                const query = cloudStore.query.where('_id', 'EQUAL', documentId);
 
-                    if (!isOwner && !isSharedWithUser) {
-                        setDocumentError('You do not have permission to access this document');
-                        console.error('[Editor] Access denied for document:', documentId);
-                        // Redirect to home after 2 seconds
-                        setTimeout(() => {
-                            window.location.href = '/home';
-                        }, 2000);
-                        return;
+                watcher = documentsCollection.watch(query, ({ collection: docs }: { collection: Document[] }) => {
+                    const doc = docs?.[0];
+
+                    if (doc) {
+                        // Check access: owner OR shared with user
+                        const isOwner = doc.owner === currentUser.id;
+                        const isSharedWithUser = doc.sharing?.sharedWith?.some(
+                            shared => shared.userId === currentUser.email || shared.userId === currentUser.id
+                        );
+
+                        if (!isOwner && !isSharedWithUser) {
+                            setDocumentError('You do not have permission to access this document');
+                            console.error('[Editor] Access denied for document:', documentId);
+                            setTimeout(() => {
+                                window.location.href = '/home';
+                            }, 2000);
+                            return;
+                        }
+
+                        setDocumentData(doc);
+                        debug('Document loaded/updated, access granted', {
+                            isOwner,
+                            isSharedWithUser,
+                            documentId,
+                            signatures: doc.signatures?.length || 0
+                        });
+                    } else {
+                        setDocumentError('Document not found');
                     }
-
-                    setDocumentData(doc);
-                    console.log('[Editor] Document loaded, access granted', {
-                        isOwner,
-                        isSharedWithUser,
-                        documentId
-                    });
-                } else {
-                    setDocumentError('Document not found');
-                }
+                    setIsLoadingDocument(false);
+                });
             } catch (error) {
-                console.error('[Editor] Failed to load document:', error);
+                console.error('[Editor] Failed to watch document:', error);
                 setDocumentError('Failed to load document');
-            } finally {
                 setIsLoadingDocument(false);
             }
         };
 
-        loadDocument();
-    }, [documentId, getDocument, currentUser]);
+        startWatching();
+
+        return () => {
+            if (watcher && typeof watcher.stop === 'function') {
+                watcher.stop();
+            }
+        };
+    }, [documentId, currentUser]);
 
     // Check if user is a signer with pending signature request
     const userSignatureRequest = useMemo(() => {
