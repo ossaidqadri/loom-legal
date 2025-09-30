@@ -41,6 +41,17 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
   const { updateDocument } = useCloudStore();
   const { user } = useStore($auth);
 
+  // Security check: only owner can share
+  const isOwner = user && document.owner === user.id;
+
+  // Close dialog if user is not owner
+  useEffect(() => {
+    if (open && !isOwner) {
+      alert('Only the document owner can share this document');
+      onOpenChange(false);
+    }
+  }, [open, isOwner, onOpenChange]);
+
   const shareableLink = `${window.location.origin}/document/${document._id}`;
 
   useEffect(() => {
@@ -112,6 +123,12 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
   const handleSave = useCallback(async () => {
     if (!document?._id || !user) return;
 
+    // Final security check before saving
+    if (!isOwner) {
+      alert('Only the document owner can modify sharing settings');
+      return;
+    }
+
     setIsSaving(true);
     try {
       // Create signature requests for users with 'signer' access
@@ -147,7 +164,7 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
     } finally {
       setIsSaving(false);
     }
-  }, [document, sharedUsers, updateDocument, onOpenChange, user]);
+  }, [document, sharedUsers, updateDocument, onOpenChange, user, isOwner]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

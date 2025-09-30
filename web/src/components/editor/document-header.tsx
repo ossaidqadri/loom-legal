@@ -66,6 +66,9 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange 
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
 
+  // Check if current user is the document owner
+  const isOwner = currentUser && document.owner === currentUser.id;
+
   const getCurrentPageSettings = (): PageSettings => ({
     pageSize: pageSettings.pageSize as PageSizeId,
     orientation: pageSettings.orientation as Orientation,
@@ -110,11 +113,15 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem onClick={() => setShowShareDialog(true)}>
-          <Share className="h-4 w-4 mr-2" />
-          Share
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {isOwner && (
+          <>
+            <DropdownMenuItem onClick={() => setShowShareDialog(true)}>
+              <Share className="h-4 w-4 mr-2" />
+              Share
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem onClick={() => printButtonRef.current?.click()}>
           <Download className="h-4 w-4 mr-2" />
           Download
