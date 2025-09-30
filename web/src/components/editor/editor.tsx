@@ -338,6 +338,20 @@ const DocumentEditor = ({
         editorProps,
     }, [provider?.isAttached]); // Only recreate when provider changes, not documentData
 
+    // Load initial content when both editor and document are ready
+    useEffect(() => {
+        if (editor && documentData?.pages?.[0]?.content && provider?.isSynced) {
+            // Check if editor is empty (new document)
+            const currentContent = editor.getHTML();
+            const isEmpty = currentContent === '<p></p>' || currentContent === '';
+
+            if (isEmpty) {
+                console.log('[Editor] Loading initial content from CloudStore');
+                editor.commands.setContent(documentData.pages[0].content);
+            }
+        }
+    }, [editor, documentData, provider?.isSynced]);
+
     // Initialize CloudStore saver
     const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
         editor,
