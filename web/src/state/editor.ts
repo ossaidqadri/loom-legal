@@ -44,7 +44,8 @@ export const editorUIState = atom({
   characterCount: 0,
   isAIPanelOpen: false,
   isAIBarOpen: false,
-  showTableControls: false
+  showTableControls: false,
+  isCommentsSidebarOpen: false
 });
 
 // Editor format state for toolbar buttons
@@ -158,9 +159,14 @@ export const editorActions = {
   },
 
   // AI Panel management
-  setAIPanelOpen: (isOpen: boolean) => {  
+  setAIPanelOpen: (isOpen: boolean) => {
     const currentUI = editorUIState.get();
-    editorUIState.set({ ...currentUI, isAIPanelOpen: isOpen, isAIBarOpen: false, });
+    editorUIState.set({
+      ...currentUI,
+      isAIPanelOpen: isOpen,
+      isAIBarOpen: false,
+      isCommentsSidebarOpen: isOpen ? false : currentUI.isCommentsSidebarOpen
+    });
   },
 
   toggleAIPanel: () => {
@@ -266,6 +272,16 @@ export const editorActions = {
     pageSettingsState.set({
       ...current,
       ...settings
+    });
+  },
+
+  // Comments sidebar
+  setCommentsSidebarOpen: (isOpen: boolean) => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      isCommentsSidebarOpen: isOpen,
+      isAIPanelOpen: isOpen ? false : current.isAIPanelOpen
     });
   }
 };
