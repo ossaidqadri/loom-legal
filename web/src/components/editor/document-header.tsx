@@ -162,16 +162,11 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange,
       onOpenChange={setShowShareDialog}
       document={document}
     />
-{/* 
-    <PageSetup
-      open={showPageSetup}
-      onOpenChange={setShowPageSetup}
-    />
- */}
+
     {/* Hidden PrintButton for reusing functionality */}
-    {/* <div style={{ display: 'none' }}>
+    <div style={{ display: 'none' }}>
       <PrintButton ref={printButtonRef} />
-    </div> */}
+    </div>
     </>
   );
 }
