@@ -8,6 +8,9 @@ import {
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from '@nanostores/react';
 import { $auth } from '@/state/auth';
+import { editorUIState } from '@/state/editor';
+import { computed } from 'nanostores';
+import { cn } from '@/lib/utils';
 
 interface CollaborationAvatarsProps {
   provider: HocuspocusProvider | null;
@@ -16,6 +19,8 @@ interface CollaborationAvatarsProps {
 export function CollaborationAvatars({ provider }: CollaborationAvatarsProps) {
   const [connectedUsers, setConnectedUsers] = useState<any[]>([]);
   const { user: currentUser } = useStore($auth);
+  const isAIPanelOpen = useStore(computed(editorUIState, state => state.isAIPanelOpen));
+  const isCommentsSidebarOpen = useStore(computed(editorUIState, state => state.isCommentsSidebarOpen));
 
   useEffect(() => {
     if (!provider?.awareness) return;
@@ -23,7 +28,7 @@ export function CollaborationAvatars({ provider }: CollaborationAvatarsProps) {
     const updateUsers = () => {
       const states = Array.from(provider.awareness.getStates().values());
       const users = states
-        .filter(state => state.user && state.user.id !== currentUser?.id) // Exclude current user
+        .filter(state => state.user && state.user.id !== currentUser?.id)
         .map(state => state.user);
       setConnectedUsers(users);
     };
@@ -39,7 +44,14 @@ export function CollaborationAvatars({ provider }: CollaborationAvatarsProps) {
   if (connectedUsers.length === 0) return null;
 
   return (
-    <div className="fixed right-4 top-1/2 -translate-y-1/2 z-20 space-y-2">
+    <div
+      className="fixed top-1/2 -translate-y-1/2 z-20 space-y-2 transition-all duration-300"
+      style={{
+        right: isAIPanelOpen && isCommentsSidebarOpen ? 'calc(640px + 1rem)' :
+               isAIPanelOpen ? 'calc(320px + 1rem)' :
+               isCommentsSidebarOpen ? 'calc(320px + 1rem)' : '1rem'
+      }}
+    >
       <TooltipProvider>
         {connectedUsers.slice(0, 5).map((user, index) => (
           <Tooltip key={user.id || index}>

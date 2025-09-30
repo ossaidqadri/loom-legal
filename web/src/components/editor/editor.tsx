@@ -41,6 +41,7 @@ import { CommentDialog } from "./comment-dialog";
 import { useComments } from "@/hooks/use-comments";
 import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { aiChatActions } from '@/state/ai-chat';
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -348,8 +349,8 @@ const DocumentEditor = ({
     const handleAskLexaClick = useCallback(() => {
         if (!selectionRange?.text) return;
         setShowSelectionMenu(false);
-        // TODO: Open AI panel with selected text
-        console.log('Ask Lexa:', selectionRange.text);
+        editorActions.setAIPanelOpen(true);
+        aiChatActions.setInputValue(selectionRange.text);
     }, [selectionRange]);
 
     const handleSummarizeClick = useCallback(() => {
