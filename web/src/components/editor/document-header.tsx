@@ -128,34 +128,15 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange 
           <FileText className="h-4 w-4 mr-2" />
           Page setup
         </DropdownMenuItem>
-
-        {/* Mobile-only formatting options */}
-        <div className="sm:hidden">
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={editorActions.toggleStrikethrough}>
-            <Strikethrough className="h-4 w-4 mr-2" />
-            <span className={formatState.isStrikethrough ? "font-medium" : ""}>Strikethrough</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
-            <Quote className="h-4 w-4 mr-2" />
-            <span className={formatState.isBlockquote ? "font-medium" : ""}>Quote</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={editorActions.toggleCode}>
-            <Code className="h-4 w-4 mr-2" />
-            <span className={formatState.isCode ? "font-medium" : ""}>Code</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={editorActions.insertTable}>
-            <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <path d="M3 9h18" />
-              <path d="M3 15h18" />
-              <path d="M9 3v18" />
-              <path d="M15 3v18" />
-            </svg>
-            Insert Table
-          </DropdownMenuItem>
-        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
+          <Quote className="h-4 w-4 mr-2" />
+          <span className={formatState.isBlockquote ? "font-medium" : ""}>Blockquote</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={editorActions.toggleCode}>
+          <Code className="h-4 w-4 mr-2" />
+          <span className={formatState.isCode ? "font-medium" : ""}>Code</span>
+        </DropdownMenuItem>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem>
