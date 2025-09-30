@@ -33,6 +33,7 @@ export const $inputValue = atom<string>('');
 export const $isTyping = atom<boolean>(false);
 export const $isStreaming = atom<boolean>(false);
 export const $uploadedFiles = atom<UploadedFile[]>([]);
+export const $isRightSidebarOpen = atom<boolean>(true);
 
 // Actions
 export const aiChatActions = {
@@ -104,5 +105,13 @@ export const aiChatActions = {
     $isTyping.set(false);
     $isStreaming.set(false);
     $uploadedFiles.set([]);
+  },
+
+  toggleRightSidebar: () => {
+    $isRightSidebarOpen.set(!$isRightSidebarOpen.get());
+  },
+
+  setRightSidebarOpen: (open: boolean) => {
+    $isRightSidebarOpen.set(open);
   }
 };

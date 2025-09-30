@@ -5,6 +5,8 @@ import {
     SidebarProvider,
 } from "@/components/ui/sidebar"
 import { AIPanel } from "./navigation/ai-panel";
+import { useStore } from '@nanostores/react';
+import { $isRightSidebarOpen } from '@/state/ai-chat';
 
 interface PageProps {
     children: React.ReactNode | React.ReactNode[];
@@ -20,6 +22,8 @@ const models = [
 ];
 
 export default function HomePage({ children, pathname, hideSearch = false, chatId }: PageProps) {
+    const isRightSidebarOpen = useStore($isRightSidebarOpen);
+
     return (
         <SidebarProvider
             style={
@@ -40,9 +44,11 @@ export default function HomePage({ children, pathname, hideSearch = false, chatI
                         </div>
                     </div>
                     {/* Right Panel */}
-                    <div className="flex-shrink-0 border-l-2 border-border/60 bg-muted/10 rounded-tl-lg">
-                        <AIPanel chatId={chatId} />
-                    </div>
+                    {isRightSidebarOpen && (
+                        <div className="flex-shrink-0 border-l-2 border-border/60 bg-muted/10 rounded-tl-lg transition-all duration-300">
+                            <AIPanel chatId={chatId} />
+                        </div>
+                    )}
                 </div>
             </SidebarInset>
         </SidebarProvider >
