@@ -42,6 +42,7 @@ import { useComments } from "@/hooks/use-comments";
 import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { aiChatActions } from '@/state/ai-chat';
+import { nanoid } from 'nanoid';
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -339,12 +340,32 @@ const DocumentEditor = ({
         editorActions.setCommentsSidebarOpen(true);
     }, []);
 
-    const handleExplainClick = useCallback(() => {
-        if (!selectionRange?.text) return;
+    const handleExplainClick = useCallback(async () => {
+        if (!selectionRange?.text || !editor) return;
         setShowSelectionMenu(false);
-        // TODO: Open AI panel with explain prompt
-        console.log('Explain:', selectionRange.text);
-    }, [selectionRange]);
+
+        const { from, to } = selectionRange;
+
+        try {
+            const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/explain', {
+                method: 'POST',
+                headers: {
+                    'accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: selectionRange.text,
+                    explanation_type: 'detailed',
+                    target_audience: 'general'
+                })
+            });
+
+            const data = await response.json();
+            editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.explanation).run();
+        } catch (error) {
+            console.error('Failed to explain:', error);
+        }
+    }, [selectionRange, editor]);
 
     const handleAskLexaClick = useCallback(() => {
         if (!selectionRange?.text) return;
@@ -353,12 +374,31 @@ const DocumentEditor = ({
         aiChatActions.setInputValue(selectionRange.text);
     }, [selectionRange]);
 
-    const handleSummarizeClick = useCallback(() => {
-        if (!selectionRange?.text) return;
+    const handleSummarizeClick = useCallback(async () => {
+        if (!selectionRange?.text || !editor) return;
         setShowSelectionMenu(false);
-        // TODO: Open AI panel with summarize prompt
-        console.log('Summarize:', selectionRange.text);
-    }, [selectionRange]);
+
+        const { from, to } = selectionRange;
+
+        try {
+            const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/summarize', {
+                method: 'POST',
+                headers: {
+                    'accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: selectionRange.text,
+                    summary_type: 'general'
+                })
+            });
+
+            const data = await response.json();
+            editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.summary).run();
+        } catch (error) {
+            console.error('Failed to summarize:', error);
+        }
+    }, [selectionRange, editor]);
 
     // Comment handlers
     const handleCreateComment = useCallback(async (content: string) => {
@@ -377,7 +417,7 @@ const DocumentEditor = ({
                 setShowCommentDialog(false);
                 setSelectionRange(null);
                 setActiveCommentId(commentId);
-                setIsCommentsSidebarOpen(true);
+                editorActions.setCommentsSidebarOpen(true);
             }
         } catch (error) {
             console.error('Failed to create comment:', error);
