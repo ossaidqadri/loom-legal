@@ -74,7 +74,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
   const user = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
 
-  const handleNewFolder = async () => {
+  const handleNewFolder = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (!isReady || isCreating) return;
 
     setIsCreating(true);
@@ -95,7 +97,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
     }
   };
 
-  const handleNewDocument = async () => {
+  const handleNewDocument = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (!isReady || isCreating) return;
 
     setIsCreating(true);
@@ -141,7 +145,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       >
         <div className="px-2 mt-4">
           <div className="flex items-center">
-            <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={handleNewDocument}
+            <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={(e) => handleNewDocument(e)}
               disabled={!isReady || isCreating}
             >            <div className="relative z-10 flex items-center gap-2 font-medium">
                 <PlusIcon className="w-4 h-4" />
@@ -155,7 +159,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={handleNewFolder}>Create Folder</DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>Create Folder</DropdownMenuItem>
                 {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
                 <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
               </DropdownMenuContent>

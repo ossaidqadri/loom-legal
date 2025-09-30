@@ -19,7 +19,7 @@ if (!currentUserId)
             <div>
                 <LiveListView
                     headlineText="Vault"
-                    parent="68c671266e720818c6432227"
+                    parent={currentUserId}
                     showHeadline={true} defaultSortField="modified"
                     client:load
                     collapsible={true} sortable={true}
