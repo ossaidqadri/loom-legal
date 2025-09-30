@@ -49,15 +49,17 @@ import {
   type PageSizeId,
   type Orientation
 } from '@/lib/page-config';
+import type { DocumentPermissions } from '@/hooks/use-document-permissions';
 
 interface DocumentHeaderProps {
   document: Document;
   provider: HocuspocusProvider | null;
   currentUser?: any;
   onTitleChange?: (newTitle: string) => void;
+  permissions?: DocumentPermissions;
 }
 
-export function DocumentHeader({ document, provider, currentUser, onTitleChange }: DocumentHeaderProps) {
+export function DocumentHeader({ document, provider, currentUser, onTitleChange, permissions }: DocumentHeaderProps) {
   const formatState = useStore(computed(editorFormatState, state => state));
   const editor = useStore(editorInstance);
   const pageSettings = useStore(pageSettingsState);
@@ -65,9 +67,6 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange 
 
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
-
-  // Check if current user is the document owner
-  const isOwner = currentUser && document.owner === currentUser.id;
 
   const getCurrentPageSettings = (): PageSettings => ({
     pageSize: pageSettings.pageSize as PageSizeId,
@@ -113,7 +112,7 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        {isOwner && (
+        {permissions?.canShare && (
           <>
             <DropdownMenuItem onClick={() => setShowShareDialog(true)}>
               <Share className="h-4 w-4 mr-2" />
@@ -122,29 +121,34 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange 
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuItem onClick={() => printButtonRef.current?.click()}>
-          <Download className="h-4 w-4 mr-2" />
-          Download
-        </DropdownMenuItem>
+        {permissions?.canDownload && (
+          <DropdownMenuItem onClick={() => printButtonRef.current?.click()}>
+            <Download className="h-4 w-4 mr-2" />
+            Download
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={handleCopy}>
           <Copy className="h-4 w-4 mr-2" />
           Make a copy
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handlePageSetup}>
-          <FileText className="h-4 w-4 mr-2" />
-          Page setup
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
-          <Quote className="h-4 w-4 mr-2" />
-          <span className={formatState.isBlockquote ? "font-medium" : ""}>Blockquote</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={editorActions.toggleCode}>
-          <Code className="h-4 w-4 mr-2" />
-          <span className={formatState.isCode ? "font-medium" : ""}>Code</span>
-        </DropdownMenuItem>
-
+        {permissions?.canEdit && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handlePageSetup}>
+              <FileText className="h-4 w-4 mr-2" />
+              Page setup
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
+              <Quote className="h-4 w-4 mr-2" />
+              <span className={formatState.isBlockquote ? "font-medium" : ""}>Blockquote</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={editorActions.toggleCode}>
+              <Code className="h-4 w-4 mr-2" />
+              <span className={formatState.isCode ? "font-medium" : ""}>Code</span>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <Star className="h-4 w-4 mr-2" />

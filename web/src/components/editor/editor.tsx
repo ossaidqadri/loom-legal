@@ -46,6 +46,7 @@ import { Button } from "@/components/ui/button";
 import { aiChatActions } from '@/state/ai-chat';
 import { nanoid } from 'nanoid';
 import { SignaturePanel } from "./signature-panel";
+import { useDocumentPermissions } from "@/hooks/use-document-permissions";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -254,6 +255,9 @@ const DocumentEditor = ({
         };
     }, [documentId, currentUser]);
 
+    // Get document permissions
+    const permissions = useDocumentPermissions(documentData);
+
     // Check if user is a signer with pending signature request
     const userSignatureRequest = useMemo(() => {
         if (!documentData || !currentUser) return null;
@@ -271,21 +275,6 @@ const DocumentEditor = ({
             setIsSignaturePanelOpen(true);
         }
     }, [userSignatureRequest, isLoadingDocument]);
-
-    // Check if user has signer access (read-only + can sign)
-    const userAccess = useMemo(() => {
-        if (!documentData || !currentUser) return null;
-        if (documentData.owner === currentUser.id) return 'owner';
-        const sharedWith = documentData.sharing?.sharedWith?.find(
-            s => s.status === 'active' && (
-                s.userId === currentUser.id ||
-                s.email === currentUser.email
-            )
-        );
-        return sharedWith?.access || null;
-    }, [documentData, currentUser]);
-
-    const isSignerOnly = userAccess === 'signer';
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
@@ -402,9 +391,9 @@ const DocumentEditor = ({
             });
         },
         content: documentData?.pages?.[0]?.content || {},
-        editable: !isSignerOnly,
+        editable: permissions.canEdit,
         editorProps,
-    }, [provider?.isAttached, isSignerOnly]); // Only recreate when provider changes, not documentData
+    }, [provider?.isAttached, permissions.canEdit]); // Only recreate when provider changes, not documentData
 
     // Load initial content when both editor and document are ready
     useEffect(() => {
@@ -887,12 +876,13 @@ const DocumentEditor = ({
                                 onTitleChange={handleTitleChange}
                                 documentId={documentData._id}
                                 onTemplateSelect={handleTemplateSelect}
+                                canRename={permissions.canRename}
                             />
                         </div>
 
                         <div className="flex-1 min-w-0">
                             <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
-                                <EditorControls />
+                                <EditorControls canEdit={permissions.canEdit} />
                             </Suspense>
 
                         </div>
@@ -946,6 +936,7 @@ const DocumentEditor = ({
                                 provider={provider}
                                 currentUser={currentUser}
                                 onTitleChange={handleTitleChange}
+                                permissions={permissions}
                             />
 
                             {/* Comments Toggle Button */}

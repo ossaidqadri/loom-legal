@@ -154,7 +154,7 @@ const SummarizeButton = () => {
     </Button>
   );
 };
-export function EditorControls() {
+export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
   const formatState = useStore(editorFormatState);
   // const canUndoAction = useStore(canUndo);
   // const canRedoAction = useStore(canRedo);
@@ -190,9 +190,9 @@ export function EditorControls() {
 
         {/* Typography & Font Controls */}
         <div className="flex items-center gap-1">
-          <TypographySelector />
-          <FontSelector />
-          <FontSizeSelector />
+          <TypographySelector disabled={!canEdit} />
+          <FontSelector disabled={!canEdit} />
+          <FontSizeSelector disabled={!canEdit} />
         </div>
 
         <div className="w-px h-5 bg-border mx-2" />
@@ -205,6 +205,7 @@ export function EditorControls() {
             onClick={editorActions.toggleBold}
             className="h-8 w-8 p-0"
             aria-label="Bold"
+            disabled={!canEdit}
           >
             <Bold className="h-4 w-4" />
           </Button>
@@ -214,6 +215,7 @@ export function EditorControls() {
             onClick={editorActions.toggleItalic}
             className="h-8 w-8 p-0"
             aria-label="Italic"
+            disabled={!canEdit}
           >
             <Italic className="h-4 w-4" />
           </Button>
@@ -223,6 +225,7 @@ export function EditorControls() {
             onClick={editorActions.toggleUnderline}
             className="h-8 w-8 p-0"
             aria-label="Underline"
+            disabled={!canEdit}
           >
             <UnderlineIcon className="h-4 w-4" />
           </Button>
@@ -232,6 +235,7 @@ export function EditorControls() {
             onClick={editorActions.toggleStrikethrough}
             className="h-8 w-8 p-0"
             aria-label="Strikethrough"
+            disabled={!canEdit}
           >
             <Strikethrough className="h-4 w-4" />
           </Button>
@@ -240,13 +244,13 @@ export function EditorControls() {
         <div className="w-px h-5 bg-border mx-2" />
 
         {/* List Controls */}
-        <ListControls />
+        <ListControls disabled={!canEdit} />
 
         <div className="w-px h-5 bg-border mx-2" />
 
         {/* Table Controls */}
         <div className="flex items-center gap-1">
-          <TableControls />
+          <TableControls disabled={!canEdit} />
           {/* <Button
               variant={"ghost"}
               size="sm"

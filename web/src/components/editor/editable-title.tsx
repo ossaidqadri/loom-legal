@@ -25,6 +25,7 @@ interface EditableTitleProps {
   documentId: string;
   isNewDocument?: boolean;
   onTemplateSelect?: (templateContent: string, templateTitle: string) => void;
+  canRename?: boolean;
 }
 
 interface DocumentTemplate {
@@ -289,7 +290,8 @@ export function EditableTitle({
   onTitleChange,
   documentId,
   isNewDocument = false,
-  onTemplateSelect
+  onTemplateSelect,
+  canRename = true
 }: EditableTitleProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
@@ -457,19 +459,22 @@ export function EditableTitle({
             <div
               className={cn(
                 "flex items-center gap-2 px-2 py-2 rounded-lg transition-all duration-200 w-full",
-                "hover:bg-muted/50 cursor-pointer group",
-                "border border-transparent hover:border-border/30"
+                canRename && "hover:bg-muted/50 cursor-pointer group",
+                canRename && "border border-transparent hover:border-border/30",
+                !canRename && "cursor-default"
               )}
-              onClick={() => setIsEditing(true)}
+              onClick={() => canRename && setIsEditing(true)}
             >
               <h2 className="text-sm font-medium truncate flex-1 group-hover:text-foreground transition-colors">
                 {title}
               </h2>
-              <Edit3 className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200 flex-shrink-0" />
+              {canRename && (
+                <Edit3 className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200 flex-shrink-0" />
+              )}
             </div>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-xs">
-            {title}
+            {canRename ? title : `${title} (read-only)`}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

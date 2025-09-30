@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { editorUIState, editorActions } from '@/state/editor';
 
-export function TableControls() {
+export function TableControls({ disabled = false }: { disabled?: boolean }) {
   const uiState = useStore(editorUIState);
   const [insertDialogOpen, setInsertDialogOpen] = useState(false);
   const [rows, setRows] = useState(3);
@@ -54,7 +54,7 @@ export function TableControls() {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95">
+          <Button variant="ghost" size="sm" disabled={disabled} className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95">
             <Grid3X3 className="h-3.5 w-3.5 transition-transform duration-200" />
           </Button>
         </DropdownMenuTrigger>
@@ -108,7 +108,7 @@ export function TableControls() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95" aria-label="Insert table">
+          <Button variant="ghost" size="sm" disabled={disabled} className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95" aria-label="Insert table">
             <TableIcon className="h-3.5 w-3.5 transition-transform duration-200" />
           </Button>
         </DropdownMenuTrigger>

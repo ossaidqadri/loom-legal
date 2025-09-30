@@ -17,7 +17,7 @@ const typographyOptions = [
   { value: 'subtitle', label: 'Subtitle', action: 'setSubtitle' },
 ];
 
-export function TypographySelector() {
+export function TypographySelector({ disabled = false }: { disabled?: boolean }) {
   const formatState = useStore(editorFormatState);
 
   const getCurrentTypography = (): string => {
@@ -66,8 +66,8 @@ export function TypographySelector() {
   };
 
   return (
-    <Select value={getCurrentTypography()} onValueChange={handleTypographyChange}>
-      <SelectTrigger className="w-28 sm:w-40 h-7 sm:h-8 text-xs sm:text-sm border-input bg-background hover:bg-muted/50 transition-colors">
+    <Select value={getCurrentTypography()} onValueChange={handleTypographyChange} disabled={disabled}>
+      <SelectTrigger className="w-28 sm:w-40 h-7 sm:h-8 text-xs sm:text-sm border-input bg-background hover:bg-muted/50 transition-colors" disabled={disabled}>
         <SelectValue>
           <span className="truncate">{getCurrentLabel()}</span>
         </SelectValue>

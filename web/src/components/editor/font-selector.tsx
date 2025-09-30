@@ -26,7 +26,7 @@ const fontFamilies = [
   { value: 'Courier New', label: 'Courier New', category: 'Monospace' },
 ];
 
-export function FontSelector() {
+export function FontSelector({ disabled = false }: { disabled?: boolean }) {
   const [currentFont, setCurrentFont] = useState('Inter');
 
   const handleFontChange = (fontFamily: string) => {
@@ -63,8 +63,8 @@ export function FontSelector() {
   }, {} as Record<string, typeof fontFamilies>);
 
   return (
-    <Select value={currentFont} onValueChange={handleFontChange}>
-      <SelectTrigger className="w-32 sm:w-36 h-7 sm:h-8 text-xs sm:text-sm border-input bg-background hover:bg-muted/50 transition-colors">
+    <Select value={currentFont} onValueChange={handleFontChange} disabled={disabled}>
+      <SelectTrigger className="w-32 sm:w-36 h-7 sm:h-8 text-xs sm:text-sm border-input bg-background hover:bg-muted/50 transition-colors" disabled={disabled}>
         <SelectValue>
           <span className="truncate">{currentFont}</span>
         </SelectValue>

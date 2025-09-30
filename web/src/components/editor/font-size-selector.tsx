@@ -16,7 +16,7 @@ const commonFontSizes = [
   8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72
 ];
 
-export function FontSizeSelector() {
+export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
   const [currentSize, setCurrentSize] = useState(16);
   const [isCustomInput, setIsCustomInput] = useState(false);
 
@@ -66,7 +66,7 @@ export function FontSizeSelector() {
             variant="ghost"
             size="sm"
             onClick={decrementSize}
-            disabled={currentSize <= 8}
+            disabled={disabled || currentSize <= 8}
             className="h-7 w-5 sm:h-8 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             aria-label="Decrease font size"
           >
@@ -92,13 +92,14 @@ export function FontSizeSelector() {
               }
             }}
             className="w-12 sm:w-16 h-7 sm:h-8 text-xs sm:text-sm text-center border-input"
+            disabled={disabled}
             autoFocus
           />
           <Button
             variant="ghost"
             size="sm"
             onClick={incrementSize}
-            disabled={currentSize >= 72}
+            disabled={disabled || currentSize >= 72}
             className="h-7 w-5 sm:h-8 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             aria-label="Increase font size"
           >
@@ -111,7 +112,7 @@ export function FontSizeSelector() {
             variant="ghost"
             size="sm"
             onClick={decrementSize}
-            disabled={currentSize <= 8}
+            disabled={disabled || currentSize <= 8}
             className="h-7 w-5 sm:h-8 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             aria-label="Decrease font size"
           >
@@ -121,6 +122,7 @@ export function FontSizeSelector() {
             variant="ghost"
             size="sm"
             onClick={() => setIsCustomInput(true)}
+            disabled={disabled}
             className="h-7 w-10 sm:h-8 sm:w-12 px-1 sm:px-2 text-xs sm:text-sm font-mono bg-muted/30 hover:bg-muted border border-input transition-all"
             aria-label={`Font size ${currentSize}px`}
           >
@@ -130,7 +132,7 @@ export function FontSizeSelector() {
             variant="ghost"
             size="sm"
             onClick={incrementSize}
-            disabled={currentSize >= 72}
+            disabled={disabled || currentSize >= 72}
             className="h-7 w-5 sm:h-8 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             aria-label="Increase font size"
           >
