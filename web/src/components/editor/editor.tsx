@@ -24,6 +24,7 @@ import { $auth } from "@/state/auth";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import type { Document } from '@shared-types';
+import cloudStore from '@/lib/cloudstore';
 import {
     Tooltip,
     TooltipContent,
@@ -283,6 +284,29 @@ const DocumentEditor = ({
                 debug('Initial content loaded into editor');
             }
         },
+        onUpdate: ({ editor, transaction }) => {
+            // Update comment ranges when document changes
+            if (!transaction.docChanged) return;
+
+            const mapping = transaction.mapping;
+            comments.forEach(comment => {
+                const newFrom = mapping.map(comment.range.from);
+                const newTo = mapping.map(comment.range.to);
+
+                if (newFrom !== comment.range.from || newTo !== comment.range.to) {
+                    updateComment(comment.id, comment.content).then(() => {
+                        // Update range in CloudStore
+                        const commentsCollection = cloudStore?.collection('comments');
+                        const query = cloudStore?.query.where('id', 'EQUAL', comment.id);
+                        if (commentsCollection && query) {
+                            commentsCollection.update(query, {
+                                range: { from: newFrom, to: newTo }
+                            });
+                        }
+                    });
+                }
+            });
+        },
         content: documentData?.pages?.[0]?.content || {},
         editorProps,
     }, [provider?.isAttached]); // Only recreate when provider changes, not documentData
@@ -365,6 +389,17 @@ const DocumentEditor = ({
         const comment = getComment(commentId);
 
         if (comment && editor) {
+            // Validate comment range before navigating
+            const docSize = editor.state.doc.content.size;
+            const isValidRange = comment.range.from >= 0 &&
+                               comment.range.to <= docSize &&
+                               comment.range.from < comment.range.to;
+
+            if (!isValidRange) {
+                console.warn('Comment has invalid range, skipping navigation:', comment.id);
+                return;
+            }
+
             // Hide selection menu before jumping to comment
             setShowSelectionMenu(false);
 
@@ -493,7 +528,10 @@ const DocumentEditor = ({
                 <div
                     className={cn(
                         "transition-all duration-300 ease-in-out",
-                        isAIPanelOpen ? "mr-80" : "mr-0"
+                        isAIPanelOpen && isCommentsSidebarOpen ? "mr-[640px]" :
+                        isAIPanelOpen ? "mr-80" :
+                        isCommentsSidebarOpen ? "mr-80" :
+                        "mr-0"
                     )}
                 >
                     <div className="flex items-center w-full px-4 py-2 gap-2">
