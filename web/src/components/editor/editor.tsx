@@ -121,6 +121,7 @@ const DocumentEditor = ({
     const [pendingSignatureDataUrl, setPendingSignatureDataUrl] = useState<string | null>(null);
     const [draggingSignatureId, setDraggingSignatureId] = useState<string | null>(null);
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+    const [tempSignaturePosition, setTempSignaturePosition] = useState<{ x: number; y: number } | null>(null);
 
     // Subscribe to AI panel state for responsive layout
     const editorUI = useStore(editorUIState);
@@ -763,49 +764,102 @@ const DocumentEditor = ({
     }, [documentData, currentUser, updateDocument]);
 
     // Signature drag handlers
-    const handleSignatureDragStart = useCallback((e: React.MouseEvent, signatureId: string, signature: any) => {
+    const handleSignatureDragStart = useCallback((e: React.MouseEvent, signatureId: string) => {
+        e.preventDefault();
         e.stopPropagation();
+
+        const signature = documentData?.signatures?.find(s => s.id === signatureId);
+        if (!signature || !editorContainerRef.current) return;
+
         setDraggingSignatureId(signatureId);
-        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        setDragOffset({
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top
+
+        // Get exact click position within the signature
+        const sigElement = e.currentTarget as HTMLElement;
+        const sigRect = sigElement.getBoundingClientRect();
+        const containerRect = editorContainerRef.current.getBoundingClientRect();
+
+        // Calculate offset from signature's top-left corner
+        const offsetX = e.clientX - sigRect.left;
+        const offsetY = e.clientY - sigRect.top;
+
+        setDragOffset({ x: offsetX, y: offsetY });
+
+        // Set initial temp position
+        setTempSignaturePosition({
+            x: signature.position.x,
+            y: signature.position.y
         });
-    }, []);
+
+        // Set grabbing cursor globally
+        document.body.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+    }, [documentData]);
 
     const handleSignatureDrag = useCallback((e: React.MouseEvent) => {
         if (!draggingSignatureId || !editorContainerRef.current) return;
 
-        const containerRect = editorContainerRef.current.getBoundingClientRect();
-        const x = e.clientX - containerRect.left - dragOffset.x;
-        const y = e.clientY - containerRect.top - dragOffset.y;
+        e.preventDefault();
 
-        // Update signature position temporarily (visual feedback)
-        const sigElement = document.querySelector(`[data-signature-id="${draggingSignatureId}"]`) as HTMLElement;
-        if (sigElement) {
-            sigElement.style.left = `${x}px`;
-            sigElement.style.top = `${y}px`;
+        const signature = documentData?.signatures?.find(s => s.id === draggingSignatureId);
+        if (!signature) return;
+
+        const container = editorContainerRef.current;
+        const containerRect = container.getBoundingClientRect();
+        const scrollTop = container.scrollTop;
+
+        // Calculate position relative to container + scroll
+        let x = e.clientX - containerRect.left - dragOffset.x;
+        let y = e.clientY - containerRect.top + scrollTop - dragOffset.y;
+
+        // Get max bounds (allow full document height)
+        const maxWidth = containerRect.width;
+        const maxHeight = container.scrollHeight;
+
+        // Constrain within bounds
+        x = Math.max(0, Math.min(x, maxWidth - signature.position.width));
+        y = Math.max(0, Math.min(y, maxHeight - signature.position.height));
+
+        // Update temp position for smooth rendering
+        setTempSignaturePosition({ x, y });
+
+        // Auto-scroll when near edges
+        const scrollZone = 50;
+        const scrollSpeed = 10;
+        const mouseY = e.clientY - containerRect.top;
+
+        if (mouseY < scrollZone && scrollTop > 0) {
+            // Scroll up
+            container.scrollTop = Math.max(0, scrollTop - scrollSpeed);
+        } else if (mouseY > containerRect.height - scrollZone && scrollTop < maxHeight - containerRect.height) {
+            // Scroll down
+            container.scrollTop = Math.min(maxHeight - containerRect.height, scrollTop + scrollSpeed);
         }
-    }, [draggingSignatureId, dragOffset]);
+    }, [draggingSignatureId, dragOffset, documentData]);
 
     const handleSignatureDragEnd = useCallback(async (e: React.MouseEvent) => {
         if (!draggingSignatureId || !documentData || !editorContainerRef.current) return;
 
-        const containerRect = editorContainerRef.current.getBoundingClientRect();
-        const x = e.clientX - containerRect.left - dragOffset.x;
-        const y = e.clientY - containerRect.top - dragOffset.y;
+        e.preventDefault();
 
         const signature = documentData.signatures?.find(s => s.id === draggingSignatureId);
-        if (!signature) return;
+        if (!signature || !tempSignaturePosition) {
+            setDraggingSignatureId(null);
+            setDragOffset({ x: 0, y: 0 });
+            setTempSignaturePosition(null);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            return;
+        }
 
+        // Use the temp position as final position
         const updatedSignatures = documentData.signatures?.map(sig =>
             sig.id === draggingSignatureId
                 ? {
                     ...sig,
                     position: {
                         ...sig.position,
-                        x: Math.max(0, x),
-                        y: Math.max(0, y)
+                        x: Math.round(tempSignaturePosition.x),
+                        y: Math.round(tempSignaturePosition.y)
                     }
                 }
                 : sig
@@ -815,9 +869,14 @@ const DocumentEditor = ({
             signatures: updatedSignatures
         });
 
+        // Reset cursor and state
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+
         setDraggingSignatureId(null);
         setDragOffset({ x: 0, y: 0 });
-    }, [draggingSignatureId, dragOffset, documentData, updateDocument]);
+        setTempSignaturePosition(null);
+    }, [draggingSignatureId, tempSignaturePosition, documentData, updateDocument]);
 
     // Add keyboard shortcut for manual save (Ctrl+S)
     useEffect(() => {
@@ -909,6 +968,39 @@ const DocumentEditor = ({
         }
     }, [showSelectionMenu]);
 
+    // Cancel drag helper
+    const cancelDrag = useCallback(() => {
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        setDraggingSignatureId(null);
+        setDragOffset({ x: 0, y: 0 });
+        setTempSignaturePosition(null);
+    }, []);
+
+    // Cleanup signature drag on escape key or right-click
+    useEffect(() => {
+        const handleKeyboard = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && draggingSignatureId) {
+                cancelDrag();
+            }
+        };
+
+        const handleContextMenu = (e: MouseEvent) => {
+            if (draggingSignatureId) {
+                e.preventDefault();
+                cancelDrag();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyboard);
+        document.addEventListener('contextmenu', handleContextMenu);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyboard);
+            document.removeEventListener('contextmenu', handleContextMenu);
+        };
+    }, [draggingSignatureId, cancelDrag]);
+
     // Cleanup YJS document on unmount
     useEffect(() => {
         return () => {
@@ -919,6 +1011,9 @@ const DocumentEditor = ({
             if (selectionTimeoutRef.current) {
                 clearTimeout(selectionTimeoutRef.current);
             }
+            // Reset any drag state
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
         };
     }, []);
 
@@ -1101,6 +1196,20 @@ const DocumentEditor = ({
                     </div>
                 )}
 
+                {/* Dragging mode indicator */}
+                {draggingSignatureId && (
+                    <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[60] pointer-events-none">
+                        <div className="bg-white px-4 py-2 rounded-lg shadow-lg border border-blue-500 flex items-center gap-3">
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                                <span className="text-sm font-medium text-gray-900">Moving signature</span>
+                            </div>
+                            <div className="h-4 w-px bg-gray-300"></div>
+                            <span className="text-xs text-gray-500">Right-click or ESC to cancel</span>
+                        </div>
+                    </div>
+                )}
+
                 <div
                     className="max-w-4xl mx-auto relative"
                     onMouseMove={handleSignatureDrag}
@@ -1114,25 +1223,35 @@ const DocumentEditor = ({
                     {/* Placed signatures */}
                     {documentData?.signatures?.map((signature) => {
                         const canEditSignature = signature.signedBy.userId === currentUser?.id || documentData.owner === currentUser?.id;
+                        const isDragging = draggingSignatureId === signature.id;
+
+                        // Use temp position if dragging, otherwise use saved position
+                        const displayPosition = isDragging && tempSignaturePosition
+                            ? tempSignaturePosition
+                            : signature.position;
 
                         return (
                             <div
                                 key={signature.id}
                                 data-signature-id={signature.id}
                                 className={cn(
-                                    "absolute z-[40] group border-2 border-transparent hover:border-blue-500 transition-colors",
-                                    canEditSignature && "cursor-move",
-                                    draggingSignatureId === signature.id && "opacity-50"
+                                    "absolute z-[40] group border-2 border-transparent hover:border-blue-500",
+                                    canEditSignature && "cursor-grab active:cursor-grabbing select-none",
+                                    isDragging && "opacity-70 shadow-2xl cursor-grabbing"
                                 )}
                                 style={{
-                                    left: signature.position.x,
-                                    top: signature.position.y,
+                                    left: displayPosition.x,
+                                    top: displayPosition.y,
                                     width: signature.position.width,
                                     height: signature.position.height,
+                                    userSelect: 'none',
+                                    WebkitUserSelect: 'none',
+                                    transition: isDragging ? 'none' : 'border-color 0.2s',
+                                    willChange: isDragging ? 'transform' : 'auto'
                                 }}
                                 title={`Signed by ${signature.signedBy.name} on ${new Date(signature.signedAt).toLocaleString()}`}
                                 onClick={(e) => e.stopPropagation()}
-                                onMouseDown={canEditSignature ? (e) => handleSignatureDragStart(e, signature.id, signature) : undefined}
+                                onMouseDown={canEditSignature ? (e) => handleSignatureDragStart(e, signature.id) : undefined}
                             >
                                 <img
                                     src={signature.dataUrl}
