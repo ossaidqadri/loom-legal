@@ -103,8 +103,68 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange,
     }
   };
 
+  const getRoleDisplay = () => {
+    if (!permissions?.accessLevel) return null;
+
+    const roleConfig = {
+      owner: {
+        label: 'Owner',
+        bgColor: 'bg-purple-100',
+        textColor: 'text-purple-700',
+        borderColor: 'border-purple-200',
+        dotColor: 'bg-purple-500',
+        tooltip: 'Full access - Can edit, share, and delete'
+      },
+      editor: {
+        label: 'Editor',
+        bgColor: 'bg-blue-100',
+        textColor: 'text-blue-700',
+        borderColor: 'border-blue-200',
+        dotColor: 'bg-blue-500',
+        tooltip: 'Can edit and comment'
+      },
+      viewer: {
+        label: 'Viewer',
+        bgColor: 'bg-gray-100',
+        textColor: 'text-gray-700',
+        borderColor: 'border-gray-200',
+        dotColor: 'bg-gray-500',
+        tooltip: 'Read-only access with commenting'
+      },
+      signer: {
+        label: 'Signer',
+        bgColor: 'bg-green-100',
+        textColor: 'text-green-700',
+        borderColor: 'border-green-200',
+        dotColor: 'bg-green-500',
+        tooltip: 'Can view and sign document'
+      },
+    };
+
+    const config = roleConfig[permissions.accessLevel];
+    if (!config) return null;
+
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${config.bgColor} ${config.textColor} ${config.borderColor} cursor-help`}>
+              <div className={`w-1.5 h-1.5 rounded-full ${config.dotColor}`} />
+              {config.label}
+            </div>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{config.tooltip}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  };
+
   return (
     <>
+      {getRoleDisplay()}
+
       <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
