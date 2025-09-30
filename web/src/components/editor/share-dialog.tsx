@@ -96,10 +96,11 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
       console.error('User lookup failed:', error);
     }
 
+    // No email service yet, so set everyone to 'active' immediately
     return {
       email: emailAddress,
       access: permission,
-      status: 'pending',
+      status: 'active',
       invitedAt: new Date().toISOString()
     };
   }, [permission]);
@@ -269,9 +270,6 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
                     </div>
                     {sharedUser.displayName && (
                       <div className="text-xs text-muted-foreground truncate">{sharedUser.email}</div>
-                    )}
-                    {sharedUser.status === 'pending' && (
-                      <div className="text-xs text-amber-600">Pending invitation</div>
                     )}
                   </div>
                 </div>
