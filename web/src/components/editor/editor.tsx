@@ -79,7 +79,7 @@ const debugError = (...args: any[]) => DEBUG && console.error('[Editor]', ...arg
 
 const DocumentEditor = ({
     documentId,
-    hocusPocusHost = 'https://4ec6674f5d54.ngrok-free.app',
+    hocusPocusHost = 'https://94e77b18ae02.ngrok-free.app',
 }: {
     documentId: string,
     hocusPocusHost: string
@@ -360,12 +360,6 @@ const DocumentEditor = ({
         onCreate: ({ editor }) => {
             editorActions.setEditor(editor);
             debug('Editor created with extensions:', editor.extensionManager.extensions.map(e => e.name));
-
-            // Load initial content from document when editor is created
-            if (documentData?.pages?.[0]?.content) {
-                editor.commands.setContent(documentData.pages[0].content);
-                debug('Initial content loaded into editor');
-            }
         },
         onUpdate: ({ editor, transaction }) => {
             // Update comment ranges when document changes
@@ -390,24 +384,31 @@ const DocumentEditor = ({
                 }
             });
         },
-        content: documentData?.pages?.[0]?.content || {},
         editable: permissions.canEdit,
         editorProps,
     }, [provider?.isAttached, permissions.canEdit]); // Only recreate when provider changes, not documentData
 
     // Load initial content when both editor and document are ready
     useEffect(() => {
-        if (editor && documentData?.pages?.[0]?.content && provider?.isSynced) {
-            // Check if editor is empty (new document)
-            const currentContent = editor.getHTML();
-            const isEmpty = currentContent === '<p></p>' || currentContent === '';
+        if (!editor?.view || !provider?.isSynced) return;
 
-            if (isEmpty) {
-                console.log('[Editor] Loading initial content from CloudStore');
-                editor.commands.setContent(documentData.pages[0].content);
-            }
+        const content = documentData?.pages?.[0]?.content;
+        if (!content) return;
+
+        // Check if editor is empty
+        const currentContent = editor.getHTML();
+        const isEmpty = currentContent === '<p></p>' || currentContent === '';
+
+        if (isEmpty) {
+            debug('Loading initial content from CloudStore');
+            // Use setTimeout to ensure view is fully mounted
+            setTimeout(() => {
+                if (editor.view) {
+                    editor.commands.setContent(content);
+                }
+            }, 0);
         }
-    }, [editor, documentData, provider?.isSynced]);
+    }, [editor?.view, documentData?.pages?.[0]?.content, provider?.isSynced]);
 
     // Initialize CloudStore saver
     const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
