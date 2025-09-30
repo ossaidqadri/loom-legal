@@ -25,8 +25,6 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
   onCommentClick,
   onResolve,
   onDelete,
-  onEdit,
-  onReply,
   currentUserId,
   activeCommentId,
 }) => {
@@ -42,7 +40,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
   return (
     <div
       className={cn(
-        "fixed top-0 right-0 h-full w-80 bg-background border-l border-border shadow-lg transition-transform duration-300 ease-in-out z-30 flex flex-col",
+        "fixed top-0 right-0 h-full w-80 bg-background border-l border-border shadow-lg transition-transform duration-300 ease-in-out z-40 flex flex-col",
         isOpen ? "translate-x-0" : "translate-x-full"
       )}
     >
