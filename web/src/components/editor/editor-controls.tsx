@@ -274,12 +274,28 @@ export function EditorStatusBar({ className }: EditorStatusBarProps) {
   const wordCount = useStore(computed(editorUIState, state => state.wordCount));
   const characterCount = useStore(computed(editorUIState, state => state.characterCount));
   const totalPages = useStore(computed(editorUIState, state => state.totalPages));
+  const aiProcessing = useStore(computed(editorUIState, state => state.aiProcessing));
+
+  const getProcessingLabel = (type: string) => {
+    switch (type) {
+      case 'analyzing': return 'Analyzing contract...';
+      case 'explaining': return 'Explaining...';
+      case 'summarizing': return 'Summarizing...';
+      default: return '';
+    }
+  };
 
   return (
     <div className={`absolute bottom-0 w-full mt-auto flex items-center justify-between px-4 py-2 text-xs text-muted-foreground border-t- bg-muted/10 ${className || ''}`}>
       <div className="flex items-center gap-4">
         <span>Words: {wordCount}</span>
         <span>Characters: {characterCount}</span>
+        {aiProcessing && (
+          <div className="flex items-center gap-2 text-blue-600">
+            <div className="w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <span>{getProcessingLabel(aiProcessing)}</span>
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <span>Pages: {totalPages ?? 1}</span>

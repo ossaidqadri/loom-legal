@@ -48,7 +48,11 @@ export const RedFlag = Mark.create<FlagOptions>({
   renderHTML({ HTMLAttributes }) {
     return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
       'data-red-flag': 'true',
+      'data-reason': HTMLAttributes.reason || '',
+      'data-severity': HTMLAttributes.severity || '',
+      'data-recommendation': HTMLAttributes.recommendation || '',
       class: 'red-flag-underline',
+      title: `${HTMLAttributes.reason || ''}${HTMLAttributes.recommendation ? '\n\nRecommendation: ' + HTMLAttributes.recommendation : ''}`,
     }), 0];
   },
 
@@ -95,7 +99,10 @@ export const GreenFlag = Mark.create<FlagOptions>({
   renderHTML({ HTMLAttributes }) {
     return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
       'data-green-flag': 'true',
+      'data-reason': HTMLAttributes.reason || '',
+      'data-severity': HTMLAttributes.severity || '',
       class: 'green-flag-underline',
+      title: HTMLAttributes.reason || '',
     }), 0];
   },
 

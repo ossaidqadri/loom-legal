@@ -5,6 +5,7 @@ import Underline from "@tiptap/extension-underline";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
+import { RedFlag, GreenFlag } from "./extensions/flag-mark";
 import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState, useCallback } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
@@ -101,6 +102,14 @@ const DocumentEditor = ({
     const [isCreatingComment, setIsCreatingComment] = useState(false);
     const [showAnalysisDialog, setShowAnalysisDialog] = useState(false);
     const [analysisData, setAnalysisData] = useState<any>(null);
+    const [flagTooltip, setFlagTooltip] = useState<{
+        isOpen: boolean;
+        type: 'red' | 'green';
+        reason: string;
+        severity: string;
+        recommendation?: string;
+        position: { x: number; y: number };
+    } | null>(null);
     const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -247,6 +256,8 @@ const DocumentEditor = ({
             FontSize,
             Color,
             ListItem,
+            RedFlag,
+            GreenFlag,
             TablePlus,
             TableRowPlus,
             TableCellPlus,
@@ -386,6 +397,8 @@ const DocumentEditor = ({
         const { from, to } = selectionRange;
 
         try {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: 'explaining' });
+
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/explain', {
                 method: 'POST',
                 headers: {
@@ -403,6 +416,8 @@ const DocumentEditor = ({
             editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.explanation).run();
         } catch (error) {
             console.error('Failed to explain:', error);
+        } finally {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
         }
     }, [selectionRange, editor]);
 
@@ -420,6 +435,8 @@ const DocumentEditor = ({
         const { from, to } = selectionRange;
 
         try {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: 'summarizing' });
+
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/summarize', {
                 method: 'POST',
                 headers: {
@@ -436,6 +453,8 @@ const DocumentEditor = ({
             editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.summary).run();
         } catch (error) {
             console.error('Failed to summarize:', error);
+        } finally {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
         }
     }, [selectionRange, editor]);
 
@@ -443,7 +462,11 @@ const DocumentEditor = ({
         if (!selectionRange?.text || !editor) return;
         setShowSelectionMenu(false);
 
+        const { from, to } = selectionRange;
+
         try {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: 'analyzing' });
+
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/analyze-contract', {
                 method: 'POST',
                 headers: {
@@ -458,10 +481,57 @@ const DocumentEditor = ({
             });
 
             const data = await response.json();
+
+            // Apply inline marks for flags
+            const docText = editor.state.doc.textBetween(from, to, '');
+
+            // Apply red flags
+            if (data.red_flags?.length > 0) {
+                data.red_flags.forEach((flag: any) => {
+                    const flagText = flag.flagged_text;
+                    const flagIndex = docText.indexOf(flagText);
+                    if (flagIndex !== -1) {
+                        const flagFrom = from + flagIndex;
+                        const flagTo = flagFrom + flagText.length;
+                        editor.chain()
+                            .focus()
+                            .setTextSelection({ from: flagFrom, to: flagTo })
+                            .setRedFlag({
+                                reason: flag.reason,
+                                severity: flag.severity,
+                                recommendation: flag.recommendation
+                            })
+                            .run();
+                    }
+                });
+            }
+
+            // Apply green flags
+            if (data.green_flags?.length > 0) {
+                data.green_flags.forEach((flag: any) => {
+                    const flagText = flag.flagged_text;
+                    const flagIndex = docText.indexOf(flagText);
+                    if (flagIndex !== -1) {
+                        const flagFrom = from + flagIndex;
+                        const flagTo = flagFrom + flagText.length;
+                        editor.chain()
+                            .focus()
+                            .setTextSelection({ from: flagFrom, to: flagTo })
+                            .setGreenFlag({
+                                reason: flag.reason,
+                                severity: flag.severity
+                            })
+                            .run();
+                    }
+                });
+            }
+
             setAnalysisData(data);
             setShowAnalysisDialog(true);
         } catch (error) {
             console.error('Failed to analyze:', error);
+        } finally {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
         }
     }, [selectionRange, editor]);
 
@@ -565,6 +635,50 @@ const DocumentEditor = ({
             document.removeEventListener('keydown', handleKeyDown);
         };
     }, [forceSave]);
+
+    // Hover handler for flags
+    useEffect(() => {
+        const handleFlagHover = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+
+            // Check if hovering over a flag
+            const redFlag = target.closest('[data-red-flag]');
+            const greenFlag = target.closest('[data-green-flag]');
+
+            if (redFlag) {
+                const reason = redFlag.getAttribute('data-reason') || '';
+                const severity = redFlag.getAttribute('data-severity') || 'medium';
+                const recommendation = redFlag.getAttribute('data-recommendation') || '';
+                const rect = redFlag.getBoundingClientRect();
+
+                setFlagTooltip({
+                    isOpen: true,
+                    type: 'red',
+                    reason,
+                    severity,
+                    recommendation,
+                    position: { x: rect.left, y: rect.bottom + 5 }
+                });
+            } else if (greenFlag) {
+                const reason = greenFlag.getAttribute('data-reason') || '';
+                const severity = greenFlag.getAttribute('data-severity') || 'medium';
+                const rect = greenFlag.getBoundingClientRect();
+
+                setFlagTooltip({
+                    isOpen: true,
+                    type: 'green',
+                    reason,
+                    severity,
+                    position: { x: rect.left, y: rect.bottom + 5 }
+                });
+            } else if (!target.closest('[data-flag-tooltip]')) {
+                setFlagTooltip(null);
+            }
+        };
+
+        document.addEventListener('mouseover', handleFlagHover);
+        return () => document.removeEventListener('mouseover', handleFlagHover);
+    }, []);
 
     // Click outside handler to close selection menu
     useEffect(() => {
@@ -805,6 +919,54 @@ const DocumentEditor = ({
                 onClose={() => setShowAnalysisDialog(false)}
                 data={analysisData}
             />
+
+            {/* Flag Tooltip */}
+            {flagTooltip && (
+                <div
+                    data-flag-tooltip
+                    className="fixed z-50 bg-background border border-border shadow-lg rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                    style={{
+                        left: flagTooltip.position.x,
+                        top: flagTooltip.position.y,
+                        maxWidth: '320px',
+                    }}
+                    onMouseEnter={() => {}}
+                    onMouseLeave={() => setFlagTooltip(null)}
+                >
+                    <div className={`p-3 ${flagTooltip.type === 'red' ? 'bg-red-50' : 'bg-green-50'}`}>
+                        <div className="flex items-start gap-2">
+                            {flagTooltip.type === 'red' ? (
+                                <span className="text-red-600 font-bold text-lg">🚩</span>
+                            ) : (
+                                <span className="text-green-600 font-bold text-lg">✅</span>
+                            )}
+                            <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <h4 className={`font-semibold text-xs ${flagTooltip.type === 'red' ? 'text-red-900' : 'text-green-900'}`}>
+                                        {flagTooltip.type === 'red' ? 'Red Flag' : 'Green Flag'}
+                                    </h4>
+                                    <span className={`text-xs px-1.5 py-0.5 rounded ${
+                                        flagTooltip.severity === 'high' ? 'bg-red-200 text-red-800' :
+                                        flagTooltip.severity === 'medium' ? 'bg-yellow-200 text-yellow-800' :
+                                        'bg-blue-200 text-blue-800'
+                                    }`}>
+                                        {flagTooltip.severity}
+                                    </span>
+                                </div>
+                                <p className={`text-xs leading-relaxed ${flagTooltip.type === 'red' ? 'text-red-800' : 'text-green-800'}`}>
+                                    {flagTooltip.reason}
+                                </p>
+                                {flagTooltip.recommendation && flagTooltip.type === 'red' && (
+                                    <div className="mt-2 pt-2 border-t border-red-200">
+                                        <p className="text-xs font-medium text-red-900 mb-0.5">💡 Recommendation:</p>
+                                        <p className="text-xs text-red-700 leading-relaxed">{flagTooltip.recommendation}</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Comments Sidebar */}
             <CommentsSidebar
