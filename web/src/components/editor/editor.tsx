@@ -328,8 +328,8 @@ const DocumentEditor = ({
             const { view, state } = editor;
             const { from, to } = view.state.selection;
 
-            // Don't show menu if dialog is open
-            if (showCommentDialog) return;
+            // Don't show menu if dialog is open or user can't edit
+            if (showCommentDialog || !permissions.canEdit) return;
 
             if (from !== to) {
                 const selectedText = state.doc.textBetween(from, to, '');
@@ -882,10 +882,11 @@ const DocumentEditor = ({
                         </div>
 
                         <div className="flex-1 min-w-0">
-                            <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
-                                <EditorControls canEdit={permissions.canEdit} />
-                            </Suspense>
-
+                            {permissions.canEdit && (
+                                <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
+                                    <EditorControls canEdit={permissions.canEdit} />
+                                </Suspense>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -940,23 +941,25 @@ const DocumentEditor = ({
                                 permissions={permissions}
                             />
 
-                            {/* Comments Toggle Button */}
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
-                                className={cn(
-                                    "relative",
-                                    isCommentsSidebarOpen && "bg-accent"
-                                )}
-                            >
-                                <MessageSquare className="w-4 h-4" />
-                                {comments.length > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                        {comments.length}
-                                    </span>
-                                )}
-                            </Button>
+                            {/* Comments Toggle Button - Only for those who can comment */}
+                            {permissions.canComment && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
+                                    className={cn(
+                                        "relative",
+                                        isCommentsSidebarOpen && "bg-accent"
+                                    )}
+                                >
+                                    <MessageSquare className="w-4 h-4" />
+                                    {comments.length > 0 && (
+                                        <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                                            {comments.length}
+                                        </span>
+                                    )}
+                                </Button>
+                            )}
 
                             {/* Signatures Toggle Button - Only show for signers */}
                             {userSignatureRequest && (
@@ -1074,46 +1077,48 @@ const DocumentEditor = ({
                 </Suspense>
             </div>
 
-            {/* AI Components */}
-            <Suspense fallback={null}>
-                <AIFab />
-            </Suspense>
-            <Suspense fallback={null}>
-                <EditorAIChatPanel />
-            </Suspense>
+            {/* AI Components - Only for editors */}
+            {permissions.canEdit && (
+                <>
+                    <Suspense fallback={null}>
+                        <AIFab />
+                    </Suspense>
+                    <Suspense fallback={null}>
+                        <EditorAIChatPanel />
+                    </Suspense>
+                    <SelectionMenu
+                        isVisible={showSelectionMenu}
+                        position={selectionMenuPosition}
+                        onComment={handleCommentClick}
+                        onExplain={handleExplainClick}
+                        onAskLexa={handleAskLexaClick}
+                        onSummarize={handleSummarizeClick}
+                        onAnalyze={handleAnalyzeClick}
+                    />
+                    <AnalysisDialog
+                        isOpen={showAnalysisDialog}
+                        onClose={() => setShowAnalysisDialog(false)}
+                        data={analysisData}
+                    />
+                </>
+            )}
 
             {/* Collaboration Avatars */}
             <CollaborationAvatars provider={provider} />
 
-            {/* Selection Menu - iOS-style popup */}
-            <SelectionMenu
-                isVisible={showSelectionMenu}
-                position={selectionMenuPosition}
-                onComment={handleCommentClick}
-                onExplain={handleExplainClick}
-                onAskLexa={handleAskLexaClick}
-                onSummarize={handleSummarizeClick}
-                onAnalyze={handleAnalyzeClick}
-            />
-
-            {/* Comment Dialog */}
-            <CommentDialog
-                isOpen={showCommentDialog}
-                selectedText={selectionRange?.text || ''}
-                onClose={() => {
-                    setShowCommentDialog(false);
-                    setSelectionRange(null);
-                }}
-                onSubmit={handleCreateComment}
-                isSubmitting={isCreatingComment}
-            />
-
-            {/* Analysis Dialog */}
-            <AnalysisDialog
-                isOpen={showAnalysisDialog}
-                onClose={() => setShowAnalysisDialog(false)}
-                data={analysisData}
-            />
+            {/* Comment Dialog - Available to all who can comment */}
+            {permissions.canComment && (
+                <CommentDialog
+                    isOpen={showCommentDialog}
+                    selectedText={selectionRange?.text || ''}
+                    onClose={() => {
+                        setShowCommentDialog(false);
+                        setSelectionRange(null);
+                    }}
+                    onSubmit={handleCreateComment}
+                    isSubmitting={isCreatingComment}
+                />
+            )}
 
             {/* Flag Tooltip */}
             {flagTooltip && (
@@ -1163,19 +1168,21 @@ const DocumentEditor = ({
                 </div>
             )}
 
-            {/* Comments Sidebar */}
-            <CommentsSidebar
-                comments={comments}
-                isOpen={isCommentsSidebarOpen}
-                onClose={() => editorActions.setCommentsSidebarOpen(false)}
-                onCommentClick={handleSidebarCommentClick}
-                onResolve={handleResolveComment}
-                onDelete={handleDeleteComment}
-                onEdit={handleEditComment}
-                onReply={handleReplyComment}
-                currentUserId={currentUser?.id || ''}
-                activeCommentId={activeCommentId}
-            />
+            {/* Comments Sidebar - Only for those who can comment */}
+            {permissions.canComment && (
+                <CommentsSidebar
+                    comments={comments}
+                    isOpen={isCommentsSidebarOpen}
+                    onClose={() => editorActions.setCommentsSidebarOpen(false)}
+                    onCommentClick={handleSidebarCommentClick}
+                    onResolve={handleResolveComment}
+                    onDelete={handleDeleteComment}
+                    onEdit={handleEditComment}
+                    onReply={handleReplyComment}
+                    currentUserId={currentUser?.id || ''}
+                    activeCommentId={activeCommentId}
+                />
+            )}
 
             {/* Signature Panel */}
             <SignaturePanel
