@@ -6,12 +6,15 @@ import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ui
 import { cn } from '@/lib/utils';
 import { FileText, AlertCircle } from 'lucide-react';
 import type { ChatMessage } from '@/state/ai-chat';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface MessageItemProps {
   message: ChatMessage;
+  userAvatarUrl?: string;
+  userInitials?: string;
 }
 
-export const MessageItem = memo<MessageItemProps>(({ message }) => {
+export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials }) => {
   return (
     <div className={cn(
       "py-6 border-b border-border/50",
@@ -19,14 +22,16 @@ export const MessageItem = memo<MessageItemProps>(({ message }) => {
     )}>
       <div className="flex gap-4">
         <div className="flex-shrink-0">
-          <div className={cn(
-            "w-8 h-8 flex items-center justify-center text-sm font-semibold",
-            message.role === 'user' 
-              ? 'bg-blue-600 text-white rounded-sm' 
-              : 'bg-primary rounded-full text-white'
-          )}>
-            {message.role === 'user' ? 'U' : 'AI'}
-          </div>
+          {message.role === 'user' ? (
+            <Avatar className="w-8 h-8 bg-neutral-200">
+              <AvatarImage src={userAvatarUrl || "/avatars/avatar-3.png"} />
+              <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
+            </Avatar>
+          ) : (
+            <div className="w-8 h-8 flex items-center justify-center text-sm font-semibold bg-primary rounded-full text-white">
+              AI
+            </div>
+          )}
         </div>
         <div className="flex-1 min-w-0">
           {/* Attachments */}
@@ -100,7 +105,9 @@ export const MessageItem = memo<MessageItemProps>(({ message }) => {
     prevProps.message.isStreaming === nextProps.message.isStreaming &&
     prevProps.message.sources?.length === nextProps.message.sources?.length &&
     prevProps.message.attachments?.length === nextProps.message.attachments?.length &&
-    JSON.stringify(prevProps.message.attachments) === JSON.stringify(nextProps.message.attachments)
+    JSON.stringify(prevProps.message.attachments) === JSON.stringify(nextProps.message.attachments) &&
+    prevProps.userAvatarUrl === nextProps.userAvatarUrl &&
+    prevProps.userInitials === nextProps.userInitials
   );
 });
 

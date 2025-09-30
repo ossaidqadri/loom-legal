@@ -17,7 +17,7 @@ import {
   type UploadedFile
 } from '@/state/ai-chat';
 import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
+import { $auth, getUserInitials } from '@/state/auth';
 import { API_CONFIG } from '@/lib/api-config';
 import { Sparkles, Upload } from 'lucide-react';
 import { File, Scale, Building, Shield } from 'lucide-react';
@@ -86,6 +86,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
+  const userInitials = getUserInitials(currentUser);
+  const userAvatarUrl = currentUser?.photoURL;
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
@@ -482,14 +484,24 @@ const AI = ({ id: chatId }: { id: string | number }) => {
             // Show previous messages with fade while loading new chat
             <div className="opacity-30 transition-opacity duration-200">
               {previousMessages.map((message) => (
-                <MessageItem key={message.id} message={message} />
+                <MessageItem
+                  key={message.id}
+                  message={message}
+                  userAvatarUrl={userAvatarUrl}
+                  userInitials={userInitials}
+                />
               ))}
             </div>
           ) : messages.length > 0 ? (
             // Messages list
             <div className="transition-opacity duration-200">
               {messages.map((message) => (
-                <MessageItem key={message.id} message={message} />
+                <MessageItem
+                  key={message.id}
+                  message={message}
+                  userAvatarUrl={userAvatarUrl}
+                  userInitials={userInitials}
+                />
               ))}
             </div>
           ) : (

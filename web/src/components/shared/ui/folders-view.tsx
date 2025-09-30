@@ -16,10 +16,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-import { DeleteConfirmationDialog } from "@/components/ui/confirmation-dialog"
+import { DeleteConfirmationDialog, RenameDialog } from "@/components/ui/confirmation-dialog"
 import { Fragment, useState, type ReactNode } from "react"
 import type { IFolderItem, IMenuAction } from '@shared-types'
 import { Button } from "../../ui/button"
+import { useCloudStore } from "@/hooks/use-cloudstore"
 
 // Folder-specific menu action interface
 export interface IFolderMenuAction extends IMenuAction {
@@ -65,6 +66,9 @@ export function FoldersView({
   enableDelete = true
 }: IFolderViewProps) {
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; folder?: IFolderItem; action?: IMenuAction }>({ open: false })
+  const [renameDialog, setRenameDialog] = useState<{ open: boolean; folder?: IFolderItem }>({ open: false })
+  const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set())
+  const { updateFolder } = useCloudStore()
 
   const displayFolders = folders.slice(0, initialFolderCount)
   const hasMoreFolders = folders.length > initialFolderCount
@@ -76,7 +80,7 @@ export function FoldersView({
       label: 'Rename',
       icon: Edit,
       onClick: (folder: IFolderItem) => {
-        // TODO: Implement rename functionality
+        setRenameDialog({ open: true, folder })
       }
     }] : []),
     ...(enableShare ? [{
@@ -157,6 +161,32 @@ export function FoldersView({
     }
   }
 
+  const handleRename = async (newName: string) => {
+    if (!renameDialog.folder) return
+
+    const folder = renameDialog.folder
+    setIsProcessing(prev => new Set(prev).add(folder.id))
+
+    try {
+      const success = await updateFolder(folder.id, { name: newName })
+
+      if (success) {
+        setRenameDialog({ open: false })
+      } else {
+        alert('Failed to rename folder')
+      }
+    } catch (error) {
+      console.error('Rename error:', error)
+      alert('Failed to rename folder')
+    } finally {
+      setIsProcessing(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(folder.id)
+        return newSet
+      })
+    }
+  }
+
   const handleMenuClick = (event: React.MouseEvent) => {
     event.preventDefault()
     event.stopPropagation()
@@ -186,11 +216,12 @@ export function FoldersView({
   }
 
   const renderFolderItem = (folder: IFolderItem) => {
+    const isFolderProcessing = isProcessing.has(folder.id)
     const folderElement = (
       <div
         aria-label={`Open folder ${folder.name} containing ${folder.meta.fileCount} files`}
         aria-describedby={`folder-${folder.id}-description`}
-        className="group cursor-pointer"
+        className={`group cursor-pointer ${isFolderProcessing ? 'opacity-50 pointer-events-none' : ''}`}
         onClick={(e) => handleFolderOpen(folder, e)}
       >
         <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border space-between bg-white w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-neutral-300">
@@ -334,6 +365,17 @@ export function FoldersView({
           itemName={deleteDialog.folder?.name || ''}
           itemType="folder"
           onConfirm={handleDeleteConfirm}
+        />
+      )}
+
+      {enableRename && (
+        <RenameDialog
+          open={renameDialog.open}
+          onOpenChange={(open) => setRenameDialog({ open })}
+          itemName={renameDialog.folder?.name || ''}
+          itemType="folder"
+          onConfirm={handleRename}
+          isLoading={renameDialog.folder ? isProcessing.has(renameDialog.folder.id) : false}
         />
       )}
     </Fragment>
