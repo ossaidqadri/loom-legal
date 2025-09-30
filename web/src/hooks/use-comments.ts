@@ -23,8 +23,7 @@ export function useComments(documentId: string) {
       try {
         const commentsCollection = cloudStore.collection('comments');
         const query = cloudStore.query
-          .where('documentId', 'EQUAL', documentId)
-          .orderBy('timestamp.createdAt', 'DESCENDING');
+          .where('documentId', 'EQUAL', documentId);
 
         watcher = commentsCollection.watch(query, ({ collection: data }: { collection: IComment[] }) => {
           // Remove duplicates by ID
@@ -38,8 +37,15 @@ export function useComments(documentId: string) {
             return acc;
           }, []) || [];
 
+          // Sort by createdAt timestamp (newest first)
+          const sortedComments = uniqueComments.sort((a, b) => {
+            const dateA = new Date(a.timestamp.createdAt).getTime();
+            const dateB = new Date(b.timestamp.createdAt).getTime();
+            return dateB - dateA;
+          });
+
           console.log('[useComments] Received comments:', data?.length, 'Unique:', uniqueComments.length);
-          setComments(uniqueComments);
+          setComments(sortedComments);
           setIsLoading(false);
         });
       } catch (error) {
