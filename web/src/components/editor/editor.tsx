@@ -941,25 +941,23 @@ const DocumentEditor = ({
                                 permissions={permissions}
                             />
 
-                            {/* Comments Toggle Button - Only for those who can comment */}
-                            {permissions.canComment && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
-                                    className={cn(
-                                        "relative",
-                                        isCommentsSidebarOpen && "bg-accent"
-                                    )}
-                                >
-                                    <MessageSquare className="w-4 h-4" />
-                                    {comments.length > 0 && (
-                                        <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                            {comments.length}
-                                        </span>
-                                    )}
-                                </Button>
-                            )}
+                            {/* Comments Toggle Button */}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
+                                className={cn(
+                                    "relative",
+                                    isCommentsSidebarOpen && "bg-accent"
+                                )}
+                            >
+                                <MessageSquare className="w-4 h-4" />
+                                {comments.length > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                                        {comments.length}
+                                    </span>
+                                )}
+                            </Button>
 
                             {/* Signatures Toggle Button - Only show for signers */}
                             {userSignatureRequest && (
@@ -1168,21 +1166,19 @@ const DocumentEditor = ({
                 </div>
             )}
 
-            {/* Comments Sidebar - Only for those who can comment */}
-            {permissions.canComment && (
-                <CommentsSidebar
-                    comments={comments}
-                    isOpen={isCommentsSidebarOpen}
-                    onClose={() => editorActions.setCommentsSidebarOpen(false)}
-                    onCommentClick={handleSidebarCommentClick}
-                    onResolve={handleResolveComment}
-                    onDelete={handleDeleteComment}
-                    onEdit={handleEditComment}
-                    onReply={handleReplyComment}
-                    currentUserId={currentUser?.id || ''}
-                    activeCommentId={activeCommentId}
-                />
-            )}
+            {/* Comments Sidebar */}
+            <CommentsSidebar
+                comments={comments}
+                isOpen={isCommentsSidebarOpen}
+                onClose={() => editorActions.setCommentsSidebarOpen(false)}
+                onCommentClick={handleSidebarCommentClick}
+                onResolve={handleResolveComment}
+                onDelete={handleDeleteComment}
+                onEdit={handleEditComment}
+                onReply={handleReplyComment}
+                currentUserId={currentUser?.id || ''}
+                activeCommentId={activeCommentId}
+            />
 
             {/* Signature Panel */}
             <SignaturePanel
