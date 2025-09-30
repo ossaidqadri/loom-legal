@@ -224,7 +224,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   return (
     <div className="w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
       {/* Header */}
-      <div className="border-b bg-muted/30 py-2 rounded-tl-lg">
+      <div className="border-b bg-muted/30 py-2 px-2 rounded-tl-lg flex-shrink-0">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -250,15 +250,14 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
       </div>
 
       {/* Conversations Section */}
-      <div className="flex-1 overflow-hidden">
-        <div className="h-full flex flex-col">
-          <div className="px-4 py-3 border-b bg-muted/20">
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Recent Conversations
-            </h3>
-          </div>
-          <div className="flex-1">
-            <div className="p-2">
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="px-4 py-3 border-b bg-muted/20 flex-shrink-0">
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            Recent Conversations
+          </h3>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="p-2">
               {isLoading ? (
                 <ConversationSkeleton />
               ) : !hasChats ? (
@@ -300,7 +299,6 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
                   })}
                 </div>
               )}
-            </div>
           </div>
         </div>
       </div>
