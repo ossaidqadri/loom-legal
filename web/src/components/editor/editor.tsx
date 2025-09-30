@@ -5,6 +5,7 @@ import Underline from "@tiptap/extension-underline";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
+import { RedFlag, GreenFlag } from "./extensions/flag-mark";
 import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState, useCallback } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
@@ -247,6 +248,8 @@ const DocumentEditor = ({
             FontSize,
             Color,
             ListItem,
+            RedFlag,
+            GreenFlag,
             TablePlus,
             TableRowPlus,
             TableCellPlus,
@@ -429,6 +432,8 @@ const DocumentEditor = ({
         if (!selectionRange?.text || !editor) return;
         setShowSelectionMenu(false);
 
+        const { from, to } = selectionRange;
+
         try {
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/analyze-contract', {
                 method: 'POST',
@@ -444,6 +449,51 @@ const DocumentEditor = ({
             });
 
             const data = await response.json();
+
+            // Apply inline marks for flags
+            const docText = editor.state.doc.textBetween(from, to, '');
+
+            // Apply red flags
+            if (data.red_flags?.length > 0) {
+                data.red_flags.forEach((flag: any) => {
+                    const flagText = flag.flagged_text;
+                    const flagIndex = docText.indexOf(flagText);
+                    if (flagIndex !== -1) {
+                        const flagFrom = from + flagIndex;
+                        const flagTo = flagFrom + flagText.length;
+                        editor.chain()
+                            .focus()
+                            .setTextSelection({ from: flagFrom, to: flagTo })
+                            .setRedFlag({
+                                reason: flag.reason,
+                                severity: flag.severity,
+                                recommendation: flag.recommendation
+                            })
+                            .run();
+                    }
+                });
+            }
+
+            // Apply green flags
+            if (data.green_flags?.length > 0) {
+                data.green_flags.forEach((flag: any) => {
+                    const flagText = flag.flagged_text;
+                    const flagIndex = docText.indexOf(flagText);
+                    if (flagIndex !== -1) {
+                        const flagFrom = from + flagIndex;
+                        const flagTo = flagFrom + flagText.length;
+                        editor.chain()
+                            .focus()
+                            .setTextSelection({ from: flagFrom, to: flagTo })
+                            .setGreenFlag({
+                                reason: flag.reason,
+                                severity: flag.severity
+                            })
+                            .run();
+                    }
+                });
+            }
+
             setAnalysisData(data);
             setShowAnalysisDialog(true);
         } catch (error) {
