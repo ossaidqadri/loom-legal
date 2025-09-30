@@ -102,6 +102,14 @@ const DocumentEditor = ({
     const [isCreatingComment, setIsCreatingComment] = useState(false);
     const [showAnalysisDialog, setShowAnalysisDialog] = useState(false);
     const [analysisData, setAnalysisData] = useState<any>(null);
+    const [flagTooltip, setFlagTooltip] = useState<{
+        isOpen: boolean;
+        type: 'red' | 'green';
+        reason: string;
+        severity: string;
+        recommendation?: string;
+        position: { x: number; y: number };
+    } | null>(null);
     const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -602,6 +610,50 @@ const DocumentEditor = ({
         };
     }, [forceSave]);
 
+    // Hover handler for flags
+    useEffect(() => {
+        const handleFlagHover = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+
+            // Check if hovering over a flag
+            const redFlag = target.closest('[data-red-flag]');
+            const greenFlag = target.closest('[data-green-flag]');
+
+            if (redFlag) {
+                const reason = redFlag.getAttribute('data-reason') || '';
+                const severity = redFlag.getAttribute('data-severity') || 'medium';
+                const recommendation = redFlag.getAttribute('data-recommendation') || '';
+                const rect = redFlag.getBoundingClientRect();
+
+                setFlagTooltip({
+                    isOpen: true,
+                    type: 'red',
+                    reason,
+                    severity,
+                    recommendation,
+                    position: { x: rect.left, y: rect.bottom + 5 }
+                });
+            } else if (greenFlag) {
+                const reason = greenFlag.getAttribute('data-reason') || '';
+                const severity = greenFlag.getAttribute('data-severity') || 'medium';
+                const rect = greenFlag.getBoundingClientRect();
+
+                setFlagTooltip({
+                    isOpen: true,
+                    type: 'green',
+                    reason,
+                    severity,
+                    position: { x: rect.left, y: rect.bottom + 5 }
+                });
+            } else if (!target.closest('[data-flag-tooltip]')) {
+                setFlagTooltip(null);
+            }
+        };
+
+        document.addEventListener('mouseover', handleFlagHover);
+        return () => document.removeEventListener('mouseover', handleFlagHover);
+    }, []);
+
     // Click outside handler to close selection menu
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -841,6 +893,54 @@ const DocumentEditor = ({
                 onClose={() => setShowAnalysisDialog(false)}
                 data={analysisData}
             />
+
+            {/* Flag Tooltip */}
+            {flagTooltip && (
+                <div
+                    data-flag-tooltip
+                    className="fixed z-50 bg-background border border-border shadow-lg rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                    style={{
+                        left: flagTooltip.position.x,
+                        top: flagTooltip.position.y,
+                        maxWidth: '320px',
+                    }}
+                    onMouseEnter={() => {}}
+                    onMouseLeave={() => setFlagTooltip(null)}
+                >
+                    <div className={`p-3 ${flagTooltip.type === 'red' ? 'bg-red-50' : 'bg-green-50'}`}>
+                        <div className="flex items-start gap-2">
+                            {flagTooltip.type === 'red' ? (
+                                <span className="text-red-600 font-bold text-lg">🚩</span>
+                            ) : (
+                                <span className="text-green-600 font-bold text-lg">✅</span>
+                            )}
+                            <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <h4 className={`font-semibold text-xs ${flagTooltip.type === 'red' ? 'text-red-900' : 'text-green-900'}`}>
+                                        {flagTooltip.type === 'red' ? 'Red Flag' : 'Green Flag'}
+                                    </h4>
+                                    <span className={`text-xs px-1.5 py-0.5 rounded ${
+                                        flagTooltip.severity === 'high' ? 'bg-red-200 text-red-800' :
+                                        flagTooltip.severity === 'medium' ? 'bg-yellow-200 text-yellow-800' :
+                                        'bg-blue-200 text-blue-800'
+                                    }`}>
+                                        {flagTooltip.severity}
+                                    </span>
+                                </div>
+                                <p className={`text-xs leading-relaxed ${flagTooltip.type === 'red' ? 'text-red-800' : 'text-green-800'}`}>
+                                    {flagTooltip.reason}
+                                </p>
+                                {flagTooltip.recommendation && flagTooltip.type === 'red' && (
+                                    <div className="mt-2 pt-2 border-t border-red-200">
+                                        <p className="text-xs font-medium text-red-900 mb-0.5">💡 Recommendation:</p>
+                                        <p className="text-xs text-red-700 leading-relaxed">{flagTooltip.recommendation}</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Comments Sidebar */}
             <CommentsSidebar
