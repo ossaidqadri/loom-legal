@@ -479,7 +479,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
       {/* Messages Area - flex-1 to take remaining space, with proper scrolling */}
       <ScrollArea className="flex-1 h-0">
-        <div className="max-w-3xl mx-auto px-4 py-4 pb-2 min-h-full">
+        <div className="max-w-3xl mx-auto px-4 py-4 pb-32 min-h-full">
           {isLoadingChat && previousMessages.length > 0 ? (
             // Show previous messages with fade while loading new chat
             <div className="opacity-30 transition-opacity duration-200">
@@ -568,9 +568,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       </ScrollArea>
 
       {/* Fixed bottom input - flex-shrink-0 ensures it doesn't shrink */}
-      <div className="flex-shrink-0 bg-gradient-to-b from-transparent to-neutral-100 border-t">
-        <div className="max-w-3xl mx-auto px-4 py-6 group">
-          <PromptInput onSubmit={handleSubmit} className="relative shadow-lg rounded-lg group-hover:shadow-xl hover:scale-[1.01] transition-all duration-200 group-focus-within:ring-2 group-focus-within:ring-primary/20">
+      <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
+        <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
+          <PromptInput onSubmit={handleSubmit} className="relative rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-200">
             <PromptInputTextarea
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}

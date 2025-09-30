@@ -16,23 +16,16 @@ interface MessageItemProps {
 
 export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials }) => {
   return (
-    <div className={cn(
-      "py-6 border-b border-border/50",
-      message.role === 'assistant' ? 'bg-muted/20' : ''
-    )}>
+    <div className="py-6">
       <div className="flex gap-4">
-        <div className="flex-shrink-0">
-          {message.role === 'user' ? (
+        {message.role === 'user' && (
+          <div className="flex-shrink-0">
             <Avatar className="w-8 h-8 bg-neutral-200">
               <AvatarImage src={userAvatarUrl || "/avatars/avatar-3.png"} />
               <AvatarFallback>{userInitials || 'U'}</AvatarFallback>
             </Avatar>
-          ) : (
-            <div className="w-8 h-8 flex items-center justify-center text-sm font-semibold bg-primary rounded-full text-white">
-              AI
-            </div>
-          )}
-        </div>
+          </div>
+        )}
         <div className="flex-1 min-w-0">
           {/* Attachments */}
           {message.attachments && message.attachments.length > 0 && (
