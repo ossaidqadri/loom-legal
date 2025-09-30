@@ -119,6 +119,8 @@ const DocumentEditor = ({
     const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
     const [placementMode, setPlacementMode] = useState(false);
     const [pendingSignatureDataUrl, setPendingSignatureDataUrl] = useState<string | null>(null);
+    const [draggingSignatureId, setDraggingSignatureId] = useState<string | null>(null);
+    const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
 
     // Subscribe to AI panel state for responsive layout
     const editorUI = useStore(editorUIState);
@@ -269,10 +271,17 @@ const DocumentEditor = ({
         );
     }, [documentData, currentUser]);
 
-    // Auto-open signature panel for signers with pending requests
+    // Auto-open signature panel for signers with pending requests (only once)
     useEffect(() => {
-        if (userSignatureRequest && !isLoadingDocument) {
-            setIsSignaturePanelOpen(true);
+        if (userSignatureRequest && !isLoadingDocument && !isSignaturePanelOpen) {
+            const hasUserSigned = documentData?.signatures?.some(
+                sig => sig.signedBy.userId === currentUser?.id || sig.signedBy.email === currentUser?.email
+            );
+
+            // Only auto-open if user hasn't signed yet
+            if (!hasUserSigned) {
+                setIsSignaturePanelOpen(true);
+            }
         }
     }, [userSignatureRequest, isLoadingDocument]);
 
@@ -725,14 +734,90 @@ const DocumentEditor = ({
     }, [placementMode, pendingSignatureDataUrl, documentData, currentUser, updateDocument]);
 
     const handleRemoveSignature = useCallback(async (signatureId: string) => {
-        if (!documentData) return;
+        if (!documentData || !currentUser) return;
+
+        const removedSignature = documentData.signatures?.find(sig => sig.id === signatureId);
+        if (!removedSignature) return;
 
         const updatedSignatures = documentData.signatures?.filter(sig => sig.id !== signatureId) || [];
+
+        // If user is removing their own signature and has a signature request, revert it to pending
+        const isOwnSignature = removedSignature.signedBy.userId === currentUser.id ||
+                               removedSignature.signedBy.email === currentUser.email;
+
+        const updatedSignatureRequests = isOwnSignature
+            ? documentData.signatureRequests?.map(req =>
+                req.status === 'signed' && (
+                    req.userId === currentUser.id ||
+                    req.email === currentUser.email
+                )
+                    ? { ...req, status: 'pending' as const }
+                    : req
+            )
+            : documentData.signatureRequests;
+
+        await updateDocument(documentData._id, {
+            signatures: updatedSignatures,
+            signatureRequests: updatedSignatureRequests
+        });
+    }, [documentData, currentUser, updateDocument]);
+
+    // Signature drag handlers
+    const handleSignatureDragStart = useCallback((e: React.MouseEvent, signatureId: string, signature: any) => {
+        e.stopPropagation();
+        setDraggingSignatureId(signatureId);
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        setDragOffset({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+        });
+    }, []);
+
+    const handleSignatureDrag = useCallback((e: React.MouseEvent) => {
+        if (!draggingSignatureId || !editorContainerRef.current) return;
+
+        const containerRect = editorContainerRef.current.getBoundingClientRect();
+        const x = e.clientX - containerRect.left - dragOffset.x;
+        const y = e.clientY - containerRect.top - dragOffset.y;
+
+        // Update signature position temporarily (visual feedback)
+        const sigElement = document.querySelector(`[data-signature-id="${draggingSignatureId}"]`) as HTMLElement;
+        if (sigElement) {
+            sigElement.style.left = `${x}px`;
+            sigElement.style.top = `${y}px`;
+        }
+    }, [draggingSignatureId, dragOffset]);
+
+    const handleSignatureDragEnd = useCallback(async (e: React.MouseEvent) => {
+        if (!draggingSignatureId || !documentData || !editorContainerRef.current) return;
+
+        const containerRect = editorContainerRef.current.getBoundingClientRect();
+        const x = e.clientX - containerRect.left - dragOffset.x;
+        const y = e.clientY - containerRect.top - dragOffset.y;
+
+        const signature = documentData.signatures?.find(s => s.id === draggingSignatureId);
+        if (!signature) return;
+
+        const updatedSignatures = documentData.signatures?.map(sig =>
+            sig.id === draggingSignatureId
+                ? {
+                    ...sig,
+                    position: {
+                        ...sig.position,
+                        x: Math.max(0, x),
+                        y: Math.max(0, y)
+                    }
+                }
+                : sig
+        ) || [];
 
         await updateDocument(documentData._id, {
             signatures: updatedSignatures
         });
-    }, [documentData, updateDocument]);
+
+        setDraggingSignatureId(null);
+        setDragOffset({ x: 0, y: 0 });
+    }, [draggingSignatureId, dragOffset, documentData, updateDocument]);
 
     // Add keyboard shortcut for manual save (Ctrl+S)
     useEffect(() => {
@@ -1016,42 +1101,61 @@ const DocumentEditor = ({
                     </div>
                 )}
 
-                <div className="max-w-4xl mx-auto relative">
+                <div
+                    className="max-w-4xl mx-auto relative"
+                    onMouseMove={handleSignatureDrag}
+                    onMouseUp={handleSignatureDragEnd}
+                    onMouseLeave={(e) => {
+                        if (draggingSignatureId) {
+                            handleSignatureDragEnd(e as any);
+                        }
+                    }}
+                >
                     {/* Placed signatures */}
-                    {documentData?.signatures?.map((signature) => (
-                        <div
-                            key={signature.id}
-                            className="absolute z-[40] group border-2 border-transparent hover:border-blue-500"
-                            style={{
-                                left: signature.position.x,
-                                top: signature.position.y,
-                                width: signature.position.width,
-                                height: signature.position.height,
-                            }}
-                            title={`Signed by ${signature.signedBy.name} on ${new Date(signature.signedAt).toLocaleString()}`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <img
-                                src={signature.dataUrl}
-                                alt="Signature"
-                                className="w-full h-full object-contain pointer-events-none"
-                            />
-                            {(signature.signedBy.userId === currentUser?.id || documentData.owner === currentUser?.id) && (
-                                <Button
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        handleRemoveSignature(signature.id);
-                                    }}
-                                    size="icon"
-                                    variant="destructive"
-                                    className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto z-10"
-                                >
-                                    <XIcon className="w-3 h-3" />
-                                </Button>
-                            )}
-                        </div>
-                    ))}
+                    {documentData?.signatures?.map((signature) => {
+                        const canEditSignature = signature.signedBy.userId === currentUser?.id || documentData.owner === currentUser?.id;
+
+                        return (
+                            <div
+                                key={signature.id}
+                                data-signature-id={signature.id}
+                                className={cn(
+                                    "absolute z-[40] group border-2 border-transparent hover:border-blue-500 transition-colors",
+                                    canEditSignature && "cursor-move",
+                                    draggingSignatureId === signature.id && "opacity-50"
+                                )}
+                                style={{
+                                    left: signature.position.x,
+                                    top: signature.position.y,
+                                    width: signature.position.width,
+                                    height: signature.position.height,
+                                }}
+                                title={`Signed by ${signature.signedBy.name} on ${new Date(signature.signedAt).toLocaleString()}`}
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseDown={canEditSignature ? (e) => handleSignatureDragStart(e, signature.id, signature) : undefined}
+                            >
+                                <img
+                                    src={signature.dataUrl}
+                                    alt="Signature"
+                                    className="w-full h-full object-contain pointer-events-none"
+                                />
+                                {canEditSignature && (
+                                    <Button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            handleRemoveSignature(signature.id);
+                                        }}
+                                        size="icon"
+                                        variant="destructive"
+                                        className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto z-10"
+                                    >
+                                        <XIcon className="w-3 h-3" />
+                                    </Button>
+                                )}
+                            </div>
+                        );
+                    })}
 
                     <EditorContent
                         editor={editor}
