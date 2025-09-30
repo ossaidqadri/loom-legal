@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Link, Users, Mail, Copy, Check, X, Loader2 } from "lucide-react";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import cloudStore from "@/lib/cloudstore";
 import { useStore } from '@nanostores/react';
 import { $auth } from '@/state/auth';
 import type { Document } from '@shared-types';
@@ -28,8 +29,12 @@ interface ShareDialogProps {
 }
 
 interface SharedUser {
-  userId: string;
+  email: string;
+  userId?: string;
+  displayName?: string;
   access: 'viewer' | 'editor' | 'signer';
+  status: 'active' | 'pending';
+  invitedAt: Date | string;
 }
 
 export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) {
@@ -58,12 +63,46 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
     if (document?.sharing?.sharedWith) {
       setSharedUsers(
         document.sharing.sharedWith.map(item => ({
-          userId: item.userId || item.id,
-          access: item.access as 'viewer' | 'editor' | 'signer'
+          email: item.email,
+          userId: item.userId,
+          displayName: item.displayName,
+          access: item.access,
+          status: item.status,
+          invitedAt: item.invitedAt
         }))
       );
     }
   }, [document]);
+
+  const lookupUserByEmail = useCallback(async (emailAddress: string): Promise<SharedUser> => {
+    try {
+      const usersCollection = cloudStore.collection('users');
+      const query = cloudStore.query.where('email', 'EQUAL', emailAddress).limit(1);
+
+      const result = await usersCollection.get(query);
+      const foundUser = result?.collection?.[0];
+
+      if (foundUser) {
+        return {
+          email: emailAddress,
+          userId: foundUser.id,
+          displayName: foundUser.displayName || foundUser.name || emailAddress,
+          access: permission,
+          status: 'active',
+          invitedAt: new Date().toISOString()
+        };
+      }
+    } catch (error) {
+      console.error('User lookup failed:', error);
+    }
+
+    return {
+      email: emailAddress,
+      access: permission,
+      status: 'pending',
+      invitedAt: new Date().toISOString()
+    };
+  }, [permission]);
 
   const copyLink = async () => {
     try {
@@ -75,48 +114,48 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
     }
   };
 
-  const addPerson = useCallback(() => {
-    if (email.trim()) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email.trim())) {
-        alert('Please enter a valid email address');
-        return;
-      }
+  const addPerson = useCallback(async () => {
+    const emailAddress = email.trim();
+    if (!emailAddress) return;
 
-      const alreadyShared = sharedUsers.find(u => u.userId === email.trim());
-      if (alreadyShared) {
-        // Update existing user's permission instead of showing error
-        const currentAccess = alreadyShared.access;
-        if (currentAccess === permission) {
-          alert('This email already has this permission');
-          return;
-        }
-
-        const confirmUpdate = confirm(
-          `This email already has ${currentAccess} access. Do you want to change it to ${permission} access?`
-        );
-
-        if (confirmUpdate) {
-          setSharedUsers(prev =>
-            prev.map(u => u.userId === email.trim() ? { ...u, access: permission } : u)
-          );
-          setEmail('');
-        }
-        return;
-      }
-
-      setSharedUsers(prev => [...prev, { userId: email.trim(), access: permission }]);
-      setEmail('');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailAddress)) {
+      alert('Please enter a valid email address');
+      return;
     }
-  }, [email, permission, sharedUsers]);
 
-  const removePerson = useCallback((userId: string) => {
-    setSharedUsers(prev => prev.filter(u => u.userId !== userId));
+    const alreadyShared = sharedUsers.find(u => u.email === emailAddress);
+    if (alreadyShared) {
+      if (alreadyShared.access === permission) {
+        alert('This email already has this permission');
+        return;
+      }
+
+      const confirmUpdate = confirm(
+        `This email already has ${alreadyShared.access} access. Do you want to change it to ${permission} access?`
+      );
+
+      if (confirmUpdate) {
+        setSharedUsers(prev =>
+          prev.map(u => u.email === emailAddress ? { ...u, access: permission } : u)
+        );
+        setEmail('');
+      }
+      return;
+    }
+
+    const newUser = await lookupUserByEmail(emailAddress);
+    setSharedUsers(prev => [...prev, newUser]);
+    setEmail('');
+  }, [email, permission, sharedUsers, lookupUserByEmail]);
+
+  const removePerson = useCallback((emailAddress: string) => {
+    setSharedUsers(prev => prev.filter(u => u.email !== emailAddress));
   }, []);
 
-  const changeAccess = useCallback((userId: string, newAccess: 'viewer' | 'editor' | 'signer') => {
+  const changeAccess = useCallback((emailAddress: string, newAccess: 'viewer' | 'editor' | 'signer') => {
     setSharedUsers(prev => prev.map(u =>
-      u.userId === userId ? { ...u, access: newAccess } : u
+      u.email === emailAddress ? { ...u, access: newAccess } : u
     ));
   }, []);
 
@@ -131,11 +170,12 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
 
     setIsSaving(true);
     try {
-      // Create signature requests for users with 'signer' access
+      // Create signature requests for active users with 'signer' access
       const signatureRequests = sharedUsers
-        .filter(u => u.access === 'signer')
+        .filter(u => u.access === 'signer' && u.status === 'active')
         .map(u => ({
-          id: `${u.userId}-${Date.now()}`,
+          id: `${u.email}-${Date.now()}`,
+          email: u.email,
           userId: u.userId,
           requestedBy: user.id,
           status: 'pending' as const,
@@ -145,10 +185,7 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
       const success = await updateDocument(document._id, {
         sharing: {
           isShared: sharedUsers.length > 0,
-          sharedWith: sharedUsers.map(u => ({
-            userId: u.userId,
-            access: u.access
-          }))
+          sharedWith: sharedUsers
         },
         signatureRequests: signatureRequests.length > 0 ? signatureRequests : []
       });
@@ -221,19 +258,27 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
 
             {/* Shared users */}
             {sharedUsers.map((sharedUser) => (
-              <div key={sharedUser.userId} className="flex items-center justify-between py-2 border-t">
+              <div key={sharedUser.email} className="flex items-center justify-between py-2 border-t">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
-                    {sharedUser.userId.charAt(0).toUpperCase()}
+                    {(sharedUser.displayName || sharedUser.email).charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">{sharedUser.userId}</div>
+                    <div className="text-sm font-medium truncate">
+                      {sharedUser.displayName || sharedUser.email}
+                    </div>
+                    {sharedUser.displayName && (
+                      <div className="text-xs text-muted-foreground truncate">{sharedUser.email}</div>
+                    )}
+                    {sharedUser.status === 'pending' && (
+                      <div className="text-xs text-amber-600">Pending invitation</div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Select
                     value={sharedUser.access}
-                    onValueChange={(value: 'viewer' | 'editor' | 'signer') => changeAccess(sharedUser.userId, value)}
+                    onValueChange={(value: 'viewer' | 'editor' | 'signer') => changeAccess(sharedUser.email, value)}
                   >
                     <SelectTrigger className="w-32">
                       <SelectValue />
@@ -248,7 +293,7 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
-                    onClick={() => removePerson(sharedUser.userId)}
+                    onClick={() => removePerson(sharedUser.email)}
                   >
                     <X className="h-4 w-4" />
                   </Button>

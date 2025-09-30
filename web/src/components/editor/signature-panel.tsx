@@ -52,7 +52,9 @@ export function SignaturePanel({
 
   const canSign = document && user && (
     document.owner === user.id ||
-    document.sharing?.sharedWith?.some(s => s.userId === user.email || s.userId === user.id)
+    document.sharing?.sharedWith?.some(
+      s => s.status === 'active' && (s.userId === user.id || s.email === user.email)
+    )
   );
 
   return (

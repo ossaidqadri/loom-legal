@@ -208,10 +208,13 @@ const DocumentEditor = ({
                     const doc = docs?.[0];
 
                     if (doc) {
-                        // Check access: owner OR shared with user
+                        // Check access: owner OR shared with user (active status only)
                         const isOwner = doc.owner === currentUser.id;
                         const isSharedWithUser = doc.sharing?.sharedWith?.some(
-                            shared => shared.userId === currentUser.email || shared.userId === currentUser.id
+                            shared => shared.status === 'active' && (
+                                shared.userId === currentUser.id ||
+                                shared.email === currentUser.email
+                            )
                         );
 
                         if (!isOwner && !isSharedWithUser) {
@@ -255,7 +258,10 @@ const DocumentEditor = ({
     const userSignatureRequest = useMemo(() => {
         if (!documentData || !currentUser) return null;
         return documentData.signatureRequests?.find(
-            req => (req.userId === currentUser.email || req.userId === currentUser.id) && req.status === 'pending'
+            req => req.status === 'pending' && (
+                req.userId === currentUser.id ||
+                req.email === currentUser.email
+            )
         );
     }, [documentData, currentUser]);
 
@@ -271,7 +277,10 @@ const DocumentEditor = ({
         if (!documentData || !currentUser) return null;
         if (documentData.owner === currentUser.id) return 'owner';
         const sharedWith = documentData.sharing?.sharedWith?.find(
-            s => s.userId === currentUser.email || s.userId === currentUser.id
+            s => s.status === 'active' && (
+                s.userId === currentUser.id ||
+                s.email === currentUser.email
+            )
         );
         return sharedWith?.access || null;
     }, [documentData, currentUser]);
@@ -706,7 +715,10 @@ const DocumentEditor = ({
 
         // Update signature request status if user is a signer
         const updatedSignatureRequests = documentData.signatureRequests?.map(req =>
-            (req.userId === currentUser.email || req.userId === currentUser.id) && req.status === 'pending'
+            req.status === 'pending' && (
+                req.userId === currentUser.id ||
+                req.email === currentUser.email
+            )
                 ? { ...req, status: 'signed' as const }
                 : req
         );

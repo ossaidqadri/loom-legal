@@ -97,8 +97,12 @@ export interface Document {
   sharing: {
     isShared: boolean;
     sharedWith: Array<{
-      userId: string;
+      email: string;
+      userId?: string;
+      displayName?: string;
       access: 'viewer' | 'editor' | 'signer';
+      status: 'active' | 'pending';
+      invitedAt: Date | string;
     }>;
   };
   permissions: {
@@ -137,7 +141,8 @@ export interface Document {
   }>;
   signatureRequests?: Array<{
     id: string;
-    userId: string;
+    email: string;
+    userId?: string;
     requestedBy: string;
     status: 'pending' | 'signed' | 'declined';
     requestedAt: Date | string;

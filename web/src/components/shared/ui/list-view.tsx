@@ -3,6 +3,9 @@ import { FolderIcon } from "@/lib/folder-icons";
 import { PiFilePdf, PiFileDoc, PiInfo } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { useUserNames } from "@/hooks/use-user-names";
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -136,6 +139,8 @@ export const ListView = React.memo(function ListView({
   defaultSortField = 'name',
   defaultSortDirection = 'asc',
 }: IListViewProps) {
+  const { user } = useStore($auth);
+  const { getUserName, getUserInitials } = useUserNames();
   const [isOpen, setIsOpen] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   const [renameDialog, setRenameDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
@@ -340,9 +345,8 @@ export const ListView = React.memo(function ListView({
           bValue = new Date(b.timestamp.createdAt).getTime();
           break;
         case 'owner':
-          // For this example, all items are owned by "me", but you can extend this
-          aValue = 'me';
-          bValue = 'me';
+          aValue = getUserName(a.owner);
+          bValue = getUserName(b.owner);
           break;
         case 'location':
           aValue = a.sharing?.isShared ? 'Shared with me' : getLocationName(a.location);
@@ -639,14 +643,14 @@ export const ListView = React.memo(function ListView({
             <Tooltip>
               <TooltipTrigger>
                 <Avatar className="bg-primary/60 text-white border text-center items-center flex justify-center">
-                  me
+                  {getUserInitials(item.owner)}
                 </Avatar>
               </TooltipTrigger>
               <TooltipContent>
-                <p>You</p>
+                <p>{getUserName(item.owner)}</p>
               </TooltipContent>
             </Tooltip>
-            <span className="truncate">me</span>
+            <span className="truncate">{getUserName(item.owner)}</span>
           </div>
         </TableCell>
 
@@ -786,14 +790,14 @@ export const ListView = React.memo(function ListView({
             <Tooltip>
               <TooltipTrigger>
                 <Avatar className="bg-primary/60 text-white border text-center items-center flex justify-center">
-                  me
+                  {getUserInitials(item.owner)}
                 </Avatar>
               </TooltipTrigger>
               <TooltipContent>
-                <p>You</p>
+                <p>{getUserName(item.owner)}</p>
               </TooltipContent>
             </Tooltip>
-            <span className="truncate">me</span>
+            <span className="truncate">{getUserName(item.owner)}</span>
           </div>
         </TableCell>
 
