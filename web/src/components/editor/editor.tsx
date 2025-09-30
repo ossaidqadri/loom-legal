@@ -41,10 +41,11 @@ import { SelectionMenu } from "./selection-menu";
 import { CommentDialog } from "./comment-dialog";
 import { AnalysisDialog } from "./analysis-dialog";
 import { useComments } from "@/hooks/use-comments";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, PenTool, X as XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { aiChatActions } from '@/state/ai-chat';
 import { nanoid } from 'nanoid';
+import { SignaturePanel } from "./signature-panel";
 
 const EditorAIChatPanel = lazy(() => import('./editor-ai-chat-panel').then(m => ({ default: m.EditorAIChatPanel })));
 const AIFab = lazy(() => import('./ai-fab').then(m => ({ default: m.AIFab })));
@@ -113,12 +114,17 @@ const DocumentEditor = ({
     const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
+    // Signature state
+    const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
+    const [placementMode, setPlacementMode] = useState(false);
+    const [pendingSignatureDataUrl, setPendingSignatureDataUrl] = useState<string | null>(null);
+
     // Subscribe to AI panel state for responsive layout
     const editorUI = useStore(editorUIState);
     const isAIPanelOpen = editorUI.isAIPanelOpen;
 
     const { user: currentUser } = useStore($auth);
-    const { getDocument } = useCloudStore();
+    const { getDocument, updateDocument } = useCloudStore();
 
     // Comments hook
     const {
@@ -230,6 +236,33 @@ const DocumentEditor = ({
 
         loadDocument();
     }, [documentId, getDocument, currentUser]);
+
+    // Check if user is a signer with pending signature request
+    const userSignatureRequest = useMemo(() => {
+        if (!documentData || !currentUser) return null;
+        return documentData.signatureRequests?.find(
+            req => (req.userId === currentUser.email || req.userId === currentUser.id) && req.status === 'pending'
+        );
+    }, [documentData, currentUser]);
+
+    // Auto-open signature panel for signers with pending requests
+    useEffect(() => {
+        if (userSignatureRequest && !isLoadingDocument) {
+            setIsSignaturePanelOpen(true);
+        }
+    }, [userSignatureRequest, isLoadingDocument]);
+
+    // Check if user has signer access (read-only + can sign)
+    const userAccess = useMemo(() => {
+        if (!documentData || !currentUser) return null;
+        if (documentData.owner === currentUser.id) return 'owner';
+        const sharedWith = documentData.sharing?.sharedWith?.find(
+            s => s.userId === currentUser.email || s.userId === currentUser.id
+        );
+        return sharedWith?.access || null;
+    }, [documentData, currentUser]);
+
+    const isSignerOnly = userAccess === 'signer';
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
@@ -346,8 +379,9 @@ const DocumentEditor = ({
             });
         },
         content: documentData?.pages?.[0]?.content || {},
+        editable: !isSignerOnly,
         editorProps,
-    }, [provider?.isAttached]); // Only recreate when provider changes, not documentData
+    }, [provider?.isAttached, isSignerOnly]); // Only recreate when provider changes, not documentData
 
     // Load initial content when both editor and document are ready
     useEffect(() => {
@@ -619,6 +653,71 @@ const DocumentEditor = ({
         await addReply({ commentId, content });
     }, [addReply]);
 
+    // Signature handlers
+    const handlePlaceSignature = useCallback((dataUrl: string) => {
+        setPendingSignatureDataUrl(dataUrl);
+        setPlacementMode(true);
+        setIsSignaturePanelOpen(false);
+    }, []);
+
+    const handleDocumentClick = useCallback(async (e: React.MouseEvent) => {
+        if (!placementMode || !pendingSignatureDataUrl || !documentData || !currentUser) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const newSignature = {
+            id: nanoid(),
+            dataUrl: pendingSignatureDataUrl,
+            position: {
+                x: Math.max(0, x - 100),
+                y: Math.max(0, y - 50),
+                width: 200,
+                height: 100
+            },
+            signedBy: {
+                userId: currentUser.id,
+                name: currentUser.displayName || currentUser.email || 'Anonymous',
+                email: currentUser.email
+            },
+            signedAt: new Date(),
+            status: 'placed' as const
+        };
+
+        const updatedSignatures = [...(documentData.signatures || []), newSignature];
+
+        // Update signature request status if user is a signer
+        const updatedSignatureRequests = documentData.signatureRequests?.map(req =>
+            (req.userId === currentUser.email || req.userId === currentUser.id) && req.status === 'pending'
+                ? { ...req, status: 'signed' as const }
+                : req
+        );
+
+        const success = await updateDocument(documentData._id, {
+            signatures: updatedSignatures,
+            signatureRequests: updatedSignatureRequests
+        });
+
+        if (success) {
+            setPlacementMode(false);
+            setPendingSignatureDataUrl(null);
+        }
+    }, [placementMode, pendingSignatureDataUrl, documentData, currentUser, updateDocument]);
+
+    const handleRemoveSignature = useCallback(async (signatureId: string) => {
+        if (!documentData) return;
+
+        const updatedSignatures = documentData.signatures?.filter(sig => sig.id !== signatureId) || [];
+
+        await updateDocument(documentData._id, {
+            signatures: updatedSignatures
+        });
+    }, [documentData, updateDocument]);
+
     // Add keyboard shortcut for manual save (Ctrl+S)
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -840,6 +939,26 @@ const DocumentEditor = ({
                                     </span>
                                 )}
                             </Button>
+
+                            {/* Signatures Toggle Button - Only show for signers */}
+                            {userSignatureRequest && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setIsSignaturePanelOpen(!isSignaturePanelOpen)}
+                                    className={cn(
+                                        "relative",
+                                        isSignaturePanelOpen && "bg-accent"
+                                    )}
+                                >
+                                    <PenTool className="w-4 h-4" />
+                                    {(documentData?.signatures?.length || 0) > 0 && (
+                                        <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                                            {documentData.signatures.length}
+                                        </span>
+                                    )}
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -849,14 +968,72 @@ const DocumentEditor = ({
             <div
                 ref={editorContainerRef}
                 className={cn(
-                    "flex-1 overflow-y-auto p-8 transition-all duration-300",
+                    "flex-1 overflow-y-auto p-8 transition-all duration-300 relative",
                     isAIPanelOpen && isCommentsSidebarOpen ? "mr-[640px]" :
                     isAIPanelOpen ? "mr-80" :
                     isCommentsSidebarOpen ? "mr-80" :
-                    "mr-0"
+                    "mr-0",
+                    placementMode && "cursor-crosshair"
                 )}
+                onClick={handleDocumentClick}
             >
-                <div className="max-w-4xl mx-auto">
+                {/* Placement mode overlay */}
+                {placementMode && (
+                    <div className="absolute inset-0 bg-blue-500/10 z-[50] pointer-events-none">
+                        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-white p-3 rounded-lg shadow-lg pointer-events-auto">
+                            <p className="text-sm font-medium mb-2">Click anywhere to place signature</p>
+                            <Button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setPlacementMode(false);
+                                    setPendingSignatureDataUrl(null);
+                                }}
+                                variant="outline"
+                                size="sm"
+                            >
+                                Cancel
+                            </Button>
+                        </div>
+                    </div>
+                )}
+
+                <div className="max-w-4xl mx-auto relative">
+                    {/* Placed signatures */}
+                    {documentData?.signatures?.map((signature) => (
+                        <div
+                            key={signature.id}
+                            className="absolute z-[40] group border-2 border-transparent hover:border-blue-500"
+                            style={{
+                                left: signature.position.x,
+                                top: signature.position.y,
+                                width: signature.position.width,
+                                height: signature.position.height,
+                            }}
+                            title={`Signed by ${signature.signedBy.name} on ${new Date(signature.signedAt).toLocaleString()}`}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <img
+                                src={signature.dataUrl}
+                                alt="Signature"
+                                className="w-full h-full object-contain pointer-events-none"
+                            />
+                            {(signature.signedBy.userId === currentUser?.id || documentData.owner === currentUser?.id) && (
+                                <Button
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleRemoveSignature(signature.id);
+                                    }}
+                                    size="icon"
+                                    variant="destructive"
+                                    className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto z-10"
+                                >
+                                    <XIcon className="w-3 h-3" />
+                                </Button>
+                            )}
+                        </div>
+                    ))}
+
                     <EditorContent
                         editor={editor}
                         className="w-full bg-white"
@@ -980,6 +1157,16 @@ const DocumentEditor = ({
                 onReply={handleReplyComment}
                 currentUserId={currentUser?.id || ''}
                 activeCommentId={activeCommentId}
+            />
+
+            {/* Signature Panel */}
+            <SignaturePanel
+                isOpen={isSignaturePanelOpen}
+                onClose={() => setIsSignaturePanelOpen(false)}
+                onPlaceSignature={handlePlaceSignature}
+                document={documentData}
+                signatureCount={documentData?.signatures?.length || 0}
+                isSignatureRequest={!!userSignatureRequest}
             />
         </Fragment>
     );

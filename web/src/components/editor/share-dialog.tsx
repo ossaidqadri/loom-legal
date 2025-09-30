@@ -29,12 +29,12 @@ interface ShareDialogProps {
 
 interface SharedUser {
   userId: string;
-  access: 'viewer' | 'editor';
+  access: 'viewer' | 'editor' | 'signer';
 }
 
 export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) {
   const [email, setEmail] = useState('');
-  const [permission, setPermission] = useState<'viewer' | 'editor'>('viewer');
+  const [permission, setPermission] = useState<'viewer' | 'editor' | 'signer'>('viewer');
   const [linkCopied, setLinkCopied] = useState(false);
   const [sharedUsers, setSharedUsers] = useState<SharedUser[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -48,7 +48,7 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
       setSharedUsers(
         document.sharing.sharedWith.map(item => ({
           userId: item.userId || item.id,
-          access: item.access as 'viewer' | 'editor'
+          access: item.access as 'viewer' | 'editor' | 'signer'
         }))
       );
     }
@@ -87,17 +87,28 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
     setSharedUsers(prev => prev.filter(u => u.userId !== userId));
   }, []);
 
-  const changeAccess = useCallback((userId: string, newAccess: 'viewer' | 'editor') => {
+  const changeAccess = useCallback((userId: string, newAccess: 'viewer' | 'editor' | 'signer') => {
     setSharedUsers(prev => prev.map(u =>
       u.userId === userId ? { ...u, access: newAccess } : u
     ));
   }, []);
 
   const handleSave = useCallback(async () => {
-    if (!document?._id) return;
+    if (!document?._id || !user) return;
 
     setIsSaving(true);
     try {
+      // Create signature requests for users with 'signer' access
+      const signatureRequests = sharedUsers
+        .filter(u => u.access === 'signer')
+        .map(u => ({
+          id: `${u.userId}-${Date.now()}`,
+          userId: u.userId,
+          requestedBy: user.id,
+          status: 'pending' as const,
+          requestedAt: new Date().toISOString(),
+        }));
+
       const success = await updateDocument(document._id, {
         sharing: {
           isShared: sharedUsers.length > 0,
@@ -105,7 +116,8 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
             userId: u.userId,
             access: u.access
           }))
-        }
+        },
+        signatureRequests: signatureRequests.length > 0 ? signatureRequests : []
       });
 
       if (success) {
@@ -119,7 +131,7 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
     } finally {
       setIsSaving(false);
     }
-  }, [document, sharedUsers, updateDocument, onOpenChange]);
+  }, [document, sharedUsers, updateDocument, onOpenChange, user]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -142,13 +154,14 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
                 onKeyDown={(e) => e.key === 'Enter' && addPerson()}
                 className="flex-1"
               />
-              <Select value={permission} onValueChange={(value: 'viewer' | 'editor') => setPermission(value)}>
-                <SelectTrigger className="w-24">
+              <Select value={permission} onValueChange={(value: 'viewer' | 'editor' | 'signer') => setPermission(value)}>
+                <SelectTrigger className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="viewer">View</SelectItem>
                   <SelectItem value="editor">Edit</SelectItem>
+                  <SelectItem value="signer">Sign</SelectItem>
                 </SelectContent>
               </Select>
               <Button onClick={addPerson} disabled={!email.trim()}>
@@ -187,14 +200,15 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
                 <div className="flex items-center gap-2">
                   <Select
                     value={sharedUser.access}
-                    onValueChange={(value: 'viewer' | 'editor') => changeAccess(sharedUser.userId, value)}
+                    onValueChange={(value: 'viewer' | 'editor' | 'signer') => changeAccess(sharedUser.userId, value)}
                   >
-                    <SelectTrigger className="w-24">
+                    <SelectTrigger className="w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="viewer">View</SelectItem>
                       <SelectItem value="editor">Edit</SelectItem>
+                      <SelectItem value="signer">Sign</SelectItem>
                     </SelectContent>
                   </Select>
                   <Button

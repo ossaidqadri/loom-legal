@@ -98,7 +98,7 @@ export interface Document {
     isShared: boolean;
     sharedWith: Array<{
       userId: string;
-      access: 'viewer' | 'editor';
+      access: 'viewer' | 'editor' | 'signer';
     }>;
   };
   permissions: {
@@ -118,6 +118,31 @@ export interface Document {
     size: number;
   };
   pageSettings?: any;
+  signatures?: Array<{
+    id: string;
+    dataUrl: string;
+    position: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    signedBy: {
+      userId: string;
+      name: string;
+      email?: string;
+    };
+    signedAt: Date | string;
+    status: 'placed' | 'verified';
+  }>;
+  signatureRequests?: Array<{
+    id: string;
+    userId: string;
+    requestedBy: string;
+    status: 'pending' | 'signed' | 'declined';
+    requestedAt: Date | string;
+    message?: string;
+  }>;
   createdAt: Date | string;
   updatedAt: Date | string;
   lastSaved: Date | string;
