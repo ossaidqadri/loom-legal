@@ -45,7 +45,8 @@ export const editorUIState = atom({
   isAIPanelOpen: false,
   isAIBarOpen: false,
   showTableControls: false,
-  isCommentsSidebarOpen: false
+  isCommentsSidebarOpen: false,
+  aiProcessing: null as 'analyzing' | 'explaining' | 'summarizing' | null
 });
 
 // Editor format state for toolbar buttons

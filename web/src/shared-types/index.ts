@@ -47,6 +47,13 @@ export type {
   ICommentEvent,
 } from './core/comments';
 
+export type {
+  IAnalysis,
+  IAnalysisCreateInput,
+  IRedFlag,
+  IGreenFlag,
+} from './core/analysis';
+
 // API types
 export type {
   IAuthTokens,

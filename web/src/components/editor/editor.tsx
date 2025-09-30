@@ -383,6 +383,8 @@ const DocumentEditor = ({
         const { from, to } = selectionRange;
 
         try {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: 'explaining' });
+
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/explain', {
                 method: 'POST',
                 headers: {
@@ -400,6 +402,8 @@ const DocumentEditor = ({
             editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.explanation).run();
         } catch (error) {
             console.error('Failed to explain:', error);
+        } finally {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
         }
     }, [selectionRange, editor]);
 
@@ -417,6 +421,8 @@ const DocumentEditor = ({
         const { from, to } = selectionRange;
 
         try {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: 'summarizing' });
+
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/summarize', {
                 method: 'POST',
                 headers: {
@@ -433,6 +439,8 @@ const DocumentEditor = ({
             editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.summary).run();
         } catch (error) {
             console.error('Failed to summarize:', error);
+        } finally {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
         }
     }, [selectionRange, editor]);
 
@@ -443,6 +451,8 @@ const DocumentEditor = ({
         const { from, to } = selectionRange;
 
         try {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: 'analyzing' });
+
             const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/analyze-contract', {
                 method: 'POST',
                 headers: {
@@ -506,6 +516,8 @@ const DocumentEditor = ({
             setShowAnalysisDialog(true);
         } catch (error) {
             console.error('Failed to analyze:', error);
+        } finally {
+            editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
         }
     }, [selectionRange, editor]);
 
