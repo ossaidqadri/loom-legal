@@ -324,8 +324,8 @@ const DocumentEditor = ({
             CollaborationCaret.configure({
                 provider: provider,
                 user: {
-                    id: currentUser?.id,
-                    name: currentUser?.displayName,
+                    id: currentUser?.id || 'anonymous',
+                    name: currentUser?.displayName || currentUser?.name || currentUser?.email || 'Anonymous User',
                     color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
                 },
             }),
@@ -397,6 +397,23 @@ const DocumentEditor = ({
         editable: permissions.canEdit,
         editorProps,
     }, [provider?.isAttached, permissions.canEdit]); // Only recreate when provider changes, not documentData
+
+    // Update collaboration user info when currentUser changes
+    useEffect(() => {
+        if (!provider || !currentUser) return;
+
+        const userName = currentUser.displayName || currentUser.name || currentUser.email || 'Anonymous User';
+        const userId = currentUser.id || 'anonymous';
+
+        // Update awareness with user info
+        provider.setAwarenessField('user', {
+            id: userId,
+            name: userName,
+            color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+        });
+
+        debug('Updated collaboration user info:', { id: userId, name: userName });
+    }, [provider, currentUser]);
 
     // Load initial content when both editor and document are ready
     useEffect(() => {
