@@ -38,6 +38,7 @@ import { PageSetup } from "./page-setup";
 import { CommentsSidebar } from "./comments/comments-sidebar";
 import { SelectionMenu } from "./selection-menu";
 import { CommentDialog } from "./comment-dialog";
+import { AnalysisDialog } from "./analysis-dialog";
 import { useComments } from "@/hooks/use-comments";
 import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,8 @@ const DocumentEditor = ({
     const [showSelectionMenu, setShowSelectionMenu] = useState(false);
     const [showCommentDialog, setShowCommentDialog] = useState(false);
     const [isCreatingComment, setIsCreatingComment] = useState(false);
+    const [showAnalysisDialog, setShowAnalysisDialog] = useState(false);
+    const [analysisData, setAnalysisData] = useState<any>(null);
     const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -397,6 +400,32 @@ const DocumentEditor = ({
             editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, data.summary).run();
         } catch (error) {
             console.error('Failed to summarize:', error);
+        }
+    }, [selectionRange, editor]);
+
+    const handleAnalyzeClick = useCallback(async () => {
+        if (!selectionRange?.text || !editor) return;
+        setShowSelectionMenu(false);
+
+        try {
+            const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/analyze-contract', {
+                method: 'POST',
+                headers: {
+                    'accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    html_content: selectionRange.text,
+                    perspective: 'client',
+                    contract_type: 'general'
+                })
+            });
+
+            const data = await response.json();
+            setAnalysisData(data);
+            setShowAnalysisDialog(true);
+        } catch (error) {
+            console.error('Failed to analyze:', error);
         }
     }, [selectionRange, editor]);
 
@@ -719,6 +748,7 @@ const DocumentEditor = ({
                 onExplain={handleExplainClick}
                 onAskLexa={handleAskLexaClick}
                 onSummarize={handleSummarizeClick}
+                onAnalyze={handleAnalyzeClick}
             />
 
             {/* Comment Dialog */}
@@ -731,6 +761,13 @@ const DocumentEditor = ({
                 }}
                 onSubmit={handleCreateComment}
                 isSubmitting={isCreatingComment}
+            />
+
+            {/* Analysis Dialog */}
+            <AnalysisDialog
+                isOpen={showAnalysisDialog}
+                onClose={() => setShowAnalysisDialog(false)}
+                data={analysisData}
             />
 
             {/* Comments Sidebar */}

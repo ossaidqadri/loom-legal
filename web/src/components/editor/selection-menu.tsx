@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { MessageSquare, Sparkles, FileText, HelpCircle } from 'lucide-react';
+import { MessageSquare, Sparkles, FileText, HelpCircle, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +10,7 @@ interface SelectionMenuProps {
   onExplain: () => void;
   onAskLexa: () => void;
   onSummarize: () => void;
+  onAnalyze: () => void;
 }
 
 export const SelectionMenu: React.FC<SelectionMenuProps> = ({
@@ -19,6 +20,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
   onExplain,
   onAskLexa,
   onSummarize,
+  onAnalyze,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const [adjustedPosition, setAdjustedPosition] = useState(position);
@@ -76,6 +78,12 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       label: 'Explain',
       onClick: onExplain,
       className: 'text-green-600 hover:bg-green-50',
+    },
+    {
+      icon: AlertTriangle,
+      label: 'Analyze',
+      onClick: onAnalyze,
+      className: 'text-red-600 hover:bg-red-50',
     },
     {
       icon: MessageSquare,
