@@ -74,7 +74,23 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
 
       const alreadyShared = sharedUsers.find(u => u.userId === email.trim());
       if (alreadyShared) {
-        alert('This email is already added');
+        // Update existing user's permission instead of showing error
+        const currentAccess = alreadyShared.access;
+        if (currentAccess === permission) {
+          alert('This email already has this permission');
+          return;
+        }
+
+        const confirmUpdate = confirm(
+          `This email already has ${currentAccess} access. Do you want to change it to ${permission} access?`
+        );
+
+        if (confirmUpdate) {
+          setSharedUsers(prev =>
+            prev.map(u => u.userId === email.trim() ? { ...u, access: permission } : u)
+          );
+          setEmail('');
+        }
         return;
       }
 
