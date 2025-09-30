@@ -9,7 +9,7 @@ interface LiveListViewProps {
   collapsible?: boolean;
   parent?: string, // parent-folder.id
   sortable?: boolean;
-  mode?: 'recent-files' | 'folder-contents';
+  mode?: 'recent-files' | 'folder-contents' | 'shared-with-me';
 }
 
 export const LiveListView = React.memo(function LiveListView({

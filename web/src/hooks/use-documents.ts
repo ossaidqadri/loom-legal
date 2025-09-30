@@ -5,15 +5,47 @@ import type { IListItem } from '@/components/shared/ui/list-view';
 import { useStore } from '@nanostores/react';
 import { $auth } from '../state/auth';
 import { useSharedFolders } from './use-shared-folders';
+import { useSharedDocuments } from './use-shared-documents';
 
-export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-contents' = 'folder-contents') {
+export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-contents' | 'shared-with-me' = 'folder-contents') {
   const [documentsData, setDocumentsData] = useState<Document[]>([]);
   const user = useStore($auth);
   const [isLoading, setIsLoading] = useState(true);
   const { getFoldersByParent, folders: allFolders } = useSharedFolders();
+  const { documents: sharedDocuments, isLoading: sharedLoading } = useSharedDocuments();
 
   // Combine documents and folders data
   const documents = useMemo(() => {
+    // Handle shared-with-me mode
+    if (mode === 'shared-with-me') {
+      const sharedItems: IListItem[] = sharedDocuments.map(doc => ({
+        id: doc._id,
+        name: doc.title,
+        location: doc.parents?.at(-1) || doc.parent || doc.location,
+        size: doc.meta?.size || 0,
+        timestamp: {
+          modifiedAt: doc.updatedAt,
+          createdAt: doc.createdAt,
+        },
+        owner: doc.owner,
+        itemType: 'file' as const,
+        meta: {
+          type: doc.meta?.type || { mime: 'application/json', extension: 'json' },
+          showPreview: false,
+        },
+        sharing: {
+          isShared: doc.sharing?.isShared || false,
+          sharedWith: doc.sharing?.sharedWith?.map(s => ({
+            id: s.userId,
+            access: s.access
+          })) || []
+        },
+        tags: doc.tags || []
+      }));
+      return sharedItems;
+    }
+
+    // Handle regular modes
     const documentItems: IListItem[] = documentsData.map(doc => ({
       id: doc._id,
       name: doc.title,
@@ -66,14 +98,20 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
     }));
 
     return [...folderItems, ...documentItems];
-  }, [documentsData, allFolders, mode, parent, user, getFoldersByParent]);
+  }, [documentsData, allFolders, mode, parent, user, getFoldersByParent, sharedDocuments]);
 
   useEffect(() => {
+    // Skip watching if in shared-with-me mode (handled by useSharedDocuments)
+    if (mode === 'shared-with-me') {
+      setIsLoading(sharedLoading);
+      return;
+    }
+
     if (!cloudStore || !user.user?.id) {
       return;
     }
 
-    setIsLoading(true); // Ensure loading state is set when starting
+    setIsLoading(true);
     let documentsWatcher: any = null;
 
     const startWatching = () => {
@@ -112,10 +150,10 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
         documentsWatcher.stop();
       }
     };
-  }, [cloudStore, parent, mode, user]);
+  }, [cloudStore, parent, mode, user, sharedLoading]);
 
   return {
     documents,
-    isLoading,
+    isLoading: mode === 'shared-with-me' ? sharedLoading : isLoading,
   };
 }

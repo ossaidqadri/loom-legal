@@ -10,6 +10,7 @@ import {
   InfoIcon,
   HomeIcon,
   ArrowDown,
+  Users,
 } from "lucide-react"
 import { useCloudStore } from "@/hooks/use-cloudstore"
 import {
@@ -48,6 +49,11 @@ const data = {
       title: "Vault",
       url: "/vault",
       icon: LockIcon,
+    },
+    {
+      title: "Shared with me",
+      url: "/shared",
+      icon: Users,
     },
     {
       title: "Ask Lexa",

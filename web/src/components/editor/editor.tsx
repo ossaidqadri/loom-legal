@@ -177,20 +177,42 @@ const DocumentEditor = ({
         };
     }, [documentId, hocusPocusHost]);
 
-    // Load document from CloudStore
+    // Load document from CloudStore with access control
     useEffect(() => {
-        if (!documentId || !getDocument) return;
+        if (!documentId || !getDocument || !currentUser) return;
 
         const loadDocument = async () => {
             setIsLoadingDocument(true);
             try {
                 const doc = await getDocument(documentId);
                 if (doc) {
+                    // Check access: owner OR shared with user
+                    const isOwner = doc.owner === currentUser.id;
+                    const isSharedWithUser = doc.sharing?.sharedWith?.some(
+                        shared => shared.userId === currentUser.email || shared.userId === currentUser.id
+                    );
+
+                    if (!isOwner && !isSharedWithUser) {
+                        setDocumentError('You do not have permission to access this document');
+                        console.error('[Editor] Access denied for document:', documentId);
+                        // Redirect to home after 2 seconds
+                        setTimeout(() => {
+                            window.location.href = '/home';
+                        }, 2000);
+                        return;
+                    }
+
                     setDocumentData(doc);
+                    console.log('[Editor] Document loaded, access granted', {
+                        isOwner,
+                        isSharedWithUser,
+                        documentId
+                    });
                 } else {
                     setDocumentError('Document not found');
                 }
             } catch (error) {
+                console.error('[Editor] Failed to load document:', error);
                 setDocumentError('Failed to load document');
             } finally {
                 setIsLoadingDocument(false);
@@ -198,7 +220,7 @@ const DocumentEditor = ({
         };
 
         loadDocument();
-    }, [documentId, getDocument]);
+    }, [documentId, getDocument, currentUser]);
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
