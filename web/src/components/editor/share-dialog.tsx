@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -15,20 +15,44 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Link, Users, Mail, Copy, Check } from "lucide-react";
+import { Link, Users, Mail, Copy, Check, X, Loader2 } from "lucide-react";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useStore } from '@nanostores/react';
+import { $auth } from '@/state/auth';
+import type { Document } from '@shared-types';
 
 interface ShareDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  document: any;
+  document: Document;
+}
+
+interface SharedUser {
+  userId: string;
+  access: 'viewer' | 'editor';
 }
 
 export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) {
   const [email, setEmail] = useState('');
-  const [permission, setPermission] = useState('view');
+  const [permission, setPermission] = useState<'viewer' | 'editor'>('viewer');
   const [linkCopied, setLinkCopied] = useState(false);
+  const [sharedUsers, setSharedUsers] = useState<SharedUser[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const { updateDocument } = useCloudStore();
+  const { user } = useStore($auth);
 
   const shareableLink = `${window.location.origin}/document/${document._id}`;
+
+  useEffect(() => {
+    if (document?.sharing?.sharedWith) {
+      setSharedUsers(
+        document.sharing.sharedWith.map(item => ({
+          userId: item.userId || item.id,
+          access: item.access as 'viewer' | 'editor'
+        }))
+      );
+    }
+  }, [document]);
 
   const copyLink = async () => {
     try {
@@ -40,13 +64,62 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
     }
   };
 
-  const addPerson = () => {
+  const addPerson = useCallback(() => {
     if (email.trim()) {
-      // Add person logic here
-      console.log('Adding person:', email, 'with permission:', permission);
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        alert('Please enter a valid email address');
+        return;
+      }
+
+      const alreadyShared = sharedUsers.find(u => u.userId === email.trim());
+      if (alreadyShared) {
+        alert('This email is already added');
+        return;
+      }
+
+      setSharedUsers(prev => [...prev, { userId: email.trim(), access: permission }]);
       setEmail('');
     }
-  };
+  }, [email, permission, sharedUsers]);
+
+  const removePerson = useCallback((userId: string) => {
+    setSharedUsers(prev => prev.filter(u => u.userId !== userId));
+  }, []);
+
+  const changeAccess = useCallback((userId: string, newAccess: 'viewer' | 'editor') => {
+    setSharedUsers(prev => prev.map(u =>
+      u.userId === userId ? { ...u, access: newAccess } : u
+    ));
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    if (!document?._id) return;
+
+    setIsSaving(true);
+    try {
+      const success = await updateDocument(document._id, {
+        sharing: {
+          isShared: sharedUsers.length > 0,
+          sharedWith: sharedUsers.map(u => ({
+            userId: u.userId,
+            access: u.access
+          }))
+        }
+      });
+
+      if (success) {
+        onOpenChange(false);
+      } else {
+        alert('Failed to update sharing settings');
+      }
+    } catch (error) {
+      console.error('Failed to save sharing settings:', error);
+      alert('Failed to update sharing settings');
+    } finally {
+      setIsSaving(false);
+    }
+  }, [document, sharedUsers, updateDocument, onOpenChange]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -69,13 +142,13 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
                 onKeyDown={(e) => e.key === 'Enter' && addPerson()}
                 className="flex-1"
               />
-              <Select value={permission} onValueChange={setPermission}>
+              <Select value={permission} onValueChange={(value: 'viewer' | 'editor') => setPermission(value)}>
                 <SelectTrigger className="w-24">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="view">View</SelectItem>
-                  <SelectItem value="edit">Edit</SelectItem>
+                  <SelectItem value="viewer">View</SelectItem>
+                  <SelectItem value="editor">Edit</SelectItem>
                 </SelectContent>
               </Select>
               <Button onClick={addPerson} disabled={!email.trim()}>
@@ -86,6 +159,7 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
 
           {/* Current collaborators */}
           <div className="space-y-2">
+            {/* Owner */}
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
@@ -98,6 +172,42 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
               </div>
               <Badge variant="secondary">Owner</Badge>
             </div>
+
+            {/* Shared users */}
+            {sharedUsers.map((sharedUser) => (
+              <div key={sharedUser.userId} className="flex items-center justify-between py-2 border-t">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                    {sharedUser.userId.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium truncate">{sharedUser.userId}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={sharedUser.access}
+                    onValueChange={(value: 'viewer' | 'editor') => changeAccess(sharedUser.userId, value)}
+                  >
+                    <SelectTrigger className="w-24">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="viewer">View</SelectItem>
+                      <SelectItem value="editor">Edit</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => removePerson(sharedUser.userId)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
 
           {/* Share link */}
@@ -131,11 +241,18 @@ export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) 
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
               Cancel
             </Button>
-            <Button onClick={() => onOpenChange(false)}>
-              Done
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Done'
+              )}
             </Button>
           </div>
         </div>

@@ -74,6 +74,56 @@ export type {
   IDocumentVersion,
 } from './api/document';
 
+// CloudStore Document type
+export interface Document {
+  _id: string;
+  title: string;
+  pages: Array<{
+    id: string;
+    content: any;
+    format: string;
+    pageNumber: number;
+  }>;
+  currentPage: number;
+  wordCount: number;
+  owner: string;
+  sharing: {
+    isShared: boolean;
+    sharedWith: Array<{
+      userId: string;
+      access: 'viewer' | 'editor';
+    }>;
+  };
+  permissions: {
+    canRead: boolean;
+    canWrite: boolean;
+    canDelete: boolean;
+    canShare: boolean;
+  };
+  location: string;
+  parents: string[];
+  tags: string[];
+  meta: {
+    type: {
+      mime: string;
+      extension: string;
+    };
+    size: number;
+  };
+  pageSettings?: any;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+  lastSaved: Date | string;
+}
+
+export interface DocumentCreateInput {
+  title?: string;
+  initialContent?: any;
+  format?: string;
+  folderId?: string;
+  pageSettings?: any;
+}
+
 // UI types
 export type {
   IMenuAction,
