@@ -1,0 +1,262 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Link, Users, Mail, Copy, Check, X, Loader2 } from "lucide-react";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useStore } from '@nanostores/react';
+import { $auth } from '@/state/auth';
+import type { Document } from '@shared-types';
+
+interface ShareDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  document: Document;
+}
+
+interface SharedUser {
+  userId: string;
+  access: 'viewer' | 'editor';
+}
+
+export function ShareDialog({ open, onOpenChange, document }: ShareDialogProps) {
+  const [email, setEmail] = useState('');
+  const [permission, setPermission] = useState<'viewer' | 'editor'>('viewer');
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [sharedUsers, setSharedUsers] = useState<SharedUser[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const { updateDocument } = useCloudStore();
+  const { user } = useStore($auth);
+
+  const shareableLink = `${window.location.origin}/document/${document._id}`;
+
+  useEffect(() => {
+    if (document?.sharing?.sharedWith) {
+      setSharedUsers(
+        document.sharing.sharedWith.map(item => ({
+          userId: item.userId || item.id,
+          access: item.access as 'viewer' | 'editor'
+        }))
+      );
+    }
+  }, [document]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareableLink);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch (error) {
+      console.error('Failed to copy link:', error);
+    }
+  };
+
+  const addPerson = useCallback(() => {
+    if (email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        alert('Please enter a valid email address');
+        return;
+      }
+
+      const alreadyShared = sharedUsers.find(u => u.userId === email.trim());
+      if (alreadyShared) {
+        alert('This email is already added');
+        return;
+      }
+
+      setSharedUsers(prev => [...prev, { userId: email.trim(), access: permission }]);
+      setEmail('');
+    }
+  }, [email, permission, sharedUsers]);
+
+  const removePerson = useCallback((userId: string) => {
+    setSharedUsers(prev => prev.filter(u => u.userId !== userId));
+  }, []);
+
+  const changeAccess = useCallback((userId: string, newAccess: 'viewer' | 'editor') => {
+    setSharedUsers(prev => prev.map(u =>
+      u.userId === userId ? { ...u, access: newAccess } : u
+    ));
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    if (!document?._id) return;
+
+    setIsSaving(true);
+    try {
+      const success = await updateDocument(document._id, {
+        sharing: {
+          isShared: sharedUsers.length > 0,
+          sharedWith: sharedUsers.map(u => ({
+            userId: u.userId,
+            access: u.access
+          }))
+        }
+      });
+
+      if (success) {
+        onOpenChange(false);
+      } else {
+        alert('Failed to update sharing settings');
+      }
+    } catch (error) {
+      console.error('Failed to save sharing settings:', error);
+      alert('Failed to update sharing settings');
+    } finally {
+      setIsSaving(false);
+    }
+  }, [document, sharedUsers, updateDocument, onOpenChange]);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md bg-background">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            Share "{document.title}"
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Add people */}
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Add people by email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && addPerson()}
+                className="flex-1"
+              />
+              <Select value={permission} onValueChange={(value: 'viewer' | 'editor') => setPermission(value)}>
+                <SelectTrigger className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="viewer">View</SelectItem>
+                  <SelectItem value="editor">Edit</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button onClick={addPerson} disabled={!email.trim()}>
+                <Mail className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Current collaborators */}
+          <div className="space-y-2">
+            {/* Owner */}
+            <div className="flex items-center justify-between py-2">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                  You
+                </div>
+                <div>
+                  <div className="text-sm font-medium">You</div>
+                  <div className="text-xs text-muted-foreground">Owner</div>
+                </div>
+              </div>
+              <Badge variant="secondary">Owner</Badge>
+            </div>
+
+            {/* Shared users */}
+            {sharedUsers.map((sharedUser) => (
+              <div key={sharedUser.userId} className="flex items-center justify-between py-2 border-t">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                    {sharedUser.userId.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium truncate">{sharedUser.userId}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={sharedUser.access}
+                    onValueChange={(value: 'viewer' | 'editor') => changeAccess(sharedUser.userId, value)}
+                  >
+                    <SelectTrigger className="w-24">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="viewer">View</SelectItem>
+                      <SelectItem value="editor">Edit</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => removePerson(sharedUser.userId)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Share link */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Link className="h-4 w-4" />
+              Get link
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={shareableLink}
+                readOnly
+                className="flex-1 text-xs"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={copyLink}
+                className="shrink-0"
+              >
+                {linkCopied ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Anyone with the link can view this document
+            </p>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Done'
+              )}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,35 @@
+---
+import { LiveListView } from "@/components/shared/ui/live-list-view";
+import HomeLayout from "@/layouts/home-layout.astro"
+
+// Get current user ID from session/cookies
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Redirect if not logged in
+if (!currentUserId)
+  return Astro.redirect('/auth/login');
+---
+
+<HomeLayout>
+    <div class="px-2 md:px-4 py-2">
+        <div class="mx-auto max-w-7xl flex flex-col gap-y-8">
+            <LiveListView
+                headlineText="Shared with me"
+                showHeadline={true}
+                defaultSortField="modified"
+                collapsible={true}
+                sortable={true}
+                mode="shared-with-me"
+                client:load
+            />
+        </div>
+    </div>
+</HomeLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+
+    // Set the current page context for search
+    searchActions.setCurrentPage("shared");
+</script>

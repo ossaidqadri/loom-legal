@@ -1,0 +1,94 @@
+---
+import Editor from "@/components/editor/editor";
+import HomeLayout from "@/layouts/home-layout.astro";
+
+const { id } = Astro.params;
+
+
+
+// Get current user ID from session/cookies
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Redirect if folder ID matches current user ID (accessing root user folder)
+if (!currentUserId) 
+  return Astro.redirect('/auth/login');
+if (!id) {
+    return Astro.redirect("/home");
+}
+
+// Use the provided ID for the editor (collaboration provider needs consistent ID)
+const documentId = id;
+
+export const prerender = false;
+---
+
+<HomeLayout isEditorPage={true} hideSearch={true}>
+    <!-- <script is:inline>
+        const s = window.addEventListener;
+        window.addEventListener = (...args) => {
+            console.log("listener-added: ", ...args);
+            s(...args);
+        };
+        const d = window.removeEventListener;
+        window.removeEventListener = (...args) => {
+            console.log("listener-removed: ", ...args);
+            d(...args);
+        };
+    </script> -->
+    <div class="fixed inset-0 z-[999] flex items-center justify-center /70 backdrop-blur-sm hidden">
+        <div class="max-w-sm rounded-sm bg-white border p-4 text-center shadow-xl">
+            <h3 class="text-lg font-semibold text-black">Editor Not Available on Mobile</h3>
+            <p class="mt-2 text-sm text-neutral-800">
+                This editor is designed for desktop use to ensure the best experience. Please switch
+                to a larger screen to edit your document.
+            </p>
+            <div class="mt-4 text-xs text-neutral-800">Optimized for desktop browsers</div>
+        </div>
+    </div>
+    <div class="bg-neutral-200 h-full flex flex-col overflow-hidden relative" id="editor-container">
+        <Editor documentId={documentId} client:load hocusPocusHost={"http://localhost:1234/"} />
+    </div>
+</HomeLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+    import { editorUIState } from '@/state/editor';
+
+    // Set the current page context for search
+    const documentId = window.location.pathname.split("/").pop();
+    searchActions.setCurrentPage(`document/${documentId}`);
+
+    // Listen for AI panel state changes and update header
+    let unsubscribe: (() => void) | null = null;
+    
+    const setupResponsiveLayout = () => {
+        unsubscribe = editorUIState.subscribe((state) => {
+            const header = document.querySelector('header');
+            const sidebarInset = document.querySelector('[class*="sidebar-inset"]');
+            
+            if (state.isAIPanelOpen) {
+                // Add padding to header when AI panel opens (instead of margin)
+                if (header) {
+                    header.style.paddingRight = '320px';
+                    header.style.transition = 'padding-right 0.3s ease-in-out';
+                }
+            } else {
+                // Remove padding when AI panel closes
+                if (header) {
+                    header.style.paddingRight = '0';
+                }
+            }
+        });
+    };
+
+    // Setup on page load
+    setupResponsiveLayout();
+
+    // Cleanup on page navigation
+    document.addEventListener('astro:before-swap', () => {
+        if (unsubscribe) {
+            unsubscribe();
+        }
+    });
+</script>

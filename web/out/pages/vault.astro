@@ -1,0 +1,37 @@
+---
+import HomeLayout from "@/layouts/home-layout.astro";
+import { LiveListView } from "@/components/shared/ui/live-list-view";
+
+
+
+// Get current user ID from session/cookies
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Redirect if folder ID matches current user ID (accessing root user folder)
+if (!currentUserId) 
+  return Astro.redirect('/auth/login');
+---
+
+<HomeLayout>
+    <div class="px-2 py-2 md:px-4 relative">
+        <div class="max-w-7xl mx-auto flex flex-col gap-y-4">
+            <div>
+                <LiveListView
+                    headlineText="Vault"
+                    parent={currentUserId}
+                    showHeadline={true} defaultSortField="modified"
+                    client:load
+                    collapsible={true} sortable={true}
+                />
+            </div>
+        </div>
+    </div>
+</HomeLayout>
+
+<script>
+    import { searchActions } from "@/state/search";
+
+    // Set the current page context for search
+    searchActions.setCurrentPage("vault");
+</script>
