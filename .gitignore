@@ -10,3 +10,6 @@ DEPLOYMENT-CONFIG.md
 
 # Package dist files
 packages/*/dist/
+
+# Ignore packages folder
+packages/
