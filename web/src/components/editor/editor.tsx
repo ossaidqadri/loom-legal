@@ -75,7 +75,7 @@ const debugError = (...args: any[]) => DEBUG && console.error('[Editor]', ...arg
 
 const DocumentEditor = ({
     documentId,
-    hocusPocusHost = 'https://94e77b18ae02.ngrok-free.app',
+    hocusPocusHost = 'http://localhost:4321',
 }: {
     documentId: string,
     hocusPocusHost: string

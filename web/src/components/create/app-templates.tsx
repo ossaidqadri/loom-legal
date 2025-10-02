@@ -75,24 +75,44 @@ function SkeletonCard() {
 }
 
 export function Templates() {
-  const { createDocument } = useCloudStore();
+  const { createDocument, updateDocument } = useCloudStore();
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(null);
+
+  // Get document ID from URL if it exists
+  const getDocIdFromUrl = () => {
+    const pathSegments = window.location.pathname.split('/');
+    const docIndex = pathSegments.indexOf('document');
+    return docIndex !== -1 && pathSegments[docIndex + 1] ? pathSegments[docIndex + 1] : null;
+  };
 
   const handleTemplateClick = async (template: any) => {
     setLoadingTemplateId(template.id);
 
     try {
-      const docId = await createDocument({
-        title: template.title,
-        initialContent: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`
-      });
+      const existingDocId = getDocIdFromUrl();
+
+      let docId: string | undefined;
+      if (existingDocId) {
+        // Update existing document instead of creating new one
+        await updateDocument(existingDocId, {
+          title: template.title,
+          // Note: initialContent is only for createDocument, we'd need to update content differently
+        });
+        docId = existingDocId;
+      } else {
+        // Create new document if no ID in URL
+        docId = await createDocument({
+          title: template.title,
+          initialContent: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`
+        });
+      }
 
       if (docId) {
-        // Navigate to the new document
+        // Navigate to the document
         window.location.href = `/document/${docId}`;
       }
     } catch (error) {
-      console.error('Failed to create document from template:', error);
+      console.error('Failed to apply template:', error);
     } finally {
       setLoadingTemplateId(null);
     }
@@ -102,10 +122,19 @@ export function Templates() {
     setLoadingTemplateId('blank');
 
     try {
-      const docId = await createDocument({
-        title: `Untitled Document ${new Date().toLocaleDateString()}`,
-        initialContent: '<p></p>'
-      });
+      const existingDocId = getDocIdFromUrl();
+
+      let docId: string | undefined;
+      if (existingDocId) {
+        // Just use existing document (it's already blank)
+        docId = existingDocId;
+      } else {
+        // Create new blank document if no ID in URL
+        docId = await createDocument({
+          title: `Untitled Document ${new Date().toLocaleDateString()}`,
+          initialContent: '<p></p>'
+        });
+      }
 
       if (docId) {
         window.location.href = `/document/${docId}`;

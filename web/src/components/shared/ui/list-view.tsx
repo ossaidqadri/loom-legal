@@ -1,8 +1,9 @@
-import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown, FolderOpen, FileText, Folder } from "lucide-react";
+import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown, FolderOpen, FileText, Folder, X } from "lucide-react";
 import { FolderIcon } from "@/lib/folder-icons";
 import { PiFilePdf, PiFileDoc, PiInfo } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
 import { useUserNames } from "@/hooks/use-user-names";
@@ -48,7 +49,7 @@ import {
 } from "@/components/ui/sheet";
 import { DeleteConfirmationDialog, RenameDialog } from "@/components/ui/confirmation-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import React, { Fragment, useState, useMemo, useCallback, type ReactNode } from "react";
+import React, { Fragment, useState, useMemo, useCallback, useEffect, type ReactNode } from "react";
 import type { IFileItem, IFolderItem, SortField, SortDirection, IMenuAction } from '@shared-types';
 import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "../../ui/avatar";
@@ -103,6 +104,8 @@ export interface IListViewProps {
   enableSorting?: boolean;
   defaultSortField?: SortField;
   defaultSortDirection?: SortDirection;
+  // Bulk selection
+  enableBulkSelection?: boolean;
 }
 
 function getFileIcon(fileName: string) {
@@ -138,11 +141,12 @@ export const ListView = React.memo(function ListView({
   enableSorting = true,
   defaultSortField = 'name',
   defaultSortDirection = 'asc',
+  enableBulkSelection = false,
 }: IListViewProps) {
   const { user } = useStore($auth);
   const { getUserName, getUserInitials } = useUserNames();
   const [isOpen, setIsOpen] = useState(true);
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem; isBulk?: boolean }>({ open: false });
   const [renameDialog, setRenameDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   const [sheetOpen, setSheetOpen] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   // Optimized dropdown state management
@@ -165,9 +169,21 @@ export const ListView = React.memo(function ListView({
   const [sortField, setSortField] = useState<SortField>(defaultSortField);
   const [sortDirection, setSortDirection] = useState<SortDirection>(defaultSortDirection);
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const isMobile = useIsMobile();
   const { getLocationName } = useLocationNames();
   const { deleteDocument, deleteFolder, updateDocument, updateFolder, duplicateDocument, duplicateFolder } = useCloudStore();
+
+  // Clear selection when items change (e.g., after deletion)
+  useEffect(() => {
+    if (selectedItems.size > 0) {
+      const validIds = new Set(items.map(item => item.id));
+      const hasInvalidSelection = Array.from(selectedItems).some(id => !validIds.has(id));
+      if (hasInvalidSelection) {
+        setSelectedItems(new Set(Array.from(selectedItems).filter(id => validIds.has(id))));
+      }
+    }
+  }, [items]);
 
   // Define menu actions internally - memoized to prevent recreation
   const menuActions: IMenuAction[] = useMemo(() => [
@@ -425,34 +441,65 @@ export const ListView = React.memo(function ListView({
     }
   }, [isMobile]);
 
-  const handleDeleteConfirm = async () => {
-    if (!deleteDialog.item) return;
+  const handleDeleteConfirm = useCallback(async () => {
+    if (deleteDialog.isBulk) {
+      // Bulk delete
+      const selectedItemsList = sortedItems.filter(item => selectedItems.has(item.id));
+      if (selectedItemsList.length === 0) return;
 
-    const item = deleteDialog.item;
-    setIsProcessing(prev => new Set(prev).add(item.id));
-
-    try {
-      const success = item.itemType === 'folder'
-        ? await deleteFolder(item.id)
-        : await deleteDocument(item.id);
-
-      if (success) {
-        console.log(`${item.name} has been deleted`);
-        setDeleteDialog({ open: false });
-      } else {
-        alert(`Failed to delete ${item.name}`);
-      }
-    } catch (error) {
-      console.error('Delete error:', error);
-      alert(`Failed to delete ${item.name}`);
-    } finally {
       setIsProcessing(prev => {
         const newSet = new Set(prev);
-        newSet.delete(item.id);
+        selectedItemsList.forEach(item => newSet.add(item.id));
         return newSet;
       });
+
+      try {
+        const deletePromises = selectedItemsList.map(item =>
+          item.itemType === 'folder' ? deleteFolder(item.id) : deleteDocument(item.id)
+        );
+        await Promise.all(deletePromises);
+        setSelectedItems(new Set());
+        setDeleteDialog({ open: false });
+      } catch (error) {
+        console.error('Bulk delete error:', error);
+        alert('Some items failed to delete');
+      } finally {
+        setIsProcessing(prev => {
+          const newSet = new Set(prev);
+          selectedItemsList.forEach(item => newSet.delete(item.id));
+          return newSet;
+        });
+      }
+    } else {
+      // Single item delete
+      if (!deleteDialog.item) return;
+
+      const item = deleteDialog.item;
+      setIsProcessing(prev => new Set(prev).add(item.id));
+
+      try {
+        const success = item.itemType === 'folder'
+          ? await deleteFolder(item.id)
+          : await deleteDocument(item.id);
+
+        if (success) {
+          console.log(`${item.name} has been deleted`);
+          setDeleteDialog({ open: false });
+        } else {
+          alert(`Failed to delete ${item.name}`);
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        alert(`Failed to delete ${item.name}`);
+      } finally {
+        setIsProcessing(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(item.id);
+          return newSet;
+        });
+      }
     }
-  };
+  }, [deleteDialog, sortedItems, selectedItems, deleteFolder, deleteDocument]);
 
   const handleRename = async (newName: string) => {
     if (!renameDialog.item) return;
@@ -493,6 +540,104 @@ export const ListView = React.memo(function ListView({
       window.open(`/document/${item.id}`, '_blank');
     }
   }, []);
+
+  // Bulk selection handlers
+  const toggleItemSelection = useCallback((itemId: string) => {
+    setSelectedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemId)) {
+        newSet.delete(itemId);
+      } else {
+        newSet.add(itemId);
+      }
+      return newSet;
+    });
+  }, []);
+
+  const toggleSelectAll = useCallback(() => {
+    if (selectedItems.size === sortedItems.length) {
+      setSelectedItems(new Set());
+    } else {
+      setSelectedItems(new Set(sortedItems.map(item => item.id)));
+    }
+  }, [selectedItems.size, sortedItems]);
+
+  const clearSelection = useCallback(() => {
+    setSelectedItems(new Set());
+  }, []);
+
+  // Bulk action handlers
+  const handleBulkDelete = useCallback(() => {
+    const selectedItemsList = sortedItems.filter(item => selectedItems.has(item.id));
+    if (selectedItemsList.length === 0) return;
+
+    // Open dialog for bulk delete
+    setDeleteDialog({ open: true, isBulk: true });
+  }, [selectedItems, sortedItems]);
+
+  const handleBulkDownload = useCallback(async () => {
+    const selectedItemsList = sortedItems.filter(item => selectedItems.has(item.id));
+    if (selectedItemsList.length === 0) return;
+
+    selectedItemsList.forEach(item => {
+      const downloadUrl = item.itemType === 'folder'
+        ? `/api/folders/${item.id}/download`
+        : `/api/files/${item.id}/download`;
+      window.open(downloadUrl, '_blank');
+    });
+  }, [selectedItems, sortedItems]);
+
+  const handleBulkShare = useCallback(async () => {
+    const selectedItemsList = sortedItems.filter(item => selectedItems.has(item.id));
+    if (selectedItemsList.length === 0) return;
+
+    setIsProcessing(prev => {
+      const newSet = new Set(prev);
+      selectedItemsList.forEach(item => newSet.add(item.id));
+      return newSet;
+    });
+
+    try {
+      const sharePromises = selectedItemsList.map(item => {
+        const updates = item.itemType === 'folder'
+          ? {
+              permissions: {
+                ...item.permissions,
+                sharedWith: [{
+                  userId: 'public',
+                  access: 'read'
+                }]
+              }
+            }
+          : {
+              sharing: {
+                isShared: true,
+                sharedWith: [{
+                  userId: 'public',
+                  access: 'read'
+                }]
+              }
+            };
+
+        return item.itemType === 'folder'
+          ? updateFolder(item.id, updates)
+          : updateDocument(item.id, updates);
+      });
+
+      await Promise.all(sharePromises);
+      alert(`${selectedItemsList.length} item${selectedItemsList.length > 1 ? 's' : ''} shared successfully`);
+      setSelectedItems(new Set());
+    } catch (error) {
+      console.error('Bulk share error:', error);
+      alert('Some items failed to share');
+    } finally {
+      setIsProcessing(prev => {
+        const newSet = new Set(prev);
+        selectedItemsList.forEach(item => newSet.delete(item.id));
+        return newSet;
+      });
+    }
+  }, [selectedItems, sortedItems, updateFolder, updateDocument]);
 
   const renderMenuItems = useCallback((item: IListItem, isContextMenu: boolean = false) => {
     const MenuItemComponent = isContextMenu ? ContextMenuItem : DropdownMenuItem;
@@ -742,8 +887,19 @@ export const ListView = React.memo(function ListView({
 
   const renderItem = useCallback((item: IListItem) => {
     const isItemProcessing = isProcessing.has(item.id);
+    const isSelected = selectedItems.has(item.id);
     const itemElement = (
-      <TableRow key={item.id} className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? 'opacity-50 pointer-events-none' : ''}`}>
+      <TableRow key={item.id} className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? 'opacity-50 pointer-events-none' : ''} ${isSelected ? 'bg-blue-50' : ''}`}>
+        {enableBulkSelection && (
+          <TableCell className="w-12 p-2 md:p-4" onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={() => toggleItemSelection(item.id)}
+              aria-label={`Select ${item.name}`}
+              className="border-2 border-neutral-400 bg-white"
+            />
+          </TableCell>
+        )}
         <TableCell className="p-0 sm:p-2 md:p-4 rounded-l-md" onClick={() => handleItemClick(item)}>
           <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
             <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
@@ -885,13 +1041,78 @@ export const ListView = React.memo(function ListView({
     }
 
     return itemElement;
-  }, [isProcessing, openDropdowns, isMobile, enableDropdownMenu, enableContextMenu, renderMenuItems, handleDotsClick, handleItemClick, getLocationName]);
+  }, [isProcessing, selectedItems, openDropdowns, isMobile, enableBulkSelection, enableDropdownMenu, enableContextMenu, renderMenuItems, handleDotsClick, handleItemClick, toggleItemSelection, getLocationName]);
+
+  // Bulk action toolbar
+  const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
+    <div className="sticky top-0 z-20 bg-background border-b border-border px-4 py-3 flex items-center justify-between shadow-sm">
+      <div className="flex items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          onClick={clearSelection}
+        >
+          <X className="h-4 w-4" />
+        </Button>
+        <span className="text-sm font-medium">
+          {selectedItems.size} item{selectedItems.size > 1 ? 's' : ''} selected
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        {enableShare && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleBulkShare}
+            disabled={selectedItems.size === 0}
+          >
+            <Share className="h-4 w-4 mr-2" />
+            Share
+          </Button>
+        )}
+        {enableDownload && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleBulkDownload}
+            disabled={selectedItems.size === 0}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Download
+          </Button>
+        )}
+        {enableDelete && (
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleBulkDelete}
+            disabled={selectedItems.size === 0}
+          >
+            <Trash className="h-4 w-4 mr-2" />
+            Delete
+          </Button>
+        )}
+      </div>
+    </div>
+  );
 
   const content = (
     <div className=" rounded-lg overflow-hidden">
+      {bulkActionToolbar}
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
+            {enableBulkSelection && (
+              <TableHead className="w-12 p-2 md:p-4">
+                <Checkbox
+                  checked={selectedItems.size === sortedItems.length && sortedItems.length > 0}
+                  onCheckedChange={toggleSelectAll}
+                  aria-label="Select all"
+                  className="border-2 border-neutral-400 bg-white"
+                />
+              </TableHead>
+            )}
             <TableHead className="text-muted-foreground font-medium p-2 md:p-4">
               {enableSorting ? (
                 <Button
@@ -962,7 +1183,7 @@ export const ListView = React.memo(function ListView({
             ))
           ) : sortedItems.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="p-0">
+              <TableCell colSpan={enableBulkSelection ? 6 : 5} className="p-0">
                 <EmptyState />
               </TableCell>
             </TableRow>
@@ -993,7 +1214,10 @@ export const ListView = React.memo(function ListView({
             itemName={deleteDialog.item?.name || ''}
             itemType={deleteDialog.item?.itemType || 'file'}
             onConfirm={handleDeleteConfirm}
-            isLoading={deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false}
+            isLoading={deleteDialog.isBulk
+              ? Array.from(selectedItems).some(id => isProcessing.has(id))
+              : (deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false)}
+            count={deleteDialog.isBulk ? selectedItems.size : undefined}
           />
         )}
 
@@ -1062,7 +1286,10 @@ export const ListView = React.memo(function ListView({
           itemName={deleteDialog.item?.name || ''}
           itemType={deleteDialog.item?.itemType || 'file'}
           onConfirm={handleDeleteConfirm}
-          isLoading={deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false}
+          isLoading={deleteDialog.isBulk
+            ? Array.from(selectedItems).some(id => isProcessing.has(id))
+            : (deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false)}
+          count={deleteDialog.isBulk ? selectedItems.size : undefined}
         />
       )}
 

@@ -9,7 +9,7 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true })
 }
 
-const PORT = parseInt(process.env.PORT ?? '1234', 10)
+const PORT = parseInt(process.env.PORT ?? '4321', 10)
 const ADDRESS = process.env.HOST ?? '0.0.0.0'
 
 const server = new Server({

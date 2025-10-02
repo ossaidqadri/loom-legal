@@ -90,20 +90,28 @@ export function DeleteConfirmationDialog({
   itemType = 'item',
   onConfirm,
   isLoading = false,
+  count,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  itemName: string
+  itemName?: string
   itemType?: 'file' | 'folder' | 'item'
   onConfirm: () => void
   isLoading?: boolean
+  count?: number
 }) {
+  const isBulk = count && count > 1;
+  const title = isBulk ? `Delete ${count} items` : `Delete ${itemType}`;
+  const description = isBulk
+    ? `Are you sure you want to delete ${count} items? This action cannot be undone.`
+    : `Are you sure you want to delete "${itemName}"? This action cannot be undone.`;
+
   return (
     <ConfirmationDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={`Delete ${itemType}`}
-      description={`Are you sure you want to delete "${itemName}"? This action cannot be undone.`}
+      title={title}
+      description={description}
       confirmText="Delete"
       variant="destructive"
       onConfirm={onConfirm}

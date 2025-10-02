@@ -43,6 +43,7 @@ export const LiveListView = React.memo(function LiveListView({
       enableCopy={false}
       enableDownload={true}
       enableDelete={true}
+      enableBulkSelection={true}
     />
   );
 });
