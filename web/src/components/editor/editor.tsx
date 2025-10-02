@@ -14,7 +14,7 @@ import * as Y from 'yjs';
 import { computed } from "nanostores";
 import { EditorControls } from "./editor-controls";
 import { PaginationPlus, TableCellPlus, TableHeaderPlus, TablePlus, TableRowPlus } from "tiptap-pagination-plus";
-import CollaborationCaret from "tiptap-collaboration-caret-plus";
+import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
