@@ -11,6 +11,7 @@ import {
   HomeIcon,
   ArrowDown,
   Users,
+  Loader2,
 } from "lucide-react"
 import { useCloudStore } from "@/hooks/use-cloudstore"
 import {
@@ -117,22 +118,34 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       });
 
       if (docId) {
-        window.location.href = `/document/${docId}/templates`;
+        // Use replace to avoid back button issues and smoother transition
+        window.location.replace(`/document/${docId}/templates`);
       }
     } catch (error) {
       console.error('Failed to create document:', error);
-    } finally {
       setIsCreating(false);
     }
+    // Don't set isCreating to false here - let the page redirect handle it
   };
 
   return (
-    <Sidebar
-      collapsible="offcanvas"
-      {...props}
-      className="border-r-0 "
-    >
-      <SidebarHeader className="p-0">
+    <>
+      {/* Loading overlay during document creation */}
+      {isCreating && (
+        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-sm font-medium">Creating document...</p>
+          </div>
+        </div>
+      )}
+
+      <Sidebar
+        collapsible="offcanvas"
+        {...props}
+        className="border-r-0 "
+      >
+        <SidebarHeader className="p-0">
         <SidebarMenu className="p-0">
           <SidebarMenuItem className="px-2">
             <SidebarMenuButton
@@ -267,6 +280,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         <AccountStorage />
       </SidebarFooter>
     </Sidebar>
+    </>
   )
 }
 
