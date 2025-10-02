@@ -13,12 +13,12 @@ import { editorActions, editorFormatState, editorUIState } from '@/state/editor'
 import * as Y from 'yjs';
 import { computed } from "nanostores";
 import { EditorControls } from "./editor-controls";
-import { PaginationPlus } from "tiptap-pagination-plus/dist/PaginationPlus";
-import TableCellPlus from "tiptap-pagination-plus/dist/TableCellPlus";
-import TableHeaderPlus from "tiptap-pagination-plus/dist/TableHeaderPlus";
-import TablePlus from "tiptap-pagination-plus/dist/TablePlus";
-import TableRowPlus from "tiptap-pagination-plus/dist/TableRowPlus";
-import CollaborationCaret from "tiptap-collaboration-caret-plus/dist";
+import { PaginationPlus } from "tiptap-pagination-plus/PaginationPlus";
+import TableCellPlus from "tiptap-pagination-plus/TableCellPlus";
+import TableHeaderPlus from "tiptap-pagination-plus/TableHeaderPlus";
+import TablePlus from "tiptap-pagination-plus/TablePlus";
+import TableRowPlus from "tiptap-pagination-plus/TableRowPlus";
+import CollaborationCaret from "tiptap-collaboration-caret-plus";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
