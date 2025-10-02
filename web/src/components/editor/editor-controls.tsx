@@ -30,6 +30,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { TypographySelector } from './typography-selector';
 import { FontSelector } from './font-selector';
 import { FontSizeSelector } from './font-size-selector';
@@ -160,8 +161,8 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
   // const canRedoAction = useStore(canRedo);
 
   return (
-    <div>
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+    <ScrollArea className="w-full toolbar-scroll">
+      <div className="flex items-center gap-2">
         {/* Undo/Redo */}
         {/* <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button
@@ -266,7 +267,8 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
         </div>
 
       </div>
-    </div>
+      <ScrollBar orientation="horizontal" className="opacity-100" />
+    </ScrollArea>
   );
 }
 

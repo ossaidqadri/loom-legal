@@ -37,7 +37,7 @@ import { SelectionMenu } from "./selection-menu";
 import { CommentDialog } from "./comment-dialog";
 import { AnalysisDialog } from "./analysis-dialog";
 import { useComments } from "@/hooks/use-comments";
-import { MessageSquare, PenTool, X as XIcon } from "lucide-react";
+import { MessageSquare, PenTool, X as XIcon, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { aiChatActions } from '@/state/ai-chat';
 import { nanoid } from 'nanoid';
@@ -268,19 +268,19 @@ const DocumentEditor = ({
         );
     }, [documentData, currentUser]);
 
-    // Auto-open signature panel for signers with pending requests (only once)
-    useEffect(() => {
-        if (userSignatureRequest && !isLoadingDocument && !isSignaturePanelOpen) {
-            const hasUserSigned = documentData?.signatures?.some(
-                sig => sig.signedBy.userId === currentUser?.id || sig.signedBy.email === currentUser?.email
-            );
+    // Check if user has signed
+    const hasUserSigned = useMemo(() => {
+        if (!documentData || !currentUser) return false;
+        return documentData.signatures?.some(
+            sig => sig.signedBy.userId === currentUser?.id || sig.signedBy.email === currentUser?.email
+        ) || false;
+    }, [documentData?.signatures, currentUser]);
 
-            // Only auto-open if user hasn't signed yet
-            if (!hasUserSigned) {
-                setIsSignaturePanelOpen(true);
-            }
-        }
-    }, [userSignatureRequest, isLoadingDocument]);
+    // Check if document is locked (all signature requests completed)
+    const isDocumentLocked = useMemo(() => {
+        if (!documentData?.signatureRequests?.length) return false;
+        return documentData.signatureRequests.every(req => req.status === 'signed');
+    }, [documentData?.signatureRequests]);
 
     // Memoize editor props
     const editorProps = useMemo(() => ({
@@ -390,9 +390,9 @@ const DocumentEditor = ({
                 }
             });
         },
-        editable: permissions.canEdit,
+        editable: permissions.canEdit && !isDocumentLocked,
         editorProps,
-    }, [provider?.isAttached, permissions.canEdit]); // Only recreate when provider changes, not documentData
+    }, [provider?.isAttached, permissions.canEdit, isDocumentLocked]); // Only recreate when provider changes, not documentData
 
     // Update collaboration user info when currentUser changes
     useEffect(() => {
@@ -1070,15 +1070,21 @@ const DocumentEditor = ({
                                 onTitleChange={handleTitleChange}
                                 documentId={documentData._id}
                                 onTemplateSelect={handleTemplateSelect}
-                                canRename={permissions.canRename}
+                                canRename={permissions.canRename && !isDocumentLocked}
                             />
                         </div>
 
                         <div className="flex-1 min-w-0">
-                            {permissions.canEdit && (
+                            {permissions.canEdit && !isDocumentLocked && (
                                 <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
                                     <EditorControls canEdit={permissions.canEdit} />
                                 </Suspense>
+                            )}
+                            {isDocumentLocked && (
+                                <div className="flex items-center gap-2 px-4 py-2 text-sm text-muted-foreground">
+                                    <Lock className="h-4 w-4" />
+                                    <span>Document is locked - All signatures collected</span>
+                                </div>
                             )}
                         </div>
 
@@ -1132,6 +1138,7 @@ const DocumentEditor = ({
                                 currentUser={currentUser}
                                 onTitleChange={handleTitleChange}
                                 permissions={permissions}
+                                isDocumentLocked={isDocumentLocked}
                             />
 
                             {/* Comments Toggle Button */}
@@ -1235,7 +1242,8 @@ const DocumentEditor = ({
                 >
                     {/* Placed signatures */}
                     {documentData?.signatures?.map((signature) => {
-                        const canEditSignature = signature.signedBy.userId === currentUser?.id || documentData.owner === currentUser?.id;
+                        // Only the signer themselves can edit/remove their signature - not even the owner
+                        const canEditSignature = signature.signedBy.userId === currentUser?.id && !isDocumentLocked;
                         const isDragging = draggingSignatureId === signature.id;
 
                         // Use temp position if dragging, otherwise use saved position
@@ -1318,6 +1326,27 @@ const DocumentEditor = ({
             <Suspense fallback={null}>
                 <EditorAIChatPanel />
             </Suspense>
+
+            {/* Floating Sign Button for Signers */}
+            {userSignatureRequest && !hasUserSigned && (
+                <button
+                    onClick={() => setIsSignaturePanelOpen(true)}
+                    className={cn(
+                        "fixed bottom-24 z-50 bg-sidebar text-foreground",
+                        "rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105",
+                        "flex items-center gap-3 px-5 py-3 font-medium group",
+                        "border border-border",
+                        isAIPanelOpen && isCommentsSidebarOpen ? "right-[656px]" :
+                        isAIPanelOpen ? "right-[336px]" :
+                        isCommentsSidebarOpen ? "right-[336px]" :
+                        "right-6"
+                    )}
+                >
+                    <PenTool className="w-5 h-5 group-hover:rotate-6 transition-transform" />
+                    <span className="text-sm">Sign Document</span>
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse border border-white"></div>
+                </button>
+            )}
 
             {/* Selection Menu - Show Ask Lexa & Comment for all, other features for editors only */}
             <SelectionMenu

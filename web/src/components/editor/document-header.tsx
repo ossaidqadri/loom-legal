@@ -21,7 +21,10 @@ import {
   Code,
   List,
   ListOrdered,
-  MoreVertical
+  MoreVertical,
+  Check,
+  Clock,
+  Lock
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -57,9 +60,10 @@ interface DocumentHeaderProps {
   currentUser?: any;
   onTitleChange?: (newTitle: string) => void;
   permissions?: DocumentPermissions;
+  isDocumentLocked?: boolean;
 }
 
-export function DocumentHeader({ document, provider, currentUser, onTitleChange, permissions }: DocumentHeaderProps) {
+export function DocumentHeader({ document, provider, currentUser, onTitleChange, permissions, isDocumentLocked = false }: DocumentHeaderProps) {
   const formatState = useStore(computed(editorFormatState, state => state));
   const editor = useStore(editorInstance);
   const pageSettings = useStore(pageSettingsState);
@@ -133,10 +137,10 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange,
       },
       signer: {
         label: 'Signer',
-        bgColor: 'bg-green-100',
-        textColor: 'text-green-700',
-        borderColor: 'border-green-200',
-        dotColor: 'bg-green-500',
+        bgColor: 'bg-signer/10',
+        textColor: 'text-signer',
+        borderColor: 'border-signer/30',
+        dotColor: 'bg-signer',
         tooltip: 'Can view and sign document'
       },
     };
@@ -171,7 +175,7 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange,
           <MoreVertical className="h-3 w-3" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-64">
         {permissions?.canShare && (
           <>
             <DropdownMenuItem onClick={() => setShowShareDialog(true)}>
@@ -187,11 +191,50 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange,
             Download
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onClick={handleCopy}>
-          <Copy className="h-4 w-4 mr-2" />
-          Make a copy
-        </DropdownMenuItem>
-        {permissions?.canEdit && (
+
+        {/* Signature Status - Only show for owner/editor if signature requests exist */}
+        {document.signatureRequests && document.signatureRequests.length > 0 && (permissions?.accessLevel === 'owner' || permissions?.accessLevel === 'editor') && (
+          <>
+            <DropdownMenuSeparator />
+            <div className="px-2 py-2">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-muted-foreground">Signature Status</span>
+                <span className="text-xs font-medium">
+                  {document.signatureRequests.filter(req => req.status === 'signed').length}/{document.signatureRequests.length}
+                </span>
+              </div>
+              <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                {document.signatureRequests.map((req) => (
+                  <div key={req.id} className="flex items-center gap-2 text-xs">
+                    {req.status === 'signed' ? (
+                      <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
+                    ) : (
+                      <Clock className="h-3 w-3 text-neutral-400 flex-shrink-0" />
+                    )}
+                    <span className={req.status === 'signed' ? 'text-foreground' : 'text-muted-foreground'}>
+                      {req.email}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {document.signatureRequests.every(req => req.status === 'signed') && (
+                <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
+                  <Lock className="h-3 w-3" />
+                  <span>Document Locked</span>
+                </div>
+              )}
+            </div>
+            <DropdownMenuSeparator />
+          </>
+        )}
+
+        {permissions?.accessLevel !== 'signer' && permissions?.accessLevel !== 'viewer' && !isDocumentLocked && (
+          <DropdownMenuItem onClick={handleCopy}>
+            <Copy className="h-4 w-4 mr-2" />
+            Make a copy
+          </DropdownMenuItem>
+        )}
+        {permissions?.canEdit && !isDocumentLocked && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handlePageSetup}>

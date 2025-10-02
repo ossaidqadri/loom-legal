@@ -67,7 +67,7 @@ export function SignaturePanel({
           </DialogTitle>
           {isSignatureRequest && (
             <DialogDescription>
-              You've been requested to sign this document. Draw your signature below and click on the document to place it.
+              You've been requested to sign this document. Draw your signature below and place it on the document. You must sign to continue.
             </DialogDescription>
           )}
         </DialogHeader>
