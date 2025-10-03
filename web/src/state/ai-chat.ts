@@ -33,7 +33,7 @@ export const $inputValue = atom<string>('');
 export const $isTyping = atom<boolean>(false);
 export const $isStreaming = atom<boolean>(false);
 export const $uploadedFiles = atom<UploadedFile[]>([]);
-export const $isRightSidebarOpen = atom<boolean>(true);
+export const $isRightSidebarOpen = atom<boolean>(false);
 
 // Actions
 export const aiChatActions = {

@@ -1,22 +1,32 @@
 'use client';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Loader } from '@/components/ui/shadcn-io/ai/loader';
 import { Response } from '@/components/ui/shadcn-io/ai/response';
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ui/shadcn-io/ai/source';
 import { cn } from '@/lib/utils';
-import { FileText, AlertCircle } from 'lucide-react';
+import { FileText, AlertCircle, Copy, Check, RefreshCw } from 'lucide-react';
 import type { ChatMessage } from '@/state/ai-chat';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 
 interface MessageItemProps {
   message: ChatMessage;
   userAvatarUrl?: string;
   userInitials?: string;
+  onRetry?: () => void;
 }
 
-export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials }) => {
+export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials, onRetry }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(message.content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="py-6">
+    <div className="py-6 group">
       <div className="flex gap-4">
         {message.role === 'user' && (
           <div className="flex-shrink-0">
@@ -68,11 +78,41 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
               <span>Thinking...</span>
             </div>
           ) : (
-            <div className="prose prose-slate dark:prose-invert max-w-none">
-              <Response>{message.content}</Response>
-            </div>
+            <>
+              <div className="prose prose-slate dark:prose-invert max-w-none">
+                <Response>{message.content}</Response>
+              </div>
+              {message.role === 'assistant' && message.content && (
+                <div className="mt-2 flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleCopy}
+                    className="h-7 w-7 rounded-md"
+                    title="Copy"
+                  >
+                    {copied ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
+                  {onRetry && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={onRetry}
+                      className="h-7 w-7 rounded-md"
+                      title="Retry"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+            </>
           )}
-          
+
           {/* Sources */}
           {message.sources && message.sources.length > 0 && (
             <div className="mt-4">

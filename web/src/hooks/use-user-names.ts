@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react';
 import cloudStore from '@/lib/cloudstore';
 import { useStore } from '@nanostores/react';
 import { $auth } from '@/state/auth';
+import type { Document } from '@shared-types';
+import { API_CONFIG, getAuthHeaders } from '@/lib/api-config';
 
 interface UserData {
   id: string;
@@ -11,6 +13,7 @@ interface UserData {
 
 export function useUserNames() {
   const [userCache, setUserCache] = useState<Map<string, UserData>>(new Map());
+  const [fetchingUsers, setFetchingUsers] = useState<Set<string>>(new Set());
   const { user: currentUser } = useStore($auth);
 
   useEffect(() => {
@@ -20,27 +23,58 @@ export function useUserNames() {
 
     const startWatching = async () => {
       try {
-        const usersCollection = cloudStore.collection('users');
+        // Watch documents to extract user info from sharing metadata
+        const documentsCollection = cloudStore.collection('documents');
         const query = cloudStore.query.limit(1000);
 
-        watcher = usersCollection.watch(query, ({ collection: users }: { collection: UserData[] }) => {
+        watcher = documentsCollection.watch(query, ({ collection: docs }: { collection: Document[] }) => {
           const newCache = new Map<string, UserData>();
 
-          users?.forEach(user => {
-            if (user.id) {
-              newCache.set(user.id, user);
-              // Also cache by email for lookups
-              if (user.email) {
-                newCache.set(user.email, user);
-              }
+          // Add current user to cache
+          if (currentUser) {
+            newCache.set(currentUser.id, {
+              id: currentUser.id,
+              displayName: currentUser.displayName,
+              email: currentUser.email
+            });
+          }
+
+          // Extract user info from document sharing metadata
+          docs?.forEach(doc => {
+            // Add owner (we only have ID, so use it as fallback)
+            if (doc.owner && !newCache.has(doc.owner)) {
+              newCache.set(doc.owner, {
+                id: doc.owner,
+                displayName: null,
+                email: null
+              });
             }
+
+            // Add shared users (they have displayName and email)
+            doc.sharing?.sharedWith?.forEach(shared => {
+              if (shared.userId && !newCache.has(shared.userId)) {
+                newCache.set(shared.userId, {
+                  id: shared.userId,
+                  displayName: shared.displayName || null,
+                  email: shared.email
+                });
+              }
+              // Also cache by email
+              if (shared.email && !newCache.has(shared.email)) {
+                newCache.set(shared.email, {
+                  id: shared.userId || shared.email,
+                  displayName: shared.displayName || null,
+                  email: shared.email
+                });
+              }
+            });
           });
 
           setUserCache(newCache);
-          console.log('[useUserNames] Cached', newCache.size, 'users');
+          console.log('[useUserNames] Cached', newCache.size, 'users from documents');
         });
       } catch (error) {
-        console.error('[useUserNames] Failed to watch users:', error);
+        console.error('[useUserNames] Failed to watch documents:', error);
       }
     };
 
@@ -52,6 +86,49 @@ export function useUserNames() {
       }
     };
   }, [cloudStore, currentUser]);
+
+  // Fetch user from API
+  const fetchUserFromAPI = useCallback(async (userId: string) => {
+    if (fetchingUsers.has(userId)) return; // Already fetching
+
+    setFetchingUsers(prev => new Set(prev).add(userId));
+
+    try {
+      const response = await fetch(`${API_CONFIG.BACKEND.BASE_URL}${API_CONFIG.BACKEND.ENDPOINTS.USERS}/${userId}`, {
+        headers: getAuthHeaders()
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const user = data.data || data;
+
+        const userData: UserData = {
+          id: userId,
+          displayName: user.displayName || user.name || null,
+          email: user.email || null
+        };
+
+        setUserCache(prev => {
+          const newCache = new Map(prev);
+          newCache.set(userId, userData);
+          if (user.email) {
+            newCache.set(user.email, userData);
+          }
+          return newCache;
+        });
+
+        console.log('[useUserNames] Fetched user from API:', userId, userData);
+      }
+    } catch (error) {
+      console.error('[useUserNames] Failed to fetch user from API:', error);
+    } finally {
+      setFetchingUsers(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(userId);
+        return newSet;
+      });
+    }
+  }, [fetchingUsers]);
 
   const getUserName = useCallback((userId: string | undefined | null, fallbackToId = true): string => {
     if (!userId) return 'Unknown';
@@ -72,9 +149,19 @@ export function useUserNames() {
       return userData.email;
     }
 
-    // Fallback to userId (email or ID) if not in cache
-    return fallbackToId ? userId : 'Unknown';
-  }, [userCache, currentUser]);
+    // If not in cache and not already fetching, fetch from API
+    if (!userCache.has(userId) && !fetchingUsers.has(userId)) {
+      console.log('[useUserNames] User not found in cache, fetching from API:', userId);
+      fetchUserFromAPI(userId);
+    }
+
+    // Fallback - if userId looks like an email, show it; otherwise show generic text
+    if (fallbackToId && userId.includes('@')) {
+      return userId; // It's likely an email
+    }
+
+    return 'Unknown User';
+  }, [userCache, currentUser, fetchingUsers, fetchUserFromAPI]);
 
   const getUserInitials = useCallback((userId: string | undefined | null): string => {
     if (!userId) return 'U';
@@ -98,8 +185,12 @@ export function useUserNames() {
       return userData.email.charAt(0).toUpperCase();
     }
 
-    // Fallback to first char of userId
-    return userId.charAt(0).toUpperCase();
+    // Fallback - if userId looks like an email, use first char; otherwise use 'U'
+    if (userId.includes('@')) {
+      return userId.charAt(0).toUpperCase();
+    }
+
+    return 'U';
   }, [userCache, currentUser]);
 
   return {

@@ -50,11 +50,13 @@ import {
 import { DeleteConfirmationDialog, RenameDialog } from "@/components/ui/confirmation-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React, { Fragment, useState, useMemo, useCallback, useEffect, type ReactNode } from "react";
-import type { IFileItem, IFolderItem, SortField, SortDirection, IMenuAction } from '@shared-types';
+import type { IFileItem, IFolderItem, SortField, SortDirection, IMenuAction, Document } from '@shared-types';
 import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "../../ui/avatar";
 import { useLocationNames } from "@/hooks/use-location-names";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { ShareDialog } from "@/components/editor/share-dialog";
+import cloudStore from "@/lib/cloudstore";
 
 export interface IListItem extends IFileItem {
   // Extend with folder-specific properties when it's a folder
@@ -149,6 +151,7 @@ export const ListView = React.memo(function ListView({
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; item?: IListItem; isBulk?: boolean }>({ open: false });
   const [renameDialog, setRenameDialog] = useState<{ open: boolean; item?: IListItem }>({ open: false });
   const [sheetOpen, setSheetOpen] = useState<{ open: boolean; item?: IListItem }>({ open: false });
+  const [shareDialog, setShareDialog] = useState<{ open: boolean; document?: Document }>({ open: false });
   // Optimized dropdown state management
   const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set());
 
@@ -232,54 +235,64 @@ export const ListView = React.memo(function ListView({
       label: 'Share',
       icon: Share,
       onClick: async (item: IListItem) => {
-        setIsProcessing(prev => new Set(prev).add(item.id));
-        try {
-          // Update sharing status in CloudStore
-          const updates = item.itemType === 'folder'
-            ? {
-                permissions: {
-                  ...item.permissions,
-                  sharedWith: [{
-                    userId: 'public',
-                    access: 'read'
-                  }]
-                }
+        if (item.itemType === 'folder') {
+          // For folders, use the old inline sharing behavior
+          setIsProcessing(prev => new Set(prev).add(item.id));
+          try {
+            const updates = {
+              permissions: {
+                ...item.permissions,
+                sharedWith: [{
+                  userId: 'public',
+                  access: 'read'
+                }]
               }
-            : {
-                sharing: {
-                  isShared: true,
-                  sharedWith: [{
-                    userId: 'public',
-                    access: 'read'
-                  }]
-                }
-              };
+            };
 
-          const success = item.itemType === 'folder'
-            ? await updateFolder(item.id, updates)
-            : await updateDocument(item.id, updates);
+            const success = await updateFolder(item.id, updates);
 
-          if (success && typeof navigator !== 'undefined' && navigator.clipboard) {
-            const shareUrl = item.itemType === 'folder'
-              ? `${window.location.origin}/folder/${item.id}/share`
-              : `${window.location.origin}/document/${item.id}/share`;
-
-            await navigator.clipboard.writeText(shareUrl);
-            alert(`Share link for ${item.name} copied to clipboard!`);
-          } else if (success) {
-            alert(`${item.name} is now shared publicly`);
-          } else {
-            alert('Failed to share item');
+            if (success && typeof navigator !== 'undefined' && navigator.clipboard) {
+              const shareUrl = `${window.location.origin}/folder/${item.id}/share`;
+              await navigator.clipboard.writeText(shareUrl);
+              alert(`Share link for ${item.name} copied to clipboard!`);
+            } else if (success) {
+              alert(`${item.name} is now shared publicly`);
+            } else {
+              alert('Failed to share folder');
+            }
+          } catch (error) {
+            console.error('Share error:', error);
+            alert('Failed to share folder');
+          } finally {
+            setIsProcessing(prev => {
+              const newSet = new Set(prev);
+              newSet.delete(item.id);
+              return newSet;
+            });
           }
-        } catch (error) {
-          console.error('Share error:', error);
-          alert('Failed to share item');
-        } finally {
-          setIsProcessing(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(item.id);
-            return newSet;
-          });
+        } else {
+          // For documents, open the ShareDialog
+          setIsProcessing(prev => new Set(prev).add(item.id));
+          try {
+            const documentsCollection = cloudStore.collection('documents');
+            const query = cloudStore.query.where('_id', 'EQUAL', item.id).limit(1);
+            const result = await documentsCollection.get(query) as Document[];
+
+            if (result && result.length > 0) {
+              setShareDialog({ open: true, document: result[0] });
+            } else {
+              alert('Failed to load document');
+            }
+          } catch (error) {
+            console.error('Failed to load document:', error);
+            alert('Failed to load document');
+          } finally {
+            setIsProcessing(prev => {
+              const newSet = new Set(prev);
+              newSet.delete(item.id);
+              return newSet;
+            });
+          }
         }
       }
     }] : []),
@@ -1232,6 +1245,14 @@ export const ListView = React.memo(function ListView({
           />
         )}
 
+        {enableShare && shareDialog.document && (
+          <ShareDialog
+            open={shareDialog.open}
+            onOpenChange={(open) => setShareDialog({ open })}
+            document={shareDialog.document}
+          />
+        )}
+
         <Sheet open={sheetOpen.open} showCloseButton={false} onOpenChange={(open) => setSheetOpen({ open })}>
           <SheetContent side="bottom" className="h-auto rounded-t-lg">
             <SheetHeader>
@@ -1301,6 +1322,14 @@ export const ListView = React.memo(function ListView({
           itemType={renameDialog.item?.itemType || 'file'}
           onConfirm={handleRename}
           isLoading={renameDialog.item ? isProcessing.has(renameDialog.item.id) : false}
+        />
+      )}
+
+      {enableShare && shareDialog.document && (
+        <ShareDialog
+          open={shareDialog.open}
+          onOpenChange={(open) => setShareDialog({ open })}
+          document={shareDialog.document}
         />
       )}
 

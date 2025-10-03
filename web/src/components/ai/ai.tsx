@@ -270,23 +270,25 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     }
   }, [chatId, updateChat]);
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(async (event) => {
-    event.preventDefault();
-
+  const sendMessage = useCallback(async (messageContent: string, skipUserMessage = false) => {
     if (!adapter || !API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) {
       return;
     }
 
-    const messageContent = inputValue.trim();
-    if (!messageContent) return;
+    if (!messageContent.trim()) return;
 
-    // Create user message
-    const userMessage: ChatMessage = {
-      id: nanoid(),
-      content: messageContent,
-      role: 'user',
-      timestamp: new Date(),
-    };
+    let userMessage: ChatMessage | null = null;
+
+    // Create user message only if not skipping
+    if (!skipUserMessage) {
+      userMessage = {
+        id: nanoid(),
+        content: messageContent,
+        role: 'user',
+        timestamp: new Date(),
+      };
+      aiChatActions.addMessage(userMessage);
+    }
 
     // Create assistant message placeholder
     const assistantMessageId = nanoid();
@@ -299,7 +301,6 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     };
 
     // Update state
-    aiChatActions.addMessage(userMessage);
     aiChatActions.addMessage(assistantMessage);
     aiChatActions.setInputValue('');
     aiChatActions.setIsTyping(true);
@@ -316,7 +317,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       if (!chatId || typeof chatId !== 'string') return;
 
       try {
-        const allMessages = [...currentMessages, userMessage, assistantMessage];
+        const allMessages = userMessage
+          ? [...currentMessages, userMessage, assistantMessage]
+          : [...currentMessages, assistantMessage];
         const messagesToSave = allMessages.map(msg => ({
           id: msg.id,
           content: msg.content,
@@ -354,7 +357,29 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       aiChatActions.setIsStreaming(false);
       setCurrentAssistantMessageId(null);
     }
-  }, [inputValue, isTyping, isStreaming, adapter]);
+  }, [isTyping, isStreaming, adapter, chatId, updateChatMetadata, updateChat]);
+
+  const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(async (event) => {
+    event.preventDefault();
+    const messageContent = inputValue.trim();
+    if (messageContent) {
+      await sendMessage(messageContent);
+      aiChatActions.setInputValue('');
+    }
+  }, [inputValue, sendMessage]);
+
+  const handleRetry = useCallback((messageIndex: number) => {
+    // Find the user message before this assistant message
+    const userMessage = messages[messageIndex - 1];
+    if (userMessage && userMessage.role === 'user') {
+      // Remove the assistant message that we're retrying
+      const messagesToKeep = messages.slice(0, messageIndex);
+      aiChatActions.resetChat();
+      messagesToKeep.forEach(msg => aiChatActions.addMessage(msg));
+      // Send message without adding a new user message (skip duplicate)
+      sendMessage(userMessage.content, true);
+    }
+  }, [messages, sendMessage]);
 
   const handleFileUpload = useCallback(async (files: FileList | File[]) => {
     if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) return;
@@ -495,12 +520,13 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           ) : messages.length > 0 ? (
             // Messages list
             <div className="transition-opacity duration-200">
-              {messages.map((message) => (
+              {messages.map((message, index) => (
                 <MessageItem
                   key={message.id}
                   message={message}
                   userAvatarUrl={userAvatarUrl}
                   userInitials={userInitials}
+                  onRetry={message.role === 'assistant' ? () => handleRetry(index) : undefined}
                 />
               ))}
             </div>
@@ -508,7 +534,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
             // Empty state - only shows when no messages
             <div className='min-h-[60vh] flex items-center justify-center'>
               <div className='flex flex-col items-center gap-y-6'>
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
                   <Sparkles className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-center mb-6">
