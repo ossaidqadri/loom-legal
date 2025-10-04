@@ -44,7 +44,7 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
   };
 
   return (
-    <div className="py-6 group">
+    <div className="py-3 group">
       <div className="flex gap-4">
         {message.role === 'user' && (
           <div className="flex-shrink-0">
@@ -55,45 +55,6 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
           </div>
         )}
         <div className="flex-1 min-w-0">
-          {/* Attachments */}
-          {message.attachments && message.attachments.length > 0 && (
-            <div className="mb-3">
-              {message.attachments.map((attachment, index) => (
-                <div
-                  key={index}
-                  className={cn(
-                    "flex items-center gap-2 p-3 rounded-lg border text-sm",
-                    attachment.hasError 
-                      ? "bg-red-50 border-red-200 text-red-700" 
-                      : "bg-muted border-border"
-                  )}
-                >
-                  <div className="flex-shrink-0">
-                    {attachment.hasError ? (
-                      <AlertCircle className="w-4 h-4 text-red-500" />
-                    ) : attachment.isUploading ? (
-                      <Loader size={16} />
-                    ) : (() => {
-                      const FileIcon = getFileIcon(attachment.type);
-                      return <FileIcon className="w-4 h-4 text-muted-foreground" size={16} />;
-                    })()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="truncate font-medium">{attachment.name}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {attachment.size < 1024 * 1024
-                        ? `${(attachment.size / 1024).toFixed(1)} KB`
-                        : `${(attachment.size / 1024 / 1024).toFixed(1)} MB`
-                      }
-                      {attachment.isUploading && " • Uploading..."}
-                      {attachment.hasError && " • Upload failed"}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
           {message.isThinking && message.content === '' ? (
             <div className="flex items-center gap-2 text-muted-foreground">
               <Loader size={16} />
@@ -133,6 +94,45 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
                 </div>
               )}
             </>
+          )}
+
+          {/* Attachments */}
+          {message.attachments && message.attachments.length > 0 && (
+            <div className="mt-3">
+              {message.attachments.map((attachment, index) => (
+                <div
+                  key={index}
+                  className={cn(
+                    "flex items-center gap-2 p-3 rounded-lg border text-sm",
+                    attachment.hasError
+                      ? "bg-red-50 border-red-200 text-red-700"
+                      : "bg-muted border-border"
+                  )}
+                >
+                  <div className="flex-shrink-0">
+                    {attachment.hasError ? (
+                      <AlertCircle className="w-4 h-4 text-red-500" />
+                    ) : attachment.isUploading ? (
+                      <Loader size={16} />
+                    ) : (() => {
+                      const FileIcon = getFileIcon(attachment.type);
+                      return <FileIcon className="w-4 h-4 text-muted-foreground" size={16} />;
+                    })()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="truncate font-medium">{attachment.name}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {attachment.size < 1024 * 1024
+                        ? `${(attachment.size / 1024).toFixed(1)} KB`
+                        : `${(attachment.size / 1024 / 1024).toFixed(1)} MB`
+                      }
+                      {attachment.isUploading && " • Uploading..."}
+                      {attachment.hasError && " • Upload failed"}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
 
           {/* Sources */}
