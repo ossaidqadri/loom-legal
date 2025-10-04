@@ -44,7 +44,8 @@ export class AIAdapter {
     private _streamingMessageId: string | null = null;
     private COMMANDS = {
         'OUTGOING_MESSAGE': 'new_message',
-        'INCOMING_RESPONSE': 'ai_response'
+        'INCOMING_STREAM_CHUNK': 'new_message',
+        'INCOMING_FINAL_RESPONSE': 'ai_response'
     }
     private _streamDataBuffer: string = '';
     private transport: WebSocket | null = null;
@@ -102,6 +103,26 @@ export class AIAdapter {
         try {
             const data: IMessageResponse = JSON.parse(e.data);
 
+            // Check for streaming chunks FIRST (new_message field)
+            if (this._streamingMessageId && 'new_message' in data) {
+                const streamData = data as IStreamResponse;
+
+                // Skip SOF and EOF markers
+                if (streamData.new_message === '<SOF>' || streamData.new_message === '<EOF>') {
+                    return;
+                }
+
+                for (const listener of this.EVENT_LISTENER_MAP.onstreamdelta) {
+                    this._streamDataBuffer += streamData.new_message || '';
+                    listener({
+                        id: this._streamingMessageId,
+                        content: this._streamDataBuffer
+                    });
+                }
+                return; // Don't process as final response
+            }
+
+            // Check for final response (response field)
             if (this._streamingMessageId && 'response' in data && data.response) {
                 const documentData = data as IDocumentResponse;
 
@@ -114,18 +135,6 @@ export class AIAdapter {
                 }
                 this._streamingMessageId = null;
                 this._streamDataBuffer = '';
-            }
-
-            if (this._streamingMessageId && 'command' in data && data.command === this.COMMANDS.INCOMING_RESPONSE) {
-                const streamData = data as IStreamResponse;
-
-                for (const listener of this.EVENT_LISTENER_MAP.onstreamdelta) {
-                    this._streamDataBuffer += streamData.new_message || '';
-                    listener({
-                        id: this._streamingMessageId,
-                        content: this._streamDataBuffer
-                    });
-                }
             }
         } catch (error) {
             console.error('Error parsing WebSocket message:', error);
@@ -173,8 +182,8 @@ export class AIAdapter {
 
         this.transport.send(JSON.stringify({
             command: this.COMMANDS.OUTGOING_MESSAGE,
-            // user_id: this.uid,
-            // chat_id: this.chatId,
+            user_id: this.uid,
+            chat_id: this.chatId,
             message: content,
         }));
 
