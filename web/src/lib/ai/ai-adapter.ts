@@ -187,9 +187,9 @@ export class AIAdapter {
             message: content,
         };
 
-        // Include file IDs if present
+        // Include file ID if present (backend supports single file only)
         if (fileIds && fileIds.length > 0) {
-            payload.file_ids = fileIds;
+            payload.file_id = fileIds[0]; // Send only the first file ID
         }
 
         console.log('Sending payload to AI:', JSON.stringify(payload, null, 2));

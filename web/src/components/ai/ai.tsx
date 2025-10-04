@@ -282,8 +282,11 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     // Get uploaded files to send with message
     const currentUploadedFiles = $uploadedFiles.get();
     const fileIds = currentUploadedFiles.map(f => f.id).filter(Boolean);
+    console.log('=== SEND MESSAGE DEBUG ===');
+    console.log('Message:', messageContent);
     console.log('Uploaded files:', currentUploadedFiles);
     console.log('File IDs to send:', fileIds);
+    console.log('Will send file_id:', fileIds.length > 0 ? fileIds[0] : 'none');
 
     // Convert uploaded files to attachments for display
     const attachments = currentUploadedFiles.map(file => ({
@@ -455,15 +458,26 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
         if (response.ok) {
           const result = await response.json();
+          console.log('Upload response:', result);
 
           // Backend returns s3_url, not file_url
           const fileUrl = result.s3_url || result.file_url || result.url;
+          const fileId = result.file_id;
+
+          console.log('Extracted file_id:', fileId);
+          console.log('Extracted file URL:', fileUrl);
+
+          if (!fileId) {
+            aiChatActions.removeUploadedFile(tempFileId);
+            alert(`Failed to upload "${file.name}": No file_id returned from server. Response: ${JSON.stringify(result)}`);
+            return;
+          }
 
           if (fileUrl) {
             // Update temp file with actual URL
             aiChatActions.removeUploadedFile(tempFileId);
             const uploadedFile: UploadedFile = {
-              id: result.file_id || nanoid(),
+              id: fileId, // Use the file_id from backend (critical!)
               name: file.name,
               size: file.size,
               type: file.type,
@@ -471,6 +485,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               url: fileUrl
             };
             aiChatActions.addUploadedFile(uploadedFile);
+            console.log('File uploaded successfully with ID:', fileId);
           } else {
             // Remove temp file if no URL returned
             aiChatActions.removeUploadedFile(tempFileId);
