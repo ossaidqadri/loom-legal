@@ -255,8 +255,11 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     if (!chatId || typeof chatId !== 'string') return;
 
     try {
-      // Extract first few words for title, limit preview
-      const title = userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
+      // Extract first 3 words for title, limit preview
+      const words = userMessage.trim().split(/\s+/);
+      const title = words.length <= 3
+        ? userMessage.trim()
+        : words.slice(0, 3).join(' ') + '...';
       const preview = userMessage.slice(0, 120) + (userMessage.length > 120 ? '...' : '');
 
       await updateChat(chatId, {
