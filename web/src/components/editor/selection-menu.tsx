@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { MessageSquare, Sparkles, FileText, HelpCircle, AlertTriangle } from 'lucide-react';
+import { MessagesSquare, Sparkles, LibraryBig, Brain, Telescope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -65,31 +65,26 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       icon: Sparkles,
       label: 'Ask Lexa',
       onClick: onAskLexa,
-      className: 'text-blue-600 hover:bg-blue-50',
     },
     onSummarize && {
-      icon: FileText,
+      icon: LibraryBig,
       label: 'Summarize',
       onClick: onSummarize,
-      className: 'text-purple-600 hover:bg-purple-50',
     },
     onExplain && {
-      icon: HelpCircle,
+      icon: Brain,
       label: 'Explain',
       onClick: onExplain,
-      className: 'text-green-600 hover:bg-green-50',
     },
     onAnalyze && {
-      icon: AlertTriangle,
+      icon: Telescope,
       label: 'Analyze',
       onClick: onAnalyze,
-      className: 'text-red-600 hover:bg-red-50',
     },
     {
-      icon: MessageSquare,
+      icon: MessagesSquare,
       label: 'Comment',
       onClick: onComment,
-      className: 'text-orange-600 hover:bg-orange-50',
     },
   ].filter(Boolean);
 
@@ -98,7 +93,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       ref={menuRef}
       data-selection-menu
       className={cn(
-        "fixed z-50 bg-white border border-gray-200 rounded-lg shadow-xl",
+        "fixed z-50 bg-background border border-border rounded-lg shadow-lg",
         "animate-in fade-in zoom-in-95 duration-150"
       )}
       style={{
@@ -115,8 +110,8 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
             size="sm"
             onClick={action.onClick}
             className={cn(
-              "flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors",
-              action.className
+              "flex items-center gap-2 px-3 py-2 text-sm font-medium transition-all",
+              "text-muted-foreground hover:bg-muted hover:text-primary"
             )}
           >
             <action.icon className="w-4 h-4" />

@@ -37,7 +37,7 @@ import { SelectionMenu } from "./selection-menu";
 import { CommentDialog } from "./comment-dialog";
 import { AnalysisDialog } from "./analysis-dialog";
 import { useComments } from "@/hooks/use-comments";
-import { MessageSquare, PenTool, X as XIcon, Lock } from "lucide-react";
+import { MessagesSquare, PenTool, X as XIcon, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { aiChatActions } from '@/state/ai-chat';
 import { nanoid } from 'nanoid';
@@ -1151,7 +1151,7 @@ const DocumentEditor = ({
                                     isCommentsSidebarOpen && "bg-accent"
                                 )}
                             >
-                                <MessageSquare className="w-4 h-4" />
+                                <MessagesSquare className="w-4 h-4" />
                                 {comments.length > 0 && (
                                     <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                                         {comments.length}
