@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageSquare, X } from 'lucide-react';
+import { MessagesSquare, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -48,7 +48,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center">
-            <MessageSquare className="w-4 h-4 text-white" />
+            <MessagesSquare className="w-4 h-4 text-white" />
           </div>
           <div>
             <h3 className="text-sm font-semibold">Comments</h3>
@@ -91,7 +91,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
           {filteredComments.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                <MessageSquare className="w-8 h-8 text-muted-foreground" />
+                <MessagesSquare className="w-8 h-8 text-muted-foreground" />
               </div>
               <p className="text-sm font-medium text-foreground mb-1">
                 {showResolved ? 'No resolved comments' : 'No open comments'}
