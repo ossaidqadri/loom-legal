@@ -6,6 +6,7 @@ import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { RedFlag, GreenFlag } from "./extensions/flag-mark";
+import { FontFamily } from "./extensions/font-family";
 import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState, useCallback } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
@@ -305,6 +306,7 @@ const DocumentEditor = ({
             Underline,
             TextStyle,
             FontSize,
+            FontFamily,
             Color,
             ListItem,
             RedFlag,

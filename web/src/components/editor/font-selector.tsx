@@ -34,21 +34,10 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
     if (!editor) return;
 
     setCurrentFont(fontFamily);
-    
+
     // Apply font family to selection or entire document
     try {
-      // TODO: Replace with proper TipTap font family extension
-      // For now, use CSS custom property to avoid direct DOM manipulation
-      const editorElement = editor.view.dom as HTMLElement;
-      const editorContainer = editorElement.closest('[data-editor-container]') || editorElement.parentElement;
-      if (editorContainer) {
-        (editorContainer as HTMLElement).style.setProperty('--editor-font-family', fontFamily);
-      }
-
-      // For future: implement proper font family extension for TipTap
-      // editor.chain().focus().setFontFamily(fontFamily).run();
-
-      editor.commands.focus();
+      editor.chain().focus().setFontFamily(fontFamily).run();
     } catch (error) {
       console.warn('Error setting font family:', error);
     }
