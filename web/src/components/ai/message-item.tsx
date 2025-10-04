@@ -44,7 +44,11 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
   };
 
   return (
-    <div className="py-3 group">
+    <div className={cn(
+      "py-3 px-4 group",
+      message.role === 'user' ? "bg-muted/30" : "",
+      "rounded-lg"
+    )}>
       <div className="flex gap-4">
         {message.role === 'user' && (
           <div className="flex-shrink-0">
@@ -58,7 +62,7 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
           {message.isThinking && message.content === '' ? (
             <div className="flex items-center gap-2 text-muted-foreground">
               <Loader size={16} />
-              <span>Thinking...</span>
+              <span>Judging...</span>
             </div>
           ) : (
             <>
