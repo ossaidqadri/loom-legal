@@ -96,14 +96,17 @@ export function useFileUpload() {
 
       const result = await response.json();
 
+      // Backend returns s3_url, not file_url
+      const fileUrl = result.s3_url || result.file_url || result.url;
+
       // Create uploaded file object
       const uploadedFile: UploadedFile = {
-        id: fileId,
+        id: result.file_id || fileId,
         name: file.name,
         size: file.size,
         type: file.type,
         uploadedAt: new Date(),
-        url: result.file_url || result.url, // Handle different response formats
+        url: fileUrl,
       };
 
       // Add to uploaded files

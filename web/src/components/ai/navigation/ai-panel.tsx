@@ -83,46 +83,91 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
 
   const handleFileUpload = useCallback(async (files: FileList | File[]) => {
     if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
-      console.warn('File upload is not enabled');
+      alert('File upload is currently disabled');
       return;
     }
 
     if (!chatId) {
-      console.warn('Chat ID is required for file upload');
+      alert('Chat ID is required for file upload');
       return;
     }
+
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    const ALLOWED_TYPES = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain',
+      'text/markdown',
+      'image/jpeg',
+      'image/png'
+    ];
 
     const fileArray = Array.from(files);
 
     for (const file of fileArray) {
+      // Validate file size
+      if (file.size > MAX_FILE_SIZE) {
+        alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
+        continue;
+      }
+
+      // Validate file type
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        alert(`File type not supported: "${file.name}". Please upload PDF, DOC, DOCX, TXT, MD, JPG, or PNG files.`);
+        continue;
+      }
+
+      // Add temp file with loading state
+      const tempFileId = nanoid();
+      const tempFile = {
+        id: tempFileId,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        uploadedAt: new Date(),
+        url: 'uploading...'
+      };
+      aiChatActions.addUploadedFile(tempFile);
+
       const formData = new FormData();
       formData.append('file', file);
 
       try {
-        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/123?chat_id=${chatId}`, {
+        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}`, {
           method: 'POST',
           body: formData,
         });
 
         if (response.ok) {
           const result = await response.json();
-          console.log('File uploaded successfully:', file.name);
 
-          const uploadedFile = {
-            id: nanoid(),
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            uploadedAt: new Date(),
-            url: result.file_url
-          };
+          // Backend returns s3_url, not file_url
+          const fileUrl = result.s3_url || result.file_url || result.url;
 
-          aiChatActions.addUploadedFile(uploadedFile);
+          if (fileUrl) {
+            // Replace temp file with actual uploaded file
+            aiChatActions.removeUploadedFile(tempFileId);
+            const uploadedFile = {
+              id: result.file_id || nanoid(),
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              uploadedAt: new Date(),
+              url: fileUrl
+            };
+            aiChatActions.addUploadedFile(uploadedFile);
+          } else {
+            aiChatActions.removeUploadedFile(tempFileId);
+            alert(`Failed to upload "${file.name}": No file URL returned from server`);
+          }
         } else {
-          console.error('File upload failed:', file.name, response.status);
+          aiChatActions.removeUploadedFile(tempFileId);
+          alert(`Failed to upload "${file.name}": ${response.status} ${response.statusText}`);
         }
       } catch (error) {
-        console.error('Error uploading file:', file.name, error);
+        aiChatActions.removeUploadedFile(tempFileId);
+        alert(`Error uploading "${file.name}": ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
   }, [chatId]);

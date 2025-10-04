@@ -14,14 +14,16 @@ import {
   aiChatActions,
   type ChatMessage,
   $isStreaming,
+  $uploadedFiles,
   type UploadedFile
 } from '@/state/ai-chat';
 import { useStore } from '@nanostores/react';
 import { $auth, getUserInitials } from '@/state/auth';
 import { API_CONFIG } from '@/lib/api-config';
-import { Sparkles, Upload } from 'lucide-react';
+import { Sparkles, Upload, Paperclip, X } from 'lucide-react';
 import { File, Scale, Building, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import { AIAdapter } from '@/lib/ai/ai-adapter';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useCloudStore } from '@/hooks/use-cloudstore';
@@ -85,6 +87,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
+  const uploadedFiles = useStore($uploadedFiles);
   const { user: currentUser } = useStore($auth);
   const userInitials = getUserInitials(currentUser);
   const userAvatarUrl = currentUser?.photoURL;
@@ -121,12 +124,10 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
           if (!chat) {
             // Chat doesn't exist, create it with the specific ID
-            console.log('Creating new chat with ID:', chatId);
             await createChat(chatId);
             newMessages = []; // New chat has no messages
           } else {
             // Load existing messages if any
-            console.log('Loading existing chat:', chat);
             if (chat.messages && chat.messages.length > 0) {
               // Convert stored messages to ChatMessage format
               newMessages = chat.messages.map(msg => ({
@@ -162,7 +163,6 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           adapterInstance.disconnect();
         }
       } catch (error) {
-        console.error('Failed to initialize AI adapter:', error);
         if (mounted) {
           aiChatActions.setIsTyping(false);
           aiChatActions.setIsStreaming(false);
@@ -219,7 +219,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               id: msg.id,
               content: msg.content,
               role: msg.role,
-              timestamp: msg.timestamp.toISOString()
+              timestamp: msg.timestamp.toISOString(),
+              ...(msg.attachments && msg.attachments.length > 0 ? { attachments: msg.attachments } : {})
             }));
 
             await updateChat(chatId, {
@@ -227,7 +228,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               lastMessageAt: new Date().toISOString(),
             });
           } catch (error) {
-            console.error('Failed to save updated messages to chat:', error);
+            // Silent fail
           }
         };
 
@@ -258,15 +259,13 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       const title = userMessage.slice(0, 50) + (userMessage.length > 50 ? '...' : '');
       const preview = userMessage.slice(0, 120) + (userMessage.length > 120 ? '...' : '');
 
-      console.log('Updating chat metadata:', { chatId, title, preview });
-
       await updateChat(chatId, {
         title,
         preview,
         lastMessageAt: new Date().toISOString(),
       });
     } catch (error) {
-      console.error('Failed to update chat metadata:', error);
+      // Silent fail
     }
   }, [chatId, updateChat]);
 
@@ -277,6 +276,17 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
     if (!messageContent.trim()) return;
 
+    // Get uploaded files to send with message
+    const currentUploadedFiles = $uploadedFiles.get();
+    const fileIds = currentUploadedFiles.map(f => f.id).filter(Boolean);
+
+    // Convert uploaded files to attachments for display
+    const attachments = currentUploadedFiles.map(file => ({
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    }));
+
     let userMessage: ChatMessage | null = null;
 
     // Create user message only if not skipping
@@ -286,6 +296,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         content: messageContent,
         role: 'user',
         timestamp: new Date(),
+        attachments: attachments.length > 0 ? attachments : undefined,
       };
       aiChatActions.addMessage(userMessage);
     }
@@ -324,30 +335,35 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           id: msg.id,
           content: msg.content,
           role: msg.role,
-          timestamp: msg.timestamp.toISOString()
+          timestamp: msg.timestamp.toISOString(),
+          ...(msg.attachments && msg.attachments.length > 0 ? { attachments: msg.attachments } : {})
         }));
-
-        console.log('Saving messages to chat:', { chatId, messageCount: messagesToSave.length });
 
         await updateChat(chatId, {
           messages: messagesToSave,
           lastMessageAt: new Date().toISOString(),
         });
-
-        console.log('Messages saved successfully');
       } catch (error) {
-        console.error('Failed to save messages to chat:', error);
+        // Silent fail
       }
     };
 
     saveMessagesToChat();
 
     try {
-      await adapter.message({ id: assistantMessageId, content: messageContent });
+      // Send message with file IDs if any files are uploaded
+      await adapter.message({
+        id: assistantMessageId,
+        content: messageContent,
+        fileIds: fileIds.length > 0 ? fileIds : undefined
+      });
       aiChatActions.setIsStreaming(true);
-    } catch (error) {
-      console.error('Failed to send message to AI:', error);
 
+      // Clear uploaded files after sending (they're now associated with this message)
+      if (fileIds.length > 0) {
+        fileIds.forEach(fileId => aiChatActions.removeUploadedFile(fileId));
+      }
+    } catch (error) {
       // Reset states and show error
       aiChatActions.updateMessage(assistantMessageId, {
         content: 'Sorry, I encountered an error. Please try again.',
@@ -382,7 +398,10 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   }, [messages, sendMessage]);
 
   const handleFileUpload = useCallback(async (files: FileList | File[]) => {
-    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) return;
+    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
+      alert('File upload is currently disabled');
+      return;
+    }
 
     const MAX_FILE_SIZE = 10 * 1024 * 1024;
     const ALLOWED_TYPES = [
@@ -396,40 +415,71 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     ];
 
     for (const file of Array.from(files)) {
-      if (file.size > MAX_FILE_SIZE || !ALLOWED_TYPES.includes(file.type)) {
-        console.error(`Invalid file: ${file.name}`);
+      // Validate file size
+      if (file.size > MAX_FILE_SIZE) {
+        alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
         continue;
       }
+
+      // Validate file type
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        alert(`File type not supported: "${file.name}". Please upload PDF, DOC, DOCX, TXT, MD, JPG, or PNG files.`);
+        continue;
+      }
+
+      // Add file to uploaded files with loading state
+      const tempFileId = nanoid();
+      const tempFile: UploadedFile = {
+        id: tempFileId,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        uploadedAt: new Date(),
+        url: 'uploading...'
+      };
+      aiChatActions.addUploadedFile(tempFile);
 
       const formData = new FormData();
       formData.append('file', file);
 
       try {
-        // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
-        const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
-        const userId = hex2dec(hashString(userIdString));
-
-        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}/${userId}?chat_id=${chatId}`, {
+        const response = await fetch(`${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}`, {
           method: 'POST',
           body: formData,
         });
 
         if (response.ok) {
           const result = await response.json();
-          if (result.file_url) {
+
+          // Backend returns s3_url, not file_url
+          const fileUrl = result.s3_url || result.file_url || result.url;
+
+          if (fileUrl) {
+            // Update temp file with actual URL
+            aiChatActions.removeUploadedFile(tempFileId);
             const uploadedFile: UploadedFile = {
-              id: nanoid(),
+              id: result.file_id || nanoid(),
               name: file.name,
               size: file.size,
               type: file.type,
               uploadedAt: new Date(),
-              url: result.file_url
+              url: fileUrl
             };
             aiChatActions.addUploadedFile(uploadedFile);
+          } else {
+            // Remove temp file if no URL returned
+            aiChatActions.removeUploadedFile(tempFileId);
+            alert(`Failed to upload "${file.name}": No file URL returned from server`);
           }
+        } else {
+          // Remove temp file on error
+          aiChatActions.removeUploadedFile(tempFileId);
+          alert(`Failed to upload "${file.name}": ${response.status} ${response.statusText}`);
         }
       } catch (error) {
-        console.error(`Error uploading ${file.name}:`, error);
+        // Remove temp file on error
+        aiChatActions.removeUploadedFile(tempFileId);
+        alert(`Error uploading "${file.name}": ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
   }, [chatId]);
@@ -473,6 +523,19 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       handleFileUpload(files);
     }
   }, [handleFileUpload]);
+
+  const handleFileInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const { files } = e.target;
+    if (files && files.length > 0) {
+      handleFileUpload(files);
+    }
+    // Reset input so same file can be selected again
+    e.target.value = '';
+  }, [handleFileUpload]);
+
+  const handleAttachmentClick = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
 
   return (
     <div
@@ -596,15 +659,62 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       {/* Fixed bottom input - flex-shrink-0 ensures it doesn't shrink */}
       <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
         <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+            onChange={handleFileInputChange}
+          />
+
+          {/* Uploaded files display */}
+          {uploadedFiles.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {uploadedFiles.map((file) => (
+                <div
+                  key={file.id}
+                  className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg border border-border text-sm"
+                >
+                  <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  <span className="truncate max-w-[200px]">{file.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    ({(file.size / 1024).toFixed(1)} KB)
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => aiChatActions.removeUploadedFile(file.id)}
+                    className="h-5 w-5 rounded-full hover:bg-accent ml-1"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <PromptInput onSubmit={handleSubmit} className="relative rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-200">
             <PromptInputTextarea
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Message Lexa AI..."
               disabled={isTyping || isStreaming || isLoadingChat}
-              className="min-h-[52px] resize-none pr-20 transition-colors duration-200"
+              className="min-h-[52px] resize-none pr-24 transition-colors duration-200"
             />
             <div className="absolute right-2 bottom-2 flex items-center gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={handleAttachmentClick}
+                disabled={isTyping || isStreaming || isLoadingChat}
+                className="h-8 w-8 rounded-full hover:bg-accent"
+                title="Attach file"
+              >
+                <Paperclip className="w-4 h-4" />
+              </Button>
               <PromptInputSubmit
                 className='rounded-full aspect-square hover:scale-105 transition-transform duration-150'
                 disabled={!inputValue.trim() || isTyping || isStreaming || isLoadingChat}

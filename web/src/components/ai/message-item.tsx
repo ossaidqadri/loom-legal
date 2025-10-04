@@ -4,7 +4,8 @@ import { Loader } from '@/components/ui/shadcn-io/ai/loader';
 import { Response } from '@/components/ui/shadcn-io/ai/response';
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ui/shadcn-io/ai/source';
 import { cn } from '@/lib/utils';
-import { FileText, AlertCircle, Copy, Check, RefreshCw } from 'lucide-react';
+import { AlertCircle, Copy, Check, RefreshCw } from 'lucide-react';
+import { PiFilePdf, PiFileDoc, PiFileImage, PiFileText, PiFile } from 'react-icons/pi';
 import type { ChatMessage } from '@/state/ai-chat';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,23 @@ interface MessageItemProps {
   userInitials?: string;
   onRetry?: () => void;
 }
+
+// Helper function to get the appropriate Phosphor icon for file type
+const getFileIcon = (fileType: string) => {
+  if (fileType.startsWith('image/')) {
+    return PiFileImage;
+  }
+  if (fileType === 'application/pdf') {
+    return PiFilePdf;
+  }
+  if (fileType.includes('word') || fileType.includes('document')) {
+    return PiFileDoc;
+  }
+  if (fileType.includes('text') || fileType === 'text/plain' || fileType === 'text/markdown') {
+    return PiFileText;
+  }
+  return PiFile; // Default icon for other file types
+};
 
 export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials, onRetry }) => {
   const [copied, setCopied] = useState(false);
@@ -55,14 +73,18 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
                       <AlertCircle className="w-4 h-4 text-red-500" />
                     ) : attachment.isUploading ? (
                       <Loader size={16} />
-                    ) : (
-                      <FileText className="w-4 h-4 text-muted-foreground" />
-                    )}
+                    ) : (() => {
+                      const FileIcon = getFileIcon(attachment.type);
+                      return <FileIcon className="w-4 h-4 text-muted-foreground" size={16} />;
+                    })()}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="truncate font-medium">{attachment.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {(attachment.size / 1024 / 1024).toFixed(1)} MB
+                      {attachment.size < 1024 * 1024
+                        ? `${(attachment.size / 1024).toFixed(1)} KB`
+                        : `${(attachment.size / 1024 / 1024).toFixed(1)} MB`
+                      }
                       {attachment.isUploading && " • Uploading..."}
                       {attachment.hasError && " • Upload failed"}
                     </div>

@@ -137,7 +137,7 @@ export class AIAdapter {
                 this._streamDataBuffer = '';
             }
         } catch (error) {
-            console.error('Error parsing WebSocket message:', error);
+            // Silent fail
         }
     }
 
@@ -175,17 +175,24 @@ export class AIAdapter {
     //     return null;
     // }
 
-    message({ id, content }: { id: string, content: string }) {
+    message({ id, content, fileIds }: { id: string, content: string, fileIds?: string[] }) {
         if (!this.transport || this.transport.readyState !== WebSocket.OPEN) {
             throw new Error('WebSocket is not connected');
         }
 
-        this.transport.send(JSON.stringify({
+        const payload: any = {
             command: this.COMMANDS.OUTGOING_MESSAGE,
             user_id: this.uid,
             chat_id: this.chatId,
             message: content,
-        }));
+        };
+
+        // Include file IDs if present
+        if (fileIds && fileIds.length > 0) {
+            payload.file_ids = fileIds;
+        }
+
+        this.transport.send(JSON.stringify(payload));
 
         this._streamingMessageId = id;
     }

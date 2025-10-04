@@ -7,6 +7,7 @@ import {
   $inputValue,
   $isTyping,
   $isStreaming,
+  $uploadedFiles,
   aiChatActions,
   type ChatMessage,
   type UploadedFile
@@ -91,7 +92,6 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
           adapterInstance.disconnect();
         }
       } catch (error) {
-        console.error('Failed to initialize AI adapter:', error);
         if (mounted) {
           aiChatActions.setIsTyping(false);
           aiChatActions.setIsStreaming(false);
@@ -107,7 +107,7 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
         try {
           adapterInstance.disconnect();
         } catch (error) {
-          console.error('Error disconnecting AI adapter:', error);
+          // Silent fail
         } finally {
           setAdapter(null);
         }
@@ -168,12 +168,24 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
     const messageContent = inputValue.trim();
     if (!messageContent) return;
 
+    // Get uploaded files to send with message
+    const currentUploadedFiles = $uploadedFiles.get();
+    const fileIds = currentUploadedFiles.map(f => f.id).filter(Boolean);
+
+    // Convert uploaded files to attachments for display
+    const attachments = currentUploadedFiles.map(file => ({
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    }));
+
     // Create user message
     const userMessage: ChatMessage = {
       id: nanoid(),
       content: messageContent,
       role: 'user',
       timestamp: new Date(),
+      attachments: attachments.length > 0 ? attachments : undefined,
     };
 
     // Create assistant message placeholder
@@ -194,11 +206,19 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
     setCurrentAssistantMessageId(assistantMessageId);
 
     try {
-      await adapter.message({ id: assistantMessageId, content: messageContent });
+      // Send message with file IDs if any files are uploaded
+      await adapter.message({
+        id: assistantMessageId,
+        content: messageContent,
+        fileIds: fileIds.length > 0 ? fileIds : undefined
+      });
       aiChatActions.setIsStreaming(true);
-    } catch (error) {
-      console.error('Failed to send message to AI:', error);
 
+      // Clear uploaded files after sending
+      if (fileIds.length > 0) {
+        fileIds.forEach(fileId => aiChatActions.removeUploadedFile(fileId));
+      }
+    } catch (error) {
       // Reset states and show error
       aiChatActions.updateMessage(assistantMessageId, {
         content: 'Sorry, I encountered an error. Please try again.',
