@@ -21,7 +21,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Send, Sparkles, X, MessageSquare, Minimize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { editorActions, editorUIState } from '@repo/shadcn-ui/state/editor';
+import { editorActions, editorUIState, editorInstance } from '@repo/shadcn-ui/state/editor';
 import { computed } from 'nanostores';
 import { API_CONFIG } from '@/lib/api-config';
 import { AIAdapter } from '@/lib/ai/ai-adapter';
@@ -230,6 +230,26 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
     }
   }, [inputValue, isTyping, isStreaming, adapter]);
 
+  const handleInsert = useCallback((content: string) => {
+    const editor = editorInstance.get();
+    if (editor) {
+      // Convert markdown to HTML for proper formatting
+      let html = content
+        // Bold: **text** or __text__
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/__(.+?)__/g, '<strong>$1</strong>')
+        // Italic: *text* or _text_
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/_(.+?)_/g, '<em>$1</em>')
+        // Code: `text`
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        // Line breaks
+        .replace(/\n/g, '<br>');
+
+      editor.chain().focus().insertContent(html).run();
+    }
+  }, []);
+
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -298,7 +318,7 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
               <>
                 {messages.map((message) => (
                   <div key={message.id} className="text-sm">
-                    <MessageItem message={message} />
+                    <MessageItem message={message} onInsert={handleInsert} />
                   </div>
                 ))}
                 <div ref={messagesEndRef} />

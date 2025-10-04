@@ -4,7 +4,7 @@ import { Loader } from '@/components/ui/shadcn-io/ai/loader';
 import { Response } from '@/components/ui/shadcn-io/ai/response';
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ui/shadcn-io/ai/source';
 import { cn } from '@/lib/utils';
-import { AlertCircle, Copy, Check, RefreshCw } from 'lucide-react';
+import { AlertCircle, Copy, Check, RefreshCw, SquareArrowUpLeft } from 'lucide-react';
 import { PiFilePdf, PiFileDoc, PiFileImage, PiFileText, PiFile } from 'react-icons/pi';
 import type { ChatMessage } from '@/state/ai-chat';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,6 +15,7 @@ interface MessageItemProps {
   userAvatarUrl?: string;
   userInitials?: string;
   onRetry?: () => void;
+  onInsert?: (content: string) => void;
 }
 
 // Helper function to get the appropriate Phosphor icon for file type
@@ -34,13 +35,22 @@ const getFileIcon = (fileType: string) => {
   return PiFile; // Default icon for other file types
 };
 
-export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials, onRetry }) => {
+export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, userInitials, onRetry, onInsert }) => {
   const [copied, setCopied] = useState(false);
+  const [inserted, setInserted] = useState(false);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(message.content);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleInsert = () => {
+    if (onInsert) {
+      onInsert(message.content);
+      setInserted(true);
+      setTimeout(() => setInserted(false), 2000);
+    }
   };
 
   return (
@@ -83,6 +93,21 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
                       <Copy className="w-4 h-4" />
                     )}
                   </Button>
+                  {onInsert && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleInsert}
+                      className="h-7 w-7 rounded-md"
+                      title="Insert to Document"
+                    >
+                      {inserted ? (
+                        <Check className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <SquareArrowUpLeft className="w-4 h-4" />
+                      )}
+                    </Button>
+                  )}
                   {onRetry && (
                     <Button
                       variant="ghost"

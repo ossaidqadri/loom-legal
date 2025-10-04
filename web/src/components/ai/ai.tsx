@@ -282,6 +282,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     // Get uploaded files to send with message
     const currentUploadedFiles = $uploadedFiles.get();
     const fileIds = currentUploadedFiles.map(f => f.id).filter(Boolean);
+    console.log('Uploaded files:', currentUploadedFiles);
+    console.log('File IDs to send:', fileIds);
 
     // Convert uploaded files to attachments for display
     const attachments = currentUploadedFiles.map(file => ({

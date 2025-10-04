@@ -192,6 +192,7 @@ export class AIAdapter {
             payload.file_ids = fileIds;
         }
 
+        console.log('Sending payload to AI:', JSON.stringify(payload, null, 2));
         this.transport.send(JSON.stringify(payload));
 
         this._streamingMessageId = id;
