@@ -226,6 +226,26 @@ export const editorActions = {
     editor?.chain().focus().toggleHeading({ level: 2 }).run();
   },
 
+  setParagraph: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setParagraph().run();
+  },
+
+  setHeading1: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 1 }).run();
+  },
+
+  setHeading2: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 2 }).run();
+  },
+
+  setSubtitle: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 2, class: 'subtitle' }).run();
+  },
+
   undo: () => {
     const editor = editorInstance.get();
     editor?.chain().focus().undo().run();

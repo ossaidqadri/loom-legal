@@ -7,6 +7,7 @@ import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { RedFlag, GreenFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
+import { CustomHeading } from "./extensions/custom-heading";
 import { useEffect, useMemo, lazy, Suspense, useRef, Fragment, useState, useCallback } from "react";
 import { useStore } from "@nanostores/react";
 import { Collaboration } from '@tiptap/extension-collaboration';
@@ -300,8 +301,11 @@ const DocumentEditor = ({
             StarterKit.configure({
                 // @ts-ignore
                 history: false,
-                heading: { levels: [1, 2] },
+                heading: false, // Disable default heading, we'll use CustomHeading
                 undoRedo: false,
+            }),
+            CustomHeading.configure({
+                levels: [1, 2],
             }),
             Underline,
             TextStyle,
