@@ -2,10 +2,10 @@ import CloudStore, { Adapters } from "cloudstore";
 import { $auth } from '@/state/auth';
 
 let cloudStore: CloudStore | null = null;
-
+console.log(Adapters);
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
-    URI: "http://localhost:8080",
+    URI: "https://lxcloudstore.deployments.otherdev.com",
     DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
