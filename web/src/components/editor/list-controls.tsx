@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { editorFormatState, editorActions, editorInstance } from '@/state/editor';
 
-export function ListControls() {
+export function ListControls({ disabled = false }: { disabled?: boolean }) {
   const formatState = useStore(editorFormatState);
   
   const handleIndent = () => {
@@ -56,13 +56,14 @@ export function ListControls() {
   return (
     <div className="flex items-center gap-0.5">
       {/* Simple Bullet List Button */}
-      <Button 
+      <Button
         variant={formatState.isBulletList ? "default" : "ghost"}
-        size="sm" 
+        size="sm"
         onClick={editorActions.toggleBulletList}
+        disabled={disabled}
         className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
-          formatState.isBulletList 
-            ? "bg-primary text-primary-foreground shadow-sm" 
+          formatState.isBulletList
+            ? "bg-primary text-primary-foreground shadow-sm"
             : "hover:bg-muted"
         }`}
         aria-label="Bullet list"
@@ -71,13 +72,14 @@ export function ListControls() {
       </Button>
 
       {/* Simple Numbered List Button */}
-      <Button 
+      <Button
         variant={formatState.isOrderedList ? "default" : "ghost"}
-        size="sm" 
+        size="sm"
         onClick={editorActions.toggleOrderedList}
+        disabled={disabled}
         className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
-          formatState.isOrderedList 
-            ? "bg-primary text-primary-foreground shadow-sm" 
+          formatState.isOrderedList
+            ? "bg-primary text-primary-foreground shadow-sm"
             : "hover:bg-muted"
         }`}
         aria-label="Numbered list"
@@ -93,6 +95,7 @@ export function ListControls() {
               variant="ghost"
               size="sm"
               onClick={handleOutdent}
+              disabled={disabled}
               className="h-8 w-8 p-0 transition-all hover:bg-muted"
               aria-label="Decrease indent"
             >
@@ -104,6 +107,7 @@ export function ListControls() {
               variant="ghost"
               size="sm"
               onClick={handleIndent}
+              disabled={disabled}
               className="h-8 w-8 p-0 transition-all hover:bg-muted"
               aria-label="Increase indent"
             >

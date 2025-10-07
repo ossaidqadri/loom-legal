@@ -4,7 +4,7 @@ import {
   transformerNotationFocus,
   transformerNotationHighlight,
   transformerNotationWordHighlight,
-} from '@shikijs/transformers';
+} from '@shikijs/transformers'; 
 import type { HTMLAttributes } from 'react';
 import {
   type BundledLanguage,

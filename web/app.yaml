@@ -1,0 +1,57 @@
+runtime: nodejs18
+
+# Environment variables for GCP deployment
+env_variables:
+  NODE_ENV: production
+  PUBLIC_ENVIRONMENT: production
+  # Note: Actual production URLs should be set via GCP Console Environment Variables
+  # PUBLIC_BACKEND_BASE_URL: https://api.lexa.com
+  # PUBLIC_AI_BASE_URL: https://ai.lexa.com
+  # PUBLIC_API_URL: https://lexa.com
+
+# Server configuration
+automatic_scaling:
+  min_instances: 1
+  max_instances: 10
+  target_cpu_utilization: 0.6
+
+# Health check configuration
+readiness_check:
+  path: "/health"
+  check_interval_sec: 5
+  timeout_sec: 4
+  failure_threshold: 2
+  success_threshold: 2
+  app_start_timeout_sec: 300
+
+liveness_check:
+  path: "/health"
+  check_interval_sec: 30
+  timeout_sec: 4
+  failure_threshold: 4
+  success_threshold: 2
+
+# Network configuration
+network:
+  forwarded_ports:
+    - 8080
+
+# Security headers
+handlers:
+  - url: /.*
+    script: auto
+    secure: always
+    redirect_http_response_code: 301
+
+# Skip files for deployment efficiency
+skip_files:
+  - ^(.*/)?#.*#$
+  - ^(.*/)?.*~$
+  - ^(.*/)?.*\.py[co]$
+  - ^(.*/)?.*/RCS/.*$
+  - ^(.*/)?\..*$
+  - ^(.*/)?node_modules/.*$
+  - ^(.*/)?.*\.log$
+  - ^(.*/)?.*\.md$
+  - ^(.*/)?test/.*$
+  - ^(.*/)?tests/.*$

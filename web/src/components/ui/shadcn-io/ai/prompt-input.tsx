@@ -158,7 +158,7 @@ export const PromptInputSubmit = ({
 
   return (
     <Button
-      className={cn('gap-1.5 rounded-full text-black bg-white', className)}
+      className={cn('gap-1.5 rounded-full bg-primary text-primary-foreground', className)}
       size={size}
       type="submit"
       variant={variant}

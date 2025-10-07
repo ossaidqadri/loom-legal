@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
+@import "./voice.css";
+
+/* Reference directive for Tailwind v4 - makes utilities available in CSS */
+@reference;
 
 * {
   /* outline: red solid 1px; */
@@ -10,6 +14,7 @@
   0% {
     transform: translateX(0);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -22,6 +27,7 @@
 .hover\\:pause-animation:hover {
   animation-play-state: paused;
 }
+
 /* Define theme tokens for shadcn/ui */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -56,54 +62,78 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-signer: var(--signer);
+  --color-signer-foreground: var(--signer-foreground);
 }
 
 /* Color Palette */
 :root {
-  --radius: 0.625rem;
+  --radius: 0rem;
+  /* 0.625rem; */
 
-  /* Neutral 200 as background (light grayish) */
-  --background: oklch(0.98 0.002 50); /* Very light gray background */
-  --foreground: oklch(0.1 0.005 48); /* Very dark gray/black text */
+  /* Neutral 200 as background (light neutralish) */
+  --background: oklch(0.98 0.002 50);
+  /* Very light neutral background */
+  --foreground: oklch(0.1 0.005 48);
+  /* Very dark neutral/black text */
 
   /* Cards & Popovers */
-  --card: oklch(1 0 0); /* Pure white cards */
-  --card-foreground: oklch(0.1 0.005 48); /* Dark text on cards */
+  --card: oklch(1 0 0);
+  /* Pure white cards */
+  --card-foreground: oklch(0.1 0.005 48);
+  /* Dark text on cards */
 
   /* Popovers (dropdowns, tooltips) */
-  --popover: oklch(1 0 0); /* white */
+  --popover: oklch(1 0 0);
+  /* white */
   --popover-foreground: oklch(0.15 0.005 48);
 
   /* Primary (used for buttons, links, active states) */
-  --primary: oklch(47.16% 0.073 211.70); /* Muted Teal-Green */
-  --primary-foreground: oklch(0.95 0.005 160); /* Light green-50 */
+  --primary: oklch(47.16% 0.073 211.70);
+  /* Muted Teal-Green */
+  --primary-foreground: oklch(0.95 0.005 160);
+  /* Light green-50 */
 
   /* Secondary (subtle actions, toggles) */
-  --secondary: oklch(0.92 0.008 160); /* Light gray-green */
-  --secondary-foreground: oklch(0.1 0.01 160); /* Dark green text */
+  --secondary: oklch(0.92 0.008 160);
+  /* Light neutral-green */ 
+  --secondary-foreground: oklch(0.1 0.01 160);
+  /* Dark green text */
 
   /* Muted (backgrounds, subtle borders) */
-  --muted: oklch(0.95 0.002 50); /* Very light gray for muted backgrounds */
-  --muted-foreground: oklch(0.4 0.01 52); /* Darker gray for muted text */
+  --muted: oklch(0.95 0.002 50);
+  /* Very light neutral for muted backgrounds */
+  --muted-foreground: oklch(0.4 0.01 52);
+  /* Darker neutral for muted text */
 
   /* Accent (your main brand color - muted green) */
-  --accent: oklch(0.85 0.02 155); /* Softer green, calm */
+  --accent: oklch(0.85 0.02 155);
+  /* Softer green, calm */
   --accent-foreground: oklch(0.18 0.01 155);
 
   /* Destructive (errors, delete) */
-  --destructive: oklch(0.6 0.18 25); /* Warm red */
+  --destructive: oklch(0.6 0.18 25);
+  /* Warm red */
   --destructive-foreground: oklch(0.95 0.01 25);
 
   /* Borders & Inputs */
-  --border: oklch(0.85 0.003 49); /* Darker border for better visibility */
-  --input: oklch(0.98 0.002 49); /* Light input background */
-  --ring: oklch(0.4 0.03 160); /* Greenish focus ring */
+  --border: oklch(0.85 0.003 49);
+  /* Darker border for better visibility */
+  --input: oklch(0.98 0.002 49);
+  /* Light input background */
+  --ring: oklch(0.4 0.03 160);
+  /* Greenish focus ring */
 
   /* Sidebar */
-  --sidebar: var(--background); /* Slightly lighter than background */
+  --sidebar: var(--background);
+  /* Slightly lighter than background */
   /* oklch(0.97 0.002 51);  */
   --sidebar-foreground: var(--foreground);
   /* oklch(0.2 0.005 48); */
+
+  /* Signer theme color */
+  --signer: #1b6673;
+  --signer-foreground: #ffffff;
   --sidebar-primary: oklch(0.3 0.04 160);
   --sidebar-primary-foreground: oklch(0.95 0.005 160);
   --sidebar-accent: oklch(0.85 0.02 155);
@@ -118,27 +148,32 @@
   --chart-4: oklch(0.7 0.1 130);
   --chart-5: oklch(0.5 0.06 170);
 }
-/* .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl {
-  border-radius: 0;
-} */
+
 /* Base Layer */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
+
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-.tiptap-collaboration-caret__caret {
-  /* @apply caret-blink */
-}
+/* .tiptap-collaboration-caret__caret {
+  @apply caret-blink
+} */
 
 /* TipTap Editor Table Styles */
 .ProseMirror {
@@ -198,6 +233,11 @@
   @apply my-1;
 }
 
+.tiptap, .ProseMirror:focus, .ProseMirror-focused {
+  outline: none;
+  border: none;
+}
+
 .ProseMirror li p {
   @apply m-0;
 }
@@ -216,8 +256,8 @@
 }
 
 /* Better focus outline */
-.ProseMirror:focus {
-  @apply outline-none ring-2 ring-primary/20 ring-offset-2;
+.ProseMirror:focus, .ProseMirror-focused {
+  @apply outline-none;
 }
 
 /* Heading Styles */
@@ -257,6 +297,169 @@
 .ProseMirror p:last-child {
   @apply mb-0;
 }
+
 .ProseMirror p a {
   @apply text-primary underline cursor-pointer
+}
+
+.d-block {
+  display: block;
+}
+
+.shape-shifter {
+  @apply transition-all duration-300 rounded-none;
+}
+
+.shape-shifter:hover {
+  @apply rounded-full transition-all duration-300;
+}
+
+/* Completely hidden scrollbar - never visible */
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none !important;
+  /* Safari and Chrome */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hide all scrollbars globally */
+* {
+  -ms-overflow-style: none;
+  /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  /* Safari and Chrome */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Toolbar scrollbar - always visible */
+.toolbar-scroll [data-radix-scroll-area-scrollbar] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+
+.toolbar-scroll [data-radix-scroll-area-scrollbar][data-state="hidden"] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+
+.toolbar-scroll [data-radix-scroll-area-scrollbar][data-orientation="horizontal"] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+
+/* Satisfying summary animations */
+@keyframes summary-success {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gradient-pulse {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes glow-fade {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+    background: rgba(59, 130, 246, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(59, 130, 246, 0.6), 0 0 24px rgba(59, 130, 246, 0.4), 0 0 36px rgba(59, 130, 246, 0.3);
+    background: rgba(59, 130, 246, 0.1);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 4px rgba(59, 130, 246, 0.2);
+    background: rgba(59, 130, 246, 0.02);
+  }
+}
+
+.summary-success {
+  animation: summary-success 0.3s ease-out;
+}
+
+.summary-ready {
+  /* background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6) !important; */
+  background-size: 400% 400% !important;
+  animation: gradient-pulse 2s ease-in-out infinite;
+  border: none !important;
+  /* border-radius: 50% !important; */
+}
+
+/* Comment Highlighting Styles */
+.comment-highlight {
+  @apply bg-yellow-100 border-b-2 border-yellow-400 cursor-pointer transition-colors;
+}
+
+.comment-highlight:hover {
+  @apply bg-yellow-200 border-yellow-500;
+}
+
+.comment-highlighted {
+  @apply bg-blue-100 border-blue-500;
+}
+
+.comment-highlight.comment-resolved {
+  @apply bg-green-50 border-green-300;
+}
+
+/* Flag underlines - Grammarly style */
+.red-flag-underline {
+  border-bottom: 2px solid rgb(239 68 68);
+  cursor: pointer;
+  position: relative;
+}
+
+.red-flag-underline:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.green-flag-underline {
+  border-bottom: 2px solid rgb(34 197 94);
+  cursor: pointer;
+  position: relative;
+}
+
+.green-flag-underline:hover {
+  background-color: rgba(34, 197, 94, 0.1);
+}
+
+/* Comment marker in margin */
+.comment-marker {
+  @apply absolute right-0 top-0 w-1 h-full bg-yellow-400;
+}
+
+.comment-marker.active {
+  @apply bg-blue-500;
 }

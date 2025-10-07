@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useEffect, useState } from "react"
 import {
   MessageSquare,
   Shield,
@@ -8,7 +9,11 @@ import {
   ArrowUpRight,
   InfoIcon,
   HomeIcon,
+  ArrowDown,
+  Users,
+  Loader2,
 } from "lucide-react"
+import { useCloudStore } from "@/hooks/use-cloudstore"
 import {
   Sidebar,
   SidebarContent,
@@ -26,12 +31,17 @@ import {
 } from "@/components/ui/accordion"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "../../ui/button"
+import { $auth } from "@repo/shadcn-ui/state/auth"
+import { useStore } from "@nanostores/react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui/dropdown-menu"
+import cloudStore from "@repo/shadcn-ui/lib/cloudstore"
+import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents"
 
 const data = {
   user: {
     name: "shadcn",
     email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    avatar: "/avatars/avatar-3.png",
   },
   navMain: [
   ],
@@ -42,6 +52,11 @@ const data = {
       icon: LockIcon,
     },
     {
+      title: "Shared with me",
+      url: "/shared",
+      icon: Users,
+    },
+    {
       title: "Ask Lexa",
       url: "/chat",
       icon: MessageSquare,
@@ -50,32 +65,94 @@ const data = {
   otherMenus: [
     {
       title: "Privacy Policy",
-      url: "#",
+      url: "/privacy",
       icon: Shield,
     },
     {
       title: "Terms & Conditions",
-      url: "#",
+      url: "/terms",
       icon: FileText,
     },
   ]
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string }) {
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string; folderId?: string }) {
+  const { createDocument, createFolder, isReady } = useCloudStore();
+  const user = useStore($auth);
+  const [isCreating, setIsCreating] = useState(false);
+
+  const handleNewFolder = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (!isReady || isCreating) return;
+
+    setIsCreating(true);
+    try {
+      const parentFolder = props.folderId || user.user?.id;
+      const docId = await createFolder({
+        folderId: parentFolder,
+        title: `Untitled Folder`,
+      });
+
+      // if (docId) {
+      //   window.location.href = `/folder/${docId}`;
+      // }
+    } catch (error) {
+      console.error('Failed to create document:', error);
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleNewDocument = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (!isReady || isCreating) return;
+
+    setIsCreating(true);
+    try {
+      const parentFolder = props.folderId || user.user?.id;
+      const docId = await createDocument({
+        folderId: parentFolder,
+        title: `Untitled Document ${new Date().toLocaleDateString()}`,
+      });
+
+      if (docId) {
+        // Use replace to avoid back button issues and smoother transition
+        window.location.replace(`/document/${docId}/templates`);
+      }
+    } catch (error) {
+      console.error('Failed to create document:', error);
+      setIsCreating(false);
+    }
+    // Don't set isCreating to false here - let the page redirect handle it
+  };
+
   return (
-    <Sidebar
-      collapsible="offcanvas"
-      {...props}
-      className="border-r-0 "
-    >
-      <SidebarHeader className="p-0">
+    <>
+      {/* Loading overlay during document creation */}
+      {isCreating && (
+        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-sm font-medium">Creating document...</p>
+          </div>
+        </div>
+      )}
+
+      <Sidebar
+        collapsible="offcanvas"
+        {...props}
+        className="border-r-0 "
+      >
+        <SidebarHeader className="p-0">
         <SidebarMenu className="p-0">
-          <SidebarMenuItem className="p-0">
+          <SidebarMenuItem className="px-2">
             <SidebarMenuButton
               asChild
             >
-              <a href="#">
-                <span className="text-lg font-semibold">Lexa</span>
+              <a href="/home" className="flex items-center gap-2">
+                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -86,57 +163,43 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         className="flex flex-col overflow-y-auto scrollbar-hide"
       >
         <div className="px-2 mt-4">
-          <Button
-            variant="outline"
-            className="border shadow-sm hover:shadow-lg tranition-all duration-300 hover:scale-[1.02] cursor-pointer"
-            // className="border-0 relative overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer"
-            size="lg"
-          >
-            {/* <MeshGradient
-            className="hover:brightness-110"
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: '100%',
-                width: '100%',
-                zIndex: 0
-              }}
-              distortion={0}
-              swirl={0.6}
-              offsetX={0.1}
-              offsetY={0.1}
-              scale={5}
-              rotation={25}
-              speed={0.3}
-              colors={[
-                "hsl(167, 50%, 65%)",
-                "hsl(126, 45%, 35%)",
-                "hsl(190, 40%, 70%)",
-                "hsl(140, 35%, 40%)"
-              ]}
-            /> */}
-            <div className="relative z-10 flex items-center gap-2 font-medium">
-              <PlusIcon className="w-4 h-4" />
-              New Document
-            </div>
-          </Button>
+          <div className="flex items-center">
+            <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={(e) => handleNewDocument(e)}
+              disabled={!isReady || isCreating}
+            >            <div className="relative z-10 flex items-center gap-2 font-medium">
+                <PlusIcon className="w-4 h-4" />
+                {isCreating ? 'Creating...' : 'New Document'}
+              </div>
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className={'border rounded-l-none border-l-0 px-2'}>
+                  <ArrowDown />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>Create Folder</DropdownMenuItem>
+                {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
+                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
         {/* <NavMain items={data.navMain} /> */}
-        <SidebarMenuButton
-          tooltip={'Home'}
-          asChild
-          className={props.pathname === '/home' ? "bg-accent text-accent-foreground" : ""}
-        >
-          <a href={'/home'} className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <HomeIcon className="w-4 h-4" />
-              <span>Home</span>
-            </div>
-          </a>
-        </SidebarMenuButton>
+        <div className="px-2">
+          <SidebarMenuButton
+            tooltip={'Home'}
+            asChild
+            className={props.pathname === '/home' ? "bg-accent text-accent-foreground" : ""}
+          >
+            <a href={'/home'} className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <HomeIcon className="w-4 h-4" />
+                <span>Home</span>
+              </div>
+            </a>
+          </SidebarMenuButton>
+        </div>
         <div className="px-2 flex-1">
           <Accordion type="multiple" defaultValue={["essentials", "documents", "settings"]} className="w-full">
             <AccordionItem value="essentials" className="border-none">
@@ -189,7 +252,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
               </a>
             </SidebarMenuButton>
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href={'item.url'}>
+              <a href="/about">
                 <InfoIcon className="w-4 h-4" />
                 <span>About Lexa Pro</span>
               </a>
@@ -214,17 +277,36 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         </div>
       </SidebarContent>
       <SidebarFooter>
-        <div className="mt-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-              Account Storage
-            </span>
-            <span className="text-gray-800 text-[16px] font-medium">12</span>
-          </div>
-          <Progress value={100 * (12 / 30)} className="mb-2 h-2 bg-gray-300" />
-          <p className="text-[#727272] text-[12px] font-medium">12 out of 20 free files used</p>
-        </div>
+        <AccountStorage />
       </SidebarFooter>
     </Sidebar>
+    </>
+  )
+}
+
+export function AccountStorage() {
+  const [size, setSize] = useState(0);
+  const { user } = useStore($auth);
+  useEffect(() => {
+    if (!user) return;
+    cloudStore.collection('documents').watch(cloudStore.query
+      .where("owner", "EQUAL", user.id)
+      .orderBy("timestamp.updatedAt", "DESCENDING"), (d) => {
+        if (d.error) return;
+        setSize(d.collection.length);
+      });
+  }, [user]);
+  return (
+    <div className="mt-8">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+          Account Storage
+        </span>
+        <span className="text-neutral-800 text-[16px] font-medium">{size}</span>
+      </div>
+      <Progress value={100 * (Math.min(size, 20) / 20)} className="mb-2 h-2 bg-neutral-300" />
+      <p className="text-[#727272] text-[12px] font-medium">{size} out of 20 free files used</p>
+    </div>
+
   )
 }

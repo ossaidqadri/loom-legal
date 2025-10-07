@@ -1,14 +1,14 @@
 
-import type { IQuickAccessCollections } from '@/types/Document';
+import type { IQuickAccessCollections } from '@shared-types';
 import { atom } from 'nanostores';
 
-export const $UseQuickAccessCollections = atom<IQuickAccessCollections & { loaded: boolean }>({
+export const $quickAccessCollections = atom<IQuickAccessCollections & { loaded: boolean }>({
     title: '',
     items: [],
     loaded: false,
 });
 
-export const $DocumentCreatorState = atom<{
+export const $documentCreatorState = atom<{
     items: Array<{
         id: string;
         title: string;

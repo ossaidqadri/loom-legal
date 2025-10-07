@@ -1,5 +1,21 @@
 import { atom } from 'nanostores';
-import { nanoid } from 'nanoid';
+
+export type ChatAttachment = {
+  name: string;
+  size: number;
+  type: string;
+  isUploading?: boolean;
+  hasError?: boolean;
+};
+
+export type UploadedFile = {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  uploadedAt: Date;
+  url?: string;
+};
 
 export type ChatMessage = {
   id: string;
@@ -8,74 +24,94 @@ export type ChatMessage = {
   timestamp: Date;
   reasoning?: string;
   sources?: Array<{ title: string; url: string }>;
-  isStreaming?: boolean;
+  isThinking?: boolean;
+  attachments?: ChatAttachment[];
 };
 
-export type Model = {
-  id: string;
-  name: string;
-};
-
-export const models: Model[] = [
-  { id: 'gpt-4o', name: 'GPT-4o' },
-  { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet' },
-  { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
-  { id: 'llama-3.1-70b', name: 'Llama 3.1 70B' },
-];
-
-// Initial welcome message
-const initialMessage: ChatMessage = {
-  id: nanoid(),
-  content: "👋 Hello! I'm **Lexa AI**, your intelligent assistant. I can help you with:\n\n• **Coding & Development** - Debug code, explain concepts, write functions\n• **Technology Guidance** - Best practices, architecture decisions, tool recommendations\n• **Learning Support** - Break down complex topics, provide examples and tutorials\n• **Problem Solving** - Analyze issues and suggest solutions\n\nWhat would you like to explore today?",
-  role: 'assistant',
-  timestamp: new Date(),
-  sources: [
-    { title: "Getting Started with AI Assistance", url: "#" },
-    { title: "Development Best Practices", url: "#" }
-  ]
-};
-
-// Atoms
 export const $messages = atom<ChatMessage[]>([]);
 export const $inputValue = atom<string>('');
-export const $selectedModel = atom<string>(models[0].id);
 export const $isTyping = atom<boolean>(false);
-export const $streamingMessageId = atom<string | null>(null);
+export const $isStreaming = atom<boolean>(false);
+export const $uploadedFiles = atom<UploadedFile[]>([]);
+export const $isRightSidebarOpen = atom<boolean>(false);
 
 // Actions
 export const aiChatActions = {
   addMessage: (message: ChatMessage) => {
-    $messages.set([...$messages.get(), message]);
+    const currentMessages = $messages.get();
+    $messages.set([...currentMessages, message]);
   },
-  
+
   updateMessage: (id: string, updates: Partial<ChatMessage>) => {
-    $messages.set(
-      $messages.get().map(msg => 
-        msg.id === id ? { ...msg, ...updates } : msg
-      )
-    );
+    const currentMessages = $messages.get();
+
+    // Find the message index for efficient update
+    const messageIndex = currentMessages.findIndex(msg => msg.id === id);
+    if (messageIndex === -1) return; // Message not found
+
+    // Create new array with updated message
+    const newMessages = [...currentMessages];
+    newMessages[messageIndex] = { ...currentMessages[messageIndex], ...updates };
+    $messages.set(newMessages);
   },
-  
+
+  // Batch message updates for better performance
+  updateMultipleMessages: (updates: Array<{ id: string; updates: Partial<ChatMessage> }>) => {
+    const currentMessages = $messages.get();
+    const newMessages = [...currentMessages];
+
+    updates.forEach(({ id, updates: msgUpdates }) => {
+      const index = newMessages.findIndex(msg => msg.id === id);
+      if (index !== -1) {
+        newMessages[index] = { ...newMessages[index], ...msgUpdates };
+      }
+    });
+
+    $messages.set(newMessages);
+  },
+
   setInputValue: (value: string) => {
     $inputValue.set(value);
   },
-  
-  setSelectedModel: (modelId: string) => {
-    $selectedModel.set(modelId);
-  },
-  
+
   setIsTyping: (typing: boolean) => {
     $isTyping.set(typing);
   },
-  
-  setStreamingMessageId: (id: string | null) => {
-    $streamingMessageId.set(id);
+
+  setIsStreaming: (streaming: boolean) => {
+    $isStreaming.set(streaming);
   },
-  
+
+  addUploadedFile: (file: UploadedFile) => {
+    const currentFiles = $uploadedFiles.get();
+    $uploadedFiles.set([...currentFiles, file]);
+  },
+
+  removeUploadedFile: (fileId: string) => {
+    const currentFiles = $uploadedFiles.get();
+    const newFiles = currentFiles.filter(f => f.id !== fileId);
+    $uploadedFiles.set(newFiles);
+  },
+
+  // Batch file operations
+  addMultipleFiles: (files: UploadedFile[]) => {
+    const currentFiles = $uploadedFiles.get();
+    $uploadedFiles.set([...currentFiles, ...files]);
+  },
+
   resetChat: () => {
-    $messages.set([initialMessage]);
+    $messages.set([]);
     $inputValue.set('');
     $isTyping.set(false);
-    $streamingMessageId.set(null);
+    $isStreaming.set(false);
+    $uploadedFiles.set([]);
+  },
+
+  toggleRightSidebar: () => {
+    $isRightSidebarOpen.set(!$isRightSidebarOpen.get());
+  },
+
+  setRightSidebarOpen: (open: boolean) => {
+    $isRightSidebarOpen.set(open);
   }
 };

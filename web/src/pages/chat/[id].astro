@@ -1,11 +1,21 @@
 ---
-import AILayout from "@/layouts/AILayout.astro";
-import AI from "@/components/ai/ai.tsx";
+import AILayout from "@/layouts/ai-layout.astro";
+import AI from "@/components/ai/ai.tsx"; 
+
+
+
+// Get current user ID from session/cookies
+const userCookie = Astro.cookies.get('lexa_user_data');
+const currentUserId = userCookie?.value ? JSON.parse(userCookie.value)?.id : null;
+
+// Redirect if folder ID matches current user ID (accessing root user folder)
+if (!currentUserId) 
+  return Astro.redirect('/auth/login');
 ---
 
-<AILayout>
-    <div class="relative w-full debug-outline-">
-        <AI client:load/>
+<AILayout chatId={Astro.params.id}>
+    <div class="relative w-full">
+        <AI client:load id={Astro.params.id}/>
     </div>
 </AILayout>
 

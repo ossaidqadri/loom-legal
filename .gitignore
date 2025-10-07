@@ -4,3 +4,12 @@
 CLAUDE.md
 CLAUDE.local.md
 *.claude
+DEPLOYMENT-CONFIG.md
+**node_modules/
+.astro
+
+# Package dist files
+packages/*/dist/
+
+# Ignore packages folder
+packages/

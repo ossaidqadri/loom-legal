@@ -20,6 +20,7 @@ const initialState: CyclingTextState = {
 export const $cyclingTextState = atom<CyclingTextState>(initialState);
 
 export const languages: Language[] = [
+  { name: 'English', native: 'English' },
   { name: 'Urdu', native: 'اردو' },
   { name: 'Hindi', native: 'हिंदी' },
   { name: 'Arabic', native: 'العربية' },

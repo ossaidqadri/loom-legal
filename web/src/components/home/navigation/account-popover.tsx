@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { User, Settings, Bell, LogOut, HelpCircle, CreditCard, ChevronRight, Shield, Moon, Sun, Globe, Database } from "lucide-react";
+import { useStore } from '@nanostores/react';
+import { $auth } from '@/state/auth';
+import { auth } from '@/state/auth';
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -7,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { formatDistanceToNow } from "date-fns";
-import currentUser from "@/data/users/current-user.json";
+import currentUser from "@/data/users/user.json";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return '0 Bytes';
@@ -19,9 +22,12 @@ function formatBytes(bytes: number): string {
 
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState(currentUser.preferences.theme);
-  
-  const storagePercentage = (currentUser.stats.storageUsed / currentUser.stats.storageLimit) * 100;
+  const { user } = useStore($auth);
+  const [theme, setTheme] = useState(user?.preferences?.theme || currentUser.preferences.theme);
+
+  // Use auth store user data if available, fallback to static data
+  const userData = user || currentUser;
+  const storagePercentage = (userData.stats.storageUsed / userData.stats.storageLimit) * 100;
   
   const handleThemeToggle = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -73,8 +79,8 @@ export function AccountPopover() {
       <PopoverTrigger asChild>
         <Button variant="ghost" className="p-0 h-auto rounded-full">
           <Avatar className="w-8 h-8">
-            <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-            <AvatarFallback>{currentUser.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+            <AvatarImage src={userData.photoURL || userData.avatar} alt={userData.displayName || userData.name} />
+            <AvatarFallback>{(userData.displayName || userData.name).split(' ').map(n => n[0]).join('')}</AvatarFallback>
           </Avatar>
         </Button>
       </PopoverTrigger>
@@ -83,19 +89,19 @@ export function AccountPopover() {
           {/* User Info Header */}
           <div className="flex items-center gap-3 mb-4">
             <Avatar className="w-12 h-12">
-              <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-              <AvatarFallback>{currentUser.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+              <AvatarImage src={userData.photoURL || userData.avatar} alt={userData.displayName || userData.name} />
+              <AvatarFallback>{(userData.displayName || userData.name).split(' ').map(n => n[0]).join('')}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold truncate">{currentUser.name}</h3>
+                <h3 className="font-semibold truncate">{userData.displayName || userData.name}</h3>
                 <Badge variant="secondary" className="text-xs">
-                  {currentUser.subscription.plan}
+                  {(userData['@meta']?.plan || userData.subscription?.plan || 'free').toUpperCase()}
                 </Badge>
               </div>
-              <p className="text-sm text-muted-foreground truncate">{currentUser.email}</p>
+              <p className="text-sm text-muted-foreground truncate">{userData.email}</p>
               <p className="text-xs text-muted-foreground">
-                {currentUser.organization.role} at {currentUser.organization.name}
+                {userData.organization?.role || 'Member'} at {userData.organization?.name || 'Individual'}
               </p>
             </div>
           </div>
@@ -180,9 +186,10 @@ export function AccountPopover() {
           <Button 
             variant="ghost" 
             className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-            onClick={() => {
+            onClick={async () => {
               setOpen(false);
-              // Handle logout
+              await auth.logout();
+              window.location.href = '/auth/login';
             }}
           >
             <LogOut className="h-4 w-4 mr-2" />

@@ -1,4 +1,4 @@
-import type { IFolderItem, IFileItem } from '@/types/Home';
+import type { IFolderItem, IFileItem } from '@shared-types';
 
 interface FolderData {
   folder: IFolderItem;

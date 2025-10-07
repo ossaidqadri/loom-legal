@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useStore } from '@nanostores/react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,83 +20,108 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { FileText, Settings } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { FileText, Settings, AlertTriangle, RotateCcw } from 'lucide-react';
+import { pageSettingsState, editorActions } from '@/state/editor';
+import { 
+  getAvailablePageSizes, 
+  getPageDimensions, 
+  getContentDimensions,
+  validatePageSettings,
+  PAGE_PRESETS,
+  type PageSettings,
+  type PageSizeId,
+  type Orientation
+} from '@/lib/page-config';
 
-// Standard page sizes (width x height in inches)
-const PAGE_SIZES = [
-  { name: 'Letter', width: 8.5, height: 11, id: 'letter' },
-  { name: 'Legal', width: 8.5, height: 14, id: 'legal' },
-  { name: 'Tabloid', width: 11, height: 17, id: 'tabloid' },
-  { name: 'A4', width: 8.27, height: 11.69, id: 'a4' },
-  { name: 'A3', width: 11.69, height: 16.54, id: 'a3' },
-  { name: 'A5', width: 5.83, height: 8.27, id: 'a5' },
-  { name: 'Custom', width: 8.5, height: 11, id: 'custom' },
-];
-
-const ORIENTATIONS = [
-  { name: 'Portrait', id: 'portrait' },
-  { name: 'Landscape', id: 'landscape' },
-];
-
-interface PageSettings {
-  pageSize: string;
-  orientation: string;
-  marginTop: number;
-  marginBottom: number;
-  marginLeft: number;
-  marginRight: number;
-  customWidth: number;
-  customHeight: number;
+interface TempPageSettings extends PageSettings {
+  // Add any temporary state we might need
 }
 
-const DEFAULT_SETTINGS: PageSettings = {
-  pageSize: 'letter',
-  orientation: 'portrait',
-  marginTop: 1,
-  marginBottom: 1,
-  marginLeft: 1,
-  marginRight: 1,
-  customWidth: 8.5,
-  customHeight: 11,
-};
+interface PageSetupProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
 
-export function PageSetup() {
-  const [open, setOpen] = useState(false);
-  const [settings, setSettings] = useState<PageSettings>(DEFAULT_SETTINGS);
-  const [tempSettings, setTempSettings] = useState<PageSettings>(DEFAULT_SETTINGS);
-
-  const selectedPageSize = PAGE_SIZES.find(size => size.id === tempSettings.pageSize) || PAGE_SIZES[0];
+export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const setOpen = onOpenChange || setInternalOpen;
+  const currentSettings = useStore(pageSettingsState);
   
-  const getDisplayDimensions = () => {
-    if (tempSettings.pageSize === 'custom') {
-      return tempSettings.orientation === 'landscape' 
-        ? { width: tempSettings.customHeight, height: tempSettings.customWidth }
-        : { width: tempSettings.customWidth, height: tempSettings.customHeight };
-    }
-    
-    return tempSettings.orientation === 'landscape'
-      ? { width: selectedPageSize.height, height: selectedPageSize.width }
-      : { width: selectedPageSize.width, height: selectedPageSize.height };
-  };
+  // Convert nano store format to our PageSettings format
+  const getCurrentPageSettings = (): PageSettings => ({
+    pageSize: currentSettings.pageSize as PageSizeId,
+    orientation: currentSettings.orientation as Orientation,
+    margins: {
+      top: currentSettings.marginTop,
+      right: currentSettings.marginRight,
+      bottom: currentSettings.marginBottom,
+      left: currentSettings.marginLeft,
+    },
+    customDimensions: currentSettings.pageSize === 'custom' ? {
+      width: currentSettings.customWidth,
+      height: currentSettings.customHeight,
+    } : undefined
+  });
 
-  const dimensions = getDisplayDimensions();
+  const [tempSettings, setTempSettings] = useState<TempPageSettings>(getCurrentPageSettings());
+  const [validation, setValidation] = useState({ isValid: true, errors: [] as string[] });
+
+  // Update validation when settings change
+  useEffect(() => {
+    const result = validatePageSettings(tempSettings);
+    setValidation(result);
+  }, [tempSettings]);
+
+  const availablePageSizes = getAvailablePageSizes();
+  const pageDimensions = getPageDimensions(tempSettings);
+  const contentDimensions = getContentDimensions(tempSettings);
 
   const handleApply = () => {
-    setSettings(tempSettings);
-    // TODO: Apply settings to editor
+    if (!validation.isValid) return;
+    
+    // Convert back to nano store format
+    editorActions.updatePageSettings({
+      pageSize: tempSettings.pageSize,
+      orientation: tempSettings.orientation,
+      marginTop: tempSettings.margins.top,
+      marginRight: tempSettings.margins.right,
+      marginBottom: tempSettings.margins.bottom,
+      marginLeft: tempSettings.margins.left,
+      customWidth: tempSettings.customDimensions?.width || 8.5,
+      customHeight: tempSettings.customDimensions?.height || 11,
+    });
     setOpen(false);
   };
 
   const handleCancel = () => {
-    setTempSettings(settings);
+    setTempSettings(getCurrentPageSettings());
     setOpen(false);
   };
 
   const handleOpenChange = (newOpen: boolean) => {
     if (newOpen) {
-      setTempSettings(settings);
+      setTempSettings(getCurrentPageSettings());
     }
     setOpen(newOpen);
+  };
+
+  const handlePresetApply = (preset: PageSettings) => {
+    setTempSettings({ ...preset });
+  };
+
+  const updateSetting = (updates: Partial<TempPageSettings>) => {
+    setTempSettings(prev => ({
+      ...prev,
+      ...updates,
+      // Handle custom dimensions specifically
+      customDimensions: updates.customDimensions ? {
+        ...prev.customDimensions,
+        ...updates.customDimensions
+      } : prev.customDimensions
+    }));
   };
 
   return (
@@ -104,39 +130,61 @@ export function PageSetup() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all hover:bg-muted"
+          className="h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
           aria-label="Page setup"
         >
-          <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      
+      <DialogContent className="bg-white max-w-4xl rounded-none md:rounded-md max-h-screen overflow-y-auto">
+        <DialogHeader className='sticky top-0'>
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5" />
-            Page setup
+            Page Setup
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Settings Panel */}
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Settings Panel - 3 columns */}
+          <div className="lg:col-span-3 space-y-6">
+            
+            {/* Quick Presets */}
+            <div className="space-y-3">
+              <Label className="text-base font-medium">Quick Presets</Label>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(PAGE_PRESETS).map(([key, preset]) => (
+                  <Button
+                    key={key}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handlePresetApply(preset)}
+                    className="text-xs"
+                  >
+                    {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <Separator />
+
             {/* Page Size */}
             <div className="space-y-3">
-              <Label className="text-base font-medium">Page size</Label>
+              <Label className="text-base font-medium">Page Size</Label>
               <Select
                 value={tempSettings.pageSize}
-                onValueChange={(value) =>
-                  setTempSettings(prev => ({ ...prev, pageSize: value }))
+                onValueChange={(value: PageSizeId) =>
+                  updateSetting({ pageSize: value })
                 }
               >
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PAGE_SIZES.map((size) => (
+                  {availablePageSizes.map((size) => (
                     <SelectItem key={size.id} value={size.id}>
-                      {size.name} {size.id !== 'custom' && `(${size.width}" × ${size.height}")`}
+                      {size.displayName}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -154,9 +202,15 @@ export function PageSetup() {
                     min="1"
                     max="50"
                     step="0.1"
-                    value={tempSettings.customWidth}
+                    value={tempSettings.customDimensions?.width || 8.5}
                     onChange={(e) =>
-                      setTempSettings(prev => ({ ...prev, customWidth: parseFloat(e.target.value) || 8.5 }))
+                      updateSetting({ 
+                        customDimensions: { 
+                          ...tempSettings.customDimensions,
+                          width: parseFloat(e.target.value) || 8.5,
+                          height: tempSettings.customDimensions?.height || 11
+                        }
+                      })
                     }
                   />
                 </div>
@@ -168,9 +222,15 @@ export function PageSetup() {
                     min="1"
                     max="50"
                     step="0.1"
-                    value={tempSettings.customHeight}
+                    value={tempSettings.customDimensions?.height || 11}
                     onChange={(e) =>
-                      setTempSettings(prev => ({ ...prev, customHeight: parseFloat(e.target.value) || 11 }))
+                      updateSetting({ 
+                        customDimensions: { 
+                          ...tempSettings.customDimensions,
+                          width: tempSettings.customDimensions?.width || 8.5,
+                          height: parseFloat(e.target.value) || 11
+                        }
+                      })
                     }
                   />
                 </div>
@@ -181,17 +241,15 @@ export function PageSetup() {
             <div className="space-y-3">
               <Label className="text-base font-medium">Orientation</Label>
               <div className="flex gap-2">
-                {ORIENTATIONS.map((orientation) => (
+                {(['portrait', 'landscape'] as Orientation[]).map((orientation) => (
                   <Button
-                    key={orientation.id}
-                    variant={tempSettings.orientation === orientation.id ? "default" : "outline"}
+                    key={orientation}
+                    variant={tempSettings.orientation === orientation ? "default" : "outline"}
                     size="sm"
-                    onClick={() =>
-                      setTempSettings(prev => ({ ...prev, orientation: orientation.id }))
-                    }
-                    className="flex-1"
+                    onClick={() => updateSetting({ orientation })}
+                    className="flex-1 capitalize"
                   >
-                    {orientation.name}
+                    {orientation}
                   </Button>
                 ))}
               </div>
@@ -201,112 +259,165 @@ export function PageSetup() {
 
             {/* Margins */}
             <div className="space-y-4">
-              <Label className="text-base font-medium">Margins (inches)</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-base font-medium">Margins (inches)</Label>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => updateSetting({
+                    margins: { top: 1, right: 1, bottom: 1, left: 1 }
+                  })}
+                  className="h-auto p-1 text-xs"
+                >
+                  <RotateCcw className="h-3 w-3 mr-1" />
+                  Reset
+                </Button>
+              </div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="marginTop">Top</Label>
-                  <Input
-                    id="marginTop"
-                    type="number"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    value={tempSettings.marginTop}
-                    onChange={(e) =>
-                      setTempSettings(prev => ({ ...prev, marginTop: parseFloat(e.target.value) || 1 }))
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="marginBottom">Bottom</Label>
-                  <Input
-                    id="marginBottom"
-                    type="number"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    value={tempSettings.marginBottom}
-                    onChange={(e) =>
-                      setTempSettings(prev => ({ ...prev, marginBottom: parseFloat(e.target.value) || 1 }))
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="marginLeft">Left</Label>
-                  <Input
-                    id="marginLeft"
-                    type="number"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    value={tempSettings.marginLeft}
-                    onChange={(e) =>
-                      setTempSettings(prev => ({ ...prev, marginLeft: parseFloat(e.target.value) || 1 }))
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="marginRight">Right</Label>
-                  <Input
-                    id="marginRight"
-                    type="number"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    value={tempSettings.marginRight}
-                    onChange={(e) =>
-                      setTempSettings(prev => ({ ...prev, marginRight: parseFloat(e.target.value) || 1 }))
-                    }
-                  />
-                </div>
+                {['top', 'bottom', 'left', 'right'].map((side) => (
+                  <div key={side} className="space-y-2">
+                    <Label htmlFor={`margin${side}`} className="capitalize">
+                      {side}
+                    </Label>
+                    <Input
+                      id={`margin${side}`}
+                      type="number"
+                      min="0"
+                      max="5"
+                      step="0.1"
+                      value={tempSettings.margins[side as keyof typeof tempSettings.margins]}
+                      onChange={(e) =>
+                        updateSetting({
+                          margins: {
+                            ...tempSettings.margins,
+                            [side]: parseFloat(e.target.value) || 0
+                          }
+                        })
+                      }
+                    />
+                  </div>
+                ))}
               </div>
             </div>
+
+            {/* Validation Errors */}
+            {!validation.isValid && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  <div className="space-y-1">
+                    {validation.errors.map((error, index) => (
+                      <div key={index}>{error}</div>
+                    ))}
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
-          {/* Preview Panel */}
-          <div className="space-y-3">
-            <Label className="text-base font-medium">Preview</Label>
-            <div className="border rounded-lg p-4 bg-muted/20 flex justify-center items-center min-h-[300px]">
+          {/* Preview Panel - 2 columns */}
+          <div className="lg:col-span-2 space-y-4">
+            <Label className="text-base font-medium">Live Preview</Label>
+            
+            {/* Page Info */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Page Size:</span>
+                <Badge variant="outline">
+                  {pageDimensions.width.toFixed(1)}" × {pageDimensions.height.toFixed(1)}"
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Content Area:</span>
+                <Badge variant="outline">
+                  {contentDimensions.width.toFixed(1)}" × {contentDimensions.height.toFixed(1)}"
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Margins:</span>
+                <Badge variant="outline">
+                  T:{tempSettings.margins.top}" R:{tempSettings.margins.right}" 
+                  B:{tempSettings.margins.bottom}" L:{tempSettings.margins.left}"
+                </Badge>
+              </div>
+            </div>
+
+            {/* Visual Preview */}
+            <div className="border rounded-lg p-6 bg-muted/20 flex justify-center items-center min-h-[400px]">
               <div className="relative">
                 {/* Page Preview */}
                 <div
-                  className="bg-white border-2 border-border shadow-md relative"
+                  className="bg-white border-2 border-border shadow-lg relative overflow-hidden"
                   style={{
-                    width: `${Math.min(120, dimensions.width * 12)}px`,
-                    height: `${Math.min(160, dimensions.height * 12)}px`,
-                    aspectRatio: `${dimensions.width} / ${dimensions.height}`,
+                    width: `${Math.min(200, pageDimensions.width * 16)}px`,
+                    height: `${Math.min(280, pageDimensions.height * 16)}px`,
+                    aspectRatio: `${pageDimensions.width} / ${pageDimensions.height}`,
                   }}
                 >
-                  {/* Margin Preview */}
+                  {/* Margin Indicators */}
                   <div
-                    className="absolute bg-blue-100 border border-blue-200"
+                    className="absolute bg-blue-50 border border-blue-200 border-dashed"
                     style={{
-                      top: `${(tempSettings.marginTop / dimensions.height) * 100}%`,
-                      left: `${(tempSettings.marginLeft / dimensions.width) * 100}%`,
-                      right: `${(tempSettings.marginRight / dimensions.width) * 100}%`,
-                      bottom: `${(tempSettings.marginBottom / dimensions.height) * 100}%`,
+                      top: `${(tempSettings.margins.top / pageDimensions.height) * 100}%`,
+                      left: `${(tempSettings.margins.left / pageDimensions.width) * 100}%`,
+                      right: `${(tempSettings.margins.right / pageDimensions.width) * 100}%`,
+                      bottom: `${(tempSettings.margins.bottom / pageDimensions.height) * 100}%`,
                     }}
-                  />
+                  >
+                    {/* Content Area Label */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="bg-white px-2 py-1 rounded text-xs text-muted-foreground shadow-sm">
+                        Content Area
+                      </div>
+                    </div>
+                  </div>
                   
-                  {/* Sample Content Lines */}
-                  <div className="absolute inset-0 p-2 space-y-1">
-                    {[...Array(8)].map((_, i) => (
+                  {/* Sample Content */}
+                  <div 
+                    className="absolute space-y-1"
+                    style={{
+                      top: `${(tempSettings.margins.top / pageDimensions.height) * 100 + 5}%`,
+                      left: `${(tempSettings.margins.left / pageDimensions.width) * 100 + 2}%`,
+                      right: `${(tempSettings.margins.right / pageDimensions.width) * 100 + 2}%`,
+                    }}
+                  >
+                    {/* Title */}
+                    <div className="h-2 bg-neutral-800 rounded w-3/4 mb-2"></div>
+                    {/* Content lines */}
+                    {[...Array(12)].map((_, i) => (
                       <div
                         key={i}
-                        className="h-1 bg-gray-300 rounded"
+                        className="h-1 bg-neutral-400 rounded"
                         style={{
-                          width: `${Math.max(60, Math.random() * 80)}%`,
-                          marginTop: `${tempSettings.marginTop * 2}px`,
-                          marginLeft: `${tempSettings.marginLeft * 2}px`,
+                          width: `${Math.max(40, Math.random() * 90)}%`,
                         }}
                       />
                     ))}
                   </div>
+
+                  {/* Margin Labels */}
+                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 text-xs text-muted-foreground">
+                    {tempSettings.margins.top}"
+                  </div>
+                  <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-muted-foreground">
+                    {tempSettings.margins.bottom}"
+                  </div>
+                  <div className="absolute top-1/2 -left-8 transform -translate-y-1/2 -rotate-90 text-xs text-muted-foreground">
+                    {tempSettings.margins.left}"
+                  </div>
+                  <div className="absolute top-1/2 -right-8 transform -translate-y-1/2 rotate-90 text-xs text-muted-foreground">
+                    {tempSettings.margins.right}"
+                  </div>
                 </div>
 
-                {/* Dimensions Label */}
-                <div className="mt-2 text-center text-sm text-muted-foreground">
-                  {dimensions.width.toFixed(1)}" × {dimensions.height.toFixed(1)}"
+                {/* Page Dimensions Label */}
+                <div className="mt-4 text-center">
+                  <div className="text-sm font-medium">
+                    {pageDimensions.width.toFixed(1)}" × {pageDimensions.height.toFixed(1)}"
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {tempSettings.pageSize.toUpperCase()} - {tempSettings.orientation.toUpperCase()}
+                  </div>
                 </div>
               </div>
             </div>
@@ -317,8 +428,11 @@ export function PageSetup() {
           <Button variant="outline" onClick={handleCancel}>
             Cancel
           </Button>
-          <Button onClick={handleApply}>
-            Apply
+          <Button 
+            onClick={handleApply} 
+            disabled={!validation.isValid}
+          >
+            Apply Changes
           </Button>
         </DialogFooter>
       </DialogContent>

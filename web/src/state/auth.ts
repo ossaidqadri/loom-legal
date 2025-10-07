@@ -1,206 +1,225 @@
 import { atom } from 'nanostores';
-import { IUser } from '@/types/Auth';
+import type { IUser, IAuthTokens } from '@shared-types';
+import { authService } from '@/services/auth.service';
+import { clientCookies } from '@/lib/auth/cookies';
 
-export type LoginFormData = {
-  email: string;
-  password: string;
-};
-
-export type SignUpFormData = {
-  displayName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-};
-
-export type AuthState = {
+interface AuthState {
   isAuthenticated: boolean;
   user: IUser | null;
+  tokens: IAuthTokens | null;
   isLoading: boolean;
   error: string | null;
-};
+}
 
 const initialState: AuthState = {
   isAuthenticated: false,
   user: null,
+  tokens: null,
   isLoading: false,
   error: null,
 };
 
-// Atoms
-export const $authState = atom<AuthState>(initialState);
-export const $loginFormData = atom<LoginFormData>({ email: '', password: '' });
-export const $signUpFormData = atom<SignUpFormData>({ 
-  displayName: '', 
-  email: '', 
-  password: '', 
-  confirmPassword: '' 
-});
+export const $auth = atom<AuthState>(initialState);
 
-// Actions
-export const authActions = {
-  setLoading: (loading: boolean) => {
-    $authState.set({ ...$authState.get(), isLoading: loading });
-  },
+function saveAuth(user: IUser, tokens: IAuthTokens): void {
+  $auth.set({
+    user,
+    tokens,
+    isAuthenticated: true,
+    isLoading: false,
+    error: null,
+  });
+  clientCookies.setAuthCookies(tokens, user);
+  startTokenRefreshTimer();
+}
 
-  setError: (error: string | null) => {
-    $authState.set({ ...$authState.get(), error });
-  },
+function clearAuth(): void {
+  $auth.set(initialState);
+  clientCookies.clearAuthCookies();
+  stopTokenRefreshTimer();
+}
 
-  setUser: (user: IUser | null) => {
-    $authState.set({ 
-      ...$authState.get(), 
-      user, 
-      isAuthenticated: !!user,
-      error: null 
-    });
-  },
+export function getAuthHeader(): string | null {
+  const state = $auth.get();
+  return state.tokens ? `${state.tokens.tokenType} ${state.tokens.accessToken}` : null;
+}
 
-  updateLoginForm: (field: keyof LoginFormData, value: string) => {
-    $loginFormData.set({ ...$loginFormData.get(), [field]: value });
-  },
+export function getUserInitials(user: IUser | null): string | null {
+  if (!user?.displayName) return null;
+  return user.displayName
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .toUpperCase();
+}
 
-  updateSignUpForm: (field: keyof SignUpFormData, value: string) => {
-    $signUpFormData.set({ ...$signUpFormData.get(), [field]: value });
-  },
+function isTokenNearExpiry(tokens: IAuthTokens): boolean {
+  const payload = authService.decodeToken(tokens.accessToken);
+  if (!payload?.exp) return true;
 
-  resetLoginForm: () => {
-    $loginFormData.set({ email: '', password: '' });
-  },
+  const now = Date.now() / 1000;
+  const fiveMinutes = 5 * 60; // 5 minutes
 
-  resetSignUpForm: () => {
-    $signUpFormData.set({ 
-      displayName: '', 
-      email: '', 
-      password: '', 
-      confirmPassword: '' 
-    });
-  },
+  return (payload.exp - now) < fiveMinutes;
+}
 
-  login: async (credentials: LoginFormData): Promise<boolean> => {
-    authActions.setLoading(true);
-    authActions.setError(null);
+let tokenRefreshTimer: NodeJS.Timeout | null = null;
+let visibilityChangeHandler: (() => Promise<void>) | null = null;
 
-    try {
-      // TODO: Replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Mock successful login
-      const mockUser: IUser = {
-        id: 'user-123',
-        displayName: 'John Doe',
-        email: credentials.email,
-        photoURL: null,
-        '@meta': { isPremium: false }
-      };
+function startTokenRefreshTimer(): void {
+  stopTokenRefreshTimer();
 
-      authActions.setUser(mockUser);
-      authActions.resetLoginForm();
-      return true;
-    } catch (error) {
-      authActions.setError(error instanceof Error ? error.message : 'Login failed');
-      return false;
-    } finally {
-      authActions.setLoading(false);
-    }
-  },
+  // Check every 2 minutes
+  tokenRefreshTimer = setInterval(async () => {
+    const authState = $auth.get();
 
-  signUp: async (userData: SignUpFormData): Promise<boolean> => {
-    authActions.setLoading(true);
-    authActions.setError(null);
+    // Skip if page is hidden to save resources
+    if (typeof document !== 'undefined' && document.hidden) return;
 
-    try {
-      if (userData.password !== userData.confirmPassword) {
-        throw new Error('Passwords do not match');
+    if (authState.isAuthenticated && authState.tokens && !authState.isLoading) {
+      if (isTokenNearExpiry(authState.tokens)) {
+        console.log('Token near expiry, refreshing proactively...');
+        try {
+          await auth.refreshToken();
+        } catch (error) {
+          console.warn('Proactive token refresh failed:', error);
+        }
       }
-
-      // TODO: Replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Mock successful signup
-      const mockUser: IUser = {
-        id: 'user-' + Date.now(),
-        displayName: userData.displayName,
-        email: userData.email,
-        photoURL: null,
-        '@meta': { isPremium: false }
-      };
-
-      authActions.setUser(mockUser);
-      authActions.resetSignUpForm();
-      return true;
-    } catch (error) {
-      authActions.setError(error instanceof Error ? error.message : 'Sign up failed');
-      return false;
-    } finally {
-      authActions.setLoading(false);
     }
-  },
+  }, 2 * 60 * 1000); // 2 minutes
 
-  logout: () => {
-    $authState.set(initialState);
-  },
-
-  clearError: () => {
-    authActions.setError(null);
-  },
-
-  googleAuth: async (): Promise<boolean> => {
-    authActions.setLoading(true);
-    authActions.setError(null);
-
-    try {
-      // Open Google OAuth popup
-      const popup = window.open(
-        `${import.meta.env.PUBLIC_API_URL || 'http://localhost:3000'}/auth/google`,
-        'google-auth',
-        'width=500,height=600,scrollbars=yes,resizable=yes'
-      );
-
-      if (!popup) {
-        throw new Error('Could not open Google authentication popup');
+  // Handle page visibility changes
+  if (typeof document !== 'undefined') {
+    visibilityChangeHandler = async () => {
+      if (!document.hidden) {
+        // Page became visible, check if we need immediate refresh
+        const authState = $auth.get();
+        if (authState.isAuthenticated && authState.tokens && isTokenNearExpiry(authState.tokens)) {
+          console.log('Page visible and token near expiry, refreshing immediately...');
+          try {
+            await auth.refreshToken();
+          } catch (error) {
+            console.warn('Visibility-triggered token refresh failed:', error);
+          }
+        }
       }
+    };
 
-      // Wait for popup to complete authentication
-      const authResult = await new Promise<{user: IUser} | {error: string}>((resolve, reject) => {
-        const checkClosed = setInterval(() => {
-          if (popup.closed) {
-            clearInterval(checkClosed);
-            reject(new Error('Authentication cancelled'));
-          }
-        }, 1000);
-
-        // Listen for message from popup
-        const handleMessage = (event: MessageEvent) => {
-          if (event.origin !== (import.meta.env.PUBLIC_API_URL || 'http://localhost:3000')) {
-            return;
-          }
-
-          clearInterval(checkClosed);
-          window.removeEventListener('message', handleMessage);
-          popup.close();
-
-          if (event.data.success) {
-            resolve({ user: event.data.user });
-          } else {
-            resolve({ error: event.data.error || 'Google authentication failed' });
-          }
-        };
-
-        window.addEventListener('message', handleMessage);
-      });
-
-      if ('error' in authResult) {
-        throw new Error(authResult.error);
-      }
-
-      authActions.setUser(authResult.user);
-      return true;
-    } catch (error) {
-      authActions.setError(error instanceof Error ? error.message : 'Google authentication failed');
-      return false;
-    } finally {
-      authActions.setLoading(false);
-    }
+    document.addEventListener('visibilitychange', visibilityChangeHandler);
   }
+}
+
+function stopTokenRefreshTimer(): void {
+  if (tokenRefreshTimer) {
+    clearInterval(tokenRefreshTimer);
+    tokenRefreshTimer = null;
+  }
+
+  if (visibilityChangeHandler && typeof document !== 'undefined') {
+    document.removeEventListener('visibilitychange', visibilityChangeHandler);
+    visibilityChangeHandler = null;
+  }
+}
+
+export const auth = {
+  async login(credentials: { email: string; password: string }): Promise<boolean> {
+    $auth.set({ ...$auth.get(), isLoading: true, error: null });
+
+    try {
+      const response = await authService.login(credentials);
+      saveAuth(response.user, {
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+        idToken: response.idToken,
+        expiresIn: response.expiresIn,
+        tokenType: response.tokenType,
+      });
+      return true;
+    } catch (error) {
+      $auth.set({ ...$auth.get(), error: error instanceof Error ? error.message : 'Login failed', isLoading: false });
+      return false;
+    }
+  },
+
+  async signUp(userData: { displayName: string; email: string; password: string; confirmPassword: string }): Promise<boolean> {
+    if (userData.password !== userData.confirmPassword) {
+      $auth.set({ ...$auth.get(), error: 'Passwords do not match' });
+      return false;
+    }
+
+    $auth.set({ ...$auth.get(), isLoading: true, error: null });
+
+    try {
+      const response = await authService.register({
+        name: userData.displayName,
+        email: userData.email,
+        password: userData.password,
+      });
+      saveAuth(response.user, {
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+        idToken: response.idToken,
+        expiresIn: response.expiresIn,
+        tokenType: response.tokenType,
+      });
+      return true;
+    } catch (error) {
+      $auth.set({ ...$auth.get(), error: error instanceof Error ? error.message : 'Sign up failed', isLoading: false });
+      return false;
+    }
+  },
+
+  async logout(): Promise<void> {
+    const tokens = $auth.get().tokens;
+    if (tokens) {
+      try {
+        await authService.logout(tokens.accessToken);
+      } catch (error) {
+        console.error('Logout request failed:', error);
+      }
+    }
+    clearAuth();
+  },
+
+  init(): void {
+    try {
+      const { tokens, user } = clientCookies.getAuthFromCookies();
+      if (tokens && user && !authService.isTokenExpired(tokens.accessToken)) {
+        saveAuth(user, tokens);
+      } else {
+        clientCookies.clearAuthCookies();
+      }
+    } catch (error) {
+      console.error('Failed to initialize auth:', error);
+      clientCookies.clearAuthCookies();
+    }
+  },
+
+  clearError(): void {
+    $auth.set({ ...$auth.get(), error: null });
+  },
+
+  cleanup(): void {
+    stopTokenRefreshTimer();
+  },
+
+  async refreshToken(): Promise<boolean> {
+    const tokens = $auth.get().tokens;
+    if (!tokens?.refreshToken) return false;
+
+    try {
+      const response = await authService.refreshToken(tokens.refreshToken);
+      saveAuth($auth.get().user!, {
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+        idToken: response.idToken,
+        expiresIn: response.expiresIn,
+        tokenType: response.tokenType,
+      });
+      return true;
+    } catch (error) {
+      clearAuth();
+      return false;
+    }
+  },
 };
