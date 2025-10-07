@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title for the FIR document (e.g., 'FIR - Theft Case' or 'FIR - Assault Report'). Generate from incident type if not provided."
+    },
+    "complainantName": {
+      "type": "string",
+      "description": "Name of the complainant (optional). Extract from user query if mentioned."
+    },
+    "incidentType": {
+      "type": "string",
+      "description": "Type of incident/offence (optional, e.g., 'Theft', 'Assault', 'Property Dispute', 'Fraud'). Extract from user query."
+    }
+  },
+  "required": ["title"]
+}
