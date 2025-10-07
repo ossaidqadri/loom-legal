@@ -85,6 +85,24 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   const isOrbActive = state === 'speaking' || state === 'thinking' || state === 'listening';
   const orbIntensity = isOrbActive ? 0.6 + (volumeLevel * 0.8) : 0.2;
 
+  // Get status text and color based on state
+  const getStatusInfo = () => {
+    switch (state) {
+      case 'listening':
+        return { text: 'Listening...', color: '#3b82f6' };
+      case 'thinking':
+        return { text: 'Thinking...', color: '#f59e0b' };
+      case 'speaking':
+        return { text: 'Speaking...', color: '#10b981' };
+      case 'connecting':
+        return { text: 'Connecting...', color: '#6b7280' };
+      default:
+        return { text: 'Ready', color: '#9ca3af' };
+    }
+  };
+
+  const statusInfo = getStatusInfo();
+
   return (
     <div
       style={{
@@ -101,6 +119,41 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
     >
       {/* Hidden audio track */}
       {agentTrack && <AudioTrack trackRef={agentTrack} />}
+
+      {/* Status Label */}
+      <div style={{
+        position: 'fixed',
+        bottom: '180px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 9999
+      }}>
+        <div style={{
+          padding: '12px 32px',
+          borderRadius: '24px',
+          background: 'white',
+          border: `2px solid ${statusInfo.color}`,
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px'
+        }}>
+          <div style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: statusInfo.color,
+            animation: isOrbActive ? 'pulse 2s infinite' : 'none'
+          }} />
+          <span style={{
+            fontSize: '16px',
+            fontWeight: 600,
+            color: statusInfo.color
+          }}>
+            {statusInfo.text}
+          </span>
+        </div>
+      </div>
 
       {/* Shader-based Orb visualization */}
       <div style={{
