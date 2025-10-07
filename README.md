@@ -124,7 +124,6 @@ lexa-ui/
 
 ### Prerequisites
 
-- Node.js 18 or higher
 - Bun (recommended) or npm/yarn/pnpm
 
 ### Installation
