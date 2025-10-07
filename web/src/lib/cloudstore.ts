@@ -1,18 +1,15 @@
-import CloudStorePackage from "cloudstore";
+import CloudStore from "cloudstore";
 import { $auth } from '@/state/auth';
 
-const CloudStore = CloudStorePackage.default || CloudStorePackage;
-const Adapters = CloudStorePackage.Adapters;
-
-let cloudStore: typeof CloudStore | null = null;
-console.log('Adapters:', CloudStore, Adapters);
+let cloudStore: CloudStore | null = null;
+// console.log('Adapters:', CloudStore, Adapters);
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
     URI: "https://lxcloudstore.deployments.otherdev.com",
     DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
-function createCloudStore(accessToken?: string, tenantId?: string) {
+function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
     console.log(accessToken, tenantId)
     if (!accessToken || !tenantId) return null;
     const cl = new CloudStore({
@@ -26,11 +23,11 @@ function createCloudStore(accessToken?: string, tenantId?: string) {
                 upgradeToBackgroundSync: true,
             }
         },
-        cache: {
-            storage: {
-                adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
-            }
-        },
+        // cache: {
+        //     storage: {
+                // adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
+            // }
+        // },
         database: {
             name: CLOUDSTORE_CONFIG.DATABASE_NAME
         },
@@ -39,7 +36,7 @@ function createCloudStore(accessToken?: string, tenantId?: string) {
     return cl;
 }
 
-function initializeCloudStore() {
+function initializeCloudStore(): CloudStore {
     const authState = $auth.get();
 
     if (cloudStore) {
@@ -78,7 +75,7 @@ $auth.subscribe((authState) => {
 });
 
 // Create a proxy that always returns the current cloudStore
-const cloudStoreProxy = new Proxy({} as any, {
+const cloudStoreProxy = new Proxy({} as CloudStore, {
     get(target, prop, receiver) {
         if (!cloudStore) {
             return undefined;
