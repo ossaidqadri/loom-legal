@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { UpliftAIRoom } from '@upliftai/assistants-react';
 import { VoiceInterface } from './voice-interface';
+import { voiceTools } from './voice-tools';
 import { X } from 'lucide-react';
 
 interface VoiceDialogProps {
@@ -13,6 +14,11 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
   const [sessionData, setSessionData] = useState<{ token: string; wsUrl: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Log tools registration on mount
+  if (open && !sessionData) {
+    console.log('🔧 Voice Tools Registered:', voiceTools.map(t => t.name));
+  }
 
   const connectToAssistant = async () => {
     if (!assistantId.trim()) {
@@ -103,6 +109,7 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
             connect={true}
             audio={true}
             video={false}
+            tools={voiceTools}
             onDisconnected={handleDisconnect}
           >
             <VoiceInterface onDisconnect={handleDisconnect} />
