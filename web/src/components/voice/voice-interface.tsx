@@ -1,24 +1,22 @@
 import {
   useUpliftAIRoom,
   useVoiceAssistant,
-  TrackToggle,
-  DisconnectButton,
   AudioTrack,
   useTracks
 } from '@upliftai/assistants-react';
 import { Track } from 'livekit-client';
-import { MeshGradient } from '@paper-design/shaders-react';
 import { Mic, MicOff, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { VoiceOrb } from './voice-orb';
 
 interface VoiceInterfaceProps {
   onDisconnect: () => void;
 }
 
 export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
-  const { isConnected, agentParticipant } = useUpliftAIRoom();
   const { state } = useVoiceAssistant();
   const [isMicEnabled, setIsMicEnabled] = useState(true);
+  const [volumeLevel, setVolumeLevel] = useState(0);
 
   // Get audio tracks for visualization
   const tracks = useTracks([Track.Source.Microphone], {
@@ -26,8 +24,38 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   });
   const agentTrack = tracks.find((t) => !t.participant.isLocal);
 
-  // Animation speed based on state
-  const animationSpeed = state === 'speaking' ? 0.6 : state === 'thinking' ? 0.4 : 0.2;
+  // Track audio volume for orb reactivity
+  useEffect(() => {
+    if (!agentTrack?.track) return;
+
+    const audioContext = new AudioContext();
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+
+    const mediaStream = new MediaStream([agentTrack.track.mediaStreamTrack]);
+    const source = audioContext.createMediaStreamSource(mediaStream);
+    source.connect(analyser);
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+    const updateVolume = () => {
+      analyser.getByteFrequencyData(dataArray);
+      const average = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+      setVolumeLevel(average / 255); // Normalize to 0-1
+      requestAnimationFrame(updateVolume);
+    };
+
+    updateVolume();
+
+    return () => {
+      source.disconnect();
+      audioContext.close();
+    };
+  }, [agentTrack]);
+
+  // Determine orb properties based on voice state
+  const isOrbActive = state === 'speaking' || state === 'thinking' || state === 'listening';
+  const orbIntensity = isOrbActive ? 0.5 + (volumeLevel * 0.5) : 0.2;
 
   return (
     <div
@@ -46,30 +74,22 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
       {/* Hidden audio track */}
       {agentTrack && <AudioTrack trackRef={agentTrack} />}
 
-      {/* Orb visualization with Paper Design shader */}
+      {/* Shader-based Orb visualization */}
       <div style={{
         flex: 1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         width: '100%',
+        maxWidth: '500px',
         marginBottom: '100px'
       }}>
-        <div style={{
-          width: '350px',
-          height: '350px',
-          borderRadius: '50%',
-          overflow: 'hidden',
-          boxShadow: '0 8px 32px rgba(16, 185, 129, 0.2)'
-        }}>
-          <MeshGradient
-            colors={['#10b981', '#3b82f6', '#34d399', '#60a5fa']}
-            speed={animationSpeed}
-            distortion={0.7}
-            swirl={0.5}
-            style={{ width: '100%', height: '100%' }}
-          />
-        </div>
+        <VoiceOrb
+          hue={160}
+          hoverIntensity={orbIntensity}
+          rotateOnHover={true}
+          forceHoverState={isOrbActive}
+        />
       </div>
 
       {/* Controls at bottom */}
