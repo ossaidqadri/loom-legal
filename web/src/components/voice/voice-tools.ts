@@ -63,6 +63,48 @@ const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
 
 export const voiceTools: ToolConfig[] = [
   {
+    name: 'test_tool',
+    description: 'A simple test tool to verify tool calling is working. Call this when user says "test", "test tool", or "hello tool".',
+    parameters: {
+      type: 'object',
+      properties: {
+        message: {
+          type: 'string',
+          description: 'Any message from the user',
+        },
+      },
+      required: ['message'],
+    },
+    timeout: 5,
+    handler: async (data) => {
+      console.log('🎉 [TEST TOOL] TEST TOOL CALLED SUCCESSFULLY!');
+      console.log('📦 [TEST TOOL] Data received:', JSON.stringify(data, null, 2));
+
+      try {
+        const payload = JSON.parse(data.payload);
+        const args = payload.arguments?.raw_arguments || {};
+        console.log('✅ [TEST TOOL] Arguments:', args);
+
+        const response = {
+          result: {
+            success: true,
+            message: `Test tool worked! Got message: ${args.message || 'no message'}`
+          },
+          presentationInstructions: `Great! The test tool is working perfectly. I received your message: "${args.message || 'no message'}". This confirms that tool calling is functional.`,
+        };
+
+        console.log('🎉 [TEST TOOL] Returning success:', response);
+        return JSON.stringify(response);
+      } catch (error) {
+        console.error('❌ [TEST TOOL] Error:', error);
+        return JSON.stringify({
+          result: { success: false, error: String(error) },
+          presentationInstructions: 'Test tool encountered an error.',
+        });
+      }
+    },
+  },
+  {
     name: 'create_fir_document',
     description: 'Creates a new FIR (First Information Report) document in the user\'s vault. Use this when the user asks to create a police report, FIR, or first information report.',
     parameters: {

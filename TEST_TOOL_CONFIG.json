@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "message": {
+      "type": "string",
+      "description": "Any message from the user"
+    }
+  },
+  "required": ["message"]
+}
