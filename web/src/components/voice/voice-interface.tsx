@@ -83,7 +83,7 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
 
   // Determine orb properties based on voice state
   const isOrbActive = state === 'speaking' || state === 'thinking' || state === 'listening';
-  const orbIntensity = isOrbActive ? 0.5 + (volumeLevel * 0.5) : 0.2;
+  const orbIntensity = isOrbActive ? 0.6 + (volumeLevel * 0.8) : 0.2;
 
   return (
     <div
@@ -117,7 +117,10 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
           width: 'min(90vw, calc(100vh - 240px))',
           height: 'min(90vw, calc(100vh - 240px))',
           maxWidth: '1000px',
-          maxHeight: '1000px'
+          maxHeight: '1000px',
+          transform: `scale(${1 + (volumeLevel * 0.3)})`,
+          transition: 'transform 0.15s ease-out',
+          filter: `drop-shadow(0 0 ${60 + (volumeLevel * 80)}px rgba(16, 185, 129, ${0.3 + (volumeLevel * 0.4)})) brightness(${1 + (volumeLevel * 0.2)})`
         }}>
           <VoiceOrb
             hue={160}
