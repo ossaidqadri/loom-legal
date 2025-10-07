@@ -1,7 +1,7 @@
 import * as cl from "cloudstore";
 import { $auth } from '@/state/auth';
 const { default: CloudStore, Adapters } = cl;
-let cloudStore: CloudStore | null = null;
+let cloudStore: typeof CloudStore | null = null;
 console.log('cl: ', CloudStore)
 // console.log('Adapters:', CloudStore, Adapters);
 // Environment configuration
@@ -10,7 +10,7 @@ const CLOUDSTORE_CONFIG = {
     DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
-function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
+function createCloudStore(accessToken?: string, tenantId?: string): typeof CloudStore {
     console.log(accessToken, tenantId)
     if (!accessToken || !tenantId) return null;
     const cl = new CloudStore({
@@ -37,7 +37,7 @@ function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
     return cl;
 }
 
-function initializeCloudStore(): CloudStore {
+function initializeCloudStore(): typeof CloudStore {
     const authState = $auth.get();
 
     if (cloudStore) {
@@ -76,7 +76,7 @@ $auth.subscribe((authState) => {
 });
 
 // Create a proxy that always returns the current cloudStore
-const cloudStoreProxy = new Proxy({} as CloudStore, {
+const cloudStoreProxy = new Proxy({} as typeof CloudStore, {
     get(target, prop, receiver) {
         if (!cloudStore) {
             return undefined;
