@@ -2,7 +2,7 @@ import CloudStore, { Adapters } from "cloudstore";
 import { $auth } from '@/state/auth';
 
 let cloudStore: CloudStore | null = null;
-console.log(Adapters);
+console.log('Adapters:', CloudStore, Adapters);
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
     URI: "https://lxcloudstore.deployments.otherdev.com",
