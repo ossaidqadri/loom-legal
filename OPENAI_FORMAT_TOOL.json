@@ -1,0 +1,26 @@
+{
+  "type": "function",
+  "function": {
+    "name": "create_fir_document",
+    "description": "Creates a new FIR (First Information Report) document in the user's vault. Use this when the user asks to create a police report, FIR, or first information report. Keywords: create FIR, make police report, file complaint, register FIR, new police case, theft report, assault report.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title for the FIR document (e.g., 'FIR - Theft Case' or 'FIR - Assault Report'). Generate from incident type if not provided."
+        },
+        "complainantName": {
+          "type": "string",
+          "description": "Name of the complainant (optional). Extract from user query if mentioned."
+        },
+        "incidentType": {
+          "type": "string",
+          "description": "Type of incident/offence (optional, e.g., 'Theft', 'Assault', 'Property Dispute', 'Fraud'). Extract from user query."
+        }
+      },
+      "required": ["title"]
+    },
+    "strict": false
+  }
+}

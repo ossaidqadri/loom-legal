@@ -14,12 +14,6 @@ interface PageProps {
     pathname: string;
     chatId?: string | number;
 }
-const models = [
-    { id: 'gpt-4o', name: 'GPT-4o' },
-    { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet' },
-    { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
-    { id: 'llama-3.1-70b', name: 'Llama 3.1 70B' },
-];
 
 export default function HomePage({ children, pathname, hideSearch = false, chatId }: PageProps) {
     const isRightSidebarOpen = useStore($isRightSidebarOpen);

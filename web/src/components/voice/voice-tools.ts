@@ -4,243 +4,62 @@ import cloudStore from '@/lib/cloudstore';
 import type { Document } from '@shared-types';
 import { toast } from 'sonner';
 
-// FIR (First Information Report) template content
-const getFIRTemplate = () => ({
-  type: 'doc',
-  content: [
-    {
-      type: 'heading',
-      attrs: { level: 1 },
-      content: [{ type: 'text', text: 'FIRST INFORMATION REPORT (FIR)' }]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Police Station Information' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Police Station: ' },
-        { type: 'text', text: '[To be filled]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'District: ' },
-        { type: 'text', text: '[To be filled]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'FIR No.: ' },
-        { type: 'text', text: '[To be assigned]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Date & Time of Report: ' },
-        { type: 'text', text: new Date().toLocaleString() }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Complainant Information' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Name: ' },
-        { type: 'text', text: '[Complainant Name]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: "Father's/Husband's Name: " },
-        { type: 'text', text: '[Name]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'CNIC: ' },
-        { type: 'text', text: '[XXXXX-XXXXXXX-X]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Address: ' },
-        { type: 'text', text: '[Complete Address]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Contact Number: ' },
-        { type: 'text', text: '[Phone Number]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Incident Details' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Date & Time of Incident: ' },
-        { type: 'text', text: '[Date and Time]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Place of Occurrence: ' },
-        { type: 'text', text: '[Location]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Type of Offence: ' },
-        { type: 'text', text: '[Offence Type]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Details of Accused' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Name (if known): ' },
-        { type: 'text', text: '[Accused Name]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: "Father's Name: " },
-        { type: 'text', text: '[Name]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Address: ' },
-        { type: 'text', text: '[Address if known]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Description: ' },
-        { type: 'text', text: '[Physical description]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Statement of Complaint' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', text: '[Detailed narration of the incident, circumstances, and facts]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Sections of Law Applicable' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', text: '[Pakistan Penal Code sections, if applicable]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'heading',
-      attrs: { level: 2 },
-      content: [{ type: 'text', text: 'Action Taken' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', text: '[Action taken by the police]' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Signature of Complainant: ' },
-        { type: 'text', text: '_________________' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [{ type: 'text', text: '' }]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Signature of Recording Officer: ' },
-        { type: 'text', text: '_________________' }
-      ]
-    },
-    {
-      type: 'paragraph',
-      content: [
-        { type: 'text', marks: [{ type: 'bold' }], text: 'Name & Designation: ' },
-        { type: 'text', text: '[Officer Name and Rank]' }
-      ]
-    }
-  ]
-});
+// Simple HTML template for FIR document
+const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
+  const currentDate = new Date().toLocaleString();
+
+  return `
+<h1>FIRST INFORMATION REPORT (FIR)</h1>
+<p></p>
+
+<h2>Police Station Information</h2>
+<p><strong>Police Station:</strong> [To be filled]</p>
+<p><strong>District:</strong> [To be filled]</p>
+<p><strong>FIR No.:</strong> [To be assigned]</p>
+<p><strong>Date & Time of Report:</strong> ${currentDate}</p>
+<p></p>
+
+<h2>Complainant Information</h2>
+<p><strong>Name:</strong> ${complainantName || '[Complainant Name]'}</p>
+<p><strong>Father's/Husband's Name:</strong> [Name]</p>
+<p><strong>CNIC:</strong> [XXXXX-XXXXXXX-X]</p>
+<p><strong>Address:</strong> [Complete Address]</p>
+<p><strong>Contact Number:</strong> [Phone Number]</p>
+<p></p>
+
+<h2>Incident Details</h2>
+<p><strong>Date & Time of Incident:</strong> [Date and Time]</p>
+<p><strong>Place of Occurrence:</strong> [Location]</p>
+<p><strong>Type of Offence:</strong> ${incidentType || '[Offence Type]'}</p>
+<p></p>
+
+<h2>Details of Accused</h2>
+<p><strong>Name (if known):</strong> [Accused Name]</p>
+<p><strong>Father's Name:</strong> [Name]</p>
+<p><strong>Address:</strong> [Address if known]</p>
+<p><strong>Description:</strong> [Physical description]</p>
+<p></p>
+
+<h2>Statement of Complaint</h2>
+<p>[Detailed narration of the incident, circumstances, and facts]</p>
+<p></p>
+
+<h2>Sections of Law Applicable</h2>
+<p>[Pakistan Penal Code sections, if applicable]</p>
+<p></p>
+
+<h2>Action Taken</h2>
+<p>[Action taken by the police]</p>
+<p></p>
+<p></p>
+
+<p><strong>Signature of Complainant:</strong> _________________</p>
+<p></p>
+
+<p><strong>Signature of Recording Officer:</strong> _________________</p>
+<p><strong>Name & Designation:</strong> [Officer Name and Rank]</p>
+`.trim();
+};
 
 export const voiceTools: ToolConfig[] = [
   {
@@ -266,73 +85,47 @@ export const voiceTools: ToolConfig[] = [
     },
     timeout: 15,
     handler: async (data) => {
-      console.log('🎤 Voice Tool Called: create_fir_document');
-      console.log('📦 Tool Data:', data);
+      console.log('🎤 [VOICE TOOL] create_fir_document CALLED!');
+      console.log('📦 [VOICE TOOL] Raw data received:', JSON.stringify(data, null, 2));
 
       try {
+        // Parse the payload string
         const payload = JSON.parse(data.payload);
-        console.log('📄 Parsed Payload:', payload);
-        const { title, complainantName, incidentType } = payload.arguments.raw_arguments;
-        console.log('✅ Arguments:', { title, complainantName, incidentType });
+        console.log('📄 [VOICE TOOL] Parsed payload:', JSON.stringify(payload, null, 2));
+
+        // Extract arguments - UpliftAI sends: { arguments: { raw_arguments: {...} } }
+        const args = payload.arguments?.raw_arguments || {};
+        const { title, complainantName, incidentType } = args;
+
+        console.log('✅ [VOICE TOOL] Extracted arguments:', { title, complainantName, incidentType });
+
+        // Validate required parameters
+        if (!title || typeof title !== 'string') {
+          throw new Error('Title is required and must be a string');
+        }
 
         // Get user info from auth state
         const authData = localStorage.getItem('lexa_user_data');
         if (!authData) {
-          throw new Error('User not authenticated');
+          throw new Error('User not authenticated - lexa_user_data not found in localStorage');
         }
 
         const user = JSON.parse(authData);
+        console.log('👤 [VOICE TOOL] User info:', { id: user?.id, name: user?.displayName });
+
         if (!user || !user.id) {
           throw new Error('User information not available');
         }
 
         // Generate document ID
         const docId = nanoid();
+        console.log('🆔 [VOICE TOOL] Generated document ID:', docId);
 
-        // Get FIR template
-        const firContent = getFIRTemplate();
+        // Get FIR HTML template with parameters
+        const firContent = getFIRTemplate(complainantName, incidentType);
+        console.log('📝 [VOICE TOOL] FIR template generated, length:', firContent.length);
 
-        // Customize template with provided information if available
-        if (complainantName || incidentType) {
-          const content = firContent.content;
-          // Update complainant name if provided
-          if (complainantName) {
-            const nameIndex = content.findIndex(
-              (node: any) =>
-                node.type === 'paragraph' &&
-                node.content?.[0]?.text?.includes('Complainant Name')
-            );
-            if (nameIndex !== -1) {
-              content[nameIndex] = {
-                type: 'paragraph',
-                content: [
-                  { type: 'text', marks: [{ type: 'bold' }], text: 'Name: ' },
-                  { type: 'text', text: complainantName }
-                ]
-              };
-            }
-          }
-
-          // Update incident type if provided
-          if (incidentType) {
-            const typeIndex = content.findIndex(
-              (node: any) =>
-                node.type === 'paragraph' &&
-                node.content?.[0]?.text?.includes('Type of Offence')
-            );
-            if (typeIndex !== -1) {
-              content[typeIndex] = {
-                type: 'paragraph',
-                content: [
-                  { type: 'text', marks: [{ type: 'bold' }], text: 'Type of Offence: ' },
-                  { type: 'text', text: incidentType }
-                ]
-              };
-            }
-          }
-        }
-
-        // Create document object
+        // Create document object with SIMPLE HTML CONTENT
         const defaultPageSettings = {
           pageSize: 'Letter' as const,
           orientation: 'portrait' as const,
@@ -344,10 +137,10 @@ export const voiceTools: ToolConfig[] = [
 
         const newDocument: Document = {
           _id: docId,
-          title: title || 'FIR - First Information Report',
+          title: title,
           pages: [{
             id: nanoid(),
-            content: firContent,
+            content: firContent, // Simple HTML string
             format: 'Letter',
             pageNumber: 1,
           }],
@@ -380,50 +173,60 @@ export const voiceTools: ToolConfig[] = [
           lastSaved: new Date(),
         };
 
+        console.log('📊 [VOICE TOOL] Document object created:', {
+          id: newDocument._id,
+          title: newDocument.title,
+          owner: newDocument.owner,
+          contentLength: firContent.length
+        });
+
         // Insert into CloudStore
-        console.log('📊 Checking CloudStore availability...');
+        console.log('📊 [VOICE TOOL] Checking CloudStore availability...');
         if (!cloudStore) {
-          console.error('❌ CloudStore not available');
+          console.error('❌ [VOICE TOOL] CloudStore is NULL or undefined!');
           throw new Error('CloudStore not available');
         }
 
-        console.log('✅ CloudStore available, accessing documents collection...');
+        console.log('✅ [VOICE TOOL] CloudStore is available, accessing documents collection...');
         const documentsCollection = cloudStore.collection('documents');
 
-        console.log('💾 Inserting document into CloudStore...');
+        console.log('💾 [VOICE TOOL] Inserting document into CloudStore...');
         await documentsCollection.insert(newDocument);
-        console.log('✅ Document inserted successfully!');
+        console.log('✅ [VOICE TOOL] Document inserted successfully into CloudStore!');
 
         // Show custom toast with action button
-        console.log('🔔 Showing toast notification...');
+        console.log('🔔 [VOICE TOOL] Showing toast notification...');
         toast.success('FIR Document Created', {
           description: `"${title}" has been created in your vault`,
           action: {
             label: 'Open Document',
             onClick: () => {
-              console.log('📄 Opening document:', docId);
+              console.log('📄 [VOICE TOOL] Opening document:', docId);
               window.location.href = `/document/${docId}`;
             },
           },
           duration: 8000,
           style: {
-            zIndex: 10000, // Ensure it appears above voice modal (z-index: 51)
+            zIndex: 10000,
           },
         });
-        console.log('✅ Toast notification shown');
+        console.log('✅ [VOICE TOOL] Toast notification shown');
 
-        return JSON.stringify({
+        const successResponse = {
           result: {
             success: true,
             documentId: docId,
             title: title
           },
           presentationInstructions: `I've created a new FIR document titled "${title}" in your vault. You can open it to fill in the details.`,
-        });
+        };
+
+        console.log('🎉 [VOICE TOOL] Returning success response:', successResponse);
+        return JSON.stringify(successResponse);
 
       } catch (error) {
-        console.error('❌ Failed to create FIR document:', error);
-        console.error('Error details:', {
+        console.error('❌ [VOICE TOOL] ERROR in create_fir_document:', error);
+        console.error('❌ [VOICE TOOL] Error details:', {
           name: error instanceof Error ? error.name : 'Unknown',
           message: error instanceof Error ? error.message : String(error),
           stack: error instanceof Error ? error.stack : undefined
@@ -436,13 +239,16 @@ export const voiceTools: ToolConfig[] = [
           },
         });
 
-        return JSON.stringify({
+        const errorResponse = {
           result: {
             success: false,
             error: error instanceof Error ? error.message : 'Unknown error'
           },
           presentationInstructions: 'I encountered an error while creating the FIR document. Please try again.',
-        });
+        };
+
+        console.log('⚠️ [VOICE TOOL] Returning error response:', errorResponse);
+        return JSON.stringify(errorResponse);
       }
     },
   },

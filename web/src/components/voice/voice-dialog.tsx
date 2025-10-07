@@ -15,10 +15,15 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Log tools registration on mount
-  if (open && !sessionData) {
-    console.log('🔧 Voice Tools Registered:', voiceTools.map(t => t.name));
-  }
+  // Log tools registration when dialog opens
+  useEffect(() => {
+    if (open && !sessionData) {
+      console.log('=== VOICE DIALOG OPENED ===');
+      console.log('🔧 Voice Tools Available:', voiceTools.length);
+      console.log('🔧 Tool Names:', voiceTools.map(t => t.name));
+      console.log('🔧 Tool Descriptions:', voiceTools.map(t => ({ name: t.name, description: t.description })));
+    }
+  }, [open, sessionData]);
 
   const connectToAssistant = async () => {
     if (!assistantId.trim()) {
@@ -28,6 +33,8 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
 
     setLoading(true);
     setError(null);
+
+    console.log('🔌 [VOICE DIALOG] Connecting to assistant:', assistantId);
 
     try {
       const response = await fetch(
@@ -43,15 +50,21 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
         }
       );
 
+      console.log('📡 [VOICE DIALOG] Session API response status:', response.status);
+
       if (!response.ok) {
         throw new Error(`Failed to create session: ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('✅ [VOICE DIALOG] Session created:', {
+        hasToken: !!data.token,
+        wsUrl: data.wsUrl
+      });
       setSessionData(data);
     } catch (err: any) {
       setError(err.message || 'Failed to connect to assistant');
-      console.error('Connection error:', err);
+      console.error('❌ [VOICE DIALOG] Connection error:', err);
     } finally {
       setLoading(false);
     }
@@ -111,6 +124,12 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
             video={false}
             tools={voiceTools}
             onDisconnected={handleDisconnect}
+            onToolsChange={(tools) => {
+              console.log('🔧 [VOICE DIALOG] Tools changed:', tools.map(t => t.name));
+            }}
+            onConnectionChange={(connected, agentIdentity) => {
+              console.log('🔌 [VOICE DIALOG] Connection changed:', { connected, agentIdentity });
+            }}
           >
             <VoiceInterface onDisconnect={handleDisconnect} />
           </UpliftAIRoom>
