@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
+@import "./voice.css";
 
 /* Reference directive for Tailwind v4 - makes utilities available in CSS */
 @reference;

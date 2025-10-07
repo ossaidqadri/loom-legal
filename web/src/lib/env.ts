@@ -18,7 +18,8 @@ const envSchema = z.object({
   PUBLIC_CDN_URL: z.string().url().optional().or(z.literal('')),
   PUBLIC_SENTRY_DSN: z.string().optional().or(z.literal('')),
   PUBLIC_CLOUDSTORE_SERVER_URL: z.string().url().default('http://localhost:8080'),
-  
+  PUBLIC_UPLIFT_ASSISTANT_ID: z.string().optional(),
+
   // Server-side only environment variables
   JWT_SECRET: z.string().min(32, 'JWT secret must be at least 32 characters').optional(),
   AUTH_GOOGLE_CLIENT_SECRET: z.string().optional(),

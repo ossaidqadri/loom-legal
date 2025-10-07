@@ -20,8 +20,9 @@ import {
 import { useStore } from '@nanostores/react';
 import { $auth, getUserInitials } from '@/state/auth';
 import { API_CONFIG } from '@/lib/api-config';
-import { Sparkles, Upload, Paperclip, X } from 'lucide-react';
+import { Sparkles, Upload, Paperclip, X, Mic } from 'lucide-react';
 import { File, Scale, Building, Shield } from 'lucide-react';
+import { VoiceDialog } from '@/components/voice/voice-dialog';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AIAdapter } from '@/lib/ai/ai-adapter';
@@ -98,6 +99,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const [dragCounter, setDragCounter] = useState(0);
   const [isLoadingChat, setIsLoadingChat] = useState(false);
   const [previousMessages, setPreviousMessages] = useState<any[]>([]);
+  const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
   const { updateChat, getChat, createChat } = useCloudStore();
 
   // Initialize AI WebSocket connection and load chat data
@@ -728,6 +730,17 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                 type="button"
                 variant="ghost"
                 size="icon"
+                onClick={() => setVoiceDialogOpen(true)}
+                disabled={isTyping || isStreaming || isLoadingChat}
+                className="h-8 w-8 rounded-full hover:bg-accent"
+                title="Voice input"
+              >
+                <Mic className="w-4 h-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
                 onClick={handleAttachmentClick}
                 disabled={isTyping || isStreaming || isLoadingChat}
                 className="h-8 w-8 rounded-full hover:bg-accent"
@@ -749,6 +762,13 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           </div>
         </div>
       </div>
+
+      {/* Voice Dialog */}
+      <VoiceDialog
+        open={voiceDialogOpen}
+        onOpenChange={setVoiceDialogOpen}
+        assistantId={import.meta.env.PUBLIC_UPLIFT_ASSISTANT_ID || '514d0240-9a48-4055-aaeb-6009a7334ac0'}
+      />
     </div>
   );
 };
