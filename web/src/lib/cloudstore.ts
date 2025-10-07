@@ -1,7 +1,8 @@
-import CloudStore from "cloudstore";
+import * as cl from "cloudstore";
 import { $auth } from '@/state/auth';
-
+const { default: CloudStore, Adapters } = cl;
 let cloudStore: CloudStore | null = null;
+console.log('cl: ', CloudStore)
 // console.log('Adapters:', CloudStore, Adapters);
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
@@ -23,11 +24,11 @@ function createCloudStore(accessToken?: string, tenantId?: string): CloudStore {
                 upgradeToBackgroundSync: true,
             }
         },
-        // cache: {
-        //     storage: {
-                // adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
-            // }
-        // },
+        cache: {
+            storage: {
+                adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`)
+            }
+        },
         database: {
             name: CLOUDSTORE_CONFIG.DATABASE_NAME
         },
