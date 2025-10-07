@@ -2,7 +2,8 @@ import {
   useUpliftAIRoom,
   useVoiceAssistant,
   AudioTrack,
-  useTracks
+  useTracks,
+  useLocalParticipant
 } from '@upliftai/assistants-react';
 import { Track } from 'livekit-client';
 import { Mic, MicOff, X } from 'lucide-react';
@@ -15,6 +16,7 @@ interface VoiceInterfaceProps {
 
 export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   const { state } = useVoiceAssistant();
+  const { localParticipant } = useLocalParticipant();
   const [isMicEnabled, setIsMicEnabled] = useState(true);
   const [volumeLevel, setVolumeLevel] = useState(0);
 
@@ -53,6 +55,32 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
     };
   }, [agentTrack]);
 
+  // Sync mic state with actual track state
+  useEffect(() => {
+    if (!localParticipant) return;
+
+    const micTrack = localParticipant.getTrackPublication(Track.Source.Microphone);
+    if (micTrack) {
+      setIsMicEnabled(!micTrack.isMuted);
+    }
+  }, [localParticipant]);
+
+  // Toggle microphone function
+  const toggleMicrophone = async () => {
+    if (!localParticipant) return;
+
+    const micTrack = localParticipant.getTrackPublication(Track.Source.Microphone);
+    if (micTrack) {
+      if (micTrack.isMuted) {
+        await micTrack.unmute();
+        setIsMicEnabled(true);
+      } else {
+        await micTrack.mute();
+        setIsMicEnabled(false);
+      }
+    }
+  };
+
   // Determine orb properties based on voice state
   const isOrbActive = state === 'speaking' || state === 'thinking' || state === 'listening';
   const orbIntensity = isOrbActive ? 0.5 + (volumeLevel * 0.5) : 0.2;
@@ -68,7 +96,7 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
-        padding: '40px'
+        padding: '0'
       }}
     >
       {/* Hidden audio track */}
@@ -76,39 +104,47 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
 
       {/* Shader-based Orb visualization */}
       <div style={{
-        flex: 1,
+        position: 'absolute',
+        top: '0',
+        left: '0',
+        width: '100vw',
+        height: 'calc(100vh - 180px)',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        width: '100%',
-        maxWidth: '500px',
-        marginBottom: '100px'
+        justifyContent: 'center'
       }}>
-        <VoiceOrb
-          hue={160}
-          hoverIntensity={orbIntensity}
-          rotateOnHover={true}
-          forceHoverState={isOrbActive}
-        />
+        <div style={{
+          width: 'min(90vw, calc(100vh - 240px))',
+          height: 'min(90vw, calc(100vh - 240px))',
+          maxWidth: '1000px',
+          maxHeight: '1000px'
+        }}>
+          <VoiceOrb
+            hue={160}
+            hoverIntensity={orbIntensity}
+            rotateOnHover={true}
+            forceHoverState={isOrbActive}
+          />
+        </div>
       </div>
 
       {/* Controls at bottom */}
       <div style={{
-        position: 'absolute',
-        bottom: '40px',
+        position: 'fixed',
+        bottom: '60px',
         left: '50%',
         transform: 'translateX(-50%)',
         display: 'flex',
-        gap: '20px',
-        zIndex: 100
+        gap: '24px',
+        zIndex: 9999
       }}>
         <button
-          onClick={() => setIsMicEnabled(!isMicEnabled)}
+          onClick={toggleMicrophone}
           style={{
-            width: '56px',
-            height: '56px',
+            width: '72px',
+            height: '72px',
             borderRadius: '50%',
-            border: '2px solid #10b981',
+            border: '3px solid #10b981',
             background: 'white',
             color: '#10b981',
             display: 'flex',
@@ -116,27 +152,29 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
             justifyContent: 'center',
             cursor: 'pointer',
             transition: 'all 0.2s',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background = '#10b981';
             e.currentTarget.style.color = 'white';
+            e.currentTarget.style.transform = 'scale(1.05)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'white';
             e.currentTarget.style.color = '#10b981';
+            e.currentTarget.style.transform = 'scale(1)';
           }}
         >
-          {isMicEnabled ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+          {isMicEnabled ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6" />}
         </button>
 
         <button
           onClick={onDisconnect}
           style={{
-            width: '56px',
-            height: '56px',
+            width: '72px',
+            height: '72px',
             borderRadius: '50%',
-            border: '2px solid #ef4444',
+            border: '3px solid #ef4444',
             background: 'white',
             color: '#ef4444',
             display: 'flex',
@@ -144,18 +182,20 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
             justifyContent: 'center',
             cursor: 'pointer',
             transition: 'all 0.2s',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background = '#ef4444';
             e.currentTarget.style.color = 'white';
+            e.currentTarget.style.transform = 'scale(1.05)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'white';
             e.currentTarget.style.color = '#ef4444';
+            e.currentTarget.style.transform = 'scale(1)';
           }}
         >
-          <X className="w-5 h-5" />
+          <X className="w-6 h-6" />
         </button>
       </div>
     </div>
