@@ -81,26 +81,18 @@ export function VoiceDialog({ open, onOpenChange, assistantId }: VoiceDialogProp
 
       {/* Dialog Content */}
       <div className="voice-dialog-content">
-        <button
-          onClick={() => onOpenChange(false)}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
-          aria-label="Close"
-        >
-          <X className="w-5 h-5 text-gray-500" />
-        </button>
-
-        <h1>Voice Assistant</h1>
-
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-center">
-            {error}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+            <div className="bg-red-50 border-2 border-red-500 text-red-700 px-6 py-4 rounded-lg">
+              {error}
+            </div>
           </div>
         )}
 
         {loading && (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-            <p className="mt-4 text-gray-600">Connecting...</p>
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+            <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-t-teal-500 border-r-gray-200 border-b-teal-500 border-l-gray-200"></div>
+            <p className="mt-6 text-gray-700 text-sm font-medium">Connecting to Lexa...</p>
           </div>
         )}
 
