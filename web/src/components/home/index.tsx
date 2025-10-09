@@ -10,11 +10,13 @@ interface PageProps {
   hideSearch?: boolean;
   pathname: string,
   folderId?: string,
+  isEditorPage?: boolean,
 }
 
-export default function HomePage({ children, pathname, hideSearch = false, ...props }: PageProps) {
+export default function HomePage({ children, pathname, hideSearch = false, isEditorPage = false, ...props }: PageProps) {
     return (
         <SidebarProvider
+            defaultOpen={!isEditorPage}
             style={
                 {
                     "--sidebar-width": "calc(var(--spacing) * 72)",

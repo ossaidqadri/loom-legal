@@ -11,7 +11,7 @@ import { ProgressiveAuthGuard } from "@/components/auth/progressive-auth-guard";
 import { AuthInitializer } from "@/components/common/auth-init";
 import { Toaster } from "@/components/ui/sonner";
 
-const { title, folderId, hideSearch = false } = Astro.props;
+const { title, folderId, hideSearch = false, isEditorPage = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -37,7 +37,8 @@ const { title, folderId, hideSearch = false } = Astro.props;
         pathname={Astro.url.pathname}
         folderId={folderId}
         client:idle
-        hideSearch={hideSearch}>
+        hideSearch={hideSearch}
+        isEditorPage={isEditorPage}>
         <slot />
       </ReactHome>
     </ProgressiveAuthGuard>
