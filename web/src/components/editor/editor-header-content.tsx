@@ -1,20 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useStore } from '@nanostores/react';
 import { $auth } from '@/state/auth';
 import { useCloudStore } from '@/hooks/use-cloudstore';
 import type { Document } from '@shared-types';
 import cloudStore from '@/lib/cloudstore';
 import { useDocumentPermissions } from '@/hooks/use-document-permissions';
-import { EditableTitle } from './editable-title';
-import { DocumentHeader } from './document-header';
 import { Button } from '@/components/ui/button';
-import { MessagesSquare, PenTool } from 'lucide-react';
-import { editorActions, editorUIState } from '@/state/editor';
+import { MessagesSquare, PenTool, Share, MoreVertical, Download, Copy, Star, FileText, Quote, Code, Check, Clock, Lock } from 'lucide-react';
+import { editorActions, editorUIState, editorFormatState } from '@/state/editor';
 import { useComments } from '@/hooks/use-comments';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ShareDialog } from './share-dialog';
+import { PrintButton } from './print-button';
+import { computed } from 'nanostores';
 
 interface EditorHeaderContentProps {
   documentId: string;
@@ -23,14 +31,14 @@ interface EditorHeaderContentProps {
 
 export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeaderContentProps) {
   const { user: currentUser } = useStore($auth);
-  const { updateDocument } = useCloudStore();
+  const { updateDocument, duplicateDocument } = useCloudStore();
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const printButtonRef = useRef<HTMLButtonElement>(null);
 
   const isCommentsSidebarOpen = useStore(editorUIState).isCommentsSidebarOpen;
+  const formatState = useStore(computed(editorFormatState, state => state));
   const { comments } = useComments(documentId);
 
   // Load document from CloudStore
@@ -82,13 +90,17 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
     return documentData.signatureRequests.every(req => req.status === 'signed');
   }, [documentData?.signatureRequests]);
 
-  const handleTitleChange = useCallback((newTitle: string) => {
-    setDocumentData(prev => prev ? { ...prev, title: newTitle } : null);
-  }, []);
-
-  const handleTemplateSelect = useCallback((templateContent: string, templateTitle: string) => {
-    // Template selection is handled by the Editor component
-  }, []);
+  const handleCopy = useCallback(async () => {
+    if (!documentData) return;
+    try {
+      const newId = await duplicateDocument(documentData._id);
+      if (newId) {
+        window.open(`/document/${newId}`, '_blank');
+      }
+    } catch (error) {
+      console.error('Failed to copy document:', error);
+    }
+  }, [documentData, duplicateDocument]);
 
   if (!documentData) {
     return (
@@ -108,7 +120,7 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
         <h1 className="text-sm font-medium truncate">{documentData.title}</h1>
       </div>
 
-      {/* Right: Owner Label + Comment/Signature Buttons */}
+      {/* Right: Owner Label + Actions */}
       <div className="flex items-center gap-2">
         {/* Owner Role Badge */}
         {permissions?.accessLevel && (
@@ -116,7 +128,7 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className={cn(
-                  "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border",
+                  "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-help",
                   permissions.accessLevel === 'owner' && "bg-purple-100 text-purple-700 border-purple-200",
                   permissions.accessLevel === 'editor' && "bg-blue-100 text-blue-700 border-blue-200",
                   permissions.accessLevel === 'viewer' && "bg-gray-100 text-gray-700 border-gray-200",
@@ -145,6 +157,19 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+        )}
+
+        {/* Share Button */}
+        {permissions?.canShare && (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => setShowShareDialog(true)}
+            className="h-8 px-3"
+          >
+            <Share className="w-3.5 h-3.5 mr-1.5" />
+            Share
+          </Button>
         )}
 
         {/* Comments Toggle Button */}
@@ -184,6 +209,101 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
             )}
           </Button>
         )}
+
+        {/* More Options Menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            {permissions?.canDownload && (
+              <DropdownMenuItem onClick={() => printButtonRef.current?.click()}>
+                <Download className="h-4 w-4 mr-2" />
+                Download
+              </DropdownMenuItem>
+            )}
+
+            {/* Signature Status */}
+            {documentData.signatureRequests && documentData.signatureRequests.length > 0 &&
+             (permissions?.accessLevel === 'owner' || permissions?.accessLevel === 'editor') && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="px-2 py-2">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-muted-foreground">Signature Status</span>
+                    <span className="text-xs font-medium">
+                      {documentData.signatureRequests.filter(req => req.status === 'signed').length}/{documentData.signatureRequests.length}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                    {documentData.signatureRequests.map((req) => (
+                      <div key={req.id} className="flex items-center gap-2 text-xs">
+                        {req.status === 'signed' ? (
+                          <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
+                        ) : (
+                          <Clock className="h-3 w-3 text-neutral-400 flex-shrink-0" />
+                        )}
+                        <span className={req.status === 'signed' ? 'text-foreground' : 'text-muted-foreground'}>
+                          {req.email}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {documentData.signatureRequests.every(req => req.status === 'signed') && (
+                    <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
+                      <Lock className="h-3 w-3" />
+                      <span>Document Locked</span>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {permissions?.accessLevel !== 'signer' && permissions?.accessLevel !== 'viewer' && !isDocumentLocked && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleCopy}>
+                  <Copy className="h-4 w-4 mr-2" />
+                  Make a copy
+                </DropdownMenuItem>
+              </>
+            )}
+
+            {permissions?.canEdit && !isDocumentLocked && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
+                  <Quote className="h-4 w-4 mr-2" />
+                  <span className={formatState.isBlockquote ? "font-medium" : ""}>Blockquote</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={editorActions.toggleCode}>
+                  <Code className="h-4 w-4 mr-2" />
+                  <span className={formatState.isCode ? "font-medium" : ""}>Code</span>
+                </DropdownMenuItem>
+              </>
+            )}
+
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <Star className="h-4 w-4 mr-2" />
+              Add to starred
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      {/* Share Dialog */}
+      <ShareDialog
+        open={showShareDialog}
+        onOpenChange={setShowShareDialog}
+        document={documentData}
+      />
+
+      {/* Hidden PrintButton */}
+      <div style={{ display: 'none' }}>
+        <PrintButton ref={printButtonRef} />
       </div>
     </>
   );
