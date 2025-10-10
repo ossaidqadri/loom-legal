@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/use-debounce";
 import { $searchOpen, $searchQuery, $searchResults, $currentPage, searchActions } from '@/state/search';
 import { performSearch } from '@/lib/search';
+import { useSearchData } from '@/hooks/use-search-data';
 import type { SearchResultType } from '@/state/search';
 
 interface SearchModalProps {
@@ -49,10 +50,13 @@ export function AppSearch({
     const [selectedIndex, setSelectedIndex] = React.useState(0);
     const optionRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
-    // Debounced search function
+    // Get user's searchable data
+    const { searchableItems, isLoading: searchDataLoading } = useSearchData(currentPage);
+
+    // Debounced search function with user data
     const performDebouncedSearch = useDebounce((searchQuery: string) => {
         searchActions.setIsSearching(true);
-        const searchResults = performSearch(searchQuery, currentPage);
+        const searchResults = performSearch(searchQuery, currentPage, searchableItems);
         searchActions.setResults(searchResults);
         searchActions.setIsSearching(false);
         setSelectedIndex(0);
@@ -62,13 +66,13 @@ export function AppSearch({
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newQuery = e.target.value;
         searchActions.setQuery(newQuery);
-        
+
         // Use debounced search for non-empty queries
         if (newQuery.trim()) {
             performDebouncedSearch(newQuery);
         } else {
             // For empty queries, show initial results immediately
-            const initialResults = performSearch('', currentPage);
+            const initialResults = performSearch('', currentPage, searchableItems);
             searchActions.setResults(initialResults);
             setSelectedIndex(0);
         }
@@ -83,8 +87,8 @@ export function AppSearch({
                     searchActions.close();
                 } else {
                     searchActions.open();
-                    // Load initial results when opening
-                    const initialResults = performSearch('', currentPage);
+                    // Load initial results when opening with user data
+                    const initialResults = performSearch('', currentPage, searchableItems);
                     searchActions.setResults(initialResults);
                 }
             }
@@ -129,7 +133,7 @@ export function AppSearch({
         };
         document.addEventListener("keydown", down);
         return () => document.removeEventListener("keydown", down);
-    }, [open, results, selectedIndex, currentPage]);
+    }, [open, results, selectedIndex, currentPage, searchableItems]);
 
     // Focus input when popover opens and load initial results
     React.useEffect(() => {
@@ -152,7 +156,7 @@ export function AppSearch({
         <Popover open={open} onOpenChange={(newOpen) => {
             if (newOpen) {
                 searchActions.open();
-                const initialResults = performSearch('', currentPage);
+                const initialResults = performSearch('', currentPage, searchableItems);
                 searchActions.setResults(initialResults);
             } else {
                 searchActions.close();
@@ -164,8 +168,8 @@ export function AppSearch({
                         variant="secondary"
                         tabIndex={-1}
                         className={cn(
-                            "relative h-16 w-full justify-start text-sm items-center px-4 duration-150 text-sm text-muted-foreground hover:shadow-lg border bg-white hover:bg-neutral-50 ring-1 ring-neutral-200 hover:ring-neutral-300",
-                            open ? "rounded-2xl rounded-b-none border-b-0 shadow-xl" : "rounded-lg hover:rounded-2xl",
+                            "relative h-16 w-full justify-start text-sm items-center px-4 text-sm text-muted-foreground hover:shadow-lg border bg-white hover:bg-neutral-50 ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-2xl",
+                            open ? "rounded-b-none border-b-0 shadow-xl" : "",
                             className
                         )}
                         type="button"
@@ -206,10 +210,10 @@ export function AppSearch({
             <PopoverContent
                 align="center"
                 sideOffset={0} // Removes the gap
-                className="overflow-hidden rounded-b-2xl rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
+                className="overflow-hidden rounded-b-2xl rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)] !animate-none"
                 // hideCloseButton
             >
-                {/* 📋 Search Results */}
+                {/*  Search Results */}
                 <div 
                     className="max-h-96 overflow-y-auto p-1"
                     role="listbox"

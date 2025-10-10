@@ -48,15 +48,10 @@ export function SiteHeader({ hideSearch = false, isEditorPage = false, editorHea
             {/* Regular Pages: Show search bar unless hideSearch prop is true */}
             {!hideSearch && (
               <div className={cn(
-                "flex-1 transition-all duration-200",
-                (isMobile && searchOpen || isSearching) ? "max-w-full" : "max-w-xl mx-auto"
+                "flex-1 max-w-xl mx-auto"
               )}>
                 <AppSearch
                   placeholder="Search documents, folders, templates..."
-                  className={cn(
-                    "transition-all duration-200",
-                    searchOpen || isSearching ? "h-12" : "h-10"
-                  )}
                 />
               </div>
             )}

@@ -1,10 +1,8 @@
 import Fuse from 'fuse.js';
 import type { SearchResult, SearchResultType } from '@/state/search';
 import { generateFileUrl, generateFolderUrl } from '@/lib/slug-utils';
-
-import filesData from '@/data/home/home/files.json';
-import foldersData from '@/data/home/home/folders.json';
 import templatesData from '@/data/templates.json';
+import type { SearchableItem } from '@/hooks/use-search-data';
 
 // Import judgment data
 const judgmentsData = [
@@ -166,24 +164,13 @@ const judgmentsData = [
   }
 ];
 
-export interface SearchableItem {
-  id: string;
-  title: string;
-  subtitle?: string;
-  description?: string;
-  type: SearchResultType;
-  tags?: string[];
-  category?: string;
-  path?: string;
-  meta?: any;
-}
-
+// Judgment data for judgments page
 const searchableJudgments: SearchableItem[] = judgmentsData.map(judgment => ({
   id: judgment.id,
   title: judgment.title,
   subtitle: `${judgment.court} • ${judgment.caseNumber}`,
   description: judgment.summary,
-  type: 'file' as SearchResultType, // Using 'file' type for judgments
+  type: 'file' as const,
   tags: [...judgment.tags, 'judgment', 'legal', judgment.category.toLowerCase()],
   category: judgment.category,
   path: `/judgments#${judgment.id}`,
@@ -194,62 +181,39 @@ const searchableJudgments: SearchableItem[] = judgmentsData.map(judgment => ({
   }
 }));
 
-const searchableFiles: SearchableItem[] = filesData.map(file => ({
-  id: file.id,
-  title: file.name,
-  subtitle: `${file.tags.join(', ')} • ${new Date(file.timestamp.createdAt).toLocaleDateString()}`,
-  description: `File in ${file.location}`,
-  type: 'file' as SearchResultType,
-  tags: file.tags,
-  category: file.meta.type.mime,
-  path: generateFileUrl(file.name),
-  meta: file
-}));
-
-const searchableFolders: SearchableItem[] = foldersData.map(folder => ({
-  id: folder.id,
-  title: folder.name,
-  subtitle: `${folder.meta.fileCount} files • ${folder.category}`,
-  description: folder.tags.join(', '),
-  type: 'folder' as SearchResultType,
-  tags: folder.tags,
-  category: folder.category,
-  path: generateFolderUrl(folder.name),
-  meta: folder
-}));
-
+// Templates data
 const searchableTemplates: SearchableItem[] = templatesData.map((template: any) => ({
   id: template.id,
   title: template.name,
   subtitle: template.group,
   description: template.description,
-  type: 'template' as SearchResultType,
+  type: 'template' as any,
   tags: template.tags,
   category: template.group,
   path: `/new?template=${template.id}`,
   meta: template
 }));
 
-const getSearchableItems = (currentPage: string): SearchableItem[] => {
+/**
+ * Get searchable items based on current page and user data
+ * User data should be passed in from the hook
+ */
+const getSearchableItems = (currentPage: string, userItems: SearchableItem[] = []): SearchableItem[] => {
   // Templates page: only show templates
   if (currentPage === 'templates') {
     return searchableTemplates;
   }
 
-  // Judgments page: show judgments + files + folders (no templates)
+  // Judgments page: show judgments + user files + user folders (no templates)
   if (currentPage === 'judgments' || currentPage.includes('judgment')) {
     return [
       ...searchableJudgments,
-      ...searchableFiles,
-      ...searchableFolders
+      ...userItems
     ];
   }
 
-  // All other pages: show files + folders (no templates)
-  return [
-    ...searchableFiles,
-    ...searchableFolders
-  ];
+  // All other pages: show user files + user folders (no templates)
+  return userItems;
 };
 
 const fuseOptions = {
@@ -283,23 +247,33 @@ export const getSearchIcon = (type: SearchResultType, meta?: any): string => {
   }
 };
 
-export const performSearch = (query: string, currentPage: string = 'home'): SearchResult[] => {
-  const searchableItems = getSearchableItems(currentPage);
+/**
+ * Perform search with user's real data
+ * @param query - Search query
+ * @param currentPage - Current page context
+ * @param userItems - User's files and folders from hook
+ */
+export const performSearch = (
+  query: string,
+  currentPage: string = 'home',
+  userItems: SearchableItem[] = []
+): SearchResult[] => {
+  const searchableItems = getSearchableItems(currentPage, userItems);
   const fuse = new Fuse(searchableItems, fuseOptions);
-  
+
   if (!query.trim()) {
     return getQuickActions(currentPage);
   }
 
   const results = fuse.search(query);
-  
+
   const searchResults: SearchResult[] = results.map(result => ({
     id: result.item.id,
     title: result.item.title,
     subtitle: result.item.subtitle,
     description: result.item.description,
-    type: result.item.type,
-    icon: getSearchIcon(result.item.type, result.item.meta),
+    type: result.item.type as SearchResultType,
+    icon: getSearchIcon(result.item.type as SearchResultType, result.item.meta),
     path: result.item.path,
     tags: result.item.tags,
     category: result.item.category,
