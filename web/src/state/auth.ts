@@ -199,16 +199,24 @@ export const auth = {
     try {
       const currentState = $auth.get();
 
-      // If already authenticated, skip reinitialization
-      if (currentState.isAuthenticated) {
-        console.log('Auth: Already initialized, skipping');
+      // If already loading, skip to prevent race conditions
+      if (currentState.isLoading) {
+        console.log('Auth: Already initializing, skipping');
+        return;
+      }
+
+      const { tokens, user } = clientCookies.getAuthFromCookies();
+
+      // If already authenticated with the same tokens, skip
+      if (currentState.isAuthenticated &&
+          currentState.user?.id === user?.id &&
+          currentState.tokens?.accessToken === tokens?.accessToken) {
+        console.log('Auth: Already initialized with same credentials, skipping');
         return;
       }
 
       // Set loading state during initialization
       $auth.set({ ...currentState, isLoading: true });
-
-      const { tokens, user } = clientCookies.getAuthFromCookies();
 
       if (tokens && user && !authService.isTokenExpired(tokens.accessToken)) {
         console.log('Auth: Initializing with valid tokens from cookies');

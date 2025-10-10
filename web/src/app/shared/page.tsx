@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import ReactHome from '@/components/home';
 import { LiveListView } from '@/components/shared/ui/live-list-view';
 import { useRouter } from 'next/navigation';
@@ -10,27 +10,35 @@ import { searchActions } from '@/state/search';
 
 export default function SharedPage() {
   const router = useRouter();
-  const { user, isLoading } = useStore($auth);
+  const authState = useStore($auth);
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    // Only redirect if auth initialization is complete and user is not authenticated
-    if (!isLoading && !user) {
+    // Give auth state time to initialize
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
+    // Check if user is authenticated
+    if (!authState.user && !authState.isLoading) {
       router.push('/auth/login');
       return;
     }
 
-    if (user) {
+    if (authState.user) {
       searchActions.setCurrentPage('shared');
     }
-  }, [user, isLoading, router]);
+  }, [authState.user, authState.isLoading, router, isChecking]);
 
-  // Show loading state while auth is initializing
-  if (isLoading) {
-    return null;
-  }
-
-  // Show nothing while redirecting
-  if (!user) {
+  // Show loading while checking auth
+  if (isChecking || authState.isLoading || !authState.user) {
     return null;
   }
 

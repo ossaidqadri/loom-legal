@@ -1,22 +1,16 @@
-import { auth, $auth } from '@/state/auth';
-
-let isInitialized = false;
+import { auth } from '@/state/auth';
 
 export function initializeAuth(): void {
-  if (typeof window === 'undefined' || isInitialized) return;
+  if (typeof window === 'undefined') return;
 
   try {
     auth.init();
-    isInitialized = true;
   } catch (error) {
     console.error('Failed to initialize auth:', error);
   }
 }
 
 export function cleanupAuth(): void {
-  isInitialized = false;
-}
-
-export function isAuthInitialized(): boolean {
-  return isInitialized;
+  // Cleanup is now handled by auth.cleanup()
+  auth.cleanup();
 }
