@@ -35,7 +35,11 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
 
-  const isCommentsSidebarOpen = useStore(editorUIState).isCommentsSidebarOpen;
+  const editorUI = useStore(editorUIState);
+  const isCommentsSidebarOpen = editorUI.isCommentsSidebarOpen;
+  const saveStatus = editorUI.saveStatus;
+  const lastSaved = editorUI.lastSaved;
+  const errorMessage = editorUI.saveErrorMessage;
   const { comments } = useComments(documentId);
 
   // Load document from CloudStore
@@ -148,7 +152,43 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
         />
       </div>
 
-      {/* Right: Owner Label + Actions */}
+      {/* Right: Save Status + Owner Label + Actions */}
+      <div className="flex items-center gap-3">
+        {/* Save Status Indicator */}
+        {saveStatus && (
+          <div className="flex items-center gap-2 text-sm">
+            {saveStatus === 'saving' && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-xs whitespace-nowrap">Saving...</span>
+              </div>
+            )}
+            {saveStatus === 'saved' && lastSaved && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <span className="text-xs whitespace-nowrap">
+                  Last saved: {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            )}
+            {saveStatus === 'error' && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-2 text-destructive cursor-help">
+                      <div className="w-2 h-2 bg-destructive rounded-full"></div>
+                      <span className="text-xs whitespace-nowrap">Save failed</span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{errorMessage || 'Unknown error occurred'}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+          </div>
+        )}
+
+      {/* Owner Label + Actions */}
       <div className="flex items-center gap-2">
         {/* Owner Role Badge */}
         {permissions?.accessLevel && (
@@ -279,6 +319,7 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+      </div>
       </div>
 
       {/* Share Dialog */}

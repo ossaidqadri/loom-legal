@@ -46,7 +46,10 @@ export const editorUIState = atom({
   isAIBarOpen: false,
   showTableControls: false,
   isCommentsSidebarOpen: false,
-  aiProcessing: null as 'analyzing' | 'explaining' | 'summarizing' | null
+  aiProcessing: null as 'analyzing' | 'explaining' | 'summarizing' | null,
+  saveStatus: 'idle' as 'idle' | 'saving' | 'saved' | 'error',
+  lastSaved: null as Date | null,
+  saveErrorMessage: null as string | null
 });
 
 // Editor format state for toolbar buttons
@@ -303,6 +306,17 @@ export const editorActions = {
       ...current,
       isCommentsSidebarOpen: isOpen,
       isAIPanelOpen: isOpen ? false : current.isAIPanelOpen
+    });
+  },
+
+  // Save status management
+  setSaveStatus: (status: 'idle' | 'saving' | 'saved' | 'error', lastSaved?: Date | null, errorMessage?: string | null) => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      saveStatus: status,
+      lastSaved: lastSaved !== undefined ? lastSaved : current.lastSaved,
+      saveErrorMessage: errorMessage !== undefined ? errorMessage : current.saveErrorMessage
     });
   }
 };

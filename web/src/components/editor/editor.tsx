@@ -446,6 +446,11 @@ const DocumentEditor = ({
         documentData
     );
 
+    // Sync save status to global state for header display
+    useEffect(() => {
+        editorActions.setSaveStatus(saveStatus, lastSaved, errorMessage);
+    }, [saveStatus, lastSaved, errorMessage]);
+
     // Memoize title change handler
     const handleTitleChange = useCallback((newTitle: string) => {
         setDocumentData(prev => prev ? { ...prev, title: newTitle } : null);
