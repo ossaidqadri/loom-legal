@@ -12,25 +12,41 @@ import ReactHome from '@/components/home';
 
 export default function HomePage() {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
   const [showBanner, setShowBanner] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
+    // Give auth state time to initialize
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
     // Check if user is authenticated
-    if (!user) {
+    if (!authState.user && !authState.isLoading) {
       router.push('/auth/login');
       return;
     }
 
-    // Set the current page context for search
-    searchActions.setCurrentPage('home');
+    if (authState.user) {
+      // Set the current page context for search
+      searchActions.setCurrentPage('home');
 
-    // Check if banner should be shown (check cookie)
-    const bannerClosed = document.cookie.includes('lx.popups.0152.cl=true');
-    setShowBanner(!bannerClosed);
-  }, [user, router]);
+      // Check if banner should be shown (check cookie)
+      const bannerClosed = document.cookie.includes('lx.popups.0152.cl=true');
+      setShowBanner(!bannerClosed);
+    }
+  }, [authState.user, authState.isLoading, router, isChecking]);
 
-  if (!user) {
+  // Show loading while checking auth
+  if (isChecking || authState.isLoading || !authState.user) {
     return null;
   }
 

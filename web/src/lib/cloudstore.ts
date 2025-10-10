@@ -70,12 +70,24 @@ $auth.subscribe((authState) => {
     const isAuthStatusChanged = previousAuthState.isAuthenticated !== authState.isAuthenticated;
     const isTokenChanged = previousAuthState.accessToken !== currentAccessToken;
 
-    console.log('CloudStore: Auth state changed', {
-        isAuthenticated: authState.isAuthenticated,
-        hasTokens: !!authState.tokens,
-        hasUser: !!authState.user,
-        statusChanged: isAuthStatusChanged,
-        tokenChanged: isTokenChanged
+    console.log('CloudStore: Auth subscription triggered', {
+        previous: {
+            isAuthenticated: previousAuthState.isAuthenticated,
+            hasToken: !!previousAuthState.accessToken,
+            tokenPreview: previousAuthState.accessToken?.substring(0, 20)
+        },
+        current: {
+            isAuthenticated: authState.isAuthenticated,
+            hasTokens: !!authState.tokens,
+            hasUser: !!authState.user,
+            tokenPreview: currentAccessToken?.substring(0, 20),
+            userId: authState.user?.id,
+            userEmail: authState.user?.email
+        },
+        changes: {
+            statusChanged: isAuthStatusChanged,
+            tokenChanged: isTokenChanged
+        }
     });
 
     // Only reinitialize if:
@@ -86,7 +98,11 @@ $auth.subscribe((authState) => {
 
         if (cloudStore) {
             console.log('CloudStore: Destroying previous instance');
-            cloudStore.destroy();
+            try {
+                cloudStore.destroy();
+            } catch (error) {
+                console.warn('CloudStore: Error destroying instance', error);
+            }
         }
 
         cloudStore = createCloudStore(
@@ -94,13 +110,15 @@ $auth.subscribe((authState) => {
             authState.user?.tenant_id
         );
 
-        console.log('CloudStore: New instance created', cloudStore);
+        console.log('CloudStore: New instance created', cloudStore ? 'SUCCESS' : 'NULL');
 
         // Update tracking
         previousAuthState = {
             isAuthenticated: authState.isAuthenticated,
             accessToken: currentAccessToken
         };
+    } else {
+        console.log('CloudStore: No changes detected, skipping reinit');
     }
 });
 

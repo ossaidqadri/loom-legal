@@ -46,6 +46,8 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
 }
 
 function clearAuth(): void {
+  console.log('Auth: Clearing auth state');
+  console.trace('Auth: clearAuth stack trace');
   $auth.set(initialState);
   clientCookies.clearAuthCookies();
   stopTokenRefreshTimer();
