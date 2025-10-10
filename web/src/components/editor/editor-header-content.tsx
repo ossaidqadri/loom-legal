@@ -8,22 +8,19 @@ import type { Document } from '@shared-types';
 import cloudStore from '@/lib/cloudstore';
 import { useDocumentPermissions } from '@/hooks/use-document-permissions';
 import { Button } from '@/components/ui/button';
-import { MessagesSquare, PenTool, Share, MoreVertical, Download, Copy, Star, FileText, Quote, Code, Check, Clock, Lock } from 'lucide-react';
-import { editorActions, editorUIState, editorFormatState } from '@/state/editor';
+import { MessagesSquare, PenTool, Share, MoreVertical, Check, Clock, Lock } from 'lucide-react';
+import { editorActions, editorUIState } from '@/state/editor';
 import { useComments } from '@/hooks/use-comments';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ShareDialog } from './share-dialog';
 import { PrintButton } from './print-button';
 import { EditableTitle } from './editable-title';
-import { computed } from 'nanostores';
 
 interface EditorHeaderContentProps {
   documentId: string;
@@ -39,7 +36,6 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
   const printButtonRef = useRef<HTMLButtonElement>(null);
 
   const isCommentsSidebarOpen = useStore(editorUIState).isCommentsSidebarOpen;
-  const formatState = useStore(computed(editorFormatState, state => state));
   const { comments } = useComments(documentId);
 
   // Load document from CloudStore
@@ -111,6 +107,22 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
       console.error('Failed to copy document:', error);
     }
   }, [documentData, duplicateDocument]);
+
+  // Listen for copy and print events from toolbar
+  useEffect(() => {
+    const handleCopyEvent = () => {
+      handleCopy();
+    };
+    const handlePrintEvent = () => {
+      printButtonRef.current?.click();
+    };
+    window.addEventListener('document-copy-requested', handleCopyEvent);
+    window.addEventListener('document-print-requested', handlePrintEvent);
+    return () => {
+      window.removeEventListener('document-copy-requested', handleCopyEvent);
+      window.removeEventListener('document-print-requested', handlePrintEvent);
+    };
+  }, [handleCopy]);
 
   if (!documentData) {
     return (
@@ -226,88 +238,47 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
           </Button>
         )}
 
-        {/* More Options Menu */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64">
-            {permissions?.canDownload && (
-              <DropdownMenuItem onClick={() => printButtonRef.current?.click()}>
-                <Download className="h-4 w-4 mr-2" />
-                Download
-              </DropdownMenuItem>
-            )}
-
-            {/* Signature Status */}
-            {documentData.signatureRequests && documentData.signatureRequests.length > 0 &&
-             (permissions?.accessLevel === 'owner' || permissions?.accessLevel === 'editor') && (
-              <>
-                <DropdownMenuSeparator />
-                <div className="px-2 py-2">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-muted-foreground">Signature Status</span>
-                    <span className="text-xs font-medium">
-                      {documentData.signatureRequests.filter(req => req.status === 'signed').length}/{documentData.signatureRequests.length}
-                    </span>
-                  </div>
-                  <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                    {documentData.signatureRequests.map((req) => (
-                      <div key={req.id} className="flex items-center gap-2 text-xs">
-                        {req.status === 'signed' ? (
-                          <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
-                        ) : (
-                          <Clock className="h-3 w-3 text-neutral-400 flex-shrink-0" />
-                        )}
-                        <span className={req.status === 'signed' ? 'text-foreground' : 'text-muted-foreground'}>
-                          {req.email}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  {documentData.signatureRequests.every(req => req.status === 'signed') && (
-                    <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
-                      <Lock className="h-3 w-3" />
-                      <span>Document Locked</span>
-                    </div>
-                  )}
+        {/* Signature Status - Only show for documents with signature requests */}
+        {documentData.signatureRequests && documentData.signatureRequests.length > 0 &&
+         (permissions?.accessLevel === 'owner' || permissions?.accessLevel === 'editor') && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <div className="px-2 py-2">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-muted-foreground">Signature Status</span>
+                  <span className="text-xs font-medium">
+                    {documentData.signatureRequests.filter(req => req.status === 'signed').length}/{documentData.signatureRequests.length}
+                  </span>
                 </div>
-              </>
-            )}
-
-            {permissions?.accessLevel !== 'signer' && permissions?.accessLevel !== 'viewer' && !isDocumentLocked && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleCopy}>
-                  <Copy className="h-4 w-4 mr-2" />
-                  Make a copy
-                </DropdownMenuItem>
-              </>
-            )}
-
-            {permissions?.canEdit && !isDocumentLocked && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={editorActions.toggleBlockquote}>
-                  <Quote className="h-4 w-4 mr-2" />
-                  <span className={formatState.isBlockquote ? "font-medium" : ""}>Blockquote</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={editorActions.toggleCode}>
-                  <Code className="h-4 w-4 mr-2" />
-                  <span className={formatState.isCode ? "font-medium" : ""}>Code</span>
-                </DropdownMenuItem>
-              </>
-            )}
-
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Star className="h-4 w-4 mr-2" />
-              Add to starred
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                  {documentData.signatureRequests.map((req) => (
+                    <div key={req.id} className="flex items-center gap-2 text-xs">
+                      {req.status === 'signed' ? (
+                        <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
+                      ) : (
+                        <Clock className="h-3 w-3 text-neutral-400 flex-shrink-0" />
+                      )}
+                      <span className={req.status === 'signed' ? 'text-foreground' : 'text-muted-foreground'}>
+                        {req.email}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {documentData.signatureRequests.every(req => req.status === 'signed') && (
+                  <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
+                    <Lock className="h-3 w-3" />
+                    <span>Document Locked</span>
+                  </div>
+                )}
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       {/* Share Dialog */}
@@ -317,7 +288,7 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
         document={documentData}
       />
 
-      {/* Hidden PrintButton */}
+      {/* Hidden PrintButton - accessed via ref by toolbar */}
       <div style={{ display: 'none' }}>
         <PrintButton ref={printButtonRef} />
       </div>

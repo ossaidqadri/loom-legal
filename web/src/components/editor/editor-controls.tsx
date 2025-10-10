@@ -21,6 +21,9 @@ import {
   MoreHorizontal,
   FileText,
   ShipWheel,
+  Printer,
+  Copy,
+  Star,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -161,7 +164,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
 
   return (
     <ScrollArea className="w-full toolbar-scroll">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-center gap-2 w-full">
         {/* Undo/Redo */}
         {/* <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button
@@ -251,18 +254,75 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
         {/* Table Controls */}
         <div className="flex items-center gap-1">
           <TableControls disabled={!canEdit} />
-          {/* <Button
-              variant={"ghost"}
-              size="sm"
-              onClick={() => editorActions.setAIBarOpen(true)}
-              className={`cursor-pointer hover:text-neutral-100 text-neutral-200 overflow-hidden duration-150 transition-all flex`}
-              style={{
-                background: `url(${aiButtonBackground.src})`
-              }}
-              aria-label="Lexa AI"
-            >
-              <ShipWheel className="h-4 w-4" /><span>Co-Pilot</span>
-            </Button> */}
+        </div>
+
+        <div className="w-px h-5 bg-border mx-2" />
+
+        {/* Blockquote & Code */}
+        <div className="flex items-center gap-1">
+          <Button
+            variant={formatState.isBlockquote ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleBlockquote}
+            className="h-8 w-8 p-0"
+            aria-label="Blockquote"
+            disabled={!canEdit}
+          >
+            <Quote className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={formatState.isCode ? "default" : "ghost"}
+            size="sm"
+            onClick={editorActions.toggleCode}
+            className="h-8 w-8 p-0"
+            aria-label="Code"
+            disabled={!canEdit}
+          >
+            <Code className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="w-px h-5 bg-border mx-2" />
+
+        {/* Document Actions */}
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              // Trigger print via custom event
+              window.dispatchEvent(new CustomEvent('document-print-requested'));
+            }}
+            className="h-8 w-8 p-0"
+            aria-label="Print / Download as PDF"
+          >
+            <Printer className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              // Trigger copy via custom event
+              window.dispatchEvent(new CustomEvent('document-copy-requested'));
+            }}
+            className="h-8 w-8 p-0"
+            aria-label="Make a copy"
+            disabled={!canEdit}
+          >
+            <Copy className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              // TODO: Implement starred functionality
+              console.log('Add to starred');
+            }}
+            className="h-8 w-8 p-0"
+            aria-label="Add to starred"
+          >
+            <Star className="h-4 w-4" />
+          </Button>
         </div>
 
       </div>
