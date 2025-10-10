@@ -11,32 +11,46 @@ import { editorUIState } from '@/state/editor';
 
 export default function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
   const [documentId, setDocumentId] = React.useState<string | null>(null);
+  const [isChecking, setIsChecking] = React.useState(true);
 
   React.useEffect(() => {
     params.then((p) => setDocumentId(p.id));
   }, [params]);
 
+  React.useEffect(() => {
+    // Give auth state time to initialize
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
   useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
     // Check if user is authenticated
-    if (!user) {
+    if (!authState.user && !authState.isLoading) {
       router.push('/auth/login');
       return;
     }
 
     if (!documentId) {
-      router.push('/home');
       return;
     }
 
-    // Set the current page context for search
-    searchActions.setCurrentPage(`document/${documentId}`);
+    if (authState.user) {
+      // Set the current page context for search
+      searchActions.setCurrentPage(`document/${documentId}`);
+    }
 
     // Listen for AI panel state changes and update header
     const unsubscribe = editorUIState.subscribe((state) => {
       const header = document.querySelector('header');
-      
+
       if (state.isAIPanelOpen) {
         if (header) {
           header.style.paddingRight = '320px';
@@ -52,9 +66,9 @@ export default function DocumentPage({ params }: { params: Promise<{ id: string 
     return () => {
       unsubscribe();
     };
-  }, [user, documentId, router]);
+  }, [authState.user, authState.isLoading, documentId, router, isChecking]);
 
-  if (!user || !documentId) {
+  if (isChecking || authState.isLoading || !authState.user || !documentId) {
     return null;
   }
 

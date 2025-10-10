@@ -10,25 +10,40 @@ import { searchActions } from '@/state/search';
 
 export default function ChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
   const [resolvedParams, setResolvedParams] = React.useState<{ id: string } | null>(null);
+  const [isChecking, setIsChecking] = React.useState(true);
 
   React.useEffect(() => {
     params.then(setResolvedParams);
   }, [params]);
 
+  React.useEffect(() => {
+    // Give auth state time to initialize
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
   useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
     // Check if user is authenticated
-    if (!user) {
+    if (!authState.user && !authState.isLoading) {
       router.push('/auth/login');
       return;
     }
 
-    // Set the current page context for search
-    searchActions.setCurrentPage('home');
-  }, [user, router]);
+    if (authState.user) {
+      // Set the current page context for search
+      searchActions.setCurrentPage('home');
+    }
+  }, [authState.user, authState.isLoading, router, isChecking]);
 
-  if (!user || !resolvedParams) {
+  if (isChecking || authState.isLoading || !authState.user || !resolvedParams) {
     return null;
   }
 
