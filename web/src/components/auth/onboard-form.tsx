@@ -60,11 +60,11 @@ export function OnboardForm({
           <Label htmlFor="displayName" className="text-xs font-semibold">Full Name</Label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              id="displayName" 
-              type="text" 
-              placeholder="John Doe" 
-              required 
+            <Input
+              id="displayName"
+              type="text"
+              placeholder="Lexa Lawyer"
+              required
               value={formData.displayName}
               onChange={handleInputChange('displayName')}
               disabled={authState.isLoading}
@@ -77,11 +77,11 @@ export function OnboardForm({
           <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              id="email" 
-              type="email" 
-              placeholder="m@example.com" 
-              required 
+            <Input
+              id="email"
+              type="email"
+              placeholder="example@lexa.com"
+              required
               value={formData.email}
               onChange={handleInputChange('email')}
               disabled={authState.isLoading}

@@ -55,7 +55,7 @@ export function LoginForm({
             <Input
               id="email"
               type="email"
-              placeholder="m@example.com"
+              placeholder="example@lexa.com"
               required
               value={formData.email}
               onChange={handleInputChange('email')}
