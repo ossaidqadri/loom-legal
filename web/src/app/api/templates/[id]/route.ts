@@ -15,11 +15,12 @@ export interface Template {
 // GET /api/templates/:id
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const templates = templatesData as Template[];
-    const template = templates.find(t => t.id === params.id);
+    const template = templates.find(t => t.id === id);
 
     if (!template) {
       return NextResponse.json(
