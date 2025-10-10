@@ -78,9 +78,11 @@ const debugError = (...args: any[]) => DEBUG && console.error('[Editor]', ...arg
 const DocumentEditor = ({
     documentId,
     hocusPocusHost = 'http://localhost:4321',
+    hideHeaderRow = false,
 }: {
     documentId: string,
-    hocusPocusHost: string
+    hocusPocusHost: string,
+    hideHeaderRow?: boolean
 }) => {
     // Create YJS document per component instance to prevent memory leaks
     const yDocRef = useRef<Y.Doc | null>(null);
