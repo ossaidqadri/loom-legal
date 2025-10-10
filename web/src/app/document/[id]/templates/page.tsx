@@ -6,6 +6,7 @@ import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
 import { Templates } from '@/components/create/app-templates';
 import ReactHome from '@/components/home';
+import { searchActions } from '@/state/search';
 
 export default function DocumentTemplatesPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -16,6 +17,14 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
   React.useEffect(() => {
     params.then((p) => setDocumentId(p.id));
   }, [params]);
+
+  // Set current page for search context
+  React.useEffect(() => {
+    searchActions.setCurrentPage('templates');
+    return () => {
+      searchActions.setCurrentPage('home');
+    };
+  }, []);
 
   // Give auth state time to initialize
   React.useEffect(() => {

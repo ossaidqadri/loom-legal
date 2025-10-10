@@ -4,7 +4,7 @@ import { generateFileUrl, generateFolderUrl } from '@/lib/slug-utils';
 
 import filesData from '@/data/home/home/files.json';
 import foldersData from '@/data/home/home/folders.json';
-import templatesData from '@/data/home/templates.json';
+import templatesData from '@/data/templates.json';
 
 // Import judgment data
 const judgmentsData = [
@@ -218,31 +218,38 @@ const searchableFolders: SearchableItem[] = foldersData.map(folder => ({
   meta: folder
 }));
 
-const searchableTemplates: SearchableItem[] = templatesData.map(template => ({
+const searchableTemplates: SearchableItem[] = templatesData.map((template: any) => ({
   id: template.id,
-  title: template.title,
-  subtitle: template.category,
+  title: template.name,
+  subtitle: template.group,
   description: template.description,
   type: 'template' as SearchResultType,
   tags: template.tags,
-  category: template.category,
+  category: template.group,
   path: `/new?template=${template.id}`,
   meta: template
 }));
 
 const getSearchableItems = (currentPage: string): SearchableItem[] => {
-  const baseItems = [
-    ...searchableFiles,
-    ...searchableFolders,
-    ...searchableTemplates
-  ];
-  
-  // Include judgments when on judgments page or when searching for legal content
-  if (currentPage === 'judgments' || currentPage.includes('judgment')) {
-    return [...searchableJudgments, ...baseItems];
+  // Templates page: only show templates
+  if (currentPage === 'templates') {
+    return searchableTemplates;
   }
-  
-  return baseItems;
+
+  // Judgments page: show judgments + files + folders (no templates)
+  if (currentPage === 'judgments' || currentPage.includes('judgment')) {
+    return [
+      ...searchableJudgments,
+      ...searchableFiles,
+      ...searchableFolders
+    ];
+  }
+
+  // All other pages: show files + folders (no templates)
+  return [
+    ...searchableFiles,
+    ...searchableFolders
+  ];
 };
 
 const fuseOptions = {
