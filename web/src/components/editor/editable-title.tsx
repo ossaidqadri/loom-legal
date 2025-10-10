@@ -423,12 +423,12 @@ export function EditableTitle({
             onBlur={handleBlur}
             disabled={isLoading}
             className={cn(
-              "text-sm font-medium border shadow-none px-2 py-2 h-auto w-full",
+              "text-sm font-semibold border-2 shadow-sm px-3 py-2 h-auto w-full",
               "focus:ring-0 focus-visible:ring-2 focus-visible:ring-primary/50",
-              "bg-muted/40 rounded-lg transition-all duration-200",
-              "focus:bg-muted/60 focus:border-primary/30",
-              "placeholder:text-muted-foreground/60",
-              error && "text-destructive bg-destructive/10 border-destructive/50",
+              "bg-white border-border rounded-lg transition-all duration-200",
+              "focus:bg-white focus:border-primary text-foreground",
+              "placeholder:text-muted-foreground/70",
+              error && "text-destructive bg-destructive/10 border-destructive",
               isLoading && "opacity-70"
             )}
             placeholder="Enter document title..."
@@ -456,18 +456,17 @@ export function EditableTitle({
           <TooltipTrigger asChild>
             <div
               className={cn(
-                "flex items-center gap-2 px-2 py-2 rounded-lg transition-all duration-200 w-full",
-                canRename && "hover:bg-muted/50 cursor-pointer group",
-                canRename && "border border-transparent hover:border-border/30",
+                "flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 w-full",
+                canRename && "hover:bg-accent/70 cursor-pointer group border-2 border-transparent hover:border-border/50",
                 !canRename && "cursor-default"
               )}
               onClick={() => canRename && setIsEditing(true)}
             >
-              <h2 className="text-sm font-medium truncate flex-1 group-hover:text-foreground transition-colors">
+              <h2 className="text-sm font-semibold truncate flex-1 text-foreground group-hover:text-foreground transition-colors">
                 {title}
               </h2>
               {canRename && (
-                <Edit3 className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200 flex-shrink-0" />
+                <Edit3 className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200 flex-shrink-0" />
               )}
             </div>
           </TooltipTrigger>

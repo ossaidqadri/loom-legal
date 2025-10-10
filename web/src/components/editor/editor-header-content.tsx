@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ShareDialog } from './share-dialog';
 import { PrintButton } from './print-button';
+import { EditableTitle } from './editable-title';
 import { computed } from 'nanostores';
 
 interface EditorHeaderContentProps {
@@ -90,6 +91,15 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
     return documentData.signatureRequests.every(req => req.status === 'signed');
   }, [documentData?.signatureRequests]);
 
+  const handleTitleChange = useCallback((newTitle: string) => {
+    setDocumentData(prev => prev ? { ...prev, title: newTitle } : null);
+  }, []);
+
+  const handleTemplateSelect = useCallback((templateContent: string, templateTitle: string) => {
+    // Template selection would be handled by the Editor component
+    // This is just a placeholder for the EditableTitle component
+  }, []);
+
   const handleCopy = useCallback(async () => {
     if (!documentData) return;
     try {
@@ -116,8 +126,14 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
   return (
     <>
       {/* Left: Document Title */}
-      <div className="flex-shrink-0">
-        <h1 className="text-sm font-medium truncate">{documentData.title}</h1>
+      <div className="flex-shrink-0 max-w-md">
+        <EditableTitle
+          title={documentData.title}
+          onTitleChange={handleTitleChange}
+          documentId={documentData._id}
+          onTemplateSelect={handleTemplateSelect}
+          canRename={permissions.canRename && !isDocumentLocked}
+        />
       </div>
 
       {/* Right: Owner Label + Actions */}
