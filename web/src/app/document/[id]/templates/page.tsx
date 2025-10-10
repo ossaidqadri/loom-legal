@@ -4,33 +4,52 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
+import { Templates } from '@/components/create/app-templates';
+import ReactHome from '@/components/home';
 
 export default function DocumentTemplatesPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
   const [documentId, setDocumentId] = React.useState<string | null>(null);
+  const [isChecking, setIsChecking] = React.useState(true);
 
   React.useEffect(() => {
     params.then((p) => setDocumentId(p.id));
   }, [params]);
 
+  // Give auth state time to initialize
   React.useEffect(() => {
-    if (!user) {
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  React.useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
+    if (!authState.user && !authState.isLoading) {
       router.push('/auth/login');
     }
-  }, [user, router]);
+  }, [authState.user, authState.isLoading, router, isChecking]);
 
-  if (!user || !documentId) {
+  if (isChecking || authState.isLoading || !authState.user || !documentId) {
     return null;
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold mb-4">Document Templates</h1>
-        <p className="text-neutral-600">Document ID: {documentId}</p>
-        <p className="mt-4 text-sm text-neutral-500">This feature is under development</p>
+    <ReactHome pathname={`/document/${documentId}/templates`} hideSearch={false}>
+      <div className="min-h-screen p-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-2">Choose a Template</h1>
+            <p className="text-neutral-600">Select a template to start your document</p>
+          </div>
+          <Templates />
+        </div>
       </div>
-    </div>
+    </ReactHome>
   );
 }

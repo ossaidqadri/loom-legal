@@ -208,9 +208,9 @@ export const ListView = React.memo(function ListView({
       icon: ExternalLink,
       onClick: (item: IListItem) => {
         if (item.itemType === 'folder') {
-          window.open(`/folder/${item.id}`, '_blank');
+          window.location.href = `/folder/${item.id}`;
         } else {
-          window.open(`/document/${item.id}`, '_blank');
+          window.location.href = `/document/${item.id}`;
         }
       }
     }] : []),
@@ -548,9 +548,9 @@ export const ListView = React.memo(function ListView({
 
   const handleItemClick = useCallback((item: IListItem) => {
     if (item.itemType === 'folder') {
-      window.open(`/folder/${item.id}`, '_blank');
+      window.location.href = `/folder/${item.id}`;
     } else {
-      window.open(`/document/${item.id}`, '_blank');
+      window.location.href = `/document/${item.id}`;
     }
   }, []);
 
@@ -822,10 +822,10 @@ export const ListView = React.memo(function ListView({
                   e.stopPropagation();
                   // Navigate to the actual folder location
                   if (item.location && item.location !== 'root') {
-                    window.open(`/folder/${item.location}`, '_blank');
+                    window.location.href = `/folder/${item.location}`;
                   } else {
                     // If no location or root, go to vault
-                    window.open('/vault', '_blank');
+                    window.location.href = '/vault';
                   }
                 }}
               >
@@ -980,10 +980,10 @@ export const ListView = React.memo(function ListView({
                   e.stopPropagation();
                   // Navigate to the actual folder location
                   if (item.location && item.location !== 'root') {
-                    window.open(`/folder/${item.location}`, '_blank');
+                    window.location.href = `/folder/${item.location}`;
                   } else {
                     // If no location or root, go to vault
-                    window.open('/vault', '_blank');
+                    window.location.href = '/vault';
                   }
                 }}
               >

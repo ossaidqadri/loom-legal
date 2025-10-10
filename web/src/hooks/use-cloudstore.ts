@@ -77,7 +77,7 @@ export function useCloudStore() {
     }
 
     try {
-      const docId = input._id || nanoid(); // Use provided ID or generate new one
+      const docId = input._id || nanoid();
       const defaultPageSettings = {
         pageSize: 'Letter' as const,
         orientation: 'portrait' as const,

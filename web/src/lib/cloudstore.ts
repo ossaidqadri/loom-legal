@@ -11,7 +11,6 @@ const CLOUDSTORE_CONFIG = {
 };
 
 function createCloudStore(accessToken?: string, tenantId?: string): typeof CloudStore | null {
-    console.log(accessToken, tenantId)
     if (!accessToken || !tenantId) {
         console.log('CloudStore: Skipping initialization - missing credentials');
         return null;

@@ -93,10 +93,16 @@ export function Templates() {
 
       let docId: string | undefined;
       if (existingDocId) {
-        // Update existing document instead of creating new one
+        // Update existing document with template title and content
         await updateDocument(existingDocId, {
           title: template.title,
-          // Note: initialContent is only for createDocument, we'd need to update content differently
+          pages: [{
+            id: existingDocId + '-page-1',
+            content: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`,
+            format: 'Letter',
+            pageNumber: 1,
+          }],
+          updatedAt: new Date(),
         });
         docId = existingDocId;
       } else {

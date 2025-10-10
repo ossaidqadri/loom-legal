@@ -99,8 +99,8 @@ export function DocumentHeader({ document, provider, currentUser, onTitleChange,
     try {
       const newId = await duplicateDocument(document._id);
       if (newId) {
-        // Open copied document in new tab
-        window.open(`/document/${newId}`, '_blank');
+        // Open copied document in same tab
+        window.location.href = `/document/${newId}`;
       }
     } catch (error) {
       console.error('Failed to copy document:', error);

@@ -26,7 +26,7 @@ export function LiveFoldersView({
     <FoldersView
       headlineText={headlineText}
       folders={folders}
-      onFolderOpen={(folder) => window.open('/folder/' + folder.id)}
+      onFolderOpen={(folder) => { window.location.href = '/folder/' + folder.id; }}
       showHeadline={showHeadline}
       isLoading={isLoading}
       enableContextMenu={true}

@@ -105,7 +105,7 @@ export function EditorHeaderContent({ documentId, onDocumentLoad }: EditorHeader
     try {
       const newId = await duplicateDocument(documentData._id);
       if (newId) {
-        window.open(`/document/${newId}`, '_blank');
+        window.location.href = `/document/${newId}`;
       }
     } catch (error) {
       console.error('Failed to copy document:', error);

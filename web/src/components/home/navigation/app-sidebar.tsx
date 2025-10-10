@@ -36,6 +36,7 @@ import { useStore } from "@nanostores/react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui/dropdown-menu"
 import cloudStore from "@repo/shadcn-ui/lib/cloudstore"
 import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents"
+import { showToast } from "@/lib/toast"
 
 const data = {
   user: {
@@ -78,27 +79,39 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string; folderId?: string }) {
   const { createDocument, createFolder, isReady } = useCloudStore();
-  const user = useStore($auth);
+  const authState = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
+
+  // Give auth state time to initialize
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
 
   const handleNewFolder = async (e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
-    if (!isReady || isCreating) return;
+
+    if (!isReady || isCreating || isChecking || !authState.user || authState.isLoading) return;
 
     setIsCreating(true);
     try {
-      const parentFolder = props.folderId || user?.user?.id;
+      const parentFolder = props.folderId || authState.user.id;
       const docId = await createFolder({
         folderId: parentFolder,
         name: `Untitled Folder`,
       });
 
-      // if (docId) {
-      //   window.location.href = `/folder/${docId}`;
-      // }
+      if (!docId) {
+        showToast.error('Failed to create folder', 'Please check your connection and try again');
+      }
     } catch (error) {
-      console.error('Failed to create document:', error);
+      console.error('Failed to create folder:', error);
+      showToast.error('Failed to create folder', 'An unexpected error occurred');
     } finally {
       setIsCreating(false);
     }
@@ -107,25 +120,28 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
   const handleNewDocument = async (e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
-    if (!isReady || isCreating) return;
+
+    if (!isReady || isCreating || isChecking || !authState.user || authState.isLoading) return;
 
     setIsCreating(true);
     try {
-      const parentFolder = props.folderId || user.user?.id;
+      const parentFolder = props.folderId || authState.user.id;
       const docId = await createDocument({
         folderId: parentFolder,
         title: `Untitled Document ${new Date().toLocaleDateString()}`,
       });
 
       if (docId) {
-        // Use replace to avoid back button issues and smoother transition
         window.location.replace(`/document/${docId}/templates`);
+      } else {
+        showToast.error('Failed to create document', 'Please check your connection and try again');
+        setIsCreating(false);
       }
     } catch (error) {
       console.error('Failed to create document:', error);
+      showToast.error('Failed to create document', 'An unexpected error occurred');
       setIsCreating(false);
     }
-    // Don't set isCreating to false here - let the page redirect handle it
   };
 
   return (
@@ -165,7 +181,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         <div className="px-2 mt-4">
           <div className="flex items-center">
             <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={(e) => handleNewDocument(e)}
-              disabled={!isReady || isCreating}
+              disabled={!isReady || isCreating || isChecking || !authState.user || authState.isLoading}
             >            <div className="relative z-10 flex items-center gap-2 font-medium">
                 <PlusIcon className="w-4 h-4" />
                 {isCreating ? 'Creating...' : 'New Document'}
@@ -286,16 +302,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
 
 export function AccountStorage() {
   const [size, setSize] = useState(0);
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
   useEffect(() => {
-    if (!user) return;
+    if (!authState.user || authState.isLoading) return;
     cloudStore.collection('documents').watch(cloudStore.query
-      .where("owner", "EQUAL", user.id)
+      .where("owner", "EQUAL", authState.user.id)
       .orderBy("timestamp.updatedAt", "DESCENDING"), (d: any) => {
         if (d.error) return;
         setSize(d.collection.length);
       });
-  }, [user]);
+  }, [authState.user, authState.isLoading]);
   return (
     <div className="mt-8">
       <div className="flex items-center justify-between mb-2">
