@@ -4,8 +4,8 @@ import { env } from './env'
 export const API_CONFIG = {
   // Lexa Backend (Document Management)
   BACKEND: {
-    BASE_URL: env.PUBLIC_BACKEND_BASE_URL,
-    WEBSOCKET_URL: env.PUBLIC_BACKEND_WEBSOCKET_URL,
+    BASE_URL: env.NEXT_PUBLIC_BACKEND_BASE_URL,
+    WEBSOCKET_URL: env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL,
     ENDPOINTS: {
       HEALTH: '/health',
       USERS: '/api/users',
@@ -13,11 +13,11 @@ export const API_CONFIG = {
       FOLDERS: '/api/folders',
     }
   },
-  
+
   // AI Chat API (Legal Assistant)
   AI: {
-    BASE_URL: env.PUBLIC_AI_BASE_URL,
-    WEBSOCKET_URL: env.PUBLIC_AI_WEBSOCKET_URL,
+    BASE_URL: env.NEXT_PUBLIC_AI_BASE_URL,
+    WEBSOCKET_URL: env.NEXT_PUBLIC_AI_WEBSOCKET_URL,
     ENDPOINTS: {
       HEALTH: '/health',
       CHATS: '/chat/chats',
@@ -35,18 +35,18 @@ export const API_CONFIG = {
 
   // Feature Flags
   FEATURES: {
-    AI_CHAT_ENABLED: env.PUBLIC_ENABLE_AI_CHAT ?? true,
-    COLLABORATION_ENABLED: env.PUBLIC_ENABLE_COLLABORATION ?? true,
-    FILE_UPLOAD_ENABLED: env.PUBLIC_ENABLE_FILE_UPLOAD ?? true,
-    DEBUG_MODE: env.PUBLIC_DEBUG_MODE,
-    REACT_SCAN_ENABLED: env.PUBLIC_ENABLE_REACT_SCAN,
+    AI_CHAT_ENABLED: env.NEXT_PUBLIC_ENABLE_AI_CHAT ?? true,
+    COLLABORATION_ENABLED: env.NEXT_PUBLIC_ENABLE_COLLABORATION ?? true,
+    FILE_UPLOAD_ENABLED: env.NEXT_PUBLIC_ENABLE_FILE_UPLOAD ?? true,
+    DEBUG_MODE: env.NEXT_PUBLIC_DEBUG_MODE,
+    REACT_SCAN_ENABLED: env.NEXT_PUBLIC_ENABLE_REACT_SCAN,
   },
 
   // Environment Info
-  ENVIRONMENT: env.PUBLIC_ENVIRONMENT,
-  IS_PRODUCTION: env.PUBLIC_ENVIRONMENT === 'production',
-  IS_DEVELOPMENT: env.PUBLIC_ENVIRONMENT === 'development',
-  IS_STAGING: env.PUBLIC_ENVIRONMENT === 'staging',
+  ENVIRONMENT: env.NEXT_PUBLIC_ENVIRONMENT,
+  IS_PRODUCTION: env.NEXT_PUBLIC_ENVIRONMENT === 'production',
+  IS_DEVELOPMENT: env.NEXT_PUBLIC_ENVIRONMENT === 'development',
+  IS_STAGING: env.NEXT_PUBLIC_ENVIRONMENT === 'staging',
 } as const;
 
 // Default headers for API requests

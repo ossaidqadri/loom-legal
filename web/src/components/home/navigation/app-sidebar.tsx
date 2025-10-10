@@ -88,10 +88,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
 
     setIsCreating(true);
     try {
-      const parentFolder = props.folderId || user.user?.id;
+      const parentFolder = props.folderId || user?.user?.id;
       const docId = await createFolder({
         folderId: parentFolder,
-        title: `Untitled Folder`,
+        name: `Untitled Folder`,
       });
 
       // if (docId) {
@@ -291,7 +291,7 @@ export function AccountStorage() {
     if (!user) return;
     cloudStore.collection('documents').watch(cloudStore.query
       .where("owner", "EQUAL", user.id)
-      .orderBy("timestamp.updatedAt", "DESCENDING"), (d) => {
+      .orderBy("timestamp.updatedAt", "DESCENDING"), (d: any) => {
         if (d.error) return;
         setSize(d.collection.length);
       });

@@ -101,10 +101,10 @@ export function Templates() {
         docId = existingDocId;
       } else {
         // Create new document if no ID in URL
-        docId = await createDocument({
+        docId = (await createDocument({
           title: template.title,
           initialContent: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`
-        });
+        })) ?? undefined;
       }
 
       if (docId) {
@@ -130,10 +130,10 @@ export function Templates() {
         docId = existingDocId;
       } else {
         // Create new blank document if no ID in URL
-        docId = await createDocument({
+        docId = (await createDocument({
           title: `Untitled Document ${new Date().toLocaleDateString()}`,
           initialContent: '<p></p>'
-        });
+        })) ?? undefined;
       }
 
       if (docId) {

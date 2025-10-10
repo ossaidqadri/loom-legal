@@ -6,7 +6,7 @@ import React from 'react';
 
 export interface IMenuAction {
   id: string;
-  label: string;
+  label: string | ((item?: any) => string);
   icon: React.ComponentType<{ className?: string }>;
   variant?: 'default' | 'destructive';
   separator?: 'before' | 'after' | 'both';

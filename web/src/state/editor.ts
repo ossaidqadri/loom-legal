@@ -243,7 +243,7 @@ export const editorActions = {
 
   setSubtitle: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 2, class: 'subtitle' }).run();
+    editor?.chain().focus().setHeading({ level: 2 }).run();
   },
 
   undo: () => {

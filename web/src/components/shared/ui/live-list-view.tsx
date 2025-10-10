@@ -1,15 +1,16 @@
 import React from 'react';
 import { ListView } from '@/components/shared/ui/list-view';
 import { useDocuments } from '@/hooks/use-documents';
+import type { SortField } from '@shared-types';
 
 interface LiveListViewProps {
   headlineText?: string;
   showHeadline?: boolean;
-  defaultSortField?: 'name' | 'modified' | 'size' | 'created';
+  defaultSortField?: SortField;
   collapsible?: boolean;
-  parent?: string, // parent-folder.id
   sortable?: boolean;
-  mode?: 'recent-files' | 'folder-contents' | 'shared-with-me';
+  parent?: string, // parent-folder.id
+  mode?: 'recent-files' | 'folder-contents';
 }
 
 export const LiveListView = React.memo(function LiveListView({
@@ -30,7 +31,6 @@ export const LiveListView = React.memo(function LiveListView({
       showHeadline={showHeadline}
       defaultSortField={defaultSortField}
       collapsible={collapsible}
-      sortable={sortable}
       isLoading={isLoading}
       mode={mode}
       enableContextMenu={true}
@@ -43,6 +43,7 @@ export const LiveListView = React.memo(function LiveListView({
       enableCopy={false}
       enableDownload={true}
       enableDelete={true}
+      enableSorting={true}
       enableBulkSelection={true}
     />
   );

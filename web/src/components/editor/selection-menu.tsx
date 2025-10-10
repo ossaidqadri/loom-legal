@@ -60,6 +60,12 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
 
   if (!isVisible) return null;
 
+  type ActionType = {
+    icon: React.ComponentType<{ className?: string }>;
+    label: string;
+    onClick: () => void;
+  };
+
   const actions = [
     {
       icon: Sparkles,
@@ -86,7 +92,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       label: 'Comment',
       onClick: onComment,
     },
-  ].filter(Boolean);
+  ].filter(Boolean) as ActionType[];
 
   return (
     <div

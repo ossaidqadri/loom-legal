@@ -21,13 +21,19 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
       const sharedItems: IListItem[] = sharedDocuments.map(doc => ({
         id: doc._id,
         name: doc.title,
-        location: doc.parents?.at(-1) || doc.parent || doc.location,
+        location: doc.parents?.at(-1) || doc.location,
+        parents: doc.parents || [],
         size: doc.meta?.size || 0,
         timestamp: {
-          modifiedAt: doc.updatedAt,
+          updatedAt: doc.updatedAt,
           createdAt: doc.createdAt,
         },
         owner: doc.owner,
+        permissions: doc.permissions || {
+          canRead: true,
+          canWrite: false,
+          canDelete: false,
+        },
         itemType: 'file' as const,
         meta: {
           type: doc.meta?.type || { mime: 'application/json', extension: 'json' },
@@ -37,7 +43,7 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
           isShared: doc.sharing?.isShared || false,
           sharedWith: doc.sharing?.sharedWith?.map(s => ({
             id: s.userId || s.email,
-            access: s.access
+            access: s.access === 'signer' ? 'editor' : s.access
           })) || []
         },
         tags: doc.tags || []
@@ -49,13 +55,19 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
     const documentItems: IListItem[] = documentsData.map(doc => ({
       id: doc._id,
       name: doc.title,
-      location: doc.parents?.at(-1) || doc.parent || doc.location,
+      location: doc.parents?.at(-1) || doc.location,
+      parents: doc.parents || [],
       size: doc.meta?.size || 0,
       timestamp: {
-        modifiedAt: doc.updatedAt,
+        updatedAt: doc.updatedAt,
         createdAt: doc.createdAt,
       },
       owner: doc.owner,
+      permissions: doc.permissions || {
+        canRead: true,
+        canWrite: true,
+        canDelete: true,
+      },
       itemType: 'file' as const,
       meta: {
         type: doc.meta?.type || { mime: 'application/json', extension: 'json' },
@@ -65,25 +77,31 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
         isShared: doc.sharing?.isShared || false,
         sharedWith: doc.sharing?.sharedWith?.map(s => ({
           id: s.userId || s.email,
-          access: s.access
+          access: s.access === 'signer' ? 'editor' : s.access
         })) || []
       },
       tags: doc.tags || []
     }));
 
     // Use shared folders data
-    const relevantFolders = mode === 'folder-contents' ? getFoldersByParent(parent || user?.id) : [];
+    const relevantFolders = mode === 'folder-contents' ? getFoldersByParent(parent || user.user?.id) : [];
     const folderItems: IListItem[] = relevantFolders.map(folder => ({
       id: folder.id,
       name: folder.name,
-      location: folder.parent,
+      location: folder.parents?.at(-1) || '',
+      parents: folder.parents || [],
       size: 0,
       category: folder.category,
       timestamp: {
-        modifiedAt: new Date(folder.timestamp.updatedAt),
+        updatedAt: new Date(folder.timestamp.updatedAt),
         createdAt: new Date(folder.timestamp.createdAt),
       },
       owner: folder.permissions.owner,
+      permissions: {
+        canRead: folder.permissions.canRead,
+        canWrite: folder.permissions.canWrite,
+        canDelete: folder.permissions.canDelete,
+      },
       itemType: 'folder' as const,
       meta: {
         type: { mime: 'folder', extension: '' },
@@ -91,8 +109,11 @@ export function useDocuments(parent?: string, mode: 'recent-files' | 'folder-con
         fileCount: folder.meta?.fileCount || 0,
       },
       sharing: {
-        isShared: folder.permissions.sharedWith.length > 0,
-        sharedWith: folder.permissions.sharedWith
+        isShared: (folder.permissions.sharedWith || []).length > 0,
+        sharedWith: (folder.permissions.sharedWith || []).map(sw => ({
+          id: sw.id,
+          access: sw.access === 'admin' ? 'editor' : sw.access
+        }))
       },
       tags: folder.tags || []
     }));

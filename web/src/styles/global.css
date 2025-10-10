@@ -24,7 +24,7 @@
   animation: scroll-infinite 30s linear infinite;
 }
 
-.hover\\:pause-animation:hover {
+.animate-scroll-infinite:hover {
   animation-play-state: paused;
 }
 

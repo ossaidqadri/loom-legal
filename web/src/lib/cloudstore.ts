@@ -10,9 +10,12 @@ const CLOUDSTORE_CONFIG = {
     DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
-function createCloudStore(accessToken?: string, tenantId?: string): typeof CloudStore {
+function createCloudStore(accessToken?: string, tenantId?: string): typeof CloudStore | null {
     console.log(accessToken, tenantId)
-    if (!accessToken || !tenantId) return null;
+    if (!accessToken || !tenantId) {
+        console.log('CloudStore: Skipping initialization - missing credentials');
+        return null;
+    }
     const cl = new CloudStore({
         server: {
             uri: CLOUDSTORE_CONFIG.URI,
@@ -37,7 +40,7 @@ function createCloudStore(accessToken?: string, tenantId?: string): typeof Cloud
     return cl;
 }
 
-function initializeCloudStore(): typeof CloudStore {
+function initializeCloudStore(): typeof CloudStore | null {
     const authState = $auth.get();
 
     if (cloudStore) {
@@ -52,27 +55,53 @@ function initializeCloudStore(): typeof CloudStore {
     return cloudStore;
 }
 
-// Initialize with current auth state
-cloudStore = initializeCloudStore();
+// Don't initialize immediately - wait for auth to be ready
+cloudStore = null;
+
+// Track previous auth state to avoid unnecessary reinitializations
+let previousAuthState: { isAuthenticated: boolean; accessToken?: string } = {
+    isAuthenticated: false,
+    accessToken: undefined
+};
 
 // Subscribe to auth changes
 $auth.subscribe((authState) => {
-    console.log('CloudStore: Auth state changed, reinitializing...', {
+    const currentAccessToken = authState.tokens?.accessToken;
+    const isAuthStatusChanged = previousAuthState.isAuthenticated !== authState.isAuthenticated;
+    const isTokenChanged = previousAuthState.accessToken !== currentAccessToken;
+
+    console.log('CloudStore: Auth state changed', {
         isAuthenticated: authState.isAuthenticated,
         hasTokens: !!authState.tokens,
-        hasUser: !!authState.user
+        hasUser: !!authState.user,
+        statusChanged: isAuthStatusChanged,
+        tokenChanged: isTokenChanged
     });
 
-    if (cloudStore) {
-        console.log('destroying cloudstore', cloudStore, authState)
-        cloudStore.destroy();
-    }
+    // Only reinitialize if:
+    // 1. User logged in/out (auth status changed), OR
+    // 2. Access token changed (token refresh or new login)
+    if (isAuthStatusChanged || isTokenChanged) {
+        console.log('CloudStore: Reinitializing due to auth change');
 
-    cloudStore = createCloudStore(
-        authState.tokens?.accessToken,
-        authState.user?.tenant_id
-    );
-    console.log(cloudStore)
+        if (cloudStore) {
+            console.log('CloudStore: Destroying previous instance');
+            cloudStore.destroy();
+        }
+
+        cloudStore = createCloudStore(
+            authState.tokens?.accessToken,
+            authState.user?.tenant_id
+        );
+
+        console.log('CloudStore: New instance created', cloudStore);
+
+        // Update tracking
+        previousAuthState = {
+            isAuthenticated: authState.isAuthenticated,
+            accessToken: currentAccessToken
+        };
+    }
 });
 
 // Create a proxy that always returns the current cloudStore

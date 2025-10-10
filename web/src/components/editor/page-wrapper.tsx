@@ -39,7 +39,7 @@ export function PageWrapper({ children }: PageWrapperProps) {
   const pageWidth = Math.round(dimensions.width * pixelsPerInch);
   const pageHeight = Math.round(dimensions.height * pixelsPerInch);
 
-  const isDebug = import.meta.env.DEV;
+  const isDebug = process.env.NODE_ENV === 'development';
 
   return (
     <div className="flex justify-center w-full bg-neutral-300 min-h-screen py-6">

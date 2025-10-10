@@ -8,11 +8,11 @@ interface FolderData {
 
 // Map of folder slugs to their data files
 const folderDataMap: Record<string, () => Promise<FolderData>> = {
-  'constitutional-law-cases': () => import('@/data/home/folders/constitutional-law-cases.json').then(m => m.default),
-  'criminal-law-research': () => import('@/data/home/folders/criminal-law-research.json').then(m => m.default),
-  'client-case-files': () => import('@/data/home/folders/client-case-files.json').then(m => m.default),
-  'legal-templates-forms': () => import('@/data/home/folders/legal-templates-forms.json').then(m => m.default),
-  'human-rights-cases': () => import('@/data/home/folders/human-rights-cases.json').then(m => m.default),
+  'constitutional-law-cases': () => import('@/data/home/folders/constitutional-law-cases.json').then(m => m.default as unknown as FolderData),
+  'criminal-law-research': () => import('@/data/home/folders/criminal-law-research.json').then(m => m.default as unknown as FolderData),
+  'client-case-files': () => import('@/data/home/folders/client-case-files.json').then(m => m.default as unknown as FolderData),
+  'legal-templates-forms': () => import('@/data/home/folders/legal-templates-forms.json').then(m => m.default as unknown as FolderData),
+  'human-rights-cases': () => import('@/data/home/folders/human-rights-cases.json').then(m => m.default as unknown as FolderData),
 };
 
 export async function getFolderData(folderSlug: string): Promise<FolderData | null> {

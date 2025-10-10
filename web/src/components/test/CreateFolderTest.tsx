@@ -2,23 +2,53 @@ import { useState } from 'react';
 import { useFolders } from '@repo/shadcn-ui/hooks/use-folders';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import cloudStore from '@/lib/cloudstore';
+import { useStore } from '@nanostores/react';
+import { $auth } from '@/state/auth';
 
 export function CreateFolderTest() {
   const [folderName, setFolderName] = useState('');
-  const { operations, loading, error } = useFolders(null);
-
-  // Override loading state - don't disable if just connecting
-  const isReallyLoading = loading && folderName.trim() !== '';
+  const [isCreating, setIsCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { user } = useStore($auth);
+  const { folders } = useFolders(undefined);
 
   const handleCreateFolder = async () => {
-    if (!folderName.trim() || !operations) return;
-    
+    if (!folderName.trim() || !cloudStore || !user) return;
+
+    setIsCreating(true);
+    setError(null);
+
     try {
-      await operations.createFolder(folderName.trim());
+      const foldersCollection = cloudStore.collection('folders');
+      await foldersCollection.add({
+        name: folderName.trim(),
+        parent: user.id,
+        tags: [],
+        category: 'general',
+        parents: [user.id],
+        permissions: {
+          owner: user.id,
+          viewers: [],
+          editors: [],
+        },
+        meta: {
+          fileCount: 0,
+          color: '#3b82f6',
+        },
+        timestamp: {
+          createdAt: Date.now(),
+          modifiedAt: Date.now(),
+        },
+      });
       setFolderName('');
       alert(`Folder "${folderName}" created successfully!`);
     } catch (err) {
-      alert('Failed to create folder: ' + (err as Error).message);
+      const errorMsg = (err as Error).message;
+      setError(errorMsg);
+      alert('Failed to create folder: ' + errorMsg);
+    } finally {
+      setIsCreating(false);
     }
   };
 
@@ -35,11 +65,11 @@ export function CreateFolderTest() {
           onKeyPress={(e) => e.key === 'Enter' && handleCreateFolder()}
           className="flex-1"
         />
-        <Button 
+        <Button
           onClick={handleCreateFolder}
-          disabled={!folderName.trim() || isReallyLoading}
+          disabled={!folderName.trim() || isCreating}
         >
-          {isReallyLoading ? 'Creating...' : 'Create Folder'}
+          {isCreating ? 'Creating...' : 'Create Folder'}
         </Button>
       </div>
 

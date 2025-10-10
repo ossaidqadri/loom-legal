@@ -13,9 +13,9 @@ export const debounce = (callback: (...args: any[]) => any, wait: number) => {
     }, wait);
   };
 }
-export function debounce_leading(func: { apply: (arg0: any, arg1: any[]) => void; }, timeout = 300){
+export function debounce_leading(func: (...args: any[]) => void, timeout = 300){
   let timer: string | number | NodeJS.Timeout | undefined;
-  return (...args: any[]) => {
+  return function(this: any, ...args: any[]) {
     if (!timer) {
       func.apply(this, args);
     }
@@ -38,8 +38,21 @@ export function debounce_leading(func: { apply: (arg0: any, arg1: any[]) => void
  * @param {function} _        (private)
  * @returns {number}          Intenger
  */
-function findFirstPositive (f: { (x: any): boolean; (arg0: number): number; },b=1,d=(e: number,g: number,c: number)=>g<e?-1:0<f(c=e+g>>>1)?c==e||0>=f(c-1)?c:d(e,c-1):d(c+1,g)) {
-  for (;0>=f(b);b<<=1);return d(b>>>1,b)|0
+function findFirstPositive (f: (x: number) => boolean, b: number = 1, d?: (e: number, g: number, c?: number) => number): number {
+  const search = d || ((e: number, g: number, c: number = 0): number => {
+    if (g < e) return -1;
+    c = (e + g) >>> 1;
+    if (f(c)) {
+      if (c === e || !f(c - 1)) return c;
+      return search(e, c - 1);
+    }
+    return search(c + 1, g);
+  });
+
+  while (!f(b)) {
+    b <<= 1;
+  }
+  return search(b >>> 1, b) | 0;
 }
 
 export const getDPI = () => findFirstPositive((x: any) => matchMedia(`(max-resolution: ${x}dpi)`).matches)

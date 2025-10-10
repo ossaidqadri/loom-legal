@@ -1,7 +1,6 @@
 import React from 'react';
 import { useStore } from '@nanostores/react';
 import { Button } from "@/components/ui/button";
-import aiButtonBackground from "@/assets/ai-button-bg.png"
 import {
   editorFormatState,
   editorUIState,
@@ -142,7 +141,7 @@ const SummarizeButton = () => {
       }}
       className={`cursor-pointer overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'summary-ready' : ''} ${showSuccess ? 'summary-success text-white' : ''}`}
       style={{
-        background: pendingSummary ? `url(${aiButtonBackground.src})` : undefined,
+        background: pendingSummary ? `url(/assets/ai-button-bg.png)` : undefined,
       }}
       aria-label="Lexa AI"
     >

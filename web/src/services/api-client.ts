@@ -147,7 +147,7 @@ export class ApiClient {
   async upload<T>(
     endpoint: string,
     formData: FormData,
-    options?: Omit<RequestInit, 'body' | 'headers'>
+    options?: Omit<RequestInit, 'body'>
   ): Promise<T> {
     const authHeader = getAuthHeader();
     

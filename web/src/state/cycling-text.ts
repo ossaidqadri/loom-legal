@@ -8,7 +8,7 @@ export type Language = {
 export type CyclingTextState = {
   currentIndex: number;
   isAnimating: boolean;
-  intervalId: number | null;
+  intervalId: ReturnType<typeof setInterval> | null;
 };
 
 const initialState: CyclingTextState = {

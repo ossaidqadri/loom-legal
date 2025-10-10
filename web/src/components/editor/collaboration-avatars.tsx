@@ -26,6 +26,7 @@ export function CollaborationAvatars({ provider }: CollaborationAvatarsProps) {
     if (!provider?.awareness) return;
 
     const updateUsers = () => {
+      if (!provider.awareness) return;
       const states = Array.from(provider.awareness.getStates().values());
       const users = states
         .filter(state => state.user && state.user.id !== currentUser?.id)
@@ -37,7 +38,9 @@ export function CollaborationAvatars({ provider }: CollaborationAvatarsProps) {
     updateUsers();
 
     return () => {
-      provider.awareness.off('change', updateUsers);
+      if (provider.awareness) {
+        provider.awareness.off('change', updateUsers);
+      }
     };
   }, [provider, currentUser?.id]);
 

@@ -28,13 +28,14 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
 
   // Track audio volume for orb reactivity
   useEffect(() => {
-    if (!agentTrack?.track) return;
+    const track = agentTrack?.publication?.track;
+    if (!track) return;
 
     const audioContext = new AudioContext();
     const analyser = audioContext.createAnalyser();
     analyser.fftSize = 256;
 
-    const mediaStream = new MediaStream([agentTrack.track.mediaStreamTrack]);
+    const mediaStream = new MediaStream([track.mediaStreamTrack]);
     const source = audioContext.createMediaStreamSource(mediaStream);
     source.connect(analyser);
 

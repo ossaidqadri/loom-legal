@@ -25,7 +25,7 @@ export interface ChatConversation {
 export function useCloudStore() {
   const { user } = useStore($auth);
   
-  const createFolder = useCallback(async (input: Partial<DocumentCreateInput> = {}): Promise<string | null> => {
+  const createFolder = useCallback(async (input: { name?: string; folderId?: string } = {}): Promise<string | null> => {
     if (!cloudStore || !user) {
       console.error('CloudStore not available or user not authenticated');
       return null;
@@ -43,7 +43,6 @@ export function useCloudStore() {
         "parents": [
           parentFolder
         ],
-        "parent": parentFolder,
         "meta": {
           "fileCount": 0,
           "color": "hsl(142.1 76.2% 36.3%)",
@@ -333,7 +332,7 @@ export function useCloudStore() {
         id: finalChatId,
         title: title || `New Chat ${new Date().toLocaleDateString()}`,
         preview: 'Start a conversation...',
-        owner: user.user?.id || user.id,
+        owner: user.id,
         messages: [],
         tags: [],
         createdAt: timestamp,

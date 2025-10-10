@@ -11,7 +11,7 @@ import {
   ChevronLeft,
 } from "lucide-react"
 
-import { NavUser } from "@/components/home/nav-user"
+// import { NavUser } from "@/components/home/nav-user" // Commented out - not used
 import {
   Sidebar,
   SidebarContent,

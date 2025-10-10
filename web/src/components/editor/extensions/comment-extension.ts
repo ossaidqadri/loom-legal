@@ -32,6 +32,63 @@ export interface CommentExtensionOptions {
   onSelectionComment?: (range: { from: number; to: number }, text: string) => void
 }
 
+// Plugin key defined first
+const commentPluginKey = new PluginKey('comments')
+
+// Plugin to manage comment decorations - defined before use
+const commentPlugin: Plugin<any> = new Plugin({
+  key: commentPluginKey,
+  state: {
+    init() {
+      return {
+        decorations: DecorationSet.empty,
+        highlightedComment: null,
+      }
+    },
+    apply(tr, state) {
+      const meta = tr.getMeta(commentPlugin)
+
+      if (meta) {
+        switch (meta.type) {
+          case 'add':
+            return {
+              ...state,
+              decorations: meta.decorations,
+            }
+          case 'remove':
+            return {
+              ...state,
+              decorations: meta.decorations,
+            }
+          case 'highlight':
+            // Just track which comment is highlighted - CSS will handle the style
+            return {
+              ...state,
+              highlightedComment: meta.commentId,
+            }
+          case 'unhighlight':
+            // Remove highlight tracking
+            return {
+              ...state,
+              highlightedComment: state.highlightedComment === meta.commentId ? null : state.highlightedComment,
+            }
+        }
+      }
+
+      // Map decorations on document changes
+      return {
+        ...state,
+        decorations: state.decorations.map(tr.mapping, tr.doc),
+      }
+    },
+  },
+  props: {
+    decorations(state) {
+      return commentPlugin.getState(state).decorations
+    },
+  },
+})
+
 export const CommentExtension = Extension.create<CommentExtensionOptions>({
   name: 'comments',
 
@@ -94,7 +151,7 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
             const decorations = pluginState.decorations.find(
               undefined,
               undefined,
-              (spec) => spec['data-comment-id'] === commentId
+              (spec: any) => spec['data-comment-id'] === commentId
             )
 
             const tr = state.tr.setMeta(commentPlugin, {
@@ -194,7 +251,7 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
                   const decorations = pluginState.decorations.find(
                     undefined,
                     undefined,
-                    (spec) => spec['data-comment-id'] === commentId
+                    (spec: any) => spec['data-comment-id'] === commentId
                   )
 
                   if (decorations && decorations[0]) {
@@ -224,59 +281,5 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
   onUpdate() {
     // Don't auto-sync decorations - this causes issues with ProseMirror state
     // Decorations are managed manually via commands
-  },
-})
-
-// Plugin to manage comment decorations
-const commentPlugin = new Plugin({
-  key: new PluginKey('comments'),
-  state: {
-    init() {
-      return {
-        decorations: DecorationSet.empty,
-        highlightedComment: null,
-      }
-    },
-    apply(tr, state) {
-      const meta = tr.getMeta(commentPlugin)
-
-      if (meta) {
-        switch (meta.type) {
-          case 'add':
-            return {
-              ...state,
-              decorations: meta.decorations,
-            }
-          case 'remove':
-            return {
-              ...state,
-              decorations: meta.decorations,
-            }
-          case 'highlight':
-            // Just track which comment is highlighted - CSS will handle the style
-            return {
-              ...state,
-              highlightedComment: meta.commentId,
-            }
-          case 'unhighlight':
-            // Remove highlight tracking
-            return {
-              ...state,
-              highlightedComment: state.highlightedComment === meta.commentId ? null : state.highlightedComment,
-            }
-        }
-      }
-
-      // Map decorations on document changes
-      return {
-        ...state,
-        decorations: state.decorations.map(tr.mapping, tr.doc),
-      }
-    },
-  },
-  props: {
-    decorations(state) {
-      return commentPlugin.getState(state).decorations
-    },
   },
 })

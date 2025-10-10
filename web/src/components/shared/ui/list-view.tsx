@@ -58,7 +58,7 @@ import { useCloudStore } from "@/hooks/use-cloudstore";
 import { ShareDialog } from "@/components/editor/share-dialog";
 import cloudStore from "@/lib/cloudstore";
 
-export interface IListItem extends IFileItem {
+export interface IListItem extends Omit<IFileItem, 'meta'> {
   // Extend with folder-specific properties when it's a folder
   category?: string;
   meta?: {
@@ -216,7 +216,7 @@ export const ListView = React.memo(function ListView({
     }] : []),
     ...(enableDetails ? [{
       id: 'showDetails',
-      label: (item) => item?.itemType === 'folder' ? 'Show folder details' : 'Show details',
+      label: (item: any) => item?.itemType === 'folder' ? 'Show folder details' : 'Show details',
       icon: PiInfo,
       onClick: (item: IListItem) => {
       }
@@ -239,7 +239,7 @@ export const ListView = React.memo(function ListView({
           // For folders, use the old inline sharing behavior
           setIsProcessing(prev => new Set(prev).add(item.id));
           try {
-            const updates = {
+            const updates: any = {
               permissions: {
                 ...item.permissions,
                 sharedWith: [{
@@ -352,7 +352,7 @@ export const ListView = React.memo(function ListView({
   const itemsWithFormattedDates = useMemo(() => {
     return items.map(item => ({
       ...item,
-      formattedDate: formatDistanceToNow(new Date(item.timestamp.modifiedAt), { addSuffix: true })
+      formattedDate: formatDistanceToNow(new Date(item.timestamp.updatedAt), { addSuffix: true })
     }));
   }, [items]);
 
@@ -612,7 +612,7 @@ export const ListView = React.memo(function ListView({
 
     try {
       const sharePromises = selectedItemsList.map(item => {
-        const updates = item.itemType === 'folder'
+        const updates: any = item.itemType === 'folder'
           ? {
               permissions: {
                 ...item.permissions,
@@ -760,7 +760,7 @@ export const ListView = React.memo(function ListView({
             <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
               {item.itemType === 'folder' ? (
                 <FolderIcon
-                  folder={item as IFolderItem}
+                  folder={item as unknown as IFolderItem}
                   className="w-6 h-6"
                 />
               ) : (
@@ -918,7 +918,7 @@ export const ListView = React.memo(function ListView({
             <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
               {item.itemType === 'folder' ? (
                 <FolderIcon
-                  folder={item as IFolderItem}
+                  folder={item as unknown as IFolderItem}
                   className="w-6 h-6"
                 />
               ) : (
@@ -1253,7 +1253,7 @@ export const ListView = React.memo(function ListView({
           />
         )}
 
-        <Sheet open={sheetOpen.open} showCloseButton={false} onOpenChange={(open) => setSheetOpen({ open })}>
+        <Sheet open={sheetOpen.open} onOpenChange={(open) => setSheetOpen({ open })}>
           <SheetContent side="bottom" className="h-auto rounded-t-lg">
             <SheetHeader>
               <SheetTitle className="text-left">

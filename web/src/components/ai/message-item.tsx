@@ -185,7 +185,7 @@ export const MessageItem = memo<MessageItemProps>(({ message, userAvatarUrl, use
   return (
     prevProps.message.id === nextProps.message.id &&
     prevProps.message.content === nextProps.message.content &&
-    prevProps.message.isStreaming === nextProps.message.isStreaming &&
+    prevProps.message.isThinking === nextProps.message.isThinking &&
     prevProps.message.sources?.length === nextProps.message.sources?.length &&
     prevProps.message.attachments?.length === nextProps.message.attachments?.length &&
     JSON.stringify(prevProps.message.attachments) === JSON.stringify(nextProps.message.attachments) &&

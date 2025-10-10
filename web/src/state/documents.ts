@@ -15,7 +15,7 @@ interface CloudStoreDocument {
   tags?: string[];
   sharing?: {
     isShared: boolean;
-    sharedWith?: Array<{
+    sharedWith: Array<{
       id: string;
       access: 'viewer' | 'editor';
     }>;
@@ -56,6 +56,12 @@ const transformDocument = (doc: CloudStoreDocument): IListItem => ({
   owner: doc.ownerId,
   sharing: doc.sharing,
   location: 'my-drive', // Default location
+  parents: [], // CloudStore documents don't have parents array, default to empty
+  permissions: {
+    canRead: true,
+    canWrite: true,
+    canDelete: true,
+  },
   timestamp: doc.timestamp,
   meta: doc.meta,
   itemType: doc.itemType,
@@ -107,7 +113,8 @@ export const documentsActions = {
           updatedAt: new Date().toISOString()
         },
         sharing: {
-          isShared: false
+          isShared: false,
+          sharedWith: []
         },
         tags: [],
         category: itemType === 'folder' ? 'Folder' : 'Document'

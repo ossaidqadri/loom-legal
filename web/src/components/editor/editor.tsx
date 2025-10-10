@@ -164,7 +164,7 @@ const DocumentEditor = ({
                         if (!mounted) return;
                         editorUIState.set({ ...editorUIState.get(), isConnected: false });
                     },
-                    document: yDocRef.current,
+                    document: yDocRef.current ?? undefined,
                     onSynced: () => {
                         if (!mounted) return;
                         editorUIState.set({ ...editorUIState.get(), isConnected: true });
@@ -327,7 +327,7 @@ const DocumentEditor = ({
                 provider: provider,
                 user: {
                     id: currentUser?.id || 'anonymous',
-                    name: currentUser?.displayName || currentUser?.name || currentUser?.email || 'Anonymous User',
+                    name: currentUser?.displayName || currentUser?.email || 'Anonymous User',
                     color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
                 },
             }),
@@ -404,7 +404,7 @@ const DocumentEditor = ({
     useEffect(() => {
         if (!provider || !currentUser) return;
 
-        const userName = currentUser.displayName || currentUser.name || currentUser.email || 'Anonymous User';
+        const userName = currentUser.displayName || currentUser.email || 'Anonymous User';
         const userId = currentUser.id || 'anonymous';
 
         // Update awareness with user info
@@ -724,7 +724,7 @@ const DocumentEditor = ({
             signedBy: {
                 userId: currentUser.id,
                 name: currentUser.displayName || currentUser.email || 'Anonymous',
-                email: currentUser.email
+                email: currentUser.email ?? undefined
             },
             signedAt: new Date(),
             status: 'placed' as const
@@ -1179,7 +1179,7 @@ const DocumentEditor = ({
                                     <PenTool className="w-4 h-4" />
                                     {(documentData?.signatures?.length || 0) > 0 && (
                                         <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                            {documentData.signatures.length}
+                                            {documentData?.signatures?.length}
                                         </span>
                                     )}
                                 </Button>

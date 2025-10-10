@@ -97,7 +97,7 @@ export class AIAdapter {
         }
     }
 
-    private _onTransportMessage = (e: MessageEvent<string>) => {
+    private _onTransportMessage = (e: any) => {
         if (!e.data) return;
 
         try {

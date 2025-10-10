@@ -206,7 +206,7 @@ export function FoldersView({
           className={action.variant === 'destructive' ? 'text-destructive focus:text-destructive' : ''}
         >
           <action.icon className="mr-2 h-4 w-4" />
-          {action.label}
+          {typeof action.label === 'function' ? action.label(folder) : action.label}
         </MenuItemComponent>
         {action.separator === 'after' || action.separator === 'both' ? (
           <SeparatorComponent />

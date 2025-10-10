@@ -23,11 +23,27 @@ function formatBytes(bytes: number): string {
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
   const { user } = useStore($auth);
-  const [theme, setTheme] = useState(user?.preferences?.theme || currentUser.preferences.theme);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   // Use auth store user data if available, fallback to static data
   const userData = user || currentUser;
-  const storagePercentage = (userData.stats.storageUsed / userData.stats.storageLimit) * 100;
+
+  // Helper to get photo/avatar consistently
+  const getPhoto = (): string | undefined => {
+    if ('photoURL' in userData && userData.photoURL) return userData.photoURL;
+    if ('avatar' in userData && userData.avatar) return userData.avatar as string;
+    return undefined;
+  };
+
+  // Helper to get display name consistently
+  const getDisplayName = (): string => {
+    if ('displayName' in userData && userData.displayName) return userData.displayName;
+    if ('name' in userData && userData.name) return userData.name as string;
+    if ('email' in userData && userData.email) return userData.email;
+    return 'User';
+  };
+
+  const storagePercentage = ((currentUser.stats?.storageUsed || 0) / (currentUser.stats?.storageLimit || 1)) * 100;
   
   const handleThemeToggle = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -79,8 +95,8 @@ export function AccountPopover() {
       <PopoverTrigger asChild>
         <Button variant="ghost" className="p-0 h-auto rounded-full">
           <Avatar className="w-8 h-8">
-            <AvatarImage src={userData.photoURL || userData.avatar} alt={userData.displayName || userData.name} />
-            <AvatarFallback>{(userData.displayName || userData.name).split(' ').map(n => n[0]).join('')}</AvatarFallback>
+            <AvatarImage src={getPhoto()} alt={getDisplayName()} />
+            <AvatarFallback>{getDisplayName().split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
           </Avatar>
         </Button>
       </PopoverTrigger>
@@ -89,19 +105,19 @@ export function AccountPopover() {
           {/* User Info Header */}
           <div className="flex items-center gap-3 mb-4">
             <Avatar className="w-12 h-12">
-              <AvatarImage src={userData.photoURL || userData.avatar} alt={userData.displayName || userData.name} />
-              <AvatarFallback>{(userData.displayName || userData.name).split(' ').map(n => n[0]).join('')}</AvatarFallback>
+              <AvatarImage src={getPhoto()} alt={getDisplayName()} />
+              <AvatarFallback>{getDisplayName().split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold truncate">{userData.displayName || userData.name}</h3>
+                <h3 className="font-semibold truncate">{getDisplayName()}</h3>
                 <Badge variant="secondary" className="text-xs">
-                  {(userData['@meta']?.plan || userData.subscription?.plan || 'free').toUpperCase()}
+                  {(('@meta' in userData ? userData['@meta']?.plan : null) || ('subscription' in userData ? (userData.subscription as any)?.plan : null) || 'free').toUpperCase()}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground truncate">{userData.email}</p>
               <p className="text-xs text-muted-foreground">
-                {userData.organization?.role || 'Member'} at {userData.organization?.name || 'Individual'}
+                {(('organization' in userData ? (userData.organization as any)?.role : null) || 'Member')} at {(('organization' in userData ? (userData.organization as any)?.name : null) || 'Individual')}
               </p>
             </div>
           </div>

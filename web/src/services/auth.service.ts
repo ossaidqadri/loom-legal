@@ -101,11 +101,11 @@ class HttpClient {
     throw new HttpError('Max retries exceeded', 0, 'max_retries_exceeded');
   }
 
-  async get<T>(url: string, options: RequestInit = {}): Promise<T> {
+  async get<T>(url: string, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
     return this.request<T>(url, { ...options, method: 'GET' });
   }
 
-  async post<T>(url: string, body?: any, options: RequestInit = {}): Promise<T> {
+  async post<T>(url: string, body?: any, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
     return this.request<T>(url, {
       ...options,
       method: 'POST',
@@ -113,7 +113,7 @@ class HttpClient {
     });
   }
 
-  async put<T>(url: string, body?: any, options: RequestInit = {}): Promise<T> {
+  async put<T>(url: string, body?: any, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
     return this.request<T>(url, {
       ...options,
       method: 'PUT',
@@ -121,7 +121,7 @@ class HttpClient {
     });
   }
 
-  async delete<T>(url: string, options: RequestInit = {}): Promise<T> {
+  async delete<T>(url: string, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
     return this.request<T>(url, { ...options, method: 'DELETE' });
   }
 }
@@ -183,7 +183,7 @@ export class AuthService {
 
       // Transform backend response to frontend format
       return {
-        user: (backendResponse.user), //transformBackendUserToUser
+        user: transformBackendUserToUser(backendResponse.user),
         accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
         refreshToken: backendResponse.refresh_token,
         idToken: backendResponse.id_token,

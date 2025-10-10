@@ -223,7 +223,7 @@ export function AppSearch({
                             return (
                                 <button
                                     key={item.id}
-                                    ref={(el) => (optionRefs.current[index] = el)}
+                                    ref={(el) => { optionRefs.current[index] = el; }}
                                     id={`search-option-${index}`}
                                     onClick={() => {
                                         item.onClick();

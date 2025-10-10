@@ -24,9 +24,9 @@ export function useChats() {
         // Watch for changes to the user's chats
         cloudStore.collection('chats').watch(
           cloudStore.query
-            .where("owner", "EQUAL", user.user?.id || user.id)
+            .where("owner", "EQUAL", user.id)
             .orderBy("lastMessageAt", "DESCENDING"),
-          (result) => {
+          (result: any) => {
             if (result.error) {
               console.error('Error watching chats:', result.error);
               setError('Failed to load chats');

@@ -619,11 +619,10 @@ function SecuritySettings() {
               )}
             </div>
             {confirmAction !== 'delete-account' && (
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 size="sm"
                 onClick={() => {
-                  setEditingField(null); // Close any edit forms
                   setConfirmAction('delete-account');
                 }}
               >

@@ -79,7 +79,7 @@ export function useSharedFolders() {
   // Filter folders by parent for specific use cases
   const getFoldersByParent = (parentId?: string) => {
     if (!parentId) return folders;
-    return folders.filter(folder => folder.parent === parentId);
+    return folders.filter(folder => folder.parents?.includes(parentId));
   };
 
   // Get recent folders (all folders sorted by creation)

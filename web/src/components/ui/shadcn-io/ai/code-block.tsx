@@ -6,11 +6,8 @@ import { CheckIcon, CopyIcon } from 'lucide-react';
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { createContext, useContext, useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import oneDarkPkg from 'react-syntax-highlighter/dist/cjs/styles/prism/one-dark';
-import oneLightPkg from 'react-syntax-highlighter/dist/cjs/styles/prism/one-light';
-
-const { oneDark } = oneDarkPkg;
-const { oneLight } = oneLightPkg;
+import oneDark from 'react-syntax-highlighter/dist/cjs/styles/prism/one-dark';
+import oneLight from 'react-syntax-highlighter/dist/cjs/styles/prism/one-light';
 
 type CodeBlockContextType = {
   code: string; 

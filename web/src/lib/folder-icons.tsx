@@ -33,7 +33,7 @@ export const getFolderIcon = (folder: IFolderItem) => {
   }
   
   // Check for active/open projects (recently modified or frequently accessed)
-  if (folder.meta?.isActive || folder.meta?.recentlyAccessed) {
+  if ((folder.meta as any)?.isActive || (folder.meta as any)?.recentlyAccessed) {
     return PiFolderOpen
   }
   

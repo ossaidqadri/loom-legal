@@ -44,12 +44,12 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
     // Extract page break positions from editor and preserve spacing
     let cleanContent = editorContent
       // Replace pagination gaps with CSS page breaks
-      .replace(/<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>.*?<\/div>/gs, '<div style="page-break-before: always;"></div>')
+      .replace(/<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>[\s\S]*?<\/div>/g, '<div style="page-break-before: always;"></div>')
       // Remove other pagination UI elements
-      .replace(/<div[^>]*data-rm-pagination[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-break[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-header[^"]*"[^>]*>.*?<\/div>/gs, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>.*?<\/div>/gs, '')
+      .replace(/<div[^>]*data-rm-pagination[^>]*>[\s\S]*?<\/div>/g, '')
+      .replace(/<div[^>]*class="[^"]*rm-page-break[^"]*"[^>]*>[\s\S]*?<\/div>/g, '')
+      .replace(/<div[^>]*class="[^"]*rm-page-header[^"]*"[^>]*>[\s\S]*?<\/div>/g, '')
+      .replace(/<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>[\s\S]*?<\/div>/g, '')
       // Ensure empty paragraphs are preserved
       .replace(/<p[^>]*><br[^>]*><\/p>/g, '<p style="min-height: 1.2em;">&nbsp;</p>')
       .replace(/<p[^>]*>\s*<\/p>/g, '<p style="min-height: 1.2em;">&nbsp;</p>')

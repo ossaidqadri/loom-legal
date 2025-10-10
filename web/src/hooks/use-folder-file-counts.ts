@@ -45,7 +45,7 @@ export function useFolderFileCounts() {
     const counts: FileCounts = {};
 
     documents.forEach(doc => {
-      const parentFolder = doc.parents?.at(-1) || doc.parent || doc.location;
+      const parentFolder = doc.parents?.at(-1) || doc.location;
       if (parentFolder) {
         counts[parentFolder] = (counts[parentFolder] || 0) + 1;
       }

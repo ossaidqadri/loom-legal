@@ -37,7 +37,7 @@ export function usePaginationConfig(): PaginationPlusConfig {
 
     // Validate settings for debugging
     const validation = validatePageSettings(settings);
-    if (!validation.isValid && import.meta.env.DEV) {
+    if (!validation.isValid && process.env.NODE_ENV === 'development') {
       console.warn('Page settings validation warnings:', validation.errors);
     }
 
@@ -54,7 +54,7 @@ export function usePaginationConfig(): PaginationPlusConfig {
     });
 
     // Debug output only when config actually changes (client-side only)
-    if (import.meta.env.DEV && typeof window !== 'undefined') {
+    if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
       const configKey = `${pageSettings.pageSize}-${pageSettings.orientation}-${config.pageHeight}-${config.marginLeft}-${config.marginRight}`;
       // @ts-ignore
       if (!window.__lastPaginationConfigKey || window.__lastPaginationConfigKey !== configKey) {

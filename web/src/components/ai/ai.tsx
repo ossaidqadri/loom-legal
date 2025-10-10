@@ -90,8 +90,8 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const isStreaming = useStore($isStreaming);
   const uploadedFiles = useStore($uploadedFiles);
   const { user: currentUser } = useStore($auth);
-  const userInitials = getUserInitials(currentUser);
-  const userAvatarUrl = currentUser?.photoURL;
+  const userInitials = getUserInitials(currentUser) ?? undefined;
+  const userAvatarUrl = currentUser?.photoURL ?? undefined;
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<string | null>(null);
@@ -151,7 +151,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         setPreviousMessages([]);
 
         // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
-        const userIdString = currentUser?.id || currentUser?.uid || 'anonymous';
+        const userIdString = currentUser?.id || 'anonymous';
         const userId = hex2dec(hashString(userIdString));
 
         if (!mounted) return;
@@ -767,7 +767,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       <VoiceDialog
         open={voiceDialogOpen}
         onOpenChange={setVoiceDialogOpen}
-        assistantId={import.meta.env.PUBLIC_UPLIFT_ASSISTANT_ID || '514d0240-9a48-4055-aaeb-6009a7334ac0'}
+        assistantId={process.env.NEXT_PUBLIC_UPLIFT_ASSISTANT_ID || '514d0240-9a48-4055-aaeb-6009a7334ac0'}
       />
     </div>
   );

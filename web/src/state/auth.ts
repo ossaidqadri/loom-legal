@@ -22,6 +22,18 @@ const initialState: AuthState = {
 export const $auth = atom<AuthState>(initialState);
 
 function saveAuth(user: IUser, tokens: IAuthTokens): void {
+  const currentState = $auth.get();
+
+  // Avoid unnecessary state updates if nothing changed
+  if (currentState.isAuthenticated &&
+      currentState.user?.id === user.id &&
+      currentState.tokens?.accessToken === tokens.accessToken) {
+    console.log('Auth: State unchanged, skipping update');
+    return;
+  }
+
+  console.log('Auth: Saving auth state for user:', user.email);
+
   $auth.set({
     user,
     tokens,
@@ -184,14 +196,31 @@ export const auth = {
   init(): void {
     try {
       const { tokens, user } = clientCookies.getAuthFromCookies();
+      const currentState = $auth.get();
+
+      // If already authenticated with the same user, skip reinitialization
+      if (currentState.isAuthenticated &&
+          currentState.user?.id === user?.id &&
+          currentState.tokens?.accessToken === tokens?.accessToken) {
+        console.log('Auth: Already initialized with same credentials, skipping');
+        return;
+      }
+
       if (tokens && user && !authService.isTokenExpired(tokens.accessToken)) {
+        console.log('Auth: Initializing with valid tokens from cookies');
         saveAuth(user, tokens);
       } else {
-        clientCookies.clearAuthCookies();
+        console.log('Auth: No valid tokens found, clearing cookies');
+        // Only clear if we were previously authenticated
+        if (currentState.isAuthenticated) {
+          clientCookies.clearAuthCookies();
+          clearAuth();
+        }
       }
     } catch (error) {
       console.error('Failed to initialize auth:', error);
       clientCookies.clearAuthCookies();
+      clearAuth();
     }
   },
 

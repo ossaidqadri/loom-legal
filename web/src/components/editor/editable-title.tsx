@@ -392,9 +392,7 @@ export function EditableTitle({
       // Try to save to CloudStore
       try {
         await updateDocument(documentId, {
-          title: template.title,
-          content: template.content,
-          isNewDocument: false
+          title: template.title
         });
       } catch (updateErr) {
         // Template still applied to editor even if save fails
