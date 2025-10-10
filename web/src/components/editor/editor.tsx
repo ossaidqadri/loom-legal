@@ -432,19 +432,8 @@ const DocumentEditor = ({
     // Note: We load content even if provider isn't synced (for offline/solo editing)
     useEffect(() => {
         // Safety check: wait for editor to be fully ready
-        if (!editor || !editor.view) {
+        if (!editor) {
             console.log('[Editor] Waiting for editor to initialize...');
-            return;
-        }
-
-        // Additional check for DOM availability - wrap in try-catch as Tiptap may throw errors
-        try {
-            if (!editor.view.dom) {
-                console.log('[Editor] Waiting for editor DOM to mount...');
-                return;
-            }
-        } catch (error) {
-            console.log('[Editor] Editor view not ready, DOM not accessible yet');
             return;
         }
 
@@ -472,8 +461,8 @@ const DocumentEditor = ({
             });
             // Use setTimeout to ensure view is fully mounted
             setTimeout(() => {
-                // Triple-check that editor and view.dom are still available
-                if (editor && editor.view && editor.view.dom && editor.commands) {
+                // Check that editor is still available before setting content
+                if (editor && editor.commands) {
                     try {
                         editor.commands.setContent(content);
                         console.log('[Editor] Content loaded into editor successfully');
@@ -485,7 +474,7 @@ const DocumentEditor = ({
         } else {
             debug('Editor not empty, skipping CloudStore content load', { currentText: currentText.substring(0, 50) });
         }
-    }, [editor?.view?.dom, documentData?.pages?.[0]?.content]);
+    }, [editor, documentData?.pages?.[0]?.content]);
 
     // Initialize CloudStore saver
     const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
