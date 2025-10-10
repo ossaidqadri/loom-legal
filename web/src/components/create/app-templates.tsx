@@ -4,7 +4,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import cloudStore from "@/lib/cloudstore";
 
 interface TemplateCardProps {
   id: string;
@@ -17,15 +16,14 @@ interface TemplateCardProps {
 }
 
 interface Template {
-  _id: string;
-  title: string;
+  id: string;
+  name: string;
   description: string;
-  category: string;
+  group: string;
   tags: string[];
   content: string;
   isPublic: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
 }
 
 const TemplateCard: React.FC<TemplateCardProps> = ({
@@ -100,42 +98,32 @@ export function Templates() {
     return docIndex !== -1 && pathSegments[docIndex + 1] ? pathSegments[docIndex + 1] : null;
   };
 
-  // Fetch templates from CloudStore
+  // Fetch templates from API
   useEffect(() => {
-    if (!cloudStore) {
-      setIsLoadingTemplates(false);
-      return;
-    }
-
-    let watcher: any = null;
-
-    const startWatching = async () => {
+    const fetchTemplates = async () => {
       try {
-        const templatesCollection = cloudStore.collection('templates');
-        const query = cloudStore.query.where('isPublic', 'EQUAL', true);
+        setIsLoadingTemplates(true);
+        const response = await fetch('/api/templates');
+        const result = await response.json();
 
-        watcher = templatesCollection.watch(query, ({ collection }: { collection: Template[] }) => {
-          console.log('[Templates] Loaded templates from CloudStore:', collection.length);
-          setTemplates(collection);
-          setIsLoadingTemplates(false);
-        });
+        if (result.success) {
+          console.log('[Templates] Loaded templates from API:', result.count);
+          setTemplates(result.data);
+        } else {
+          console.error('[Templates] Failed to fetch templates:', result.error);
+        }
       } catch (error) {
-        console.error('[Templates] Failed to watch templates:', error);
+        console.error('[Templates] Failed to fetch templates:', error);
+      } finally {
         setIsLoadingTemplates(false);
       }
     };
 
-    startWatching();
-
-    return () => {
-      if (watcher && typeof watcher.stop === 'function') {
-        watcher.stop();
-      }
-    };
+    fetchTemplates();
   }, []);
 
   const handleTemplateClick = async (template: Template) => {
-    setLoadingTemplateId(template._id);
+    setLoadingTemplateId(template.id);
 
     try {
       const existingDocId = getDocIdFromUrl();
@@ -144,10 +132,10 @@ export function Templates() {
       if (existingDocId) {
         // Update existing document with template title and content
         const success = await updateDocument(existingDocId, {
-          title: template.title,
+          title: template.name,
           pages: [{
             id: existingDocId + '-page-1',
-            content: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`,
+            content: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`,
             format: 'Letter',
             pageNumber: 1,
           }],
@@ -162,8 +150,8 @@ export function Templates() {
       } else {
         // Create new document if no ID in URL
         docId = (await createDocument({
-          title: template.title,
-          initialContent: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`
+          title: template.name,
+          initialContent: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`
         })) ?? undefined;
 
         if (docId) {
@@ -252,14 +240,14 @@ export function Templates() {
       {!isLoadingTemplates &&
         templates.map((template) => (
           <TemplateCard
-            key={template._id}
-            id={template._id}
-            title={template.title}
+            key={template.id}
+            id={template.id}
+            title={template.name}
             description={template.description}
-            category={template.category}
+            category={template.group}
             tags={template.tags}
             onClick={() => handleTemplateClick(template)}
-            isLoading={loadingTemplateId === template._id}
+            isLoading={loadingTemplateId === template.id}
           />
         ))}
     </div>
