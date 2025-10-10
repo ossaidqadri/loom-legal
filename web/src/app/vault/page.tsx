@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import ReactHome from '@/components/home';
 import { LiveListView } from '@/components/shared/ui/live-list-view';
 import { useRouter } from 'next/navigation';
@@ -10,18 +10,35 @@ import { searchActions } from '@/state/search';
 
 export default function VaultPage() {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    if (!user) {
+    // Give auth state time to initialize
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
+    // Check if user is authenticated
+    if (!authState.user && !authState.isLoading) {
       router.push('/auth/login');
       return;
     }
 
-    searchActions.setCurrentPage('vault');
-  }, [user, router]);
+    if (authState.user) {
+      searchActions.setCurrentPage('vault');
+    }
+  }, [authState.user, authState.isLoading, router, isChecking]);
 
-  if (!user) {
+  // Show loading while checking auth
+  if (isChecking || authState.isLoading || !authState.user) {
     return null;
   }
 
@@ -32,7 +49,7 @@ export default function VaultPage() {
           <div>
             <LiveListView
               headlineText="Vault"
-              parent={user.id}
+              parent={authState.user.id}
               showHeadline={true}
               defaultSortField="modified"
               collapsible={true}
