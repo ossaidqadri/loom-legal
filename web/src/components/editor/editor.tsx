@@ -461,16 +461,25 @@ const DocumentEditor = ({
             });
             // Use setTimeout to ensure view is fully mounted
             setTimeout(() => {
-                // Check that editor is still available before setting content
-                if (editor && editor.commands) {
-                    try {
-                        editor.commands.setContent(content);
-                        console.log('[Editor] Content loaded into editor successfully');
-                    } catch (error) {
-                        console.error('[Editor] Failed to set content:', error);
-                    }
+                // Check that editor is fully initialized following codebase patterns
+                if (!editor || editor.isDestroyed) {
+                    console.log('[Editor] Editor destroyed, skipping content load');
+                    return;
                 }
-            }, 300); // Longer delay to ensure editor DOM is fully ready
+
+                // Additional check for view availability
+                if (!editor.view || !editor.view.dom) {
+                    console.log('[Editor] Editor view not ready yet, skipping content load');
+                    return;
+                }
+
+                try {
+                    editor.commands.setContent(content);
+                    console.log('[Editor] Content loaded into editor successfully');
+                } catch (error) {
+                    console.error('[Editor] Failed to set content:', error);
+                }
+            }, 500); // Longer delay to ensure editor DOM is fully ready
         } else {
             debug('Editor not empty, skipping CloudStore content load', { currentText: currentText.substring(0, 50) });
         }
@@ -495,9 +504,23 @@ const DocumentEditor = ({
 
     // Handle template selection
     const handleTemplateSelect = useCallback((templateContent: string, templateTitle: string) => {
-        if (editor) {
+        // Check that editor is fully initialized following codebase patterns
+        if (!editor || editor.isDestroyed) {
+            console.warn('[Editor] Cannot apply template - editor destroyed');
+            return;
+        }
+
+        // Additional check for view availability
+        if (!editor.view || !editor.view.dom) {
+            console.warn('[Editor] Cannot apply template - editor view not ready');
+            return;
+        }
+
+        try {
             editor.commands.setContent(templateContent);
             debug('Template content applied to editor:', templateTitle);
+        } catch (error) {
+            console.error('[Editor] Failed to apply template content:', error);
         }
     }, [editor]);
 
