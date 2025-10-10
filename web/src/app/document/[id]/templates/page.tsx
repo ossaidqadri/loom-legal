@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
 import { Templates } from '@/components/create/app-templates';
@@ -10,13 +10,28 @@ import { searchActions } from '@/state/search';
 
 export default function DocumentTemplatesPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const authState = useStore($auth);
   const [documentId, setDocumentId] = React.useState<string | null>(null);
+  const [folderId, setFolderId] = React.useState<string | null>(null);
   const [isChecking, setIsChecking] = React.useState(true);
 
   React.useEffect(() => {
-    params.then((p) => setDocumentId(p.id));
+    params.then((p) => {
+      // If id is "new", don't set documentId (document will be created when template is selected)
+      if (p.id !== 'new') {
+        setDocumentId(p.id);
+      }
+    });
   }, [params]);
+
+  React.useEffect(() => {
+    // Get folderId from query params
+    const folderIdParam = searchParams.get('folderId');
+    if (folderIdParam) {
+      setFolderId(folderIdParam);
+    }
+  }, [searchParams]);
 
   // Set current page for search context
   React.useEffect(() => {
@@ -44,19 +59,19 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
     }
   }, [authState.user, authState.isLoading, router, isChecking]);
 
-  if (isChecking || authState.isLoading || !authState.user || !documentId) {
+  if (isChecking || authState.isLoading || !authState.user) {
     return null;
   }
 
   return (
-    <ReactHome pathname={`/document/${documentId}/templates`} hideSearch={false}>
+    <ReactHome pathname="/templates" hideSearch={false}>
       <div className="min-h-screen p-6">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Choose a Template</h1>
             <p className="text-neutral-600">Select a template to start your document</p>
           </div>
-          <Templates />
+          <Templates folderId={folderId} />
         </div>
       </div>
     </ReactHome>

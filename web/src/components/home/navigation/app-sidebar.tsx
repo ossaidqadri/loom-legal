@@ -117,45 +117,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
     }
   };
 
-  const handleNewDocument = async (e?: React.MouseEvent) => {
+  const handleNewDocument = (e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
 
-    if (!isReady || isCreating || isChecking || !authState.user || authState.isLoading) return;
+    if (isChecking || !authState.user || authState.isLoading) return;
 
-    setIsCreating(true);
-    try {
-      const parentFolder = props.folderId || authState.user.id;
-      const docId = await createDocument({
-        folderId: parentFolder,
-        title: `Untitled Document ${new Date().toLocaleDateString()}`,
-      });
-
-      if (docId) {
-        window.location.replace(`/document/${docId}/templates`);
-      } else {
-        showToast.error('Failed to create document', 'Please check your connection and try again');
-        setIsCreating(false);
-      }
-    } catch (error) {
-      console.error('Failed to create document:', error);
-      showToast.error('Failed to create document', 'An unexpected error occurred');
-      setIsCreating(false);
-    }
+    // Just navigate to templates page - document will be created when template/blank is selected
+    const folderId = props.folderId || authState.user.id;
+    window.location.href = `/document/new/templates?folderId=${folderId}`;
   };
 
   return (
     <>
-      {/* Loading overlay during document creation */}
-      {isCreating && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-sm font-medium">Creating document...</p>
-          </div>
-        </div>
-      )}
-
       <Sidebar
         collapsible="offcanvas"
         {...props}
@@ -181,10 +155,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
         <div className="px-2 mt-4">
           <div className="flex items-center">
             <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={(e) => handleNewDocument(e)}
-              disabled={!isReady || isCreating || isChecking || !authState.user || authState.isLoading}
+              disabled={isChecking || !authState.user || authState.isLoading}
             >            <div className="relative z-10 flex items-center gap-2 font-medium">
                 <PlusIcon className="w-4 h-4" />
-                {isCreating ? 'Creating...' : 'New Document'}
+                New Document
               </div>
             </Button>
             <DropdownMenu>

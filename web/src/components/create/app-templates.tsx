@@ -15,6 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { $auth } from '@/state/auth';
+import { useStore } from '@nanostores/react';
 
 interface TemplateCardProps {
   id: string;
@@ -177,18 +179,16 @@ function SkeletonCard() {
   );
 }
 
-export function Templates() {
-  const { createDocument, updateDocument } = useCloudStore();
+interface TemplatesProps {
+  folderId?: string | null;
+}
+
+export function Templates({ folderId }: TemplatesProps) {
+  const { createDocument } = useCloudStore();
+  const authState = useStore($auth);
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
-
-  // Get document ID from URL if it exists
-  const getDocIdFromUrl = () => {
-    const pathSegments = window.location.pathname.split('/');
-    const docIndex = pathSegments.indexOf('document');
-    return docIndex !== -1 && pathSegments[docIndex + 1] ? pathSegments[docIndex + 1] : null;
-  };
 
   // Fetch templates from API
   useEffect(() => {
@@ -220,7 +220,10 @@ export function Templates() {
     try {
       // Always create a new document from template
       console.log('[Templates] Creating document from template:', template.name);
+      const parentFolder = folderId || authState.user?.id;
+
       const docId = await createDocument({
+        folderId: parentFolder,
         title: template.name,
         initialContent: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`
       });
@@ -245,26 +248,20 @@ export function Templates() {
     setLoadingTemplateId('blank');
 
     try {
-      const existingDocId = getDocIdFromUrl();
+      // Always create a new blank document
+      console.log('[Templates] Creating new blank document');
+      const parentFolder = folderId || authState.user?.id;
 
-      let docId: string | undefined;
-      if (existingDocId) {
-        // Just use existing document (it's already blank)
-        docId = existingDocId;
-      } else {
-        // Create new blank document if no ID in URL
-        docId = (await createDocument({
-          title: `Untitled Document ${new Date().toLocaleDateString()}`,
-          initialContent: '<p></p>'
-        })) ?? undefined;
-
-        if (docId) {
-          // Wait a bit for CloudStore to propagate the creation
-          await new Promise(resolve => setTimeout(resolve, 300));
-        }
-      }
+      const docId = await createDocument({
+        folderId: parentFolder,
+        title: `Untitled Document ${new Date().toLocaleDateString()}`,
+        initialContent: '<p></p>'
+      });
 
       if (docId) {
+        console.log('[Templates] Blank document created with ID:', docId);
+        // Wait a bit for CloudStore to propagate the creation
+        await new Promise(resolve => setTimeout(resolve, 300));
         window.location.href = `/document/${docId}`;
       }
     } catch (error) {
