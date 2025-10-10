@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { FileText, Plus, Loader2 } from "lucide-react";
+import {
+  PiFileText, PiPlus, PiSpinner, PiUsers, PiShareNetwork, PiBookOpen,
+  PiCheckCircle, PiShoppingCart, PiScales, PiBuilding, PiUser, PiBriefcase,
+  PiHouse, PiShield, PiPalette, PiGlobe, PiTruck, PiHandshake, PiFactory,
+  PiWrench, PiCamera, PiGraduationCap, PiPencilLine, PiCode,
+  PiPackage, PiGift, PiMegaphone, PiGear, PiTrendUp, PiUsersThree,
+  PiReceipt, PiCalendar, PiFlask, PiBuildings, PiShieldCheck, PiSeal,
+  PiCertificate, PiStorefront, PiStamp, PiWarehouse, PiCurrencyDollar,
+  PiClock, PiProhibit, PiWarning, PiChartLineUp, PiFilmSlate, PiDesk,
+  PiNote, PiAirplane, PiGavel, PiArticle, PiLock
+} from "react-icons/pi";
+import type { IconType } from "react-icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +37,85 @@ interface Template {
   createdAt: string;
 }
 
+// Map template categories to appropriate icons
+const getTemplateIcon = (category: string, title: string): IconType => {
+  const categoryLower = category.toLowerCase();
+  const titleLower = title.toLowerCase();
+
+  // Specific category matches (most specific first)
+  if (categoryLower.includes('assignment of shares')) return PiUsersThree;
+  if (categoryLower.includes('child travel consent')) return PiAirplane;
+  if (categoryLower.includes('warehouse lease') || categoryLower.includes('warehouse')) return PiWarehouse;
+  if (categoryLower.includes('commercial lease')) return PiBuildings;
+  if (categoryLower.includes('coworking space')) return PiDesk;
+  if (categoryLower.includes('bill of sale') || categoryLower.includes('sale deed')) return PiReceipt;
+  if (categoryLower.includes('deed of trust')) return PiSeal;
+  if (categoryLower.includes('power of attorney') || categoryLower.includes('guarantee')) return PiStamp;
+  if (categoryLower.includes('indemnity')) return PiShield;
+  if (categoryLower.includes('release of liability') || categoryLower.includes('waiver')) return PiWarning;
+
+  // Legal & IP
+  if (categoryLower.includes('trademark') || categoryLower.includes('patent') || categoryLower.includes('ip agreement')) return PiGavel;
+  if (categoryLower.includes('nda') || categoryLower.includes('confidential')) return PiShieldCheck;
+  if (categoryLower.includes('non-compete')) return PiProhibit;
+
+  // Financial & Business
+  if (categoryLower.includes('fixed price') || categoryLower.includes('lump sum')) return PiCurrencyDollar;
+  if (categoryLower.includes('time & materials')) return PiClock;
+  if (categoryLower.includes('investor')) return PiChartLineUp;
+  if (categoryLower.includes('shareholder')) return PiChartLineUp;
+  if (categoryLower.includes('franchise')) return PiStorefront;
+  if (categoryLower.includes('buy-sell')) return PiHandshake;
+  if (categoryLower.includes('business transfer')) return PiHandshake;
+
+  // Licensing & Certification
+  if (categoryLower.includes('licensing') || categoryLower.includes('license') || categoryLower.includes('eula')) return PiCertificate;
+  if (categoryLower.includes('beta') || categoryLower.includes('testing')) return PiFlask;
+
+  // People & Groups
+  if (categoryLower.includes('ambassador') || categoryLower.includes('influencer')) return PiUsers;
+  if (categoryLower.includes('referral')) return PiUsers;
+  if (categoryLower.includes('board') || categoryLower.includes('director')) return PiUsersThree;
+
+  // Contracts & Agreements
+  if (categoryLower.includes('booking')) return PiCalendar;
+  if (categoryLower.includes('contract amendment') || categoryLower.includes('renewal')) return PiNote;
+  if (categoryLower.includes('terms of use') || categoryLower.includes('rfp') || categoryLower.includes('request for proposal')) return PiArticle;
+  if (categoryLower.includes('master services')) return PiBriefcase;
+
+  // Industry Specific
+  if (categoryLower.includes('cybersecurity')) return PiLock;
+  if (categoryLower.includes('software') || categoryLower.includes('technology transfer') || categoryLower.includes('web development')) return PiCode;
+  if (categoryLower.includes('photography')) return PiCamera;
+  if (categoryLower.includes('stunt performer') || categoryLower.includes('film')) return PiFilmSlate;
+  if (categoryLower.includes('exhibition')) return PiCamera;
+
+  // General categories
+  if (categoryLower.includes('share') || categoryLower.includes('stock')) return PiShareNetwork;
+  if (categoryLower.includes('copyright') || categoryLower.includes('author') || categoryLower.includes('publisher')) return PiBookOpen;
+  if (categoryLower.includes('lease') || categoryLower.includes('rental')) return PiHouse;
+  if (categoryLower.includes('consulting') || categoryLower.includes('freelancer')) return PiBriefcase;
+  if (categoryLower.includes('design')) return PiPalette;
+  if (categoryLower.includes('domain') || categoryLower.includes('online course')) return PiGlobe;
+  if (categoryLower.includes('employee') || categoryLower.includes('employment')) return PiUser;
+  if (categoryLower.includes('equipment') || categoryLower.includes('fleet maintenance')) return PiWrench;
+  if (categoryLower.includes('freight') || categoryLower.includes('logistics')) return PiTruck;
+  if (categoryLower.includes('partnership') || categoryLower.includes('joint venture')) return PiHandshake;
+  if (categoryLower.includes('llc') || categoryLower.includes('llp')) return PiBuilding;
+  if (categoryLower.includes('manufacturing') || categoryLower.includes('distributor')) return PiFactory;
+  if (categoryLower.includes('teacher') || categoryLower.includes('course') || categoryLower.includes('education')) return PiGraduationCap;
+  if (categoryLower.includes('vendor') || categoryLower.includes('supplier') || categoryLower.includes('supply')) return PiPackage;
+  if (categoryLower.includes('wedding') || categoryLower.includes('event')) return PiGift;
+  if (categoryLower.includes('marketing') || categoryLower.includes('advertising')) return PiMegaphone;
+  if (categoryLower.includes('service') || categoryLower.includes('maintenance')) return PiGear;
+  if (categoryLower.includes('subcontract') || categoryLower.includes('handyman')) return PiWrench;
+  if (categoryLower.includes('quality')) return PiCheckCircle;
+  if (categoryLower.includes('merchandise') || categoryLower.includes('purchasing')) return PiShoppingCart;
+
+  // Default icon
+  return PiFileText;
+};
+
 const TemplateCard: React.FC<TemplateCardProps> = ({
   id,
   title,
@@ -35,6 +125,8 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   onClick,
   isLoading = false,
 }) => {
+  const Icon = getTemplateIcon(category, title);
+
   return (
     <Card
       className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
@@ -47,9 +139,9 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         {/* Template Preview */}
         <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-neutral-200 mb-3 flex items-center justify-center overflow-hidden">
           {isLoading ? (
-            <Loader2 className="h-6 w-6 text-muted-foreground animate-spin" />
+            <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
           ) : (
-            <FileText className="h-8 w-8 text-muted-foreground" />
+            <Icon className="h-8 w-8 text-muted-foreground" />
           )}
         </div>
 
@@ -199,9 +291,9 @@ export function Templates() {
             {/* Template Preview */}
             <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
               {loadingTemplateId === 'blank' ? (
-                <Loader2 className="h-6 w-6 text-muted-foreground animate-spin" />
+                <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
               ) : (
-                <Plus className="h-8 w-8 text-muted-foreground" />
+                <PiPlus className="h-8 w-8 text-muted-foreground" />
               )}
             </div>
 
