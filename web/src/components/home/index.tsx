@@ -11,9 +11,10 @@ interface PageProps {
   pathname: string,
   folderId?: string,
   isEditorPage?: boolean,
+  editorHeaderContent?: React.ReactNode, // For editor page: title row content
 }
 
-export default function HomePage({ children, pathname, hideSearch = false, isEditorPage = false, ...props }: PageProps) {
+export default function HomePage({ children, pathname, hideSearch = false, isEditorPage = false, editorHeaderContent, ...props }: PageProps) {
     return (
         <SidebarProvider
             defaultOpen={!isEditorPage}
@@ -26,7 +27,7 @@ export default function HomePage({ children, pathname, hideSearch = false, isEdi
         >
             <AppSidebar pathname={pathname} {...props} variant="inset" />
             <SidebarInset className="overflow-hidden border">
-                <SiteHeader hideSearch={hideSearch} />
+                <SiteHeader hideSearch={hideSearch} isEditorPage={isEditorPage} editorHeaderContent={editorHeaderContent} />
                 <div className="w-full h-[calc(100vh-var(--header-height))] overflow-y-auto scrollbar-hide">
                     {children}
                 </div>

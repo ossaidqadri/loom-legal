@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Editor from '@/components/editor/editor';
+import { EditorHeaderContent } from '@/components/editor/editor-header-content';
 import ReactHome from '@/components/home';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
@@ -73,7 +74,14 @@ export default function DocumentPage({ params }: { params: Promise<{ id: string 
   }
 
   return (
-    <ReactHome pathname={`/document/${documentId}`} isEditorPage={true} hideSearch={true}>
+    <ReactHome
+      pathname={`/document/${documentId}`}
+      isEditorPage={true}
+      hideSearch={true}
+      editorHeaderContent={
+        <EditorHeaderContent documentId={documentId} />
+      }
+    >
       <div className="bg-neutral-200 h-full flex flex-col overflow-hidden relative" id="editor-container">
         <Editor documentId={documentId} hocusPocusHost="http://localhost:4321" />
       </div>

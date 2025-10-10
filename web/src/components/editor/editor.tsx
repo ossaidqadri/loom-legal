@@ -1058,7 +1058,7 @@ const DocumentEditor = ({
 
     return (
         <Fragment>
-            {/* Editor Toolbar */}
+            {/* Editor Toolbar - Original Layout (Formatting Only) */}
             <div className="sticky top-0 z-[10] bg-background/10 backdrop-blur-sm shadow-sm">
                 <div
                     className={cn(
@@ -1070,16 +1070,6 @@ const DocumentEditor = ({
                     )}
                 >
                     <div className="flex items-center w-full px-4 py-2 gap-2">
-                        <div className="w-60 flex-shrink-0">
-                            <EditableTitle
-                                title={documentData.title}
-                                onTitleChange={handleTitleChange}
-                                documentId={documentData._id}
-                                onTemplateSelect={handleTemplateSelect}
-                                canRename={permissions.canRename && !isDocumentLocked}
-                            />
-                        </div>
-
                         <div className="flex-1 min-w-0">
                             {permissions.canEdit && !isDocumentLocked && (
                                 <Suspense fallback={<div className="h-12 bg-neutral-200 animate-pulse" />}>
@@ -1091,98 +1081,6 @@ const DocumentEditor = ({
                                     <Lock className="h-4 w-4" />
                                     <span>Document is locked - All signatures collected</span>
                                 </div>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            {/* Save Status Indicator */}
-                            <div className="flex items-center gap-2 text-sm">
-                            {saveStatus === 'saving' && (
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                    <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                                    <span>Saving...</span>
-                                </div>
-                            )}
-                            {saveStatus === 'saved' && (
-                                <div className="flex items-center gap-2 text-green-600">
-                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                    <span>Saved</span>
-                                    {lastSaved && (
-                                        <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap">
-                                            {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                        </span>
-                                    )}
-                                </div>
-                            )}
-                            {saveStatus !== 'saving' && saveStatus !== 'saved' && lastSaved && (
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                    <span className="text-xs whitespace-nowrap">
-                                        Last saved: {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                    </span>
-                                </div>
-                            )}
-                            {saveStatus === 'error' && (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className="flex items-center gap-2 text-destructive cursor-help">
-                                                <div className="w-2 h-2 bg-destructive rounded-full"></div>
-                                                <span>Save failed</span>
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{errorMessage || 'Unknown error occurred'}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            )}
-                            </div>
-
-                            <DocumentHeader
-                                document={documentData}
-                                provider={provider}
-                                currentUser={currentUser}
-                                onTitleChange={handleTitleChange}
-                                permissions={permissions}
-                                isDocumentLocked={isDocumentLocked}
-                            />
-
-                            {/* Comments Toggle Button */}
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
-                                className={cn(
-                                    "relative",
-                                    isCommentsSidebarOpen && "bg-accent"
-                                )}
-                            >
-                                <MessagesSquare className="w-4 h-4" />
-                                {comments.length > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                        {comments.length}
-                                    </span>
-                                )}
-                            </Button>
-
-                            {/* Signatures Toggle Button - Only show for signers */}
-                            {userSignatureRequest && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setIsSignaturePanelOpen(!isSignaturePanelOpen)}
-                                    className={cn(
-                                        "relative",
-                                        isSignaturePanelOpen && "bg-accent"
-                                    )}
-                                >
-                                    <PenTool className="w-4 h-4" />
-                                    {(documentData?.signatures?.length || 0) > 0 && (
-                                        <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                            {documentData?.signatures?.length}
-                                        </span>
-                                    )}
-                                </Button>
                             )}
                         </div>
                     </div>
