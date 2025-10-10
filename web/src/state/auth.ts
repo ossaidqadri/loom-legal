@@ -197,32 +197,31 @@ export const auth = {
 
   init(): void {
     try {
-      const { tokens, user } = clientCookies.getAuthFromCookies();
       const currentState = $auth.get();
 
-      // If already authenticated with the same user, skip reinitialization
-      if (currentState.isAuthenticated &&
-          currentState.user?.id === user?.id &&
-          currentState.tokens?.accessToken === tokens?.accessToken) {
-        console.log('Auth: Already initialized with same credentials, skipping');
+      // If already authenticated, skip reinitialization
+      if (currentState.isAuthenticated) {
+        console.log('Auth: Already initialized, skipping');
         return;
       }
+
+      // Set loading state during initialization
+      $auth.set({ ...currentState, isLoading: true });
+
+      const { tokens, user } = clientCookies.getAuthFromCookies();
 
       if (tokens && user && !authService.isTokenExpired(tokens.accessToken)) {
         console.log('Auth: Initializing with valid tokens from cookies');
         saveAuth(user, tokens);
       } else {
         console.log('Auth: No valid tokens found, clearing cookies');
-        // Only clear if we were previously authenticated
-        if (currentState.isAuthenticated) {
-          clientCookies.clearAuthCookies();
-          clearAuth();
-        }
+        clientCookies.clearAuthCookies();
+        $auth.set({ ...initialState, isLoading: false });
       }
     } catch (error) {
       console.error('Failed to initialize auth:', error);
       clientCookies.clearAuthCookies();
-      clearAuth();
+      $auth.set({ ...initialState, isLoading: false });
     }
   },
 

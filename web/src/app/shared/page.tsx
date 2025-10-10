@@ -10,17 +10,26 @@ import { searchActions } from '@/state/search';
 
 export default function SharedPage() {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const { user, isLoading } = useStore($auth);
 
   useEffect(() => {
-    if (!user) {
+    // Only redirect if auth initialization is complete and user is not authenticated
+    if (!isLoading && !user) {
       router.push('/auth/login');
       return;
     }
 
-    searchActions.setCurrentPage('shared');
-  }, [user, router]);
+    if (user) {
+      searchActions.setCurrentPage('shared');
+    }
+  }, [user, isLoading, router]);
 
+  // Show loading state while auth is initializing
+  if (isLoading) {
+    return null;
+  }
+
+  // Show nothing while redirecting
   if (!user) {
     return null;
   }
