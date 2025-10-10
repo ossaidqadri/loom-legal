@@ -53,7 +53,7 @@ const data = {
       icon: LockIcon,
     },
     {
-      title: "Shared with me",
+      title: "Shared With Me",
       url: "/shared",
       icon: Users,
     },
@@ -150,7 +150,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       </SidebarHeader>
 
       <SidebarContent
-        className="flex flex-col overflow-y-auto scrollbar-hide"
+        className="flex flex-col"
       >
         <div className="px-2 mt-4">
           <div className="flex items-center">
@@ -228,11 +228,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
               </AccordionContent>
             </AccordionItem> */}
           </Accordion>
-          <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+          <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
             Lexa Pro
           </span>
 
-          <div className="space-y-1 py-2 border-t-pt-2-border-neutral-400">
+          <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
               <a href={'item.url'}>
                 <ArrowUpRight className="w-4 h-4" />
@@ -248,11 +248,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
               </a>
             </SidebarMenuButton>
           </div>
-          <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+          <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
             About Lexa
           </span>
 
-          <div className="space-y-1 pt-2 border-t-pt-2-border-neutral-400">
+          <div className="space-y-1 pt-1.5">
 
             {data.otherMenus.map((item) => (
               <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
@@ -287,15 +287,15 @@ export function AccountStorage() {
       });
   }, [authState.user, authState.isLoading]);
   return (
-    <div className="mt-8">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+    <div className="px-2 py-3 border-t">
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
           Account Storage
         </span>
-        <span className="text-neutral-800 text-[16px] font-medium">{size}</span>
+        <span className="text-neutral-800 text-sm font-medium">{size}</span>
       </div>
-      <Progress value={100 * (Math.min(size, 20) / 20)} className="mb-2 h-2 bg-neutral-300" />
-      <p className="text-[#727272] text-[12px] font-medium">{size} out of 20 free files used</p>
+      <Progress value={100 * (Math.min(size, 20) / 20)} className="mb-1.5 h-1.5 bg-neutral-300" />
+      <p className="text-[#727272] text-[11px] font-medium">{size} out of 20 free files used</p>
     </div>
 
   )
