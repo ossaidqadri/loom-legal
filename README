@@ -1,4 +1,5 @@
-Lexa - Legal Document Management Platform
+Lexa frontend mono-repo, contains entire codebase for editor, 
+web and ask-client. Read deployment documentation before deploying to GCP. 
 
 A modern, full-stack legal document management and collaboration platform built
 with Astro, React, and TypeScript. Lexa provides legal professionals with a
@@ -94,7 +95,7 @@ Deployment: Vercel and Google Cloud Platform support
 Project Structure
 -----------------
 
-lexa-ui/
+/
 ├── web/ Main application
 │ ├── src/
 │ │ ├── components/ React components
