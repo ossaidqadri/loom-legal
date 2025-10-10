@@ -230,6 +230,15 @@ const DocumentEditor = ({
                             return;
                         }
 
+                        console.log('[Editor] CloudStore document loaded:', {
+                            title: doc.title,
+                            hasContent: !!doc.pages?.[0]?.content,
+                            contentType: typeof doc.pages?.[0]?.content,
+                            contentPreview: typeof doc.pages?.[0]?.content === 'string'
+                                ? doc.pages[0].content.substring(0, 100)
+                                : JSON.stringify(doc.pages?.[0]?.content).substring(0, 100)
+                        });
+
                         setDocumentData(doc);
                         debug('Document loaded/updated, access granted', {
                             isOwner,
@@ -419,27 +428,40 @@ const DocumentEditor = ({
         debug('Updated collaboration user info:', { id: userId, name: userName });
     }, [provider, currentUser]);
 
-    // Load initial content when both editor and document are ready
+    // Load initial content when editor and document are ready
+    // Note: We load content even if provider isn't synced (for offline/solo editing)
     useEffect(() => {
-        if (!editor?.view || !provider?.isSynced) return;
+        if (!editor?.view?.dom) return;
 
         const content = documentData?.pages?.[0]?.content;
         if (!content) return;
 
-        // Check if editor is empty
+        // Check if editor is empty or has minimal content
         const currentContent = editor.getHTML();
-        const isEmpty = currentContent === '<p></p>' || currentContent === '';
+        const currentText = editor.getText().trim();
+        const isEmpty = currentText.length === 0 || currentContent === '<p></p>' || currentContent === '';
 
         if (isEmpty) {
-            debug('Loading initial content from CloudStore');
+            console.log('[Editor] Loading initial content from CloudStore', {
+                contentLength: typeof content === 'string' ? content.length : 0,
+                providerSynced: provider?.isSynced
+            });
             // Use setTimeout to ensure view is fully mounted
             setTimeout(() => {
-                if (editor.view) {
-                    editor.commands.setContent(content);
+                // Double-check that editor and view.dom are still available
+                if (editor?.view?.dom && editor.commands) {
+                    try {
+                        editor.commands.setContent(content);
+                        console.log('[Editor] Content loaded into editor successfully');
+                    } catch (error) {
+                        console.error('[Editor] Failed to set content:', error);
+                    }
                 }
-            }, 0);
+            }, 200); // Slightly longer delay to ensure editor DOM is fully ready
+        } else {
+            debug('Editor not empty, skipping CloudStore content load', { currentText: currentText.substring(0, 50) });
         }
-    }, [editor?.view, documentData?.pages?.[0]?.content, provider?.isSynced]);
+    }, [editor?.view?.dom, documentData?.pages?.[0]?.content]);
 
     // Initialize CloudStore saver
     const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(

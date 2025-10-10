@@ -94,7 +94,7 @@ export function Templates() {
       let docId: string | undefined;
       if (existingDocId) {
         // Update existing document with template title and content
-        await updateDocument(existingDocId, {
+        const success = await updateDocument(existingDocId, {
           title: template.title,
           pages: [{
             id: existingDocId + '-page-1',
@@ -104,13 +104,23 @@ export function Templates() {
           }],
           updatedAt: new Date(),
         });
-        docId = existingDocId;
+
+        if (success) {
+          docId = existingDocId;
+          // Wait a bit for CloudStore to propagate the update
+          await new Promise(resolve => setTimeout(resolve, 300));
+        }
       } else {
         // Create new document if no ID in URL
         docId = (await createDocument({
           title: template.title,
           initialContent: template.content || `<h1>${template.title}</h1><p>Content for ${template.title} goes here...</p>`
         })) ?? undefined;
+
+        if (docId) {
+          // Wait a bit for CloudStore to propagate the creation
+          await new Promise(resolve => setTimeout(resolve, 300));
+        }
       }
 
       if (docId) {
@@ -140,6 +150,11 @@ export function Templates() {
           title: `Untitled Document ${new Date().toLocaleDateString()}`,
           initialContent: '<p></p>'
         })) ?? undefined;
+
+        if (docId) {
+          // Wait a bit for CloudStore to propagate the creation
+          await new Promise(resolve => setTimeout(resolve, 300));
+        }
       }
 
       if (docId) {
