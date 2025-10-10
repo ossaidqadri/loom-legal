@@ -37,15 +37,15 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
 }) => {
   return (
     <Card
-      className="w-full overflow-hidden group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
+      className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
       style={{
         animation: "fade-in 0.25s ease-in-out",
       }}
       onClick={isLoading ? undefined : onClick}
     >
-      <CardContent className="px-0 py-0">
+      <CardContent className="p-4">
         {/* Template Preview */}
-        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-neutral-200 mb-3 flex items-center justify-center">
+        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-neutral-200 mb-3 flex items-center justify-center overflow-hidden">
           {isLoading ? (
             <Loader2 className="h-6 w-6 text-muted-foreground animate-spin" />
           ) : (
@@ -54,17 +54,17 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
 
         {/* Title */}
-        <h3 className="font-semibold text-sm mb-1 line-clamp-1">{title}</h3>
+        <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">{title}</h3>
 
         {/* Description */}
-        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+        <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
           {description}
         </p>
 
         {/* Category Badge */}
         <Badge
           variant="secondary"
-          className="mb-3 text-xs px-2 py-1 rounded-full"
+          className="text-xs px-2 py-1 rounded-full truncate max-w-full block"
         >
           {category}
         </Badge>
@@ -183,21 +183,21 @@ export function Templates() {
   };
 
   return (
-    <div className="grid grid-cols-2 gap-x-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       {isLoadingTemplates && [...new Array(8)].map((_, index) => (
         <SkeletonCard key={`skeleton-${index}`} />
       ))}
       {!isLoadingTemplates && (
         <Card
-          className="w-full group cursor-pointer overflow-hidden transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
+          className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
           style={{
             animation: "fade-in 0.25s ease-in-out",
           }}
           onClick={loadingTemplateId === 'blank' ? undefined : handleBlankDocumentClick}
         >
-          <CardContent className="px-0 py-0">
+          <CardContent className="p-4">
             {/* Template Preview */}
-            <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center">
+            <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
               {loadingTemplateId === 'blank' ? (
                 <Loader2 className="h-6 w-6 text-muted-foreground animate-spin" />
               ) : (
@@ -206,10 +206,10 @@ export function Templates() {
             </div>
 
             {/* Title */}
-            <h3 className="font-semibold text-sm mb-1 line-clamp-1">Blank</h3>
+            <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">Blank</h3>
 
             {/* Description */}
-            <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+            <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
               Start fresh with a crisp new document
             </p>
           </CardContent>
