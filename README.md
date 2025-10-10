@@ -1,5 +1,5 @@
 # Lexa - Legal Document Management Platform
-
+ 
 A modern, full-stack legal document management and collaboration platform built with Astro, React, and TypeScript. Lexa provides legal professionals with a comprehensive suite of tools for drafting, reviewing, and managing legal documents with real-time collaboration, AI assistance, and advanced document workflow capabilities.
 
 ## Features
