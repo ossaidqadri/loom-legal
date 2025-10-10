@@ -25,15 +25,33 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
     if (!editor) return;
 
     setCurrentSize(size);
-    
+
     try {
+      // Check if editor view is available
+      if (!editor.view) {
+        console.warn('Editor view not ready yet');
+        return;
+      }
+
+      // Check if DOM is available - Tiptap may throw errors if not mounted
+      let editorElement: HTMLElement;
+      try {
+        if (!editor.view.dom) {
+          console.warn('Editor DOM not mounted yet');
+          return;
+        }
+        editorElement = editor.view.dom as HTMLElement;
+      } catch (domError) {
+        console.warn('Editor DOM not accessible yet');
+        return;
+      }
+
       // Apply font size to selection or entire document
-      const editorElement = editor.view.dom as HTMLElement;
       editorElement.style.fontSize = `${size}px`;
-      
+
       // For future: implement proper font size extension for TipTap
       // editor.chain().focus().setFontSize(`${size}px`).run();
-      
+
       editor.commands.focus();
     } catch (error) {
       console.warn('Error setting font size:', error);

@@ -431,14 +431,38 @@ const DocumentEditor = ({
     // Load initial content when editor and document are ready
     // Note: We load content even if provider isn't synced (for offline/solo editing)
     useEffect(() => {
-        if (!editor?.view?.dom) return;
+        // Safety check: wait for editor to be fully ready
+        if (!editor || !editor.view) {
+            console.log('[Editor] Waiting for editor to initialize...');
+            return;
+        }
+
+        // Additional check for DOM availability - wrap in try-catch as Tiptap may throw errors
+        try {
+            if (!editor.view.dom) {
+                console.log('[Editor] Waiting for editor DOM to mount...');
+                return;
+            }
+        } catch (error) {
+            console.log('[Editor] Editor view not ready, DOM not accessible yet');
+            return;
+        }
 
         const content = documentData?.pages?.[0]?.content;
         if (!content) return;
 
         // Check if editor is empty or has minimal content
-        const currentContent = editor.getHTML();
-        const currentText = editor.getText().trim();
+        let currentContent: string;
+        let currentText: string;
+
+        try {
+            currentContent = editor.getHTML();
+            currentText = editor.getText().trim();
+        } catch (error) {
+            console.log('[Editor] Editor not fully ready, skipping content load');
+            return;
+        }
+
         const isEmpty = currentText.length === 0 || currentContent === '<p></p>' || currentContent === '';
 
         if (isEmpty) {
@@ -448,8 +472,8 @@ const DocumentEditor = ({
             });
             // Use setTimeout to ensure view is fully mounted
             setTimeout(() => {
-                // Double-check that editor and view.dom are still available
-                if (editor?.view?.dom && editor.commands) {
+                // Triple-check that editor and view.dom are still available
+                if (editor && editor.view && editor.view.dom && editor.commands) {
                     try {
                         editor.commands.setContent(content);
                         console.log('[Editor] Content loaded into editor successfully');
@@ -457,7 +481,7 @@ const DocumentEditor = ({
                         console.error('[Editor] Failed to set content:', error);
                     }
                 }
-            }, 200); // Slightly longer delay to ensure editor DOM is fully ready
+            }, 300); // Longer delay to ensure editor DOM is fully ready
         } else {
             debug('Editor not empty, skipping CloudStore content load', { currentText: currentText.substring(0, 50) });
         }
@@ -670,7 +694,7 @@ const DocumentEditor = ({
         setActiveCommentId(commentId);
         const comment = getComment(commentId);
 
-        if (comment && editor) {
+        if (comment && editor && editor.view) {
             // Validate comment range before navigating
             const docSize = editor.state.doc.content.size;
             const isValidRange = comment.range.from >= 0 &&

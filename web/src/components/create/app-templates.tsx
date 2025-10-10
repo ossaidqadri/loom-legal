@@ -126,46 +126,24 @@ export function Templates() {
     setLoadingTemplateId(template.id);
 
     try {
-      const existingDocId = getDocIdFromUrl();
-
-      let docId: string | undefined;
-      if (existingDocId) {
-        // Update existing document with template title and content
-        const success = await updateDocument(existingDocId, {
-          title: template.name,
-          pages: [{
-            id: existingDocId + '-page-1',
-            content: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`,
-            format: 'Letter',
-            pageNumber: 1,
-          }],
-          updatedAt: new Date(),
-        });
-
-        if (success) {
-          docId = existingDocId;
-          // Wait a bit for CloudStore to propagate the update
-          await new Promise(resolve => setTimeout(resolve, 300));
-        }
-      } else {
-        // Create new document if no ID in URL
-        docId = (await createDocument({
-          title: template.name,
-          initialContent: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`
-        })) ?? undefined;
-
-        if (docId) {
-          // Wait a bit for CloudStore to propagate the creation
-          await new Promise(resolve => setTimeout(resolve, 300));
-        }
-      }
+      // Always create a new document from template
+      console.log('[Templates] Creating document from template:', template.name);
+      const docId = await createDocument({
+        title: template.name,
+        initialContent: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`
+      });
 
       if (docId) {
-        // Navigate to the document
+        console.log('[Templates] Document created with ID:', docId);
+        // Wait for CloudStore to propagate
+        await new Promise(resolve => setTimeout(resolve, 500));
+        // Navigate to the new document
         window.location.href = `/document/${docId}`;
+      } else {
+        console.error('[Templates] Failed to create document from template');
       }
     } catch (error) {
-      console.error('Failed to apply template:', error);
+      console.error('[Templates] Error creating document from template:', error);
     } finally {
       setLoadingTemplateId(null);
     }
