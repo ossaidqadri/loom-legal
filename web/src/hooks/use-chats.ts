@@ -34,7 +34,18 @@ export function useChats() {
               return;
             }
 
-            setChats(result.collection as ChatConversation[]);
+            // Deduplicate chats by ID (keep the first occurrence)
+            const seenIds = new Set<string>();
+            const uniqueChats = (result.collection as ChatConversation[]).filter(chat => {
+              if (seenIds.has(chat.id)) {
+                console.warn('Duplicate chat found:', chat.id);
+                return false;
+              }
+              seenIds.add(chat.id);
+              return true;
+            });
+
+            setChats(uniqueChats);
             setIsLoading(false);
           }
         );

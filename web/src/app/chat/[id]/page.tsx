@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import AI from '@/components/ai/ai';
-import { AIPanel } from '@/components/ai/navigation/ai-panel';
+import ReactHome from '@/components/ai';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
@@ -48,13 +48,8 @@ export default function ChatIdPage({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <div className="flex h-screen w-full bg-background">
-      <aside className="w-[280px] border-r bg-neutral-50 flex flex-col">
-        <AIPanel chatId={resolvedParams.id} />
-      </aside>
-      <main className="flex-1 overflow-hidden">
-        <AI id={resolvedParams.id} />
-      </main>
-    </div>
+    <ReactHome pathname={`/chat/${resolvedParams.id}`} chatId={resolvedParams.id}>
+      <AI id={resolvedParams.id} />
+    </ReactHome>
   );
 }

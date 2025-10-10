@@ -326,6 +326,17 @@ export function useCloudStore() {
 
     try {
       const finalChatId = chatId || nanoid();
+
+      // Check if chat already exists to prevent duplicates
+      const chatsCollection = cloudStore.collection('chats');
+      const existingQuery = cloudStore.query.where('id', 'EQUAL', finalChatId);
+      const existingChats = await chatsCollection.get(existingQuery) as ChatConversation[];
+
+      if (existingChats.length > 0) {
+        console.log('Chat already exists:', finalChatId);
+        return finalChatId;
+      }
+
       const timestamp = new Date().toISOString();
 
       const newChat: ChatConversation = {
@@ -340,7 +351,6 @@ export function useCloudStore() {
         lastMessageAt: timestamp,
       };
 
-      const chatsCollection = cloudStore.collection('chats');
       await chatsCollection.insert(newChat);
       return finalChatId;
     } catch (error) {
