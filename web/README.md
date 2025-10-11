@@ -1,6 +1,6 @@
 # Lexa Web Application
 
-A modern legal document collaboration platform built with Astro, React, and TypeScript. Lexa enables legal professionals to draft, review, and sign documents with real-time collaboration capabilities.
+A modern legal document collaboration platform built with Next.js 15, React 19, and TypeScript. Lexa enables legal professionals to draft, review, and sign documents with real-time collaboration capabilities.
 
 ## Overview
 
@@ -9,9 +9,10 @@ Lexa is a comprehensive legal document management system designed for law firms 
 ## Tech Stack
 
 ### Core Framework
-- **Astro 5.x** - Static site generator with React components
+- **Next.js 15** - React framework with App Router
 - **React 19** - Component library with TypeScript
 - **TypeScript** - Type-safe development environment
+- **Turbopack** - Next-generation bundler for development
 
 ### UI & Styling
 - **Tailwind CSS 4.x** - Utility-first CSS framework
@@ -30,13 +31,21 @@ Lexa is a comprehensive legal document management system designed for law firms 
 
 ### Development Tools
 - **Bun** - Package manager and runtime
-- **Vite** - Build tool and dev server
+- **Biome** - Fast linter and formatter
 
 ## Project Structure
 
 ```
 web/
 ├── src/
+│   ├── app/                # Next.js App Router
+│   │   ├── api/            # API routes
+│   │   ├── auth/           # Authentication pages
+│   │   ├── chat/           # Chat pages
+│   │   ├── document/       # Document editor pages
+│   │   ├── layout.tsx      # Root layout
+│   │   ├── page.tsx        # Home page
+│   │   └── providers.tsx   # Client providers
 │   ├── components/
 │   │   ├── auth/           # Authentication components
 │   │   ├── editor/         # Document editor components
@@ -45,12 +54,12 @@ web/
 │   │   └── ui/             # Reusable UI components
 │   ├── data/               # Mock data and fixtures
 │   ├── hooks/              # Custom React hooks
-│   ├── layouts/            # Astro layout components
 │   ├── lib/                # Utility functions
-│   ├── pages/              # Astro pages and routing
-│   ├── state/              # Global state stores
+│   ├── services/           # API and business logic
+│   ├── state/              # Global state stores (Nanostores)
 │   ├── styles/             # CSS and Tailwind configuration
-│   └── types/              # TypeScript definitions
+│   ├── types/              # TypeScript definitions
+│   └── middleware.ts       # Next.js middleware
 ├── public/                 # Static assets
 └── package.json
 ```
@@ -111,11 +120,16 @@ The development server will be available at `http://localhost:4321`.
 
 ### Available Scripts
 ```bash
-bun dev              # Start development server
-bun build            # Build for production
-bun preview          # Preview production build
-bun run build:caret  # Build collaboration caret package
-bun run build:pagination # Build pagination package
+bun dev                         # Start development server (Turbopack)
+bun build                       # Build for production
+bun start                       # Start production server
+bun preview                     # Preview production build
+bun lint                        # Run Biome linter
+bun format                      # Format code with Biome
+bun test                        # Run tests with Vitest
+bun run build:caret             # Build collaboration caret package
+bun run build:pagination        # Build pagination package
+bun run build:extension-pagination  # Build pagination extension
 ```
 
 ### State Management
@@ -135,10 +149,21 @@ export const documentState = map({
 
 ### Component Architecture
 Components follow a modular structure with clear separation of concerns:
-- UI components in `src/components/ui/` (shadcn/ui style)
-- Feature-specific components in dedicated directories
-- Shared hooks in `src/hooks/`
-- Type definitions in `src/types/`
+- **Pages** in `src/app/` using Next.js App Router file conventions
+- **UI components** in `src/components/ui/` (shadcn/ui style)
+- **Feature components** in dedicated directories (auth, editor, home, settings)
+- **Server Components** by default for optimal performance
+- **Client Components** marked with `'use client'` directive
+- **Shared hooks** in `src/hooks/`
+- **Type definitions** in `src/types/`
+
+### Routing & API
+Next.js App Router provides file-based routing with powerful features:
+- **Dynamic routes** - `[id]` for dynamic parameters
+- **API routes** - Server-side endpoints in `src/app/api/`
+- **Middleware** - Request/response processing in `src/middleware.ts`
+- **Server Actions** - Direct server functions with `'use server'`
+- **Layouts** - Shared UI with nested `layout.tsx` files
 
 ### Styling Guidelines
 - Use Tailwind utility classes for styling
@@ -260,7 +285,15 @@ const isDebugMode = env.PUBLIC_DEBUG_MODE
 - **CORS Configuration**: Restrict `PUBLIC_ALLOWED_ORIGINS` to your actual domains
 
 ### Build Configuration
-The project uses Astro with adaptive deployment based on environment detection. Configuration is in `astro.config.mjs`.
+The project uses Next.js 15 with the App Router and Turbopack for development. Configuration is in `next.config.ts`:
+
+```typescript
+// next.config.ts highlights:
+- React Strict Mode: disabled for compatibility
+- Server Actions: 10MB body size limit
+- Image optimization: Remote patterns enabled
+- Experimental features: Server Actions
+```
 
 ## Deployment
 
@@ -270,9 +303,11 @@ bun run build
 ```
 
 ### Deployment Targets
-- Vercel (recommended)
-- Netlify
-- Any static hosting service supporting Node.js
+- **Vercel** (recommended - optimized for Next.js)
+- **Netlify**
+- **Self-hosted** (Node.js server with `bun start`)
+- **Docker** containers
+- **Cloud platforms** (AWS, GCP, Azure) supporting Node.js
 
 ## API Integration
 
