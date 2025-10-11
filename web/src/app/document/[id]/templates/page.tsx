@@ -1,12 +1,33 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
-import { Templates } from '@/components/create/app-templates';
-import ReactHome from '@/components/home';
 import { searchActions } from '@/state/search';
+
+// Lazy load heavy components
+const ReactHome = dynamic(() => import('@/components/home'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const Templates = dynamic(() =>
+  import('@/components/create/app-templates').then(m => ({ default: m.Templates })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    ),
+  }
+);
 
 export default function DocumentTemplatesPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -60,7 +81,11 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
   }, [authState.user, authState.isLoading, router, isChecking]);
 
   if (isChecking || authState.isLoading || !authState.user) {
-    return null;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
   }
 
   return (
