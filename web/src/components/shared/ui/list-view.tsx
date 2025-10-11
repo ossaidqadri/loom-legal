@@ -89,7 +89,7 @@ export interface IListViewProps {
   headlineText?: string | ReactNode;
   items: IListItem[];
   isLoading?: boolean;
-  mode?: 'recent-files' | 'folder-contents';
+  mode?: 'recent-files' | 'folder-contents' | 'shared-with-me';
   enableContextMenu?: boolean;
   enableDropdownMenu?: boolean;
   collapsible?: boolean;
