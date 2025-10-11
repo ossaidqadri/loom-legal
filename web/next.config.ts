@@ -31,12 +31,6 @@ const nextConfig: NextConfig = {
     ],
   },
   compress: true,
-  modularizeImports: {
-    'react-icons/pi': {
-      transform: 'react-icons/pi/{{member}}',
-      skipDefaultConversion: true,
-    },
-  },
 };
 
 export default bundleAnalyzer(nextConfig);

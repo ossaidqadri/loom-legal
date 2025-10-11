@@ -5,7 +5,7 @@ import { Response } from '@/components/ui/shadcn-io/ai/response';
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ui/shadcn-io/ai/source';
 import { cn } from '@/lib/utils';
 import { AlertCircle, Copy, Check, RefreshCw, SquareArrowUpLeft } from 'lucide-react';
-import { PiFilePdf, PiFileDoc, PiFileImage, PiFileText, PiFile } from 'react-icons/pi';
+import { PiFilePdf, PiFileImage, PiFileText, PiFile } from 'react-icons/pi';
 import type { ChatMessage } from '@/state/ai-chat';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ const getFileIcon = (fileType: string) => {
     return PiFilePdf;
   }
   if (fileType.includes('word') || fileType.includes('document')) {
-    return PiFileDoc;
+    return PiFileText;
   }
   if (fileType.includes('text') || fileType === 'text/plain' || fileType === 'text/markdown') {
     return PiFileText;

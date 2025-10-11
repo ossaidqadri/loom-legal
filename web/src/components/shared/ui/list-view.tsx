@@ -1,6 +1,6 @@
 import { ChevronDown, Users, Share, Trash, Edit, Download, Copy, ExternalLink, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown, FolderOpen, FileText, Folder, X } from "lucide-react";
 import { FolderIcon } from "@/lib/folder-icons";
-import { PiFilePdf, PiFileDoc, PiInfo } from "react-icons/pi";
+import { PiFilePdf, PiFileText, PiInfo } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -117,9 +117,9 @@ function getFileIcon(fileName: string) {
       return PiFilePdf;
     case 'doc':
     case 'docx':
-      return PiFileDoc;
+      return PiFileText;
     default:
-      return PiFileDoc;
+      return PiFileText;
   }
 }
 
