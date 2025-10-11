@@ -1,12 +1,26 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import ReactHome from '@/components/home';
-import { LiveListView } from '@/components/shared/ui/live-list-view';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
 import { searchActions } from '@/state/search';
+
+// Lazy load heavy components
+const ReactHome = dynamic(() => import('@/components/home'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const LiveListView = dynamic(() =>
+  import('@/components/shared/ui/live-list-view').then(m => ({ default: m.LiveListView })),
+  { ssr: false }
+);
 
 export default function VaultPage() {
   const router = useRouter();
@@ -39,7 +53,11 @@ export default function VaultPage() {
 
   // Show loading while checking auth
   if (isChecking || authState.isLoading || !authState.user) {
-    return null;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
   }
 
   return (

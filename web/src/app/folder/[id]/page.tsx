@@ -1,13 +1,35 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import ReactHome from '@/components/home';
-import { LiveListView } from '@/components/shared/ui/live-list-view';
-import { FolderBreadcrumbs } from '@/components/shared/ui/folder-breadcrumbs';
-import { FolderOptions } from '@/components/shared/ui/folder-options';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
+
+// Lazy load heavy components
+const ReactHome = dynamic(() => import('@/components/home'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const LiveListView = dynamic(() =>
+  import('@/components/shared/ui/live-list-view').then(m => ({ default: m.LiveListView })),
+  { ssr: false }
+);
+
+const FolderBreadcrumbs = dynamic(() =>
+  import('@/components/shared/ui/folder-breadcrumbs').then(m => ({ default: m.FolderBreadcrumbs })),
+  { ssr: false }
+);
+
+const FolderOptions = dynamic(() =>
+  import('@/components/shared/ui/folder-options').then(m => ({ default: m.FolderOptions })),
+  { ssr: false }
+);
 
 export default function FolderPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -38,7 +60,11 @@ export default function FolderPage({ params }: { params: Promise<{ id: string }>
   }, [user, router]);
 
   if (!user || !folderId) {
-    return null;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
   }
 
   return (

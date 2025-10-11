@@ -1,14 +1,36 @@
 'use client';
 
-import { LiveFoldersView } from '@/components/shared/ui/live-folders-view';
-import { LiveListView } from '@/components/shared/ui/live-list-view';
-import { Banner } from '@/components/home/banner';
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
 import { searchActions } from '@/state/search';
-import ReactHome from '@/components/home';
+
+// Lazy load heavy components
+const ReactHome = dynamic(() => import('@/components/home'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const LiveFoldersView = dynamic(() =>
+  import('@/components/shared/ui/live-folders-view').then(m => ({ default: m.LiveFoldersView })),
+  { ssr: false }
+);
+
+const LiveListView = dynamic(() =>
+  import('@/components/shared/ui/live-list-view').then(m => ({ default: m.LiveListView })),
+  { ssr: false }
+);
+
+const Banner = dynamic(() =>
+  import('@/components/home/banner').then(m => ({ default: m.Banner })),
+  { ssr: false }
+);
 
 export default function HomePage() {
   const router = useRouter();
@@ -47,7 +69,11 @@ export default function HomePage() {
 
   // Show loading while checking auth
   if (isChecking || authState.isLoading || !authState.user) {
-    return null;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
   }
 
   return (
