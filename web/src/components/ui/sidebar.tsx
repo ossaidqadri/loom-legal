@@ -94,9 +94,7 @@ function SidebarProvider({
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     // @ts-ignore
-    typeof window !== "undefined" &&
-      !window.__q &&
-      (window.__q = "2p:3c:1c:3c:1a:3a:2t:36:");
+    typeof window !== "undefined" && !window.__q && (window.__q = "2p:3c:1c:3c:1a:3a:2t:36:");
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
