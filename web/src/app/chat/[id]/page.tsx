@@ -1,12 +1,26 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import AI from '@/components/ai/ai';
-import ReactHome from '@/components/ai';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
 import { searchActions } from '@/state/search';
+
+// Lazy load heavy components
+const AI = dynamic(() => import('@/components/ai/ai'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const ReactHome = dynamic(() => import('@/components/ai'), {
+  ssr: false,
+  loading: () => null,
+});
 
 export default function ChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -44,7 +58,11 @@ export default function ChatIdPage({ params }: { params: Promise<{ id: string }>
   }, [authState.user, authState.isLoading, router, isChecking]);
 
   if (isChecking || authState.isLoading || !authState.user || !resolvedParams) {
-    return null;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
   }
 
   return (

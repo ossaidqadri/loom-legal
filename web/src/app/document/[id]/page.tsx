@@ -1,14 +1,32 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Editor from '@/components/editor/editor';
-import { EditorHeaderContent } from '@/components/editor/editor-header-content';
-import ReactHome from '@/components/home';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { $auth } from '@/state/auth';
 import { useStore } from '@nanostores/react';
 import { searchActions } from '@/state/search';
 import { editorUIState } from '@/state/editor';
+
+// Lazy load heavy components
+const Editor = dynamic(() => import('@/components/editor/editor'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const EditorHeaderContent = dynamic(() =>
+  import('@/components/editor/editor-header-content').then(m => ({ default: m.EditorHeaderContent })),
+  { ssr: false }
+);
+
+const ReactHome = dynamic(() => import('@/components/home'), {
+  ssr: false,
+  loading: () => null,
+});
 
 export default function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -70,7 +88,11 @@ export default function DocumentPage({ params }: { params: Promise<{ id: string 
   }, [authState.user, authState.isLoading, documentId, router, isChecking]);
 
   if (isChecking || authState.isLoading || !authState.user || !documentId) {
-    return null;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
   }
 
   return (
