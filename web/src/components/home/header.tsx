@@ -30,7 +30,7 @@ export function SiteHeader({ hideSearch = false, isEditorPage = false, editorHea
   return (
     <header className="justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
       <div className={cn(
-        "px-4 lg:px-4 flex w-full items-center gap-4",
+        "px-4 lg:px-4 py-3 flex w-full items-center gap-4",
         shouldHideSidebarTrigger ? 'px-2' : ''
       )}>
         {!shouldHideSidebarTrigger && <SidebarTrigger className={cn(

@@ -15,13 +15,17 @@ interface PageProps {
 }
 
 export default function HomePage({ children, pathname, hideSearch = false, isEditorPage = false, editorHeaderContent, ...props }: PageProps) {
+    // Use larger header only for home page
+    const isHomePage = pathname === '/home';
+    const headerHeight = isHomePage ? "calc(var(--spacing) * 14)" : "calc(var(--spacing) * 12)";
+
     return (
         <SidebarProvider
             defaultOpen={!isEditorPage}
             style={
                 {
                     "--sidebar-width": "calc(var(--spacing) * 72)",
-                    "--header-height": "calc(var(--spacing) * 12)",
+                    "--header-height": headerHeight,
                 } as React.CSSProperties
             }
         >

@@ -52,7 +52,7 @@ export default function HomePage() {
 
   return (
     <ReactHome pathname="/home">
-      <div className="px-2 md:px-4 py-2">
+      <div className="px-2 md:px-4 pb-2">
         <div className="mx-auto max-w-7xl flex flex-col gap-y-8">
           {showBanner && <Banner />}
 
