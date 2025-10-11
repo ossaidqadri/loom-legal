@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import { isAuthInitialized } from '@/lib/auth-init';
+import { useEffect, useState } from "react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { isAuthInitialized } from "@/lib/auth-init";
 
 interface ProgressiveAuthGuardProps {
   children: React.ReactNode;
@@ -14,11 +14,11 @@ interface ProgressiveAuthGuardProps {
  * Progressive Auth Guard that allows content to render immediately
  * while auth initializes in the background
  */
-export function ProgressiveAuthGuard({ 
-  children, 
-  redirectTo = '/auth/login',
+export function ProgressiveAuthGuard({
+  children,
+  redirectTo = "/auth/login",
   requireAuth = true,
-  showContentImmediately = true
+  showContentImmediately = true,
 }: ProgressiveAuthGuardProps) {
   const { isAuthenticated, isLoading: authLoading } = useStore($auth);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -34,7 +34,7 @@ export function ProgressiveAuthGuard({
     };
 
     checkInit();
-    
+
     // Check periodically until initialized
     if (!isAuthInitialized()) {
       const interval = setInterval(() => {
@@ -43,27 +43,34 @@ export function ProgressiveAuthGuard({
           clearInterval(interval);
         }
       }, 50);
-      
+
       return () => clearInterval(interval);
     }
   }, []);
 
   useEffect(() => {
     // Handle redirects only after auth has been properly checked
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     if (!hasCheckedAuth || authLoading) return;
 
     if (requireAuth && !isAuthenticated && isInitialized) {
       const currentPath = window.location.pathname + window.location.search;
       const loginUrl = new URL(redirectTo, window.location.origin);
-      loginUrl.searchParams.set('redirect', currentPath);
+      loginUrl.searchParams.set("redirect", currentPath);
       window.location.href = loginUrl.toString();
     }
 
     if (!requireAuth && isAuthenticated && !authLoading) {
-      window.location.href = '/home';
+      window.location.href = "/home";
     }
-  }, [requireAuth, isAuthenticated, authLoading, isInitialized, hasCheckedAuth, redirectTo]);
+  }, [
+    requireAuth,
+    isAuthenticated,
+    authLoading,
+    isInitialized,
+    hasCheckedAuth,
+    redirectTo,
+  ]);
 
   // Show content immediately if configured to do so
   if (showContentImmediately) {

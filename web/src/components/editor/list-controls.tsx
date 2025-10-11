@@ -1,13 +1,13 @@
-'use client';
-import { useStore } from '@nanostores/react';
-import { Button } from '@/components/ui/button';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
+"use client";
+import { useStore } from "@nanostores/react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   List,
   ListOrdered,
@@ -16,38 +16,42 @@ import {
   Outdent,
   Circle,
   Square,
-  Diamond
-} from 'lucide-react';
-import { editorFormatState, editorActions, editorInstance } from '@/state/editor';
+  Diamond,
+} from "lucide-react";
+import {
+  editorFormatState,
+  editorActions,
+  editorInstance,
+} from "@/state/editor";
 
 export function ListControls({ disabled = false }: { disabled?: boolean }) {
   const formatState = useStore(editorFormatState);
-  
+
   const handleIndent = () => {
     const editor = editorInstance.get();
     if (!editor) return;
-    
+
     try {
       // For bullet and ordered lists, increase nesting level
       if (formatState.isBulletList || formatState.isOrderedList) {
-        editor.chain().focus().sinkListItem('listItem').run();
+        editor.chain().focus().sinkListItem("listItem").run();
       }
     } catch (error) {
-      console.warn('Error indenting list:', error);
+      console.warn("Error indenting list:", error);
     }
   };
 
   const handleOutdent = () => {
     const editor = editorInstance.get();
     if (!editor) return;
-    
+
     try {
       // For bullet and ordered lists, decrease nesting level
       if (formatState.isBulletList || formatState.isOrderedList) {
-        editor.chain().focus().liftListItem('listItem').run();
+        editor.chain().focus().liftListItem("listItem").run();
       }
     } catch (error) {
-      console.warn('Error outdenting list:', error);
+      console.warn("Error outdenting list:", error);
     }
   };
 

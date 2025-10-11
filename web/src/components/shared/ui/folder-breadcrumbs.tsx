@@ -1,4 +1,4 @@
-import { useFolderBreadcrumbs } from '@/hooks/use-folder-breadcrumbs';
+import { useFolderBreadcrumbs } from "@/hooks/use-folder-breadcrumbs";
 
 interface FolderBreadcrumbsProps {
   folderId?: string;
@@ -24,7 +24,13 @@ export function FolderBreadcrumbs({ folderId }: FolderBreadcrumbsProps) {
       {breadcrumbs.map((item, index) => (
         <span key={item.id} className="flex items-center">
           {index > 0 && <span className="mx-2">/</span>}
-          <span className={index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}>
+          <span
+            className={
+              index === breadcrumbs.length - 1
+                ? "text-foreground font-medium"
+                : ""
+            }
+          >
             {item.name}
           </span>
         </span>

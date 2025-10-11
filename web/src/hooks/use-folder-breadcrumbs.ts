@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import cloudStore from '@/lib/cloudstore';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import type { IFolderItem } from '@shared-types';
+import { useEffect, useState } from "react";
+import cloudStore from "@/lib/cloudstore";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import type { IFolderItem } from "@shared-types";
 
 interface BreadcrumbItem {
   id: string;
@@ -27,9 +27,15 @@ export function useFolderBreadcrumbs(folderId?: string) {
         setIsLoading(true);
 
         // First get the current folder to find all parent IDs
-        const foldersCollection = cloudStore.collection('folders');
-        const currentFolderQuery = cloudStore.query.where('id', 'EQUAL', folderId);
-        const currentFolderResults = await foldersCollection.get(currentFolderQuery) as IFolderItem[];
+        const foldersCollection = cloudStore.collection("folders");
+        const currentFolderQuery = cloudStore.query.where(
+          "id",
+          "EQUAL",
+          folderId,
+        );
+        const currentFolderResults = (await foldersCollection.get(
+          currentFolderQuery,
+        )) as IFolderItem[];
 
         if (currentFolderResults.length === 0) {
           setBreadcrumbs([]);
@@ -41,42 +47,44 @@ export function useFolderBreadcrumbs(folderId?: string) {
         const allFolderIds = [folderId, ...(currentFolder.parents || [])];
 
         // Watch all folders in the breadcrumb chain at once
-        const query = cloudStore.query.where('id', 'ARRAY.IN', allFolderIds);
-        watchableCollection = foldersCollection.watch(query, ({ collection: folders }: { collection: IFolderItem[] }) => {
-          const folderMap = new Map(folders.map(f => [f.id, f]));
+        const query = cloudStore.query.where("id", "ARRAY.IN", allFolderIds);
+        watchableCollection = foldersCollection.watch(
+          query,
+          ({ collection: folders }: { collection: IFolderItem[] }) => {
+            const folderMap = new Map(folders.map((f) => [f.id, f]));
 
-          const breadcrumbChain: BreadcrumbItem[] = [];
+            const breadcrumbChain: BreadcrumbItem[] = [];
 
-          // Start with "Vault" (root)
-          breadcrumbChain.push({ id: user.id, name: 'Vault' });
+            // Start with "Vault" (root)
+            breadcrumbChain.push({ id: user.id, name: "Vault" });
 
-          // Build chain from parents (excluding root user id)
-          if (currentFolder.parents && currentFolder.parents.length > 0) {
-            for (const parentId of currentFolder.parents) {
-              if (parentId !== user.id) {
-                const parentFolder = folderMap.get(parentId);
-                if (parentFolder) {
-                  breadcrumbChain.push({
-                    id: parentFolder.id,
-                    name: parentFolder.name
-                  });
+            // Build chain from parents (excluding root user id)
+            if (currentFolder.parents && currentFolder.parents.length > 0) {
+              for (const parentId of currentFolder.parents) {
+                if (parentId !== user.id) {
+                  const parentFolder = folderMap.get(parentId);
+                  if (parentFolder) {
+                    breadcrumbChain.push({
+                      id: parentFolder.id,
+                      name: parentFolder.name,
+                    });
+                  }
                 }
               }
             }
-          }
 
-          // Add current folder
-          breadcrumbChain.push({
-            id: currentFolder.id,
-            name: currentFolder.name
-          });
+            // Add current folder
+            breadcrumbChain.push({
+              id: currentFolder.id,
+              name: currentFolder.name,
+            });
 
-          setBreadcrumbs(breadcrumbChain);
-          setIsLoading(false);
-        });
-
+            setBreadcrumbs(breadcrumbChain);
+            setIsLoading(false);
+          },
+        );
       } catch (error) {
-        console.error('Failed to watch folder breadcrumbs:', error);
+        console.error("Failed to watch folder breadcrumbs:", error);
         setBreadcrumbs([]);
         setIsLoading(false);
       }
@@ -85,7 +93,10 @@ export function useFolderBreadcrumbs(folderId?: string) {
     startWatching();
 
     return () => {
-      if (watchableCollection && typeof watchableCollection.stop === 'function') {
+      if (
+        watchableCollection &&
+        typeof watchableCollection.stop === "function"
+      ) {
         watchableCollection.stop();
       }
     };

@@ -5,17 +5,17 @@ export interface Props {
   actions?: Array<{
     href: string;
     label: string;
-    type: 'primary' | 'secondary';
+    type: "primary" | "secondary";
   }>;
 }
 
-const { 
+const {
   title = "Transform your legal practice with Lexa",
   subtitle = "Streamline contracts, automate workflows, and collaborate seamlessly.",
   actions = [
     { href: "/home", label: "Start Free Trial", type: "primary" },
-    { href: "#", label: "Schedule Demo", type: "secondary" }
-  ]
+    { href: "#", label: "Schedule Demo", type: "secondary" },
+  ],
 } = Astro.props;
 ---
 

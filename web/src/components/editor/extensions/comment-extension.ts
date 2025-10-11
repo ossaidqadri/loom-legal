@@ -1,39 +1,45 @@
-import { Extension } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import type { IComment } from '@shared-types'
+import { Extension } from "@tiptap/core";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import type { IComment } from "@shared-types";
 
-declare module '@tiptap/core' {
+declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     comments: {
       /**
        * Add a comment to the selected text
        */
-      addComment: (commentId: string) => ReturnType
+      addComment: (commentId: string) => ReturnType;
       /**
        * Remove a comment
        */
-      removeComment: (commentId: string) => ReturnType
+      removeComment: (commentId: string) => ReturnType;
       /**
        * Highlight a comment range
        */
-      highlightComment: (commentId: string) => ReturnType
+      highlightComment: (commentId: string) => ReturnType;
       /**
        * Remove comment highlight
        */
-      removeCommentHighlight: (commentId: string) => ReturnType
-    }
+      removeCommentHighlight: (commentId: string) => ReturnType;
+    };
   }
 }
 
 export interface CommentExtensionOptions {
-  comments: IComment[]
-  onCommentClick?: (commentId: string, range: { from: number; to: number }) => void
-  onSelectionComment?: (range: { from: number; to: number }, text: string) => void
+  comments: IComment[];
+  onCommentClick?: (
+    commentId: string,
+    range: { from: number; to: number },
+  ) => void;
+  onSelectionComment?: (
+    range: { from: number; to: number },
+    text: string,
+  ) => void;
 }
 
 // Plugin key defined first
-const commentPluginKey = new PluginKey('comments')
+const commentPluginKey = new PluginKey("comments");
 
 // Plugin to manage comment decorations - defined before use
 const commentPlugin: Plugin<any> = new Plugin({
@@ -43,35 +49,38 @@ const commentPlugin: Plugin<any> = new Plugin({
       return {
         decorations: DecorationSet.empty,
         highlightedComment: null,
-      }
+      };
     },
     apply(tr, state) {
-      const meta = tr.getMeta(commentPlugin)
+      const meta = tr.getMeta(commentPlugin);
 
       if (meta) {
         switch (meta.type) {
-          case 'add':
+          case "add":
             return {
               ...state,
               decorations: meta.decorations,
-            }
-          case 'remove':
+            };
+          case "remove":
             return {
               ...state,
               decorations: meta.decorations,
-            }
-          case 'highlight':
+            };
+          case "highlight":
             // Just track which comment is highlighted - CSS will handle the style
             return {
               ...state,
               highlightedComment: meta.commentId,
-            }
-          case 'unhighlight':
+            };
+          case "unhighlight":
             // Remove highlight tracking
             return {
               ...state,
-              highlightedComment: state.highlightedComment === meta.commentId ? null : state.highlightedComment,
-            }
+              highlightedComment:
+                state.highlightedComment === meta.commentId
+                  ? null
+                  : state.highlightedComment,
+            };
         }
       }
 
@@ -79,25 +88,25 @@ const commentPlugin: Plugin<any> = new Plugin({
       return {
         ...state,
         decorations: state.decorations.map(tr.mapping, tr.doc),
-      }
+      };
     },
   },
   props: {
     decorations(state) {
-      return commentPlugin.getState(state).decorations
+      return commentPlugin.getState(state).decorations;
     },
   },
-})
+});
 
 export const CommentExtension = Extension.create<CommentExtensionOptions>({
-  name: 'comments',
+  name: "comments",
 
   addOptions() {
     return {
       comments: [],
       onCommentClick: undefined,
       onSelectionComment: undefined,
-    }
+    };
   },
 
   addCommands() {
@@ -105,107 +114,109 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
       addComment:
         (commentId: string) =>
         ({ state, dispatch }) => {
-          const { from, to } = state.selection
+          const { from, to } = state.selection;
 
           if (from === to) {
-            return false
+            return false;
           }
 
           if (dispatch) {
             const decoration = Decoration.inline(from, to, {
               class: `comment-highlight comment-${commentId}`,
-              'data-comment-id': commentId,
-            })
+              "data-comment-id": commentId,
+            });
 
-            const pluginState = commentPlugin.getState(state)
+            const pluginState = commentPlugin.getState(state);
             if (!pluginState) {
-              console.error('Comment plugin state not found')
-              return false
+              console.error("Comment plugin state not found");
+              return false;
             }
 
-            const decorations = pluginState.decorations.add(state.doc, [decoration])
+            const decorations = pluginState.decorations.add(state.doc, [
+              decoration,
+            ]);
 
             const tr = state.tr.setMeta(commentPlugin, {
-              type: 'add',
+              type: "add",
               commentId,
               from,
               to,
               decorations,
-            })
+            });
 
-            dispatch(tr)
+            dispatch(tr);
           }
 
-          return true
+          return true;
         },
 
       removeComment:
         (commentId: string) =>
         ({ state, dispatch }) => {
           if (dispatch) {
-            const pluginState = commentPlugin.getState(state)
+            const pluginState = commentPlugin.getState(state);
             if (!pluginState) {
-              return false
+              return false;
             }
 
             const decorations = pluginState.decorations.find(
               undefined,
               undefined,
-              (spec: any) => spec['data-comment-id'] === commentId
-            )
+              (spec: any) => spec["data-comment-id"] === commentId,
+            );
 
             const tr = state.tr.setMeta(commentPlugin, {
-              type: 'remove',
+              type: "remove",
               commentId,
               decorations: pluginState.decorations.remove(decorations),
-            })
+            });
 
-            dispatch(tr)
+            dispatch(tr);
           }
 
-          return true
+          return true;
         },
 
       highlightComment:
         (commentId: string) =>
         ({ state, dispatch }) => {
           if (dispatch) {
-            const pluginState = commentPlugin.getState(state)
+            const pluginState = commentPlugin.getState(state);
             if (!pluginState) {
-              return false
+              return false;
             }
 
             const tr = state.tr.setMeta(commentPlugin, {
-              type: 'highlight',
+              type: "highlight",
               commentId,
-            })
+            });
 
-            dispatch(tr)
+            dispatch(tr);
           }
 
-          return true
+          return true;
         },
 
       removeCommentHighlight:
         (commentId: string) =>
         ({ state, dispatch }) => {
           if (dispatch) {
-            const pluginState = commentPlugin.getState(state)
+            const pluginState = commentPlugin.getState(state);
             if (!pluginState) {
-              return false
+              return false;
             }
 
             const tr = state.tr.setMeta(commentPlugin, {
-              type: 'unhighlight',
+              type: "unhighlight",
               commentId,
-            })
+            });
 
-            dispatch(tr)
+            dispatch(tr);
           }
 
-          return true
+          return true;
         },
-    }
+    };
   },
 
   addProseMirrorPlugins() {
@@ -213,64 +224,64 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
       commentPlugin,
       // Selection plugin for creating new comments
       new Plugin({
-        key: new PluginKey('commentSelection'),
+        key: new PluginKey("commentSelection"),
         props: {
           handleDOMEvents: {
             mouseup: (view, event) => {
-              const { state } = view
-              const { from, to } = state.selection
+              const { state } = view;
+              const { from, to } = state.selection;
 
               // Check if there's a selection and we're not already in a comment
               if (from !== to && this.options.onSelectionComment) {
-                const selectedText = state.doc.textBetween(from, to, ' ')
+                const selectedText = state.doc.textBetween(from, to, " ");
 
                 // Add a small delay to allow for double-click selection completion
                 setTimeout(() => {
-                  const currentSelection = view.state.selection
+                  const currentSelection = view.state.selection;
                   if (currentSelection.from !== currentSelection.to) {
                     this.options.onSelectionComment?.(
                       { from: currentSelection.from, to: currentSelection.to },
-                      selectedText
-                    )
+                      selectedText,
+                    );
                   }
-                }, 10)
+                }, 10);
               }
 
-              return false
+              return false;
             },
             click: (view, event) => {
-              const target = event.target as HTMLElement
-              const commentId = target.getAttribute('data-comment-id')
+              const target = event.target as HTMLElement;
+              const commentId = target.getAttribute("data-comment-id");
 
               if (commentId && this.options.onCommentClick) {
                 // Find the comment range
-                const pluginState = commentPlugin.getState(view.state)
-                if (!pluginState) return false
+                const pluginState = commentPlugin.getState(view.state);
+                if (!pluginState) return false;
 
                 try {
                   const decorations = pluginState.decorations.find(
                     undefined,
                     undefined,
-                    (spec: any) => spec['data-comment-id'] === commentId
-                  )
+                    (spec: any) => spec["data-comment-id"] === commentId,
+                  );
 
                   if (decorations && decorations[0]) {
                     this.options.onCommentClick(commentId, {
                       from: decorations[0].from,
                       to: decorations[0].to,
-                    })
+                    });
                   }
                 } catch (error) {
-                  console.error('Error finding comment decoration:', error)
+                  console.error("Error finding comment decoration:", error);
                 }
               }
 
-              return false
+              return false;
             },
           },
         },
       }),
-    ]
+    ];
   },
 
   // Don't initialize decorations on create - let them be added manually
@@ -282,4 +293,4 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
     // Don't auto-sync decorations - this causes issues with ProseMirror state
     // Decorations are managed manually via commands
   },
-})
+});

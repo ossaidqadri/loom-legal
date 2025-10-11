@@ -3,7 +3,7 @@ import SignatureCanvas from "react-signature-canvas";
 import { Button } from "../ui/button";
 import { RotateCcw, MousePointer, X, Download, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Document } from '@shared-types';
+import type { Document } from "@shared-types";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
 import {
@@ -29,7 +29,7 @@ export function SignaturePanel({
   onPlaceSignature,
   document,
   signatureCount,
-  isSignatureRequest = false
+  isSignatureRequest = false,
 }: SignaturePanelProps) {
   const sigCanvas = useRef<SignatureCanvas>(null);
   const [signActive, setSignActive] = useState(false);
@@ -50,12 +50,15 @@ export function SignaturePanel({
     }
   };
 
-  const canSign = document && user && (
-    document.owner === user.id ||
-    document.sharing?.sharedWith?.some(
-      s => s.status === 'active' && (s.userId === user.id || s.email === user.email)
-    )
-  );
+  const canSign =
+    document &&
+    user &&
+    (document.owner === user.id ||
+      document.sharing?.sharedWith?.some(
+        (s) =>
+          s.status === "active" &&
+          (s.userId === user.id || s.email === user.email),
+      ));
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -63,11 +66,12 @@ export function SignaturePanel({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MousePointer className="w-5 h-5" />
-            {isSignatureRequest ? 'Signature Required' : 'Sign Document'}
+            {isSignatureRequest ? "Signature Required" : "Sign Document"}
           </DialogTitle>
           {isSignatureRequest && (
             <DialogDescription>
-              You've been requested to sign this document. Draw your signature below and place it on the document. You must sign to continue.
+              You've been requested to sign this document. Draw your signature
+              below and place it on the document. You must sign to continue.
             </DialogDescription>
           )}
         </DialogHeader>
@@ -77,7 +81,8 @@ export function SignaturePanel({
           {signatureCount > 0 && (
             <div className="flex items-center gap-2">
               <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
-                {signatureCount} signature{signatureCount > 1 ? 's' : ''} on document
+                {signatureCount} signature{signatureCount > 1 ? "s" : ""} on
+                document
               </span>
             </div>
           )}
@@ -88,18 +93,20 @@ export function SignaturePanel({
               <div className="border-2 border-dashed border-gray-300 bg-gray-50 w-full h-[250px] relative overflow-hidden rounded-md">
                 <SignatureCanvas
                   onEnd={() => setSignActive(true)}
-                  onBegin={() => console.log('Started drawing signature')}
+                  onBegin={() => console.log("Started drawing signature")}
                   ref={sigCanvas}
                   canvasProps={{
                     className: "w-full h-full",
-                    style: { touchAction: 'none' }
+                    style: { touchAction: "none" },
                   }}
                   backgroundColor="rgb(249, 250, 251)"
                   penColor="#000000"
                 />
                 {!signActive && (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <p className="text-gray-500 text-sm">Draw your signature here</p>
+                    <p className="text-gray-500 text-sm">
+                      Draw your signature here
+                    </p>
                   </div>
                 )}
               </div>
@@ -116,10 +123,7 @@ export function SignaturePanel({
                   Clear
                 </Button>
                 <div className="flex gap-2">
-                  <Button
-                    onClick={onClose}
-                    variant="outline"
-                  >
+                  <Button onClick={onClose} variant="outline">
                     Cancel
                   </Button>
                   <Button
@@ -135,8 +139,12 @@ export function SignaturePanel({
           ) : (
             <div className="flex flex-col items-center justify-center h-[250px] bg-gray-50 rounded-md">
               <Users className="w-12 h-12 text-gray-400 mb-3" />
-              <p className="text-gray-600 font-medium">You don't have permission to sign this document</p>
-              <p className="text-gray-500 text-sm mt-1">Only invited collaborators can add signatures</p>
+              <p className="text-gray-600 font-medium">
+                You don't have permission to sign this document
+              </p>
+              <p className="text-gray-500 text-sm mt-1">
+                Only invited collaborators can add signatures
+              </p>
             </div>
           )}
         </div>

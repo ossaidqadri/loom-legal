@@ -1,11 +1,11 @@
 ---
 export interface Props {
   content?: string;
-  textAlign?: 'left' | 'center' | 'right';
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  textAlign?: "left" | "center" | "right";
+  maxWidth?: "sm" | "md" | "lg" | "xl" | "full";
 }
 
-const { 
+const {
   content = `
     <h2>Welcome to the Future of Legal Collaboration</h2>
     <p>Lexa represents a new paradigm in legal document management, combining the simplicity lawyers need with the power modern legal practice demands.</p>
@@ -16,21 +16,21 @@ const {
     </blockquote>
   `,
   textAlign = "left",
-  maxWidth = "lg"
+  maxWidth = "lg",
 } = Astro.props;
 
 const alignmentClasses = {
   left: "text-left",
   center: "text-center",
-  right: "text-right"
+  right: "text-right",
 };
 
 const maxWidthClasses = {
   sm: "max-w-2xl",
-  md: "max-w-4xl", 
+  md: "max-w-4xl",
   lg: "max-w-6xl",
   xl: "max-w-7xl",
-  full: "max-w-none"
+  full: "max-w-none",
 };
 ---
 

@@ -1,5 +1,5 @@
 ---
-import { Check } from 'lucide-react';
+import { Check } from "lucide-react";
 
 export interface Props {
   heading?: {
@@ -22,48 +22,58 @@ export interface Props {
   }>;
 }
 
-const { 
+const {
   heading = {
     title: "Enhanced Team Communication",
-    subtitle: "Simplify team discussions and collaboration with our efficient messaging features, enabling swift decision-making and project progress tracking.",
-    tag: "Communication"
+    subtitle:
+      "Simplify team discussions and collaboration with our efficient messaging features, enabling swift decision-making and project progress tracking.",
+    tag: "Communication",
   },
   features = [
     {
       id: "1",
       title: "24/7 consultancy",
-      description: "Our advanced AI operates 24/7, providing immediate legal assistance when traditional legal services are unavailable. Unlike conventional law firms with limited hours, Lexa never sleeps — offering real-time contract reviews, drafting assistance, and legal queries at 2 AM just as effectively as during business hours.",
-      image: { src: "/media/customer-support.webp", alt: "Real-Time Messaging" },
+      description:
+        "Our advanced AI operates 24/7, providing immediate legal assistance when traditional legal services are unavailable. Unlike conventional law firms with limited hours, Lexa never sleeps — offering real-time contract reviews, drafting assistance, and legal queries at 2 AM just as effectively as during business hours.",
+      image: {
+        src: "/media/customer-support.webp",
+        alt: "Real-Time Messaging",
+      },
       characteristics: [
         { id: "1", title: "24/7 AI Legal Support" },
         { id: "2", title: "Multi-Language Contracts" },
         { id: "3", title: "Regional Compliance Engine" },
-        { id: "4", title: "Cross-Border Templates" }
-      ]
+        { id: "4", title: "Cross-Border Templates" },
+      ],
     },
     {
-      id: "3", 
+      id: "3",
       title: "Secure Vault Management System",
-      description: "Our encrypted vault system provides a secure, centralized repository for all your legal documents. Unlike traditional storage methods with security vulnerabilities, Lexa offers bank-level encryption, granular access controls, and comprehensive version history—ensuring your sensitive contracts are protected from unauthorized access while remaining instantly retrievable whenever needed.",
-      image: { src: "https://assets.basehub.com/fa068a12/cy17qmkX79r4Q1qWtIuio/features-streamlined-team-communication-secure-communication-channels-(light-mode)3x.jpg", alt: "Secure Communication Channels" },
+      description:
+        "Our encrypted vault system provides a secure, centralized repository for all your legal documents. Unlike traditional storage methods with security vulnerabilities, Lexa offers bank-level encryption, granular access controls, and comprehensive version history—ensuring your sensitive contracts are protected from unauthorized access while remaining instantly retrievable whenever needed.",
+      image: {
+        src: "https://assets.basehub.com/fa068a12/cy17qmkX79r4Q1qWtIuio/features-streamlined-team-communication-secure-communication-channels-(light-mode)3x.jpg",
+        alt: "Secure Communication Channels",
+      },
       characteristics: [
         { id: "1", title: "End-to-end encryption" },
         { id: "2", title: "Secure file sharing and storage" },
         { id: "3", title: "Compliance with global security standards" },
-      ]
+      ],
     },
     {
-      id: "4", 
+      id: "4",
       title: "Advanced E-Signing Capabilities",
-      description: "Lexa's robust e-signing system offers legally binding signatures across multiple jurisdictions. With customizable signature workflows, biometric verification, and tamper-proof audit trails, our platform ensures every signed document maintains its integrity and legal validity. Users can track signature status in real-time and automate reminders for pending signatures.",
+      description:
+        "Lexa's robust e-signing system offers legally binding signatures across multiple jurisdictions. With customizable signature workflows, biometric verification, and tamper-proof audit trails, our platform ensures every signed document maintains its integrity and legal validity. Users can track signature status in real-time and automate reminders for pending signatures.",
       image: { src: "/media/card-1.webp", alt: "Secure Vault Management" },
       characteristics: [
         { id: "1", title: "Multi-party signing with sequential workflows" },
         { id: "2", title: "Legal validity across 30+ jurisdictions" },
         { id: "3", title: "Automated signature reminders and notifications" },
-      ]
-    }
-  ]
+      ],
+    },
+  ],
 } = Astro.props;
 ---
 

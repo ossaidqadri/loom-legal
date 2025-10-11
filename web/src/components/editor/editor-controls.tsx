@@ -1,5 +1,5 @@
-import React from 'react';
-import { useStore } from '@nanostores/react';
+import React from "react";
+import { useStore } from "@nanostores/react";
 import { Button } from "@/components/ui/button";
 import {
   editorFormatState,
@@ -7,8 +7,8 @@ import {
   editorActions,
   canUndo,
   canRedo,
-  editorInstance
-} from '@/state/editor';
+  editorInstance,
+} from "@/state/editor";
 import {
   Bold,
   Italic,
@@ -32,18 +32,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
-import { TypographySelector } from './typography-selector';
-import { FontSelector } from './font-selector';
-import { FontSizeSelector } from './font-size-selector';
-import { TableControls } from './table-controls';
-import { ListControls } from './list-controls';
-import { computed } from 'nanostores';
-import { showToast } from '@/lib/toast';
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { TypographySelector } from "./typography-selector";
+import { FontSelector } from "./font-selector";
+import { FontSizeSelector } from "./font-size-selector";
+import { TableControls } from "./table-controls";
+import { ListControls } from "./list-controls";
+import { computed } from "nanostores";
+import { showToast } from "@/lib/toast";
 
 const SummarizeButton = () => {
   const [isLoading, setIsLoading] = React.useState(false);
-  const [pendingSummary, setPendingSummary] = React.useState<string | null>(null);
+  const [pendingSummary, setPendingSummary] = React.useState<string | null>(
+    null,
+  );
   const [showSuccess, setShowSuccess] = React.useState(false);
 
   return (
@@ -65,7 +67,11 @@ const SummarizeButton = () => {
 
             setTimeout(() => {
               // Select the newly inserted text
-              editor.chain().focus().setTextSelection({ from: startPos, to: endPos }).run();
+              editor
+                .chain()
+                .focus()
+                .setTextSelection({ from: startPos, to: endPos })
+                .run();
             }, 200);
 
             // Trigger success animation
@@ -86,39 +92,43 @@ const SummarizeButton = () => {
           // Show loading indicator
           setIsLoading(true);
 
-          const response = await fetch('https://lexa-ai-983624625569.europe-west1.run.app/summarize', {
-            method: 'POST',
-            headers: {
-              'accept': 'application/json',
-              'Content-Type': 'application/json'
+          const response = await fetch(
+            "https://lexa-ai-983624625569.europe-west1.run.app/summarize",
+            {
+              method: "POST",
+              headers: {
+                accept: "application/json",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                text: selectedText,
+                summary_type: "general",
+              }),
             },
-            body: JSON.stringify({
-              text: selectedText,
-              summary_type: "general"
-            })
-          });
+          );
 
           if (!response.ok) {
-            const errorMessage = response.status === 404
-              ? 'Summary service not available'
-              : response.status === 500
-                ? 'Server error occurred'
-                : response.status === 429
-                  ? 'Too many requests, please try again later'
-                  : `Request failed (${response.status})`;
+            const errorMessage =
+              response.status === 404
+                ? "Summary service not available"
+                : response.status === 500
+                  ? "Server error occurred"
+                  : response.status === 429
+                    ? "Too many requests, please try again later"
+                    : `Request failed (${response.status})`;
 
             throw new Error(errorMessage);
           }
 
           const data: {
-            "original_text_length": number,
-            "summary": string,
-            "summary_length": number,
-            "summary_type": "general"
+            original_text_length: number;
+            summary: string;
+            summary_length: number;
+            summary_type: "general";
           } = await response.json();
 
           if (!data.summary || !data.summary.trim()) {
-            throw new Error('Empty summary received from server');
+            throw new Error("Empty summary received from server");
           }
 
           // Store summary for placement
@@ -126,33 +136,37 @@ const SummarizeButton = () => {
 
           // Clear selection and selected text
           // editor.chain().focus().setTextSele ction(editor.state.selection.to).run();
-          editorActions.setSelectedText('');
+          editorActions.setSelectedText("");
 
           // Trigger success animation
           setShowSuccess(true);
           setTimeout(() => setShowSuccess(false), 300);
-
         } catch (error) {
-          console.error('Error summarizing text:', error);
+          console.error("Error summarizing text:", error);
 
           // Show user-friendly error message
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-          showToast.error('Failed to generate summary', errorMessage);
+          const errorMessage =
+            error instanceof Error ? error.message : "Unknown error occurred";
+          showToast.error("Failed to generate summary", errorMessage);
         } finally {
           setIsLoading(false);
         }
       }}
-      className={`cursor-pointer overflow-hidden duration-150 transition-all flex ${isLoading ? 'opacity-50' : ''} ${pendingSummary ? 'summary-ready' : ''} ${showSuccess ? 'summary-success text-white' : ''}`}
+      className={`cursor-pointer overflow-hidden duration-150 transition-all flex ${isLoading ? "opacity-50" : ""} ${pendingSummary ? "summary-ready" : ""} ${showSuccess ? "summary-success text-white" : ""}`}
       style={{
-        background: pendingSummary ? `url(/assets/ai-button-bg.png)` : undefined,
+        background: pendingSummary
+          ? `url(/assets/ai-button-bg.png)`
+          : undefined,
       }}
       aria-label="Lexa AI"
     >
-      <ShipWheel className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+      <ShipWheel className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
       <span>
-        {isLoading ? 'Summarizing...' :
-          pendingSummary ? 'Place Summary' :
-            'Summarize'}
+        {isLoading
+          ? "Summarizing..."
+          : pendingSummary
+            ? "Place Summary"
+            : "Summarize"}
       </span>
     </Button>
   );
@@ -291,7 +305,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             size="sm"
             onClick={() => {
               // Trigger print via custom event
-              window.dispatchEvent(new CustomEvent('document-print-requested'));
+              window.dispatchEvent(new CustomEvent("document-print-requested"));
             }}
             className="h-8 w-8 p-0"
             aria-label="Print / Download as PDF"
@@ -303,7 +317,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             size="sm"
             onClick={() => {
               // Trigger copy via custom event
-              window.dispatchEvent(new CustomEvent('document-copy-requested'));
+              window.dispatchEvent(new CustomEvent("document-copy-requested"));
             }}
             className="h-8 w-8 p-0"
             aria-label="Make a copy"
@@ -316,7 +330,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             size="sm"
             onClick={() => {
               // TODO: Implement starred functionality
-              console.log('Add to starred');
+              console.log("Add to starred");
             }}
             className="h-8 w-8 p-0"
             aria-label="Add to starred"
@@ -324,7 +338,6 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             <Star className="h-4 w-4" />
           </Button>
         </div>
-
       </div>
       <ScrollBar orientation="horizontal" className="opacity-100" />
     </ScrollArea>
@@ -336,22 +349,36 @@ interface EditorStatusBarProps {
 }
 
 export function EditorStatusBar({ className }: EditorStatusBarProps) {
-  const wordCount = useStore(computed(editorUIState, state => state.wordCount));
-  const characterCount = useStore(computed(editorUIState, state => state.characterCount));
-  const totalPages = useStore(computed(editorUIState, state => state.totalPages));
-  const aiProcessing = useStore(computed(editorUIState, state => state.aiProcessing));
+  const wordCount = useStore(
+    computed(editorUIState, (state) => state.wordCount),
+  );
+  const characterCount = useStore(
+    computed(editorUIState, (state) => state.characterCount),
+  );
+  const totalPages = useStore(
+    computed(editorUIState, (state) => state.totalPages),
+  );
+  const aiProcessing = useStore(
+    computed(editorUIState, (state) => state.aiProcessing),
+  );
 
   const getProcessingLabel = (type: string) => {
     switch (type) {
-      case 'analyzing': return 'Analyzing contract...';
-      case 'explaining': return 'Explaining...';
-      case 'summarizing': return 'Summarizing...';
-      default: return '';
+      case "analyzing":
+        return "Analyzing contract...";
+      case "explaining":
+        return "Explaining...";
+      case "summarizing":
+        return "Summarizing...";
+      default:
+        return "";
     }
   };
 
   return (
-    <div className={`absolute bottom-0 w-full mt-auto flex items-center justify-between px-4 py-2 text-xs text-muted-foreground border-t- bg-muted/10 ${className || ''}`}>
+    <div
+      className={`absolute bottom-0 w-full mt-auto flex items-center justify-between px-4 py-2 text-xs text-muted-foreground border-t- bg-muted/10 ${className || ""}`}
+    >
       <div className="flex items-center gap-4">
         <span>Words: {wordCount}</span>
         <span>Characters: {characterCount}</span>

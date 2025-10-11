@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import templatesData from '@/data/templates.json';
+import { NextResponse } from "next/server";
+import templatesData from "@/data/templates.json";
 
 export interface Template {
   id: string;
@@ -16,7 +16,7 @@ export interface Template {
 export async function GET() {
   try {
     const templates = templatesData as Template[];
-    const groups = [...new Set(templates.map(t => t.group))].sort();
+    const groups = [...new Set(templates.map((t) => t.group))].sort();
 
     return NextResponse.json({
       success: true,
@@ -24,13 +24,13 @@ export async function GET() {
       count: groups.length,
     });
   } catch (error) {
-    console.error('Error fetching template groups:', error);
+    console.error("Error fetching template groups:", error);
     return NextResponse.json(
       {
         success: false,
-        error: 'Failed to fetch template groups',
+        error: "Failed to fetch template groups",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

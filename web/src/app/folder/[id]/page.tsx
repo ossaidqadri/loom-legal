@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
+import React, { useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
 
 // Lazy load heavy components
-const ReactHome = dynamic(() => import('@/components/home'), {
+const ReactHome = dynamic(() => import("@/components/home"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-screen">
@@ -16,22 +16,35 @@ const ReactHome = dynamic(() => import('@/components/home'), {
   ),
 });
 
-const LiveListView = dynamic(() =>
-  import('@/components/shared/ui/live-list-view').then(m => ({ default: m.LiveListView })),
-  { ssr: false }
+const LiveListView = dynamic(
+  () =>
+    import("@/components/shared/ui/live-list-view").then((m) => ({
+      default: m.LiveListView,
+    })),
+  { ssr: false },
 );
 
-const FolderBreadcrumbs = dynamic(() =>
-  import('@/components/shared/ui/folder-breadcrumbs').then(m => ({ default: m.FolderBreadcrumbs })),
-  { ssr: false }
+const FolderBreadcrumbs = dynamic(
+  () =>
+    import("@/components/shared/ui/folder-breadcrumbs").then((m) => ({
+      default: m.FolderBreadcrumbs,
+    })),
+  { ssr: false },
 );
 
-const FolderOptions = dynamic(() =>
-  import('@/components/shared/ui/folder-options').then(m => ({ default: m.FolderOptions })),
-  { ssr: false }
+const FolderOptions = dynamic(
+  () =>
+    import("@/components/shared/ui/folder-options").then((m) => ({
+      default: m.FolderOptions,
+    })),
+  { ssr: false },
 );
 
-export default function FolderPage({ params }: { params: Promise<{ id: string }> }) {
+export default function FolderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const router = useRouter();
   const { user } = useStore($auth);
   const [folderId, setFolderId] = React.useState<string | null>(null);
@@ -40,13 +53,13 @@ export default function FolderPage({ params }: { params: Promise<{ id: string }>
     params.then((p) => {
       const id = p.id;
       // Redirect root folders to vault
-      if (id === 'root' || id === 'home' || !id) {
-        router.push('/vault');
+      if (id === "root" || id === "home" || !id) {
+        router.push("/vault");
         return;
       }
       // Redirect if folder ID matches current user ID
       if (user && id === user.id) {
-        router.push('/vault');
+        router.push("/vault");
         return;
       }
       setFolderId(id);
@@ -55,7 +68,7 @@ export default function FolderPage({ params }: { params: Promise<{ id: string }>
 
   useEffect(() => {
     if (!user) {
-      router.push('/auth/login');
+      router.push("/auth/login");
     }
   }, [user, router]);
 

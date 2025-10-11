@@ -25,15 +25,20 @@ export interface Props {
   }>;
 }
 
-const { 
+const {
   heading = {
     title: "Compare all plans",
-    subtitle: "Choose the perfect plan for your legal practice"
+    subtitle: "Choose the perfect plan for your legal practice",
   },
   plans = [
     { id: "free", title: "Free", price: "$0", isMostPopular: false },
     { id: "pro", title: "Professional", price: "$19", isMostPopular: true },
-    { id: "enterprise", title: "Enterprise", price: "Custom", isMostPopular: false }
+    {
+      id: "enterprise",
+      title: "Enterprise",
+      price: "Custom",
+      isMostPopular: false,
+    },
   ],
   categories = [
     {
@@ -45,9 +50,9 @@ const {
           title: "Documents per month",
           values: [
             { planId: "free", value: "3" },
-            { planId: "pro", value: "Unlimited" }, 
-            { planId: "enterprise", value: "Unlimited" }
-          ]
+            { planId: "pro", value: "Unlimited" },
+            { planId: "enterprise", value: "Unlimited" },
+          ],
         },
         {
           id: "collaboration",
@@ -55,8 +60,8 @@ const {
           values: [
             { planId: "free", value: true },
             { planId: "pro", value: true },
-            { planId: "enterprise", value: true }
-          ]
+            { planId: "enterprise", value: true },
+          ],
         },
         {
           id: "signatures",
@@ -64,14 +69,14 @@ const {
           values: [
             { planId: "free", value: false },
             { planId: "pro", value: true },
-            { planId: "enterprise", value: true }
-          ]
-        }
-      ]
+            { planId: "enterprise", value: true },
+          ],
+        },
+      ],
     },
     {
       id: "advanced",
-      title: "Advanced Features", 
+      title: "Advanced Features",
       features: [
         {
           id: "templates",
@@ -79,8 +84,8 @@ const {
           values: [
             { planId: "free", value: false },
             { planId: "pro", value: true },
-            { planId: "enterprise", value: true }
-          ]
+            { planId: "enterprise", value: true },
+          ],
         },
         {
           id: "api",
@@ -88,21 +93,21 @@ const {
           values: [
             { planId: "free", value: false },
             { planId: "pro", value: false },
-            { planId: "enterprise", value: true }
-          ]
+            { planId: "enterprise", value: true },
+          ],
         },
         {
-          id: "support", 
+          id: "support",
           title: "Support level",
           values: [
             { planId: "free", value: "Community" },
             { planId: "pro", value: "Priority" },
-            { planId: "enterprise", value: "Dedicated" }
-          ]
-        }
-      ]
-    }
-  ]
+            { planId: "enterprise", value: "Dedicated" },
+          ],
+        },
+      ],
+    },
+  ],
 } = Astro.props;
 ---
 

@@ -4,7 +4,8 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Lexa - Legal Document Management",
-  description: "Professional legal document management and collaboration platform",
+  description:
+    "Professional legal document management and collaboration platform",
 };
 
 export default function RootLayout({
@@ -18,9 +19,7 @@ export default function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       </head>
       <body>
-        <Providers>
-          {children}
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

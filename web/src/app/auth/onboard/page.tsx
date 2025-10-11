@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { OnboardForm } from '@/components/auth/onboard-form';
-import Image from 'next/image';
-import Link from 'next/link';
+import { OnboardForm } from "@/components/auth/onboard-form";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function OnboardPage() {
   return (
@@ -10,7 +10,13 @@ export default function OnboardPage() {
       <div className="relative flex flex-col gap-2 p-4 md:p-6 bg-grid-pattern">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link href="/" className="flex items-center gap-2 font-medium">
-            <Image src="/logo-black.svg" alt="Lexa" width={24} height={24} className="h-6 w-auto" />
+            <Image
+              src="/logo-black.svg"
+              alt="Lexa"
+              width={24}
+              height={24}
+              className="h-6 w-auto"
+            />
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">

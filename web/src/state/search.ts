@@ -1,6 +1,11 @@
-import { atom } from 'nanostores';
+import { atom } from "nanostores";
 
-export type SearchResultType = 'file' | 'folder' | 'template' | 'client' | 'action';
+export type SearchResultType =
+  | "file"
+  | "folder"
+  | "template"
+  | "client"
+  | "action";
 
 export interface SearchResult {
   id: string;
@@ -24,16 +29,16 @@ export interface SearchState {
 }
 
 export const $searchOpen = atom<boolean>(false);
-export const $searchQuery = atom<string>('');
+export const $searchQuery = atom<string>("");
 export const $searchResults = atom<SearchResult[]>([]);
-export const $currentPage = atom<string>('home');
+export const $currentPage = atom<string>("home");
 export const $isSearching = atom<boolean>(false);
 
 export const searchActions = {
   open: () => $searchOpen.set(true),
   close: () => {
     $searchOpen.set(false);
-    $searchQuery.set('');
+    $searchQuery.set("");
     $searchResults.set([]);
     $isSearching.set(false);
   },

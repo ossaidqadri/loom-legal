@@ -1,7 +1,7 @@
-import React from 'react';
-import { ListView } from '@/components/shared/ui/list-view';
-import { useDocuments } from '@/hooks/use-documents';
-import type { SortField } from '@shared-types';
+import React from "react";
+import { ListView } from "@/components/shared/ui/list-view";
+import { useDocuments } from "@/hooks/use-documents";
+import type { SortField } from "@shared-types";
 
 interface LiveListViewProps {
   headlineText?: string;
@@ -9,18 +9,18 @@ interface LiveListViewProps {
   defaultSortField?: SortField;
   collapsible?: boolean;
   sortable?: boolean;
-  parent?: string, // parent-folder.id
-  mode?: 'recent-files' | 'folder-contents' | 'shared-with-me';
+  parent?: string; // parent-folder.id
+  mode?: "recent-files" | "folder-contents" | "shared-with-me";
 }
 
 export const LiveListView = React.memo(function LiveListView({
-  headlineText = 'My Files',
+  headlineText = "My Files",
   parent,
   showHeadline = true,
-  defaultSortField = 'modified',
+  defaultSortField = "modified",
   collapsible = true,
   sortable = true,
-  mode = 'folder-contents',
+  mode = "folder-contents",
 }: LiveListViewProps) {
   const { documents, isLoading } = useDocuments(parent, mode);
 

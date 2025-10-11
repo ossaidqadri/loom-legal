@@ -1,46 +1,52 @@
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useState } from "react"
-import { Eye, EyeOff, Loader2, Mail, Lock } from 'lucide-react'
-import { auth } from "@/state/auth"
-import { useStore } from "@nanostores/react"
-import { $auth } from "@/state/auth"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useState } from "react";
+import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
+import { auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
-  const authState = useStore($auth)
-  const [showPassword, setShowPassword] = useState(false)
-  const [formData, setFormData] = useState({ email: '', password: '' })
+  const authState = useStore($auth);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [showPassword, setShowPassword] = useState(false);
+  const [formData, setFormData] = useState({ email: "", password: "" });
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const success = await auth.login(formData)
+    e.preventDefault();
+    const success = await auth.login(formData);
     if (success) {
-      const urlParams = new URLSearchParams(window.location.search)
-      const redirectTo = urlParams.get('redirect') || '/home'
-      window.location.href = redirectTo
+      const redirectTo = searchParams.get("redirect") || "/home";
+      router.push(redirectTo);
     }
-  }
+  };
 
-  const handleInputChange = (field: keyof typeof formData) => (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setFormData(prev => ({ ...prev, [field]: e.target.value }))
-  }
+  const handleInputChange =
+    (field: keyof typeof formData) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    };
 
   return (
-    <form className={cn("flex flex-col gap-4", className)} onSubmit={handleSubmit} {...props}>
+    <form
+      className={cn("flex flex-col gap-4", className)}
+      onSubmit={handleSubmit}
+      {...props}
+    >
       <div className="flex flex-col items-center gap-1 text-center">
         <h1 className="text-xl font-bold">Login to your account</h1>
         <p className="text-muted-foreground text-xs text-balance">
           Enter your email below to login to your account
         </p>
       </div>
-      
+
       {authState.error && (
         <div className="bg-destructive/10 text-destructive px-3 py-2 rounded-md text-xs">
           {authState.error}
@@ -49,7 +55,9 @@ export function LoginForm({
 
       <div className="grid gap-3">
         <div className="grid gap-1">
-          <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
+          <Label htmlFor="email" className="text-xs font-semibold">
+            Email
+          </Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -58,7 +66,7 @@ export function LoginForm({
               placeholder="example@lexa.com"
               required
               value={formData.email}
-              onChange={handleInputChange('email')}
+              onChange={handleInputChange("email")}
               disabled={authState.isLoading}
               className="h-10 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
             />
@@ -66,7 +74,9 @@ export function LoginForm({
         </div>
         <div className="grid gap-1">
           <div className="flex items-center">
-            <Label htmlFor="password" className="text-xs font-semibold">Password</Label>
+            <Label htmlFor="password" className="text-xs font-semibold">
+              Password
+            </Label>
             <a
               href="#"
               className="ml-auto text-xs underline-offset-4 hover:underline"
@@ -81,7 +91,7 @@ export function LoginForm({
               type={showPassword ? "text" : "password"}
               required
               value={formData.password}
-              onChange={handleInputChange('password')}
+              onChange={handleInputChange("password")}
               disabled={authState.isLoading}
               className="h-10 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
             />
@@ -104,7 +114,9 @@ export function LoginForm({
         <Button
           type="submit"
           className="w-full h-10 rounded-xl text-sm"
-          disabled={authState.isLoading || !formData.email || !formData.password}
+          disabled={
+            authState.isLoading || !formData.email || !formData.password
+          }
         >
           {authState.isLoading ? (
             <>
@@ -123,5 +135,5 @@ export function LoginForm({
         </a>
       </div>
     </form>
-  )
+  );
 }

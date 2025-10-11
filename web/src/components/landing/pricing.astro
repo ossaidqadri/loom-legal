@@ -4,7 +4,7 @@ export interface Props {
     title: string;
     subtitle?: string;
     tag?: string;
-    align?: 'left' | 'center' | 'right';
+    align?: "left" | "center" | "right";
   };
   plans?: Array<{
     id: string;
@@ -19,12 +19,13 @@ export interface Props {
   }>;
 }
 
-const { 
+const {
   heading = {
     title: "Packages & Pricing",
-    subtitle: "Lexa's Pro Plan is the for Lawyers, Students & Law Firms that are looking forward for fast, efficient law solutions & legal resources.",
+    subtitle:
+      "Lexa's Pro Plan is the for Lawyers, Students & Law Firms that are looking forward for fast, efficient law solutions & legal resources.",
     tag: "Pricing",
-    align: "center"
+    align: "center",
   },
   plans = [
     {
@@ -36,8 +37,8 @@ const {
       features: [
         { id: "1", title: "Unlimited Queries." },
         { id: "2", title: "Access to 20,000+ Judgments." },
-        { id: "3", title: "Lexa All Services." }
-      ]
+        { id: "3", title: "Lexa All Services." },
+      ],
     },
     {
       id: "2",
@@ -50,8 +51,8 @@ const {
         { id: "2", title: "Generous usage quota per month." },
         { id: "3", title: "Priority email and chat support." },
         { id: "4", title: "Enhanced analytics dashboard with insights." },
-        { id: "5", title: "Expanded range of integration options." }
-      ]
+        { id: "5", title: "Expanded range of integration options." },
+      ],
     },
     {
       id: "3",
@@ -64,16 +65,16 @@ const {
         { id: "2", title: "Unlimited usage quota per month." },
         { id: "3", title: "Dedicated account manager support." },
         { id: "4", title: "Comprehensive analytics with predictive features." },
-        { id: "5", title: "Advanced integration with APIs and platforms." }
-      ]
-    }
-  ]
+        { id: "5", title: "Advanced integration with APIs and platforms." },
+      ],
+    },
+  ],
 } = Astro.props;
 
 const alignmentClasses = {
   left: "text-left",
-  center: "text-center", 
-  right: "text-right"
+  center: "text-center",
+  right: "text-right",
 };
 
 // Shadow SVG component for popular plan

@@ -1,16 +1,21 @@
-import React from 'react';
-import { API_CONFIG } from '@/lib/api-config';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import React from "react";
+import { API_CONFIG } from "@/lib/api-config";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface EnvironmentStatusProps {
   className?: string;
   showDetails?: boolean;
 }
 
-export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({ 
-  className = '', 
-  showDetails = false 
+export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
+  className = "",
+  showDetails = false,
 }) => {
   // Only show in development mode
   if (!API_CONFIG.IS_DEVELOPMENT) {
@@ -19,14 +24,14 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
 
   const getEnvironmentColor = () => {
     switch (API_CONFIG.ENVIRONMENT) {
-      case 'production':
-        return 'bg-red-600 text-white';
-      case 'staging':
-        return 'bg-yellow-600 text-white';
-      case 'development':
-        return 'bg-blue-600 text-white';
+      case "production":
+        return "bg-red-600 text-white";
+      case "staging":
+        return "bg-yellow-600 text-white";
+      case "development":
+        return "bg-blue-600 text-white";
       default:
-        return 'bg-neutral-600 text-white';
+        return "bg-neutral-600 text-white";
     }
   };
 
@@ -40,7 +45,7 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
       fileUpload: API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED,
       debug: API_CONFIG.FEATURES.DEBUG_MODE,
       reactScan: API_CONFIG.FEATURES.REACT_SCAN_ENABLED,
-    }
+    },
   };
 
   if (showDetails) {
@@ -61,19 +66,29 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
           </div>
           <div className="flex flex-wrap gap-1 mt-2">
             {API_CONFIG.FEATURES.AI_CHAT_ENABLED && (
-              <Badge variant="secondary" className="text-xs">AI Chat</Badge>
+              <Badge variant="secondary" className="text-xs">
+                AI Chat
+              </Badge>
             )}
             {API_CONFIG.FEATURES.COLLABORATION_ENABLED && (
-              <Badge variant="secondary" className="text-xs">Collaboration</Badge>
+              <Badge variant="secondary" className="text-xs">
+                Collaboration
+              </Badge>
             )}
             {API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED && (
-              <Badge variant="secondary" className="text-xs">File Upload</Badge>
+              <Badge variant="secondary" className="text-xs">
+                File Upload
+              </Badge>
             )}
             {API_CONFIG.FEATURES.DEBUG_MODE && (
-              <Badge variant="secondary" className="text-xs">Debug</Badge>
+              <Badge variant="secondary" className="text-xs">
+                Debug
+              </Badge>
             )}
             {API_CONFIG.FEATURES.REACT_SCAN_ENABLED && (
-              <Badge variant="secondary" className="text-xs">React Scan</Badge>
+              <Badge variant="secondary" className="text-xs">
+                React Scan
+              </Badge>
             )}
           </div>
         </div>
@@ -93,23 +108,26 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
         </TooltipTrigger>
         <TooltipContent side="right" className="max-w-xs">
           <div className="space-y-2">
-            <div className="font-medium">Environment: {API_CONFIG.ENVIRONMENT}</div>
+            <div className="font-medium">
+              Environment: {API_CONFIG.ENVIRONMENT}
+            </div>
             <div className="space-y-1 text-xs">
               <div>Backend: {API_CONFIG.BACKEND.BASE_URL}</div>
               <div>AI: {API_CONFIG.AI.BASE_URL}</div>
               <div className="border-t pt-1 mt-2">
                 <div className="font-medium mb-1">Features:</div>
                 <div className="flex flex-wrap gap-1">
-                  {Object.entries(statusDetails.features).map(([key, enabled]) => (
-                    enabled && (
-                      <span 
-                        key={key} 
-                        className="bg-green-100 text-green-800 px-1 py-0.5 rounded text-xs"
-                      >
-                        {key}
-                      </span>
-                    )
-                  ))}
+                  {Object.entries(statusDetails.features).map(
+                    ([key, enabled]) =>
+                      enabled && (
+                        <span
+                          key={key}
+                          className="bg-green-100 text-green-800 px-1 py-0.5 rounded text-xs"
+                        >
+                          {key}
+                        </span>
+                      ),
+                  )}
                 </div>
               </div>
             </div>
@@ -121,14 +139,16 @@ export const EnvironmentStatus: React.FC<EnvironmentStatusProps> = ({
 };
 
 // Environment switcher for development (localStorage-based)
-export const EnvironmentSwitcher: React.FC<{ className?: string }> = ({ className = '' }) => {
+export const EnvironmentSwitcher: React.FC<{ className?: string }> = ({
+  className = "",
+}) => {
   if (!API_CONFIG.IS_DEVELOPMENT) {
     return null;
   }
 
-  const switchEnvironment = (env: 'development' | 'staging' | 'production') => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('lexa-env-override', env);
+  const switchEnvironment = (env: "development" | "staging" | "production") => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("lexa-env-override", env);
       window.location.reload();
     }
   };
@@ -139,20 +159,20 @@ export const EnvironmentSwitcher: React.FC<{ className?: string }> = ({ classNam
         Switch Environment (Dev Only)
       </div>
       <div className="flex gap-2">
-        <button 
-          onClick={() => switchEnvironment('development')}
+        <button
+          onClick={() => switchEnvironment("development")}
           className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
         >
           Development
         </button>
-        <button 
-          onClick={() => switchEnvironment('staging')}
+        <button
+          onClick={() => switchEnvironment("staging")}
           className="px-2 py-1 text-xs bg-yellow-600 text-white rounded hover:bg-yellow-700"
         >
           Staging
         </button>
-        <button 
-          onClick={() => switchEnvironment('production')}
+        <button
+          onClick={() => switchEnvironment("production")}
           className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
         >
           Production

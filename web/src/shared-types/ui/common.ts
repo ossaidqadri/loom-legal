@@ -2,14 +2,14 @@
  * Common UI types - used across components
  */
 
-import React from 'react';
+import React from "react";
 
 export interface IMenuAction {
   id: string;
   label: string | ((item?: any) => string);
   icon: React.ComponentType<{ className?: string }>;
-  variant?: 'default' | 'destructive';
-  separator?: 'before' | 'after' | 'both';
+  variant?: "default" | "destructive";
+  separator?: "before" | "after" | "both";
   onClick: (...args: any[]) => void;
 }
 
@@ -35,7 +35,7 @@ export interface ISearchConfig {
   query: string;
   filters: Record<string, any>;
   sortField?: string;
-  sortDirection?: 'asc' | 'desc';
+  sortDirection?: "asc" | "desc";
 }
 
 export interface IModalState {
@@ -49,14 +49,14 @@ export interface IConfirmationDialog {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'default' | 'destructive';
+  variant?: "default" | "destructive";
   onConfirm: () => void;
   onCancel?: () => void;
 }
 
 export interface INotification {
   id: string;
-  type: 'success' | 'error' | 'warning' | 'info';
+  type: "success" | "error" | "warning" | "info";
   title: string;
   message?: string;
   duration?: number;
@@ -65,7 +65,7 @@ export interface INotification {
 
 export interface IToast {
   id: string;
-  type: 'success' | 'error' | 'warning' | 'info';
+  type: "success" | "error" | "warning" | "info";
   title: string;
   description?: string;
   duration?: number;
@@ -73,13 +73,13 @@ export interface IToast {
 
 // Settings related types
 export type SettingsSection =
-  | 'general'
-  | 'notifications'
-  | 'personalization'
-  | 'connected-apps'
-  | 'data-controls'
-  | 'security'
-  | 'account';
+  | "general"
+  | "notifications"
+  | "personalization"
+  | "connected-apps"
+  | "data-controls"
+  | "security"
+  | "account";
 
 export interface ISettingsState {
   activeSection: SettingsSection;
@@ -91,7 +91,12 @@ export interface IDialogState {
 }
 
 // Search result types
-export type SearchResultType = 'file' | 'folder' | 'template' | 'client' | 'action';
+export type SearchResultType =
+  | "file"
+  | "folder"
+  | "template"
+  | "client"
+  | "action";
 
 export interface ISearchResult {
   id: string;

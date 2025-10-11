@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import React from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
-import { searchActions } from '@/state/search';
+import React from "react";
+import dynamic from "next/dynamic";
+import { useRouter, useSearchParams } from "next/navigation";
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
+import { searchActions } from "@/state/search";
 
 // Lazy load heavy components
-const ReactHome = dynamic(() => import('@/components/home'), {
+const ReactHome = dynamic(() => import("@/components/home"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-screen">
@@ -17,8 +17,11 @@ const ReactHome = dynamic(() => import('@/components/home'), {
   ),
 });
 
-const Templates = dynamic(() =>
-  import('@/components/create/app-templates').then(m => ({ default: m.Templates })),
+const Templates = dynamic(
+  () =>
+    import("@/components/create/app-templates").then((m) => ({
+      default: m.Templates,
+    })),
   {
     ssr: false,
     loading: () => (
@@ -26,10 +29,14 @@ const Templates = dynamic(() =>
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
       </div>
     ),
-  }
+  },
 );
 
-export default function DocumentTemplatesPage({ params }: { params: Promise<{ id: string }> }) {
+export default function DocumentTemplatesPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const authState = useStore($auth);
@@ -40,7 +47,7 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
   React.useEffect(() => {
     params.then((p) => {
       // If id is "new", don't set documentId (document will be created when template is selected)
-      if (p.id !== 'new') {
+      if (p.id !== "new") {
         setDocumentId(p.id);
       }
     });
@@ -48,7 +55,7 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
 
   React.useEffect(() => {
     // Get folderId from query params
-    const folderIdParam = searchParams.get('folderId');
+    const folderIdParam = searchParams.get("folderId");
     if (folderIdParam) {
       setFolderId(folderIdParam);
     }
@@ -56,9 +63,9 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
 
   // Set current page for search context
   React.useEffect(() => {
-    searchActions.setCurrentPage('templates');
+    searchActions.setCurrentPage("templates");
     return () => {
-      searchActions.setCurrentPage('home');
+      searchActions.setCurrentPage("home");
     };
   }, []);
 
@@ -76,7 +83,7 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
     if (isChecking) return;
 
     if (!authState.user && !authState.isLoading) {
-      router.push('/auth/login');
+      router.push("/auth/login");
     }
   }, [authState.user, authState.isLoading, router, isChecking]);
 
@@ -94,7 +101,9 @@ export default function DocumentTemplatesPage({ params }: { params: Promise<{ id
         <div className="mx-auto max-w-7xl">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Choose a Template</h1>
-            <p className="text-neutral-600">Select a template to start your document</p>
+            <p className="text-neutral-600">
+              Select a template to start your document
+            </p>
           </div>
           <Templates folderId={folderId} />
         </div>

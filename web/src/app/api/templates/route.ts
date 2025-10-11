@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import templatesData from '@/data/templates.json';
+import { NextResponse } from "next/server";
+import templatesData from "@/data/templates.json";
 
 export interface Template {
   id: string;
@@ -16,25 +16,25 @@ export interface Template {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const group = searchParams.get('group');
-    const search = searchParams.get('search');
-    const limit = searchParams.get('limit');
+    const group = searchParams.get("group");
+    const search = searchParams.get("search");
+    const limit = searchParams.get("limit");
 
     let templates = templatesData as Template[];
 
     // Filter by group if provided
     if (group) {
-      templates = templates.filter(t => t.group === group);
+      templates = templates.filter((t) => t.group === group);
     }
 
     // Search by name or description if provided
     if (search) {
       const searchLower = search.toLowerCase();
       templates = templates.filter(
-        t =>
+        (t) =>
           t.name.toLowerCase().includes(searchLower) ||
           t.description.toLowerCase().includes(searchLower) ||
-          t.tags.some(tag => tag.toLowerCase().includes(searchLower))
+          t.tags.some((tag) => tag.toLowerCase().includes(searchLower)),
       );
     }
 
@@ -49,13 +49,13 @@ export async function GET(request: Request) {
       count: templates.length,
     });
   } catch (error) {
-    console.error('Error fetching templates:', error);
+    console.error("Error fetching templates:", error);
     return NextResponse.json(
       {
         success: false,
-        error: 'Failed to fetch templates',
+        error: "Failed to fetch templates",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

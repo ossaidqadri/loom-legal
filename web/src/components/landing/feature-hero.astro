@@ -1,10 +1,10 @@
 ---
 export interface Props {
-  layout?: 'image-bottom' | 'image-right' | 'full-image' | 'gradient';
+  layout?: "image-bottom" | "image-right" | "full-image" | "gradient";
   heading?: {
     title: string;
     subtitle?: string;
-    align?: 'left' | 'center' | 'right';
+    align?: "left" | "center" | "right";
   };
   image?: {
     src: string;
@@ -15,37 +15,38 @@ export interface Props {
   actions?: Array<{
     href: string;
     label: string;
-    type: 'primary' | 'secondary';
+    type: "primary" | "secondary";
   }>;
   logoSrc?: string;
   logoAlt?: string;
 }
 
-const { 
+const {
   layout = "image-right",
   heading = {
     title: "Agile Project Planning",
-    subtitle: "Drive project success with agile project management capabilities",
-    align: "center"
+    subtitle:
+      "Drive project success with agile project management capabilities",
+    align: "center",
   },
   image = {
     src: "/favicon.svg",
     alt: "Feature preview",
     width: 400,
-    height: 300
+    height: 300,
   },
   actions = [
     { href: "/home", label: "Get Started", type: "primary" },
-    { href: "#", label: "Learn More", type: "secondary" }
+    { href: "#", label: "Learn More", type: "secondary" },
   ],
   logoSrc = "/logo-black.svg",
-  logoAlt = "ACME Logo"
+  logoAlt = "ACME Logo",
 } = Astro.props;
 
 const alignmentClasses = {
   left: "text-left",
-  center: "text-center", 
-  right: "text-right"
+  center: "text-center",
+  right: "text-right",
 };
 ---
 

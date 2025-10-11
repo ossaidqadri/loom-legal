@@ -2,8 +2,8 @@
  * Document API types - shared with document service
  */
 
-import type { IUser } from '../core/user';
-import type { ITimestamp } from '../core/file-system';
+import type { IUser } from "../core/user";
+import type { ITimestamp } from "../core/file-system";
 
 export interface IDocumentPage {
   id: string;
@@ -19,7 +19,7 @@ export interface ILegalDocument {
   pages: IDocumentPage[];
   author: IUser;
   collaborators: IUser[];
-  status: 'draft' | 'review' | 'published' | 'archived';
+  status: "draft" | "review" | "published" | "archived";
   tags: string[];
   category: string;
   permissions: {
@@ -47,18 +47,18 @@ export interface IDocumentCreateRequest {
 export interface IDocumentUpdateRequest {
   title?: string;
   content?: string;
-  status?: ILegalDocument['status'];
+  status?: ILegalDocument["status"];
   tags?: string[];
 }
 
 export interface IDocumentShareRequest {
   documentId: string;
   userIds: string[];
-  permission: 'read' | 'write' | 'share';
+  permission: "read" | "write" | "share";
 }
 
 export interface IDocumentCollaborationEvent {
-  type: 'cursor' | 'selection' | 'edit' | 'comment';
+  type: "cursor" | "selection" | "edit" | "comment";
   userId: string;
   documentId: string;
   timestamp: string;

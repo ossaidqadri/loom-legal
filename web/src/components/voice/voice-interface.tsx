@@ -3,12 +3,12 @@ import {
   useVoiceAssistant,
   AudioTrack,
   useTracks,
-  useLocalParticipant
-} from '@upliftai/assistants-react';
-import { Track } from 'livekit-client';
-import { Mic, MicOff, X } from 'lucide-react';
-import { useState, useEffect, useMemo } from 'react';
-import { VoiceOrb } from './voice-orb';
+  useLocalParticipant,
+} from "@upliftai/assistants-react";
+import { Track } from "livekit-client";
+import { Mic, MicOff, X } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { VoiceOrb } from "./voice-orb";
 
 interface VoiceInterfaceProps {
   onDisconnect: () => void;
@@ -54,7 +54,7 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
         const normalized = average / 255;
 
         // Only update if change is significant (debounce minor changes)
-        setVolumeLevel(prev => {
+        setVolumeLevel((prev) => {
           const diff = Math.abs(normalized - prev);
           return diff > 0.1 ? normalized : prev;
         });
@@ -78,7 +78,9 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   useEffect(() => {
     if (!localParticipant) return;
 
-    const micTrack = localParticipant.getTrackPublication(Track.Source.Microphone);
+    const micTrack = localParticipant.getTrackPublication(
+      Track.Source.Microphone,
+    );
     if (micTrack) {
       setIsMicEnabled(!micTrack.isMuted);
     }
@@ -88,7 +90,9 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   const toggleMicrophone = async () => {
     if (!localParticipant) return;
 
-    const micTrack = localParticipant.getTrackPublication(Track.Source.Microphone);
+    const micTrack = localParticipant.getTrackPublication(
+      Track.Source.Microphone,
+    );
     if (micTrack) {
       if (micTrack.isMuted) {
         await micTrack.unmute();
@@ -101,7 +105,8 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   };
 
   // Determine orb properties based on voice state
-  const isOrbActive = state === 'speaking' || state === 'thinking' || state === 'listening';
+  const isOrbActive =
+    state === "speaking" || state === "thinking" || state === "listening";
 
   // Use a fixed intensity to avoid constant re-renders
   const orbIntensity = useMemo(() => {
@@ -111,31 +116,31 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   // Get status text and color based on state
   const statusInfo = useMemo(() => {
     switch (state) {
-      case 'listening':
-        return { text: 'Listening...', color: '#3b82f6' };
-      case 'thinking':
-        return { text: 'Thinking...', color: '#f59e0b' };
-      case 'speaking':
-        return { text: 'Speaking...', color: '#10b981' };
-      case 'connecting':
-        return { text: 'Connecting...', color: '#6b7280' };
+      case "listening":
+        return { text: "Listening...", color: "#3b82f6" };
+      case "thinking":
+        return { text: "Thinking...", color: "#f59e0b" };
+      case "speaking":
+        return { text: "Speaking...", color: "#10b981" };
+      case "connecting":
+        return { text: "Connecting...", color: "#6b7280" };
       default:
-        return { text: 'Ready', color: '#9ca3af' };
+        return { text: "Ready", color: "#9ca3af" };
     }
   }, [state]);
 
   return (
     <div
       style={{
-        background: 'white',
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        padding: '0'
+        background: "white",
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        position: "relative",
+        padding: "0",
       }}
     >
       <style jsx global>{`
@@ -171,58 +176,68 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
       {agentTrack && <AudioTrack trackRef={agentTrack} />}
 
       {/* Status Label */}
-      <div style={{
-        position: 'fixed',
-        bottom: '180px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 9999
-      }}>
-        <div style={{
-          padding: '12px 32px',
-          borderRadius: '24px',
-          background: 'white',
-          border: `2px solid ${statusInfo.color}`,
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px'
-        }}>
-          <div style={{
-            width: '8px',
-            height: '8px',
-            borderRadius: '50%',
-            background: statusInfo.color,
-            animation: isOrbActive ? 'pulse 2s infinite' : 'none'
-          }} />
-          <span style={{
-            fontSize: '16px',
-            fontWeight: 600,
-            color: statusInfo.color
-          }}>
+      <div
+        style={{
+          position: "fixed",
+          bottom: "180px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 9999,
+        }}
+      >
+        <div
+          style={{
+            padding: "12px 32px",
+            borderRadius: "24px",
+            background: "white",
+            border: `2px solid ${statusInfo.color}`,
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
+          <div
+            style={{
+              width: "8px",
+              height: "8px",
+              borderRadius: "50%",
+              background: statusInfo.color,
+              animation: isOrbActive ? "pulse 2s infinite" : "none",
+            }}
+          />
+          <span
+            style={{
+              fontSize: "16px",
+              fontWeight: 600,
+              color: statusInfo.color,
+            }}
+          >
             {statusInfo.text}
           </span>
         </div>
       </div>
 
       {/* Shader-based Orb visualization */}
-      <div style={{
-        position: 'absolute',
-        top: '0',
-        left: '0',
-        width: '100vw',
-        height: 'calc(100vh - 180px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}>
+      <div
+        style={{
+          position: "absolute",
+          top: "0",
+          left: "0",
+          width: "100vw",
+          height: "calc(100vh - 180px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div
-          className={`voice-orb-container ${isOrbActive ? 'active' : ''}`}
+          className={`voice-orb-container ${isOrbActive ? "active" : ""}`}
           style={{
-            width: 'min(90vw, calc(100vh - 240px))',
-            height: 'min(90vw, calc(100vh - 240px))',
-            maxWidth: '1000px',
-            maxHeight: '1000px'
+            width: "min(90vw, calc(100vh - 240px))",
+            height: "min(90vw, calc(100vh - 240px))",
+            maxWidth: "1000px",
+            maxHeight: "1000px",
           }}
         >
           <VoiceOrb
@@ -235,70 +250,76 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
       </div>
 
       {/* Controls at bottom */}
-      <div style={{
-        position: 'fixed',
-        bottom: '60px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        gap: '24px',
-        zIndex: 9999
-      }}>
+      <div
+        style={{
+          position: "fixed",
+          bottom: "60px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          display: "flex",
+          gap: "24px",
+          zIndex: 9999,
+        }}
+      >
         <button
           onClick={toggleMicrophone}
           style={{
-            width: '72px',
-            height: '72px',
-            borderRadius: '50%',
-            border: '3px solid #10b981',
-            background: 'white',
-            color: '#10b981',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
+            width: "72px",
+            height: "72px",
+            borderRadius: "50%",
+            border: "3px solid #10b981",
+            background: "white",
+            color: "#10b981",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            transition: "all 0.2s",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#10b981';
-            e.currentTarget.style.color = 'white';
-            e.currentTarget.style.transform = 'scale(1.05)';
+            e.currentTarget.style.background = "#10b981";
+            e.currentTarget.style.color = "white";
+            e.currentTarget.style.transform = "scale(1.05)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'white';
-            e.currentTarget.style.color = '#10b981';
-            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.background = "white";
+            e.currentTarget.style.color = "#10b981";
+            e.currentTarget.style.transform = "scale(1)";
           }}
         >
-          {isMicEnabled ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6" />}
+          {isMicEnabled ? (
+            <Mic className="w-6 h-6" />
+          ) : (
+            <MicOff className="w-6 h-6" />
+          )}
         </button>
 
         <button
           onClick={onDisconnect}
           style={{
-            width: '72px',
-            height: '72px',
-            borderRadius: '50%',
-            border: '3px solid #ef4444',
-            background: 'white',
-            color: '#ef4444',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
+            width: "72px",
+            height: "72px",
+            borderRadius: "50%",
+            border: "3px solid #ef4444",
+            background: "white",
+            color: "#ef4444",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            transition: "all 0.2s",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#ef4444';
-            e.currentTarget.style.color = 'white';
-            e.currentTarget.style.transform = 'scale(1.05)';
+            e.currentTarget.style.background = "#ef4444";
+            e.currentTarget.style.color = "white";
+            e.currentTarget.style.transform = "scale(1.05)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'white';
-            e.currentTarget.style.color = '#ef4444';
-            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.background = "white";
+            e.currentTarget.style.color = "#ef4444";
+            e.currentTarget.style.transform = "scale(1)";
           }}
         >
           <X className="w-6 h-6" />

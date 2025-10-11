@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { nanoid } from 'nanoid';
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { nanoid } from "nanoid";
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
 
 export default function ChatPage() {
   const router = useRouter();
@@ -25,7 +25,7 @@ export default function ChatPage() {
     if (isChecking) return;
 
     if (!authState.user && !authState.isLoading) {
-      router.push('/auth/login');
+      router.push("/auth/login");
       return;
     }
 

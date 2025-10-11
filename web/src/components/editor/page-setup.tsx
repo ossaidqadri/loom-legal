@@ -1,7 +1,7 @@
-'use client';
-import { useState, useEffect } from 'react';
-import { useStore } from '@nanostores/react';
-import { Button } from '@/components/ui/button';
+"use client";
+import { useState, useEffect } from "react";
+import { useStore } from "@nanostores/react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,31 +9,31 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { FileText, Settings, AlertTriangle, RotateCcw } from 'lucide-react';
-import { pageSettingsState, editorActions } from '@/state/editor';
-import { 
-  getAvailablePageSizes, 
-  getPageDimensions, 
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FileText, Settings, AlertTriangle, RotateCcw } from "lucide-react";
+import { pageSettingsState, editorActions } from "@/state/editor";
+import {
+  getAvailablePageSizes,
+  getPageDimensions,
   getContentDimensions,
   validatePageSettings,
   PAGE_PRESETS,
   type PageSettings,
   type PageSizeId,
-  type Orientation
-} from '@/lib/page-config';
+  type Orientation,
+} from "@/lib/page-config";
 
 interface TempPageSettings extends PageSettings {
   // Add any temporary state we might need
@@ -44,12 +44,15 @@ interface PageSetupProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps = {}) {
+export function PageSetup({
+  open: externalOpen,
+  onOpenChange,
+}: PageSetupProps = {}) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
   const setOpen = onOpenChange || setInternalOpen;
   const currentSettings = useStore(pageSettingsState);
-  
+
   // Convert nano store format to our PageSettings format
   const getCurrentPageSettings = (): PageSettings => ({
     pageSize: currentSettings.pageSize as PageSizeId,
@@ -60,14 +63,22 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
       bottom: currentSettings.marginBottom,
       left: currentSettings.marginLeft,
     },
-    customDimensions: currentSettings.pageSize === 'custom' ? {
-      width: currentSettings.customWidth,
-      height: currentSettings.customHeight,
-    } : undefined
+    customDimensions:
+      currentSettings.pageSize === "custom"
+        ? {
+            width: currentSettings.customWidth,
+            height: currentSettings.customHeight,
+          }
+        : undefined,
   });
 
-  const [tempSettings, setTempSettings] = useState<TempPageSettings>(getCurrentPageSettings());
-  const [validation, setValidation] = useState({ isValid: true, errors: [] as string[] });
+  const [tempSettings, setTempSettings] = useState<TempPageSettings>(
+    getCurrentPageSettings(),
+  );
+  const [validation, setValidation] = useState({
+    isValid: true,
+    errors: [] as string[],
+  });
 
   // Update validation when settings change
   useEffect(() => {
@@ -81,7 +92,7 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
 
   const handleApply = () => {
     if (!validation.isValid) return;
-    
+
     // Convert back to nano store format
     editorActions.updatePageSettings({
       pageSize: tempSettings.pageSize,
@@ -113,14 +124,16 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
   };
 
   const updateSetting = (updates: Partial<TempPageSettings>) => {
-    setTempSettings(prev => ({
+    setTempSettings((prev) => ({
       ...prev,
       ...updates,
       // Handle custom dimensions specifically
-      customDimensions: updates.customDimensions ? {
-        ...prev.customDimensions,
-        ...updates.customDimensions
-      } : prev.customDimensions
+      customDimensions: updates.customDimensions
+        ? {
+            ...prev.customDimensions,
+            ...updates.customDimensions,
+          }
+        : prev.customDimensions,
     }));
   };
 
@@ -136,9 +149,9 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
           <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200" />
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="bg-white max-w-4xl rounded-none md:rounded-md max-h-screen overflow-y-auto">
-        <DialogHeader className='sticky top-0'>
+        <DialogHeader className="sticky top-0">
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5" />
             Page Setup
@@ -148,7 +161,6 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Settings Panel - 3 columns */}
           <div className="lg:col-span-3 space-y-6">
-            
             {/* Quick Presets */}
             <div className="space-y-3">
               <Label className="text-base font-medium">Quick Presets</Label>
@@ -161,7 +173,9 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                     onClick={() => handlePresetApply(preset)}
                     className="text-xs"
                   >
-                    {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                    {key
+                      .replace(/([A-Z])/g, " $1")
+                      .replace(/^./, (str) => str.toUpperCase())}
                   </Button>
                 ))}
               </div>
@@ -192,7 +206,7 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
             </div>
 
             {/* Custom Dimensions */}
-            {tempSettings.pageSize === 'custom' && (
+            {tempSettings.pageSize === "custom" && (
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="customWidth">Width (inches)</Label>
@@ -204,12 +218,12 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                     step="0.1"
                     value={tempSettings.customDimensions?.width || 8.5}
                     onChange={(e) =>
-                      updateSetting({ 
-                        customDimensions: { 
+                      updateSetting({
+                        customDimensions: {
                           ...tempSettings.customDimensions,
                           width: parseFloat(e.target.value) || 8.5,
-                          height: tempSettings.customDimensions?.height || 11
-                        }
+                          height: tempSettings.customDimensions?.height || 11,
+                        },
                       })
                     }
                   />
@@ -224,12 +238,12 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                     step="0.1"
                     value={tempSettings.customDimensions?.height || 11}
                     onChange={(e) =>
-                      updateSetting({ 
-                        customDimensions: { 
+                      updateSetting({
+                        customDimensions: {
                           ...tempSettings.customDimensions,
                           width: tempSettings.customDimensions?.width || 8.5,
-                          height: parseFloat(e.target.value) || 11
-                        }
+                          height: parseFloat(e.target.value) || 11,
+                        },
                       })
                     }
                   />
@@ -241,17 +255,23 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
             <div className="space-y-3">
               <Label className="text-base font-medium">Orientation</Label>
               <div className="flex gap-2">
-                {(['portrait', 'landscape'] as Orientation[]).map((orientation) => (
-                  <Button
-                    key={orientation}
-                    variant={tempSettings.orientation === orientation ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => updateSetting({ orientation })}
-                    className="flex-1 capitalize"
-                  >
-                    {orientation}
-                  </Button>
-                ))}
+                {(["portrait", "landscape"] as Orientation[]).map(
+                  (orientation) => (
+                    <Button
+                      key={orientation}
+                      variant={
+                        tempSettings.orientation === orientation
+                          ? "default"
+                          : "outline"
+                      }
+                      size="sm"
+                      onClick={() => updateSetting({ orientation })}
+                      className="flex-1 capitalize"
+                    >
+                      {orientation}
+                    </Button>
+                  ),
+                )}
               </div>
             </div>
 
@@ -260,13 +280,17 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
             {/* Margins */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <Label className="text-base font-medium">Margins (inches)</Label>
+                <Label className="text-base font-medium">
+                  Margins (inches)
+                </Label>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => updateSetting({
-                    margins: { top: 1, right: 1, bottom: 1, left: 1 }
-                  })}
+                  onClick={() =>
+                    updateSetting({
+                      margins: { top: 1, right: 1, bottom: 1, left: 1 },
+                    })
+                  }
                   className="h-auto p-1 text-xs"
                 >
                   <RotateCcw className="h-3 w-3 mr-1" />
@@ -274,7 +298,7 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                 </Button>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                {['top', 'bottom', 'left', 'right'].map((side) => (
+                {["top", "bottom", "left", "right"].map((side) => (
                   <div key={side} className="space-y-2">
                     <Label htmlFor={`margin${side}`} className="capitalize">
                       {side}
@@ -285,13 +309,17 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                       min="0"
                       max="5"
                       step="0.1"
-                      value={tempSettings.margins[side as keyof typeof tempSettings.margins]}
+                      value={
+                        tempSettings.margins[
+                          side as keyof typeof tempSettings.margins
+                        ]
+                      }
                       onChange={(e) =>
                         updateSetting({
                           margins: {
                             ...tempSettings.margins,
-                            [side]: parseFloat(e.target.value) || 0
-                          }
+                            [side]: parseFloat(e.target.value) || 0,
+                          },
                         })
                       }
                     />
@@ -318,26 +346,29 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
           {/* Preview Panel - 2 columns */}
           <div className="lg:col-span-2 space-y-4">
             <Label className="text-base font-medium">Live Preview</Label>
-            
+
             {/* Page Info */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Page Size:</span>
                 <Badge variant="outline">
-                  {pageDimensions.width.toFixed(1)}" × {pageDimensions.height.toFixed(1)}"
+                  {pageDimensions.width.toFixed(1)}" ×{" "}
+                  {pageDimensions.height.toFixed(1)}"
                 </Badge>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Content Area:</span>
                 <Badge variant="outline">
-                  {contentDimensions.width.toFixed(1)}" × {contentDimensions.height.toFixed(1)}"
+                  {contentDimensions.width.toFixed(1)}" ×{" "}
+                  {contentDimensions.height.toFixed(1)}"
                 </Badge>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Margins:</span>
                 <Badge variant="outline">
-                  T:{tempSettings.margins.top}" R:{tempSettings.margins.right}" 
-                  B:{tempSettings.margins.bottom}" L:{tempSettings.margins.left}"
+                  T:{tempSettings.margins.top}" R:{tempSettings.margins.right}"
+                  B:{tempSettings.margins.bottom}" L:{tempSettings.margins.left}
+                  "
                 </Badge>
               </div>
             </div>
@@ -371,9 +402,9 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Sample Content */}
-                  <div 
+                  <div
                     className="absolute space-y-1"
                     style={{
                       top: `${(tempSettings.margins.top / pageDimensions.height) * 100 + 5}%`,
@@ -413,10 +444,12 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
                 {/* Page Dimensions Label */}
                 <div className="mt-4 text-center">
                   <div className="text-sm font-medium">
-                    {pageDimensions.width.toFixed(1)}" × {pageDimensions.height.toFixed(1)}"
+                    {pageDimensions.width.toFixed(1)}" ×{" "}
+                    {pageDimensions.height.toFixed(1)}"
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {tempSettings.pageSize.toUpperCase()} - {tempSettings.orientation.toUpperCase()}
+                    {tempSettings.pageSize.toUpperCase()} -{" "}
+                    {tempSettings.orientation.toUpperCase()}
                   </div>
                 </div>
               </div>
@@ -428,10 +461,7 @@ export function PageSetup({ open: externalOpen, onOpenChange }: PageSetupProps =
           <Button variant="outline" onClick={handleCancel}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleApply} 
-            disabled={!validation.isValid}
-          >
+          <Button onClick={handleApply} disabled={!validation.isValid}>
             Apply Changes
           </Button>
         </DialogFooter>

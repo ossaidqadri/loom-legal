@@ -1,7 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { MessagesSquare, Sparkles, LibraryBig, Brain, Telescope } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import React, { useEffect, useState, useRef } from "react";
+import {
+  MessagesSquare,
+  Sparkles,
+  LibraryBig,
+  Brain,
+  Telescope,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface SelectionMenuProps {
   isVisible: boolean;
@@ -69,27 +75,27 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
   const actions = [
     {
       icon: Sparkles,
-      label: 'Ask Lexa',
+      label: "Ask Lexa",
       onClick: onAskLexa,
     },
     onSummarize && {
       icon: LibraryBig,
-      label: 'Summarize',
+      label: "Summarize",
       onClick: onSummarize,
     },
     onExplain && {
       icon: Brain,
-      label: 'Explain',
+      label: "Explain",
       onClick: onExplain,
     },
     onAnalyze && {
       icon: Telescope,
-      label: 'Analyze',
+      label: "Analyze",
       onClick: onAnalyze,
     },
     {
       icon: MessagesSquare,
-      label: 'Comment',
+      label: "Comment",
       onClick: onComment,
     },
   ].filter(Boolean) as ActionType[];
@@ -100,7 +106,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       data-selection-menu
       className={cn(
         "fixed z-50 bg-background border border-border rounded-lg shadow-lg",
-        "animate-in fade-in zoom-in-95 duration-150"
+        "animate-in fade-in zoom-in-95 duration-150",
       )}
       style={{
         left: adjustedPosition.x,
@@ -117,7 +123,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
             onClick={action.onClick}
             className={cn(
               "flex items-center gap-2 px-3 py-2 text-sm font-medium transition-all",
-              "text-muted-foreground hover:bg-muted hover:text-primary"
+              "text-muted-foreground hover:bg-muted hover:text-primary",
             )}
           >
             <action.icon className="w-4 h-4" />

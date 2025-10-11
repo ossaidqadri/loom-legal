@@ -1,5 +1,5 @@
-import * as React from "react"
-import { useEffect, useState } from "react"
+import * as React from "react";
+import { useEffect, useState } from "react";
 import {
   MessageSquare,
   Shield,
@@ -12,8 +12,8 @@ import {
   ArrowDown,
   Users,
   Loader2,
-} from "lucide-react"
-import { useCloudStore } from "@/hooks/use-cloudstore"
+} from "lucide-react";
+import { useCloudStore } from "@/hooks/use-cloudstore";
 import {
   Sidebar,
   SidebarContent,
@@ -22,21 +22,26 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
-import { Progress } from "@/components/ui/progress"
-import { Button } from "../../ui/button"
-import { $auth } from "@repo/shadcn-ui/state/auth"
-import { useStore } from "@nanostores/react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui/dropdown-menu"
-import cloudStore from "@repo/shadcn-ui/lib/cloudstore"
-import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents"
-import { showToast } from "@/lib/toast"
+} from "@/components/ui/accordion";
+import { Progress } from "@/components/ui/progress";
+import { Button } from "../../ui/button";
+import { $auth } from "@repo/shadcn-ui/state/auth";
+import { useStore } from "@nanostores/react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../ui/dropdown-menu";
+import cloudStore from "@repo/shadcn-ui/lib/cloudstore";
+import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents";
+import { showToast } from "@/lib/toast";
 
 const data = {
   user: {
@@ -44,8 +49,7 @@ const data = {
     email: "m@example.com",
     avatar: "/avatars/avatar-3.png",
   },
-  navMain: [
-  ],
+  navMain: [],
   lexaEssentials: [
     {
       title: "Vault",
@@ -61,7 +65,7 @@ const data = {
       title: "Ask Lexa",
       url: "/chat",
       icon: MessageSquare,
-    }
+    },
   ],
   otherMenus: [
     {
@@ -74,10 +78,15 @@ const data = {
       url: "/terms",
       icon: FileText,
     },
-  ]
-}
+  ],
+};
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & { pathname: string; folderId?: string }) {
+export function AppSidebar({
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
+  pathname: string;
+  folderId?: string;
+}) {
   const { createDocument, createFolder, isReady } = useCloudStore();
   const authState = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
@@ -96,7 +105,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
     e?.preventDefault();
     e?.stopPropagation();
 
-    if (!isReady || isCreating || isChecking || !authState.user || authState.isLoading) return;
+    if (
+      !isReady ||
+      isCreating ||
+      isChecking ||
+      !authState.user ||
+      authState.isLoading
+    )
+      return;
 
     setIsCreating(true);
     try {
@@ -107,11 +123,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
       });
 
       if (!docId) {
-        showToast.error('Failed to create folder', 'Please check your connection and try again');
+        showToast.error(
+          "Failed to create folder",
+          "Please check your connection and try again",
+        );
       }
     } catch (error) {
-      console.error('Failed to create folder:', error);
-      showToast.error('Failed to create folder', 'An unexpected error occurred');
+      console.error("Failed to create folder:", error);
+      showToast.error(
+        "Failed to create folder",
+        "An unexpected error occurred",
+      );
     } finally {
       setIsCreating(false);
     }
@@ -130,87 +152,105 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
 
   return (
     <>
-      <Sidebar
-        collapsible="offcanvas"
-        {...props}
-        className="border-r-0 "
-      >
+      <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
         <SidebarHeader className="p-0">
-        <SidebarMenu className="p-0">
-          <SidebarMenuItem className="px-2">
+          <SidebarMenu className="p-0">
+            <SidebarMenuItem className="px-2">
+              <SidebarMenuButton asChild>
+                <a href="/home" className="flex items-center gap-2">
+                  <img
+                    src="/logo-black.svg"
+                    alt="Lexa"
+                    className="h-6 w-auto"
+                  />
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+
+        <SidebarContent className="flex flex-col">
+          <div className="px-2 mt-4">
+            <div className="flex items-center">
+              <Button
+                variant="ghost"
+                className={"border border-r-1 rounded-r-none"}
+                onClick={(e) => handleNewDocument(e)}
+                disabled={isChecking || !authState.user || authState.isLoading}
+              >
+                {" "}
+                <div className="relative z-10 flex items-center gap-2 font-medium">
+                  <PlusIcon className="w-4 h-4" />
+                  New Document
+                </div>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className={"border rounded-l-none border-l-0 px-2"}
+                  >
+                    <ArrowDown />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
+                    Create Folder
+                  </DropdownMenuItem>
+                  {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
+                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+          {/* <NavMain items={data.navMain} /> */}
+          <div className="px-2">
             <SidebarMenuButton
+              tooltip={"Home"}
               asChild
+              className={
+                props.pathname === "/home"
+                  ? "bg-accent text-accent-foreground"
+                  : ""
+              }
             >
-              <a href="/home" className="flex items-center gap-2">
-                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
+              <a href={"/home"} className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <HomeIcon className="w-4 h-4" />
+                  <span>Home</span>
+                </div>
               </a>
             </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-
-      <SidebarContent
-        className="flex flex-col"
-      >
-        <div className="px-2 mt-4">
-          <div className="flex items-center">
-            <Button variant="ghost" className={'border border-r-1 rounded-r-none'} onClick={(e) => handleNewDocument(e)}
-              disabled={isChecking || !authState.user || authState.isLoading}
-            >            <div className="relative z-10 flex items-center gap-2 font-medium">
-                <PlusIcon className="w-4 h-4" />
-                New Document
-              </div>
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className={'border rounded-l-none border-l-0 px-2'}>
-                  <ArrowDown />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>Create Folder</DropdownMenuItem>
-                {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
-                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
-              </DropdownMenuContent>
-            </DropdownMenu>
           </div>
-        </div>
-        {/* <NavMain items={data.navMain} /> */}
-        <div className="px-2">
-          <SidebarMenuButton
-            tooltip={'Home'}
-            asChild
-            className={props.pathname === '/home' ? "bg-accent text-accent-foreground" : ""}
-          >
-            <a href={'/home'} className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <HomeIcon className="w-4 h-4" />
-                <span>Home</span>
-              </div>
-            </a>
-          </SidebarMenuButton>
-        </div>
-        <div className="px-2 flex-1">
-          <Accordion type="multiple" defaultValue={["essentials", "documents", "settings"]} className="w-full">
-            <AccordionItem value="essentials" className="border-none">
-              <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-                Lexa Essentials
-              </AccordionTrigger>
-              <AccordionContent className="px-0 pb-2">
-                <div className="space-y-1">
-                  {data.lexaEssentials.map((item) => (
-                    <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
-                      <a href={item.url}>
-                        <item.icon className="w-4 h-4" />
-                        <span>{item.title}</span>
-                      </a>
-                    </SidebarMenuButton>
-                  ))}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
+          <div className="px-2 flex-1">
+            <Accordion
+              type="multiple"
+              defaultValue={["essentials", "documents", "settings"]}
+              className="w-full"
+            >
+              <AccordionItem value="essentials" className="border-none">
+                <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+                  Lexa Essentials
+                </AccordionTrigger>
+                <AccordionContent className="px-0 pb-2">
+                  <div className="space-y-1">
+                    {data.lexaEssentials.map((item) => (
+                      <SidebarMenuButton
+                        key={item.title}
+                        asChild
+                        className="w-full justify-start"
+                      >
+                        <a href={item.url}>
+                          <item.icon className="w-4 h-4" />
+                          <span>{item.title}</span>
+                        </a>
+                      </SidebarMenuButton>
+                    ))}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
 
-            {/* <AccordionItem value="documents" className="border-none">
+              {/* <AccordionItem value="documents" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
                 Documents
               </AccordionTrigger>
@@ -227,51 +267,53 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar> & 
                 </div>
               </AccordionContent>
             </AccordionItem> */}
-          </Accordion>
-          <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-            Lexa Pro
-          </span>
+            </Accordion>
+            <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
+              Lexa Pro
+            </span>
 
-          <div className="space-y-1 pt-1.5">
-            <SidebarMenuButton asChild className="w-full justify-start">
-              <a href={'item.url'}>
-                <ArrowUpRight className="w-4 h-4" />
-                <span>Lexa Pro</span>
-                {/* DO NOT REMOVE (for claude) */}
-                {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
-              </a>
-            </SidebarMenuButton>
-            <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="/about">
-                <InfoIcon className="w-4 h-4" />
-                <span>About Lexa Pro</span>
-              </a>
-            </SidebarMenuButton>
-          </div>
-          <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-            About Lexa
-          </span>
-
-          <div className="space-y-1 pt-1.5">
-
-            {data.otherMenus.map((item) => (
-              <SidebarMenuButton key={item.title} asChild className="w-full justify-start">
-                <a href={item.url}>
-                  <item.icon className="w-4 h-4" />
-                  <span>{item.title}</span>
+            <div className="space-y-1 pt-1.5">
+              <SidebarMenuButton asChild className="w-full justify-start">
+                <a href={"item.url"}>
+                  <ArrowUpRight className="w-4 h-4" />
+                  <span>Lexa Pro</span>
+                  {/* DO NOT REMOVE (for claude) */}
+                  {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
                 </a>
               </SidebarMenuButton>
-            ))}
-          </div>
+              <SidebarMenuButton asChild className="w-full justify-start">
+                <a href="/about">
+                  <InfoIcon className="w-4 h-4" />
+                  <span>About Lexa Pro</span>
+                </a>
+              </SidebarMenuButton>
+            </div>
+            <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
+              About Lexa
+            </span>
 
-        </div>
-      </SidebarContent>
-      <SidebarFooter>
-        <AccountStorage />
-      </SidebarFooter>
-    </Sidebar>
+            <div className="space-y-1 pt-1.5">
+              {data.otherMenus.map((item) => (
+                <SidebarMenuButton
+                  key={item.title}
+                  asChild
+                  className="w-full justify-start"
+                >
+                  <a href={item.url}>
+                    <item.icon className="w-4 h-4" />
+                    <span>{item.title}</span>
+                  </a>
+                </SidebarMenuButton>
+              ))}
+            </div>
+          </div>
+        </SidebarContent>
+        <SidebarFooter>
+          <AccountStorage />
+        </SidebarFooter>
+      </Sidebar>
     </>
-  )
+  );
 }
 
 export function AccountStorage() {
@@ -279,12 +321,17 @@ export function AccountStorage() {
   const authState = useStore($auth);
   useEffect(() => {
     if (!authState.user || authState.isLoading) return;
-    cloudStore.collection('documents').watch(cloudStore.query
-      .where("owner", "EQUAL", authState.user.id)
-      .orderBy("timestamp.updatedAt", "DESCENDING"), (d: any) => {
-        if (d.error) return;
-        setSize(d.collection.length);
-      });
+    cloudStore
+      .collection("documents")
+      .watch(
+        cloudStore.query
+          .where("owner", "EQUAL", authState.user.id)
+          .orderBy("timestamp.updatedAt", "DESCENDING"),
+        (d: any) => {
+          if (d.error) return;
+          setSize(d.collection.length);
+        },
+      );
   }, [authState.user, authState.isLoading]);
   return (
     <div className="px-2 py-3 border-t">
@@ -294,9 +341,13 @@ export function AccountStorage() {
         </span>
         <span className="text-neutral-800 text-sm font-medium">{size}</span>
       </div>
-      <Progress value={100 * (Math.min(size, 20) / 20)} className="mb-1.5 h-1.5 bg-neutral-300" />
-      <p className="text-[#727272] text-[11px] font-medium">{size} out of 20 free files used</p>
+      <Progress
+        value={100 * (Math.min(size, 20) / 20)}
+        className="mb-1.5 h-1.5 bg-neutral-300"
+      />
+      <p className="text-[#727272] text-[11px] font-medium">
+        {size} out of 20 free files used
+      </p>
     </div>
-
-  )
+  );
 }

@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface LoadingSpinnerProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
@@ -30,11 +30,14 @@ interface EmptyStateProps {
   };
 }
 
-export function LoadingSpinner({ size = 'md', className = '' }: LoadingSpinnerProps) {
+export function LoadingSpinner({
+  size = "md",
+  className = "",
+}: LoadingSpinnerProps) {
   const sizeClasses = {
-    sm: 'h-4 w-4',
-    md: 'h-6 w-6',
-    lg: 'h-8 w-8'
+    sm: "h-4 w-4",
+    md: "h-6 w-6",
+    lg: "h-8 w-8",
   };
 
   return (
@@ -42,25 +45,30 @@ export function LoadingSpinner({ size = 'md', className = '' }: LoadingSpinnerPr
   );
 }
 
-export function LoadingCard({ title = 'Loading...', description }: LoadingCardProps) {
+export function LoadingCard({
+  title = "Loading...",
+  description,
+}: LoadingCardProps) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-12">
         <LoadingSpinner size="lg" className="text-primary mb-4" />
         <h3 className="text-lg font-semibold mb-2">{title}</h3>
         {description && (
-          <p className="text-muted-foreground text-center max-w-md">{description}</p>
+          <p className="text-muted-foreground text-center max-w-md">
+            {description}
+          </p>
         )}
       </CardContent>
     </Card>
   );
 }
 
-export function ErrorState({ 
-  title = 'Something went wrong', 
-  description = 'We encountered an error while loading this content.',
+export function ErrorState({
+  title = "Something went wrong",
+  description = "We encountered an error while loading this content.",
   onRetry,
-  showRetry = true 
+  showRetry = true,
 }: ErrorStateProps) {
   return (
     <Card>
@@ -69,7 +77,9 @@ export function ErrorState({
           <AlertTriangle className="h-6 w-6 text-red-600" />
         </div>
         <h3 className="text-lg font-semibold mb-2">{title}</h3>
-        <p className="text-muted-foreground text-center max-w-md mb-4">{description}</p>
+        <p className="text-muted-foreground text-center max-w-md mb-4">
+          {description}
+        </p>
         {showRetry && onRetry && (
           <Button onClick={onRetry} variant="outline">
             <RefreshCw className="h-4 w-4 mr-2" />
@@ -81,18 +91,21 @@ export function ErrorState({
   );
 }
 
-export function EmptyState({ icon: Icon = Folder, title, description, action }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon = Folder,
+  title,
+  description,
+  action,
+}: EmptyStateProps) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-12">
         <Icon className="h-12 w-12 text-muted-foreground mb-4" />
         <h3 className="text-lg font-semibold mb-2">{title}</h3>
-        <p className="text-muted-foreground text-center max-w-md mb-4">{description}</p>
-        {action && (
-          <Button onClick={action.onClick}>
-            {action.label}
-          </Button>
-        )}
+        <p className="text-muted-foreground text-center max-w-md mb-4">
+          {description}
+        </p>
+        {action && <Button onClick={action.onClick}>{action.label}</Button>}
       </CardContent>
     </Card>
   );
@@ -173,14 +186,17 @@ export function HeaderSkeleton() {
 
 interface InlineLoadingProps {
   text?: string;
-  size?: 'sm' | 'md';
+  size?: "sm" | "md";
 }
 
-export function InlineLoading({ text = 'Loading...', size = 'sm' }: InlineLoadingProps) {
+export function InlineLoading({
+  text = "Loading...",
+  size = "sm",
+}: InlineLoadingProps) {
   return (
     <div className="flex items-center gap-2 text-muted-foreground">
       <LoadingSpinner size={size} />
-      <span className={size === 'sm' ? 'text-sm' : 'text-base'}>{text}</span>
+      <span className={size === "sm" ? "text-sm" : "text-base"}>{text}</span>
     </div>
   );
 }
@@ -191,7 +207,11 @@ interface LoadingOverlayProps {
   loadingText?: string;
 }
 
-export function LoadingOverlay({ children, loading, loadingText = 'Loading...' }: LoadingOverlayProps) {
+export function LoadingOverlay({
+  children,
+  loading,
+  loadingText = "Loading...",
+}: LoadingOverlayProps) {
   return (
     <div className="relative">
       {children}

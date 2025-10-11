@@ -1,14 +1,21 @@
-import { atom, computed } from 'nanostores';
-import { $auth } from '@/state/auth';
+import { atom, computed } from "nanostores";
+import { $auth } from "@/state/auth";
 
-export type SettingsSection = 'general' | 'notifications' | 'personalization' | 'connected-apps' | 'data-controls' | 'security' | 'account';
+export type SettingsSection =
+  | "general"
+  | "notifications"
+  | "personalization"
+  | "connected-apps"
+  | "data-controls"
+  | "security"
+  | "account";
 
 export interface SettingsState {
-  theme: 'system' | 'light' | 'dark';
-  accentColor: 'blue' | 'green' | 'red' | 'purple' | 'orange';
+  theme: "system" | "light" | "dark";
+  accentColor: "blue" | "green" | "red" | "purple" | "orange";
   language: string;
   spokenLanguage: string;
-  voice: 'arbor' | 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
+  voice: "arbor" | "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer";
   followUpSuggestions: boolean;
   customInstructions: boolean;
   referenceSavedMemories: boolean;
@@ -28,37 +35,42 @@ export interface DialogState {
 
 export const $settingsDialogState = atom<DialogState>({
   isOpen: false,
-  activeSection: 'general',
+  activeSection: "general",
 });
 
 // Base settings state with defaults
-const $baseSettingsState = atom<Omit<SettingsState, 'name' | 'email' | 'profilePicture'>>({
-  theme: 'system',
-  accentColor: 'blue',
-  language: 'auto-detect',
-  spokenLanguage: 'auto-detect',
-  voice: 'arbor',
+const $baseSettingsState = atom<
+  Omit<SettingsState, "name" | "email" | "profilePicture">
+>({
+  theme: "system",
+  accentColor: "blue",
+  language: "auto-detect",
+  spokenLanguage: "auto-detect",
+  voice: "arbor",
   followUpSuggestions: true,
   customInstructions: true,
   referenceSavedMemories: true,
   referenceChatHistory: true,
-  phoneNumber: '',
-  bio: '',
+  phoneNumber: "",
+  bio: "",
   multiFactorAuth: false,
 });
 
 // Computed settings state that combines base settings with auth user data
-export const $settingsState = computed([$baseSettingsState, $auth], (baseSettings, authState) => {
-  return {
-    ...baseSettings,
-    name: authState.user?.displayName || 'User',
-    email: authState.user?.email || 'user@example.com',
-    profilePicture: authState.user?.photoURL || '',
-  };
-});
+export const $settingsState = computed(
+  [$baseSettingsState, $auth],
+  (baseSettings, authState) => {
+    return {
+      ...baseSettings,
+      name: authState.user?.displayName || "User",
+      email: authState.user?.email || "user@example.com",
+      profilePicture: authState.user?.photoURL || "",
+    };
+  },
+);
 
 // Actions
-export const openSettingsDialog = (section: SettingsSection = 'general') => {
+export const openSettingsDialog = (section: SettingsSection = "general") => {
   $settingsDialogState.set({ isOpen: true, activeSection: section });
 };
 
@@ -67,21 +79,26 @@ export const closeSettingsDialog = () => {
 };
 
 export const setActiveSection = (section: SettingsSection) => {
-  $settingsDialogState.set({ ...$settingsDialogState.get(), activeSection: section });
+  $settingsDialogState.set({
+    ...$settingsDialogState.get(),
+    activeSection: section,
+  });
 };
 
 export const updateSettings = (updates: Partial<SettingsState>) => {
   // Only update the base settings (excluding auth-derived fields like name, email, profilePicture)
   const { name, email, profilePicture, ...baseUpdates } = updates;
-  
+
   if (Object.keys(baseUpdates).length > 0) {
     $baseSettingsState.set({ ...$baseSettingsState.get(), ...baseUpdates });
   }
-  
+
   // For auth-related fields, you would typically update through auth service
   // This is a placeholder - implement actual user profile update logic
   if (name || email || profilePicture) {
-    console.warn('Updating user profile fields (name, email, profilePicture) requires auth service integration');
+    console.warn(
+      "Updating user profile fields (name, email, profilePicture) requires auth service integration",
+    );
     // TODO: Implement auth service profile update
     // await authActions.updateProfile({ displayName: name, email, photoURL: profilePicture });
   }

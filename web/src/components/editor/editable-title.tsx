@@ -1,8 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import { Edit3, Loader2, FileText, Sparkles, Clock, Briefcase, FileCheck } from "lucide-react";
+import {
+  Edit3,
+  Loader2,
+  FileText,
+  Sparkles,
+  Clock,
+  Briefcase,
+  FileCheck,
+} from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -82,7 +90,7 @@ const FAKE_TEMPLATES: DocumentTemplate[] = [
 ## Next Meeting
 - **Date:** [Date]
 - **Time:** [Time]
-- **Location:** [Location/Link]`
+- **Location:** [Location/Link]`,
   },
   {
     id: "project-proposal",
@@ -162,7 +170,7 @@ const FAKE_TEMPLATES: DocumentTemplate[] = [
 
 ---
 *Prepared by: [Your Name]*
-*Date: [Date]*`
+*Date: [Date]*`,
   },
   {
     id: "technical-spec",
@@ -281,8 +289,8 @@ Entity 2 {
 
 ---
 *Document Version: 1.0*
-*Last Updated: [Date]*`
-  }
+*Last Updated: [Date]*`,
+  },
 ];
 
 export function EditableTitle({
@@ -291,7 +299,7 @@ export function EditableTitle({
   documentId,
   isNewDocument = false,
   onTemplateSelect,
-  canRename = true
+  canRename = true,
 }: EditableTitleProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
@@ -364,10 +372,10 @@ export function EditableTitle({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !isLoading) {
+    if (e.key === "Enter" && !isLoading) {
       e.preventDefault();
       inputRef.current?.blur(); // Trigger save via blur
-    } else if (e.key === 'Escape') {
+    } else if (e.key === "Escape") {
       handleCancel();
     }
   };
@@ -392,14 +400,13 @@ export function EditableTitle({
       // Try to save to CloudStore
       try {
         await updateDocument(documentId, {
-          title: template.title
+          title: template.title,
         });
       } catch (updateErr) {
         // Template still applied to editor even if save fails
         setError("Template applied but save failed");
         setTimeout(() => setError(null), 3000);
       }
-
     } catch (err) {
       setError("Error applying template");
       setTimeout(() => setError(null), 3000);
@@ -429,7 +436,7 @@ export function EditableTitle({
               "focus:bg-white focus:border-primary text-foreground",
               "placeholder:text-muted-foreground/70",
               error && "text-destructive bg-destructive/10 border-destructive",
-              isLoading && "opacity-70"
+              isLoading && "opacity-70",
             )}
             placeholder="Enter document title..."
             maxLength={100}
@@ -458,8 +465,9 @@ export function EditableTitle({
               className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 w-full",
                 "bg-muted/30 border border-border/40",
-                canRename && "hover:bg-muted/60 cursor-pointer group hover:border-border/70",
-                !canRename && "cursor-default"
+                canRename &&
+                  "hover:bg-muted/60 cursor-pointer group hover:border-border/70",
+                !canRename && "cursor-default",
               )}
               onClick={() => canRename && setIsEditing(true)}
             >

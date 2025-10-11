@@ -1,23 +1,28 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import { useCloudStore } from '@/hooks/use-cloudstore';
-import type { Document } from '@shared-types';
-import cloudStore from '@/lib/cloudstore';
-import { useDocumentPermissions } from '@/hooks/use-document-permissions';
-import { EditableTitle } from './editable-title';
-import { DocumentHeader } from './document-header';
-import { Button } from '@/components/ui/button';
-import { MessagesSquare, PenTool, Lock } from 'lucide-react';
-import { editorActions, editorUIState } from '@/state/editor';
-import { useComments } from '@/hooks/use-comments';
-import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import dynamic from 'next/dynamic';
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import type { Document } from "@shared-types";
+import cloudStore from "@/lib/cloudstore";
+import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import { EditableTitle } from "./editable-title";
+import { DocumentHeader } from "./document-header";
+import { Button } from "@/components/ui/button";
+import { MessagesSquare, PenTool, Lock } from "lucide-react";
+import { editorActions, editorUIState } from "@/state/editor";
+import { useComments } from "@/hooks/use-comments";
+import { cn } from "@/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import dynamic from "next/dynamic";
 
-const Editor = dynamic(() => import('./editor'), { ssr: false });
+const Editor = dynamic(() => import("./editor"), { ssr: false });
 
 interface EditorWithHeaderProps {
   documentId: string;
@@ -31,14 +36,16 @@ interface EditorWithHeaderProps {
 
 export function EditorWithHeader({
   documentId,
-  hocusPocusHost = 'http://localhost:4321',
-  renderHeaderContent
+  hocusPocusHost = "http://localhost:4321",
+  renderHeaderContent,
 }: EditorWithHeaderProps) {
   const { user: currentUser } = useStore($auth);
   const { getDocument, updateDocument } = useCloudStore();
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isLoadingDocument, setIsLoadingDocument] = useState(true);
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
@@ -55,28 +62,31 @@ export function EditorWithHeader({
 
     const startWatching = async () => {
       try {
-        const documentsCollection = cloudStore.collection('documents');
-        const query = cloudStore.query.where('_id', 'EQUAL', documentId);
+        const documentsCollection = cloudStore.collection("documents");
+        const query = cloudStore.query.where("_id", "EQUAL", documentId);
 
-        watcher = documentsCollection.watch(query, ({ collection: docs }: { collection: Document[] }) => {
-          const doc = docs?.[0];
-          if (doc) {
-            const isOwner = doc.owner === currentUser.id;
-            const isSharedWithUser = doc.sharing?.sharedWith?.some(
-              shared => shared.status === 'active' && (
-                shared.userId === currentUser.id ||
-                shared.email === currentUser.email
-              )
-            );
+        watcher = documentsCollection.watch(
+          query,
+          ({ collection: docs }: { collection: Document[] }) => {
+            const doc = docs?.[0];
+            if (doc) {
+              const isOwner = doc.owner === currentUser.id;
+              const isSharedWithUser = doc.sharing?.sharedWith?.some(
+                (shared) =>
+                  shared.status === "active" &&
+                  (shared.userId === currentUser.id ||
+                    shared.email === currentUser.email),
+              );
 
-            if (isOwner || isSharedWithUser) {
-              setDocumentData(doc);
+              if (isOwner || isSharedWithUser) {
+                setDocumentData(doc);
+              }
             }
-          }
-          setIsLoadingDocument(false);
-        });
+            setIsLoadingDocument(false);
+          },
+        );
       } catch (error) {
-        console.error('[EditorWithHeader] Failed to watch document:', error);
+        console.error("[EditorWithHeader] Failed to watch document:", error);
         setIsLoadingDocument(false);
       }
     };
@@ -84,7 +94,7 @@ export function EditorWithHeader({
     startWatching();
 
     return () => {
-      if (watcher && typeof watcher.stop === 'function') {
+      if (watcher && typeof watcher.stop === "function") {
         watcher.stop();
       }
     };
@@ -95,25 +105,29 @@ export function EditorWithHeader({
   const userSignatureRequest = useMemo(() => {
     if (!documentData || !currentUser) return null;
     return documentData.signatureRequests?.find(
-      req => req.status === 'pending' && (
-        req.userId === currentUser.id ||
-        req.email === currentUser.email
-      )
+      (req) =>
+        req.status === "pending" &&
+        (req.userId === currentUser.id || req.email === currentUser.email),
     );
   }, [documentData, currentUser]);
 
   const isDocumentLocked = useMemo(() => {
     if (!documentData?.signatureRequests?.length) return false;
-    return documentData.signatureRequests.every(req => req.status === 'signed');
+    return documentData.signatureRequests.every(
+      (req) => req.status === "signed",
+    );
   }, [documentData?.signatureRequests]);
 
   const handleTitleChange = useCallback((newTitle: string) => {
-    setDocumentData(prev => prev ? { ...prev, title: newTitle } : null);
+    setDocumentData((prev) => (prev ? { ...prev, title: newTitle } : null));
   }, []);
 
-  const handleTemplateSelect = useCallback((templateContent: string, templateTitle: string) => {
-    // Will be handled by Editor component
-  }, []);
+  const handleTemplateSelect = useCallback(
+    (templateContent: string, templateTitle: string) => {
+      // Will be handled by Editor component
+    },
+    [],
+  );
 
   if (isLoadingDocument || !documentData) {
     return (
@@ -142,20 +156,24 @@ export function EditorWithHeader({
   // Save Status Content
   const saveStatusContent = (
     <div className="flex items-center gap-2 text-sm">
-      {saveStatus === 'saving' && (
+      {saveStatus === "saving" && (
         <div className="flex items-center gap-2 text-muted-foreground">
           <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
           <span className="text-xs">Saving...</span>
         </div>
       )}
-      {saveStatus === 'saved' && lastSaved && (
+      {saveStatus === "saved" && lastSaved && (
         <div className="flex items-center gap-2 text-muted-foreground">
           <span className="text-xs whitespace-nowrap">
-            Last saved: {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            Last saved:{" "}
+            {lastSaved.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </span>
         </div>
       )}
-      {saveStatus === 'error' && (
+      {saveStatus === "error" && (
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -165,7 +183,7 @@ export function EditorWithHeader({
               </div>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{errorMessage || 'Unknown error occurred'}</p>
+              <p>{errorMessage || "Unknown error occurred"}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -180,10 +198,12 @@ export function EditorWithHeader({
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)}
+        onClick={() =>
+          editorActions.setCommentsSidebarOpen(!isCommentsSidebarOpen)
+        }
         className={cn(
           "relative h-8 w-8 p-0",
-          isCommentsSidebarOpen && "bg-accent"
+          isCommentsSidebarOpen && "bg-accent",
         )}
       >
         <MessagesSquare className="w-4 h-4" />
@@ -202,7 +222,7 @@ export function EditorWithHeader({
           onClick={() => setIsSignaturePanelOpen(!isSignaturePanelOpen)}
           className={cn(
             "relative h-8 w-8 p-0",
-            isSignaturePanelOpen && "bg-accent"
+            isSignaturePanelOpen && "bg-accent",
           )}
         >
           <PenTool className="w-4 h-4" />

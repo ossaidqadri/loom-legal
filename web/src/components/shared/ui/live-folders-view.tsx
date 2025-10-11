@@ -1,24 +1,24 @@
-import { useFolders } from '@/hooks/use-folders';
-import { FoldersView } from './folders-view';
+import { useFolders } from "@/hooks/use-folders";
+import { FoldersView } from "./folders-view";
 
 interface LiveListViewProps {
   headlineText?: string;
   showHeadline?: boolean;
-  defaultSortField?: 'name' | 'modified' | 'size' | 'created';
+  defaultSortField?: "name" | "modified" | "size" | "created";
   collapsible?: boolean;
-  parent?: string, // parent-folder.id
+  parent?: string; // parent-folder.id
   sortable?: boolean;
-  mode?: 'recent-folders' | 'folder-contents';
+  mode?: "recent-folders" | "folder-contents";
 }
 
 export function LiveFoldersView({
-  headlineText = 'Quick Access',
+  headlineText = "Quick Access",
   parent,
   showHeadline = true,
-  defaultSortField = 'modified',
+  defaultSortField = "modified",
   collapsible = true,
   sortable = true,
-  mode = 'folder-contents',
+  mode = "folder-contents",
 }: LiveListViewProps) {
   const { folders, isLoading } = useFolders(parent, mode);
 
@@ -26,7 +26,9 @@ export function LiveFoldersView({
     <FoldersView
       headlineText={headlineText}
       folders={folders}
-      onFolderOpen={(folder) => { window.location.href = '/folder/' + folder.id; }}
+      onFolderOpen={(folder) => {
+        window.location.href = "/folder/" + folder.id;
+      }}
       showHeadline={showHeadline}
       isLoading={isLoading}
       enableContextMenu={true}

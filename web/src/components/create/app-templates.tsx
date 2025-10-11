@@ -1,22 +1,65 @@
 import React, { useState, useEffect } from "react";
 import {
-  PiFileText, PiPlus, PiSpinner, PiUsers, PiShareNetwork, PiBookOpen,
-  PiCheckCircle, PiShoppingCart, PiScales, PiBuilding, PiUser, PiBriefcase,
-  PiHouse, PiShield, PiPalette, PiGlobe, PiTruck, PiHandshake, PiFactory,
-  PiWrench, PiCamera, PiGraduationCap, PiPencilLine, PiCode,
-  PiPackage, PiGift, PiMegaphone, PiGear, PiTrendUp, PiUsersThree,
-  PiReceipt, PiCalendar, PiFlask, PiBuildings, PiShieldCheck, PiSeal,
-  PiCertificate, PiStorefront, PiStamp, PiWarehouse, PiCurrencyDollar,
-  PiClock, PiProhibit, PiWarning, PiChartLineUp, PiFilmSlate, PiDesk,
-  PiNote, PiAirplane, PiGavel, PiArticle, PiLock
+  PiFileText,
+  PiPlus,
+  PiSpinner,
+  PiUsers,
+  PiShareNetwork,
+  PiBookOpen,
+  PiCheckCircle,
+  PiShoppingCart,
+  PiScales,
+  PiBuilding,
+  PiUser,
+  PiBriefcase,
+  PiHouse,
+  PiShield,
+  PiPalette,
+  PiGlobe,
+  PiTruck,
+  PiHandshake,
+  PiFactory,
+  PiWrench,
+  PiCamera,
+  PiGraduationCap,
+  PiPencilLine,
+  PiCode,
+  PiPackage,
+  PiGift,
+  PiMegaphone,
+  PiGear,
+  PiTrendUp,
+  PiUsersThree,
+  PiReceipt,
+  PiCalendar,
+  PiFlask,
+  PiBuildings,
+  PiShieldCheck,
+  PiSeal,
+  PiCertificate,
+  PiStorefront,
+  PiStamp,
+  PiWarehouse,
+  PiCurrencyDollar,
+  PiClock,
+  PiProhibit,
+  PiWarning,
+  PiChartLineUp,
+  PiFilmSlate,
+  PiDesk,
+  PiNote,
+  PiAirplane,
+  PiGavel,
+  PiArticle,
+  PiLock,
 } from "react-icons/pi";
 import type { IconType } from "react-icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
 
 interface TemplateCardProps {
   id: string;
@@ -45,74 +88,189 @@ const getTemplateIcon = (category: string, title: string): IconType => {
   const titleLower = title.toLowerCase();
 
   // Specific category matches (most specific first)
-  if (categoryLower.includes('assignment of shares')) return PiUsersThree;
-  if (categoryLower.includes('child travel consent')) return PiAirplane;
-  if (categoryLower.includes('warehouse lease') || categoryLower.includes('warehouse')) return PiWarehouse;
-  if (categoryLower.includes('commercial lease')) return PiBuildings;
-  if (categoryLower.includes('coworking space')) return PiDesk;
-  if (categoryLower.includes('bill of sale') || categoryLower.includes('sale deed')) return PiReceipt;
-  if (categoryLower.includes('deed of trust')) return PiSeal;
-  if (categoryLower.includes('power of attorney') || categoryLower.includes('guarantee')) return PiStamp;
-  if (categoryLower.includes('indemnity')) return PiShield;
-  if (categoryLower.includes('release of liability') || categoryLower.includes('waiver')) return PiWarning;
+  if (categoryLower.includes("assignment of shares")) return PiUsersThree;
+  if (categoryLower.includes("child travel consent")) return PiAirplane;
+  if (
+    categoryLower.includes("warehouse lease") ||
+    categoryLower.includes("warehouse")
+  )
+    return PiWarehouse;
+  if (categoryLower.includes("commercial lease")) return PiBuildings;
+  if (categoryLower.includes("coworking space")) return PiDesk;
+  if (
+    categoryLower.includes("bill of sale") ||
+    categoryLower.includes("sale deed")
+  )
+    return PiReceipt;
+  if (categoryLower.includes("deed of trust")) return PiSeal;
+  if (
+    categoryLower.includes("power of attorney") ||
+    categoryLower.includes("guarantee")
+  )
+    return PiStamp;
+  if (categoryLower.includes("indemnity")) return PiShield;
+  if (
+    categoryLower.includes("release of liability") ||
+    categoryLower.includes("waiver")
+  )
+    return PiWarning;
 
   // Legal & IP
-  if (categoryLower.includes('trademark') || categoryLower.includes('patent') || categoryLower.includes('ip agreement')) return PiGavel;
-  if (categoryLower.includes('nda') || categoryLower.includes('confidential')) return PiShieldCheck;
-  if (categoryLower.includes('non-compete')) return PiProhibit;
+  if (
+    categoryLower.includes("trademark") ||
+    categoryLower.includes("patent") ||
+    categoryLower.includes("ip agreement")
+  )
+    return PiGavel;
+  if (categoryLower.includes("nda") || categoryLower.includes("confidential"))
+    return PiShieldCheck;
+  if (categoryLower.includes("non-compete")) return PiProhibit;
 
   // Financial & Business
-  if (categoryLower.includes('fixed price') || categoryLower.includes('lump sum')) return PiCurrencyDollar;
-  if (categoryLower.includes('time & materials')) return PiClock;
-  if (categoryLower.includes('investor')) return PiChartLineUp;
-  if (categoryLower.includes('shareholder')) return PiChartLineUp;
-  if (categoryLower.includes('franchise')) return PiStorefront;
-  if (categoryLower.includes('buy-sell')) return PiHandshake;
-  if (categoryLower.includes('business transfer')) return PiHandshake;
+  if (
+    categoryLower.includes("fixed price") ||
+    categoryLower.includes("lump sum")
+  )
+    return PiCurrencyDollar;
+  if (categoryLower.includes("time & materials")) return PiClock;
+  if (categoryLower.includes("investor")) return PiChartLineUp;
+  if (categoryLower.includes("shareholder")) return PiChartLineUp;
+  if (categoryLower.includes("franchise")) return PiStorefront;
+  if (categoryLower.includes("buy-sell")) return PiHandshake;
+  if (categoryLower.includes("business transfer")) return PiHandshake;
 
   // Licensing & Certification
-  if (categoryLower.includes('licensing') || categoryLower.includes('license') || categoryLower.includes('eula')) return PiCertificate;
-  if (categoryLower.includes('beta') || categoryLower.includes('testing')) return PiFlask;
+  if (
+    categoryLower.includes("licensing") ||
+    categoryLower.includes("license") ||
+    categoryLower.includes("eula")
+  )
+    return PiCertificate;
+  if (categoryLower.includes("beta") || categoryLower.includes("testing"))
+    return PiFlask;
 
   // People & Groups
-  if (categoryLower.includes('ambassador') || categoryLower.includes('influencer')) return PiUsers;
-  if (categoryLower.includes('referral')) return PiUsers;
-  if (categoryLower.includes('board') || categoryLower.includes('director')) return PiUsersThree;
+  if (
+    categoryLower.includes("ambassador") ||
+    categoryLower.includes("influencer")
+  )
+    return PiUsers;
+  if (categoryLower.includes("referral")) return PiUsers;
+  if (categoryLower.includes("board") || categoryLower.includes("director"))
+    return PiUsersThree;
 
   // Contracts & Agreements
-  if (categoryLower.includes('booking')) return PiCalendar;
-  if (categoryLower.includes('contract amendment') || categoryLower.includes('renewal')) return PiNote;
-  if (categoryLower.includes('terms of use') || categoryLower.includes('rfp') || categoryLower.includes('request for proposal')) return PiArticle;
-  if (categoryLower.includes('master services')) return PiBriefcase;
+  if (categoryLower.includes("booking")) return PiCalendar;
+  if (
+    categoryLower.includes("contract amendment") ||
+    categoryLower.includes("renewal")
+  )
+    return PiNote;
+  if (
+    categoryLower.includes("terms of use") ||
+    categoryLower.includes("rfp") ||
+    categoryLower.includes("request for proposal")
+  )
+    return PiArticle;
+  if (categoryLower.includes("master services")) return PiBriefcase;
 
   // Industry Specific
-  if (categoryLower.includes('cybersecurity')) return PiLock;
-  if (categoryLower.includes('software') || categoryLower.includes('technology transfer') || categoryLower.includes('web development')) return PiCode;
-  if (categoryLower.includes('photography')) return PiCamera;
-  if (categoryLower.includes('stunt performer') || categoryLower.includes('film')) return PiFilmSlate;
-  if (categoryLower.includes('exhibition')) return PiCamera;
+  if (categoryLower.includes("cybersecurity")) return PiLock;
+  if (
+    categoryLower.includes("software") ||
+    categoryLower.includes("technology transfer") ||
+    categoryLower.includes("web development")
+  )
+    return PiCode;
+  if (categoryLower.includes("photography")) return PiCamera;
+  if (
+    categoryLower.includes("stunt performer") ||
+    categoryLower.includes("film")
+  )
+    return PiFilmSlate;
+  if (categoryLower.includes("exhibition")) return PiCamera;
 
   // General categories
-  if (categoryLower.includes('share') || categoryLower.includes('stock')) return PiShareNetwork;
-  if (categoryLower.includes('copyright') || categoryLower.includes('author') || categoryLower.includes('publisher')) return PiBookOpen;
-  if (categoryLower.includes('lease') || categoryLower.includes('rental')) return PiHouse;
-  if (categoryLower.includes('consulting') || categoryLower.includes('freelancer')) return PiBriefcase;
-  if (categoryLower.includes('design')) return PiPalette;
-  if (categoryLower.includes('domain') || categoryLower.includes('online course')) return PiGlobe;
-  if (categoryLower.includes('employee') || categoryLower.includes('employment')) return PiUser;
-  if (categoryLower.includes('equipment') || categoryLower.includes('fleet maintenance')) return PiWrench;
-  if (categoryLower.includes('freight') || categoryLower.includes('logistics')) return PiTruck;
-  if (categoryLower.includes('partnership') || categoryLower.includes('joint venture')) return PiHandshake;
-  if (categoryLower.includes('llc') || categoryLower.includes('llp')) return PiBuilding;
-  if (categoryLower.includes('manufacturing') || categoryLower.includes('distributor')) return PiFactory;
-  if (categoryLower.includes('teacher') || categoryLower.includes('course') || categoryLower.includes('education')) return PiGraduationCap;
-  if (categoryLower.includes('vendor') || categoryLower.includes('supplier') || categoryLower.includes('supply')) return PiPackage;
-  if (categoryLower.includes('wedding') || categoryLower.includes('event')) return PiGift;
-  if (categoryLower.includes('marketing') || categoryLower.includes('advertising')) return PiMegaphone;
-  if (categoryLower.includes('service') || categoryLower.includes('maintenance')) return PiGear;
-  if (categoryLower.includes('subcontract') || categoryLower.includes('handyman')) return PiWrench;
-  if (categoryLower.includes('quality')) return PiCheckCircle;
-  if (categoryLower.includes('merchandise') || categoryLower.includes('purchasing')) return PiShoppingCart;
+  if (categoryLower.includes("share") || categoryLower.includes("stock"))
+    return PiShareNetwork;
+  if (
+    categoryLower.includes("copyright") ||
+    categoryLower.includes("author") ||
+    categoryLower.includes("publisher")
+  )
+    return PiBookOpen;
+  if (categoryLower.includes("lease") || categoryLower.includes("rental"))
+    return PiHouse;
+  if (
+    categoryLower.includes("consulting") ||
+    categoryLower.includes("freelancer")
+  )
+    return PiBriefcase;
+  if (categoryLower.includes("design")) return PiPalette;
+  if (
+    categoryLower.includes("domain") ||
+    categoryLower.includes("online course")
+  )
+    return PiGlobe;
+  if (
+    categoryLower.includes("employee") ||
+    categoryLower.includes("employment")
+  )
+    return PiUser;
+  if (
+    categoryLower.includes("equipment") ||
+    categoryLower.includes("fleet maintenance")
+  )
+    return PiWrench;
+  if (categoryLower.includes("freight") || categoryLower.includes("logistics"))
+    return PiTruck;
+  if (
+    categoryLower.includes("partnership") ||
+    categoryLower.includes("joint venture")
+  )
+    return PiHandshake;
+  if (categoryLower.includes("llc") || categoryLower.includes("llp"))
+    return PiBuilding;
+  if (
+    categoryLower.includes("manufacturing") ||
+    categoryLower.includes("distributor")
+  )
+    return PiFactory;
+  if (
+    categoryLower.includes("teacher") ||
+    categoryLower.includes("course") ||
+    categoryLower.includes("education")
+  )
+    return PiGraduationCap;
+  if (
+    categoryLower.includes("vendor") ||
+    categoryLower.includes("supplier") ||
+    categoryLower.includes("supply")
+  )
+    return PiPackage;
+  if (categoryLower.includes("wedding") || categoryLower.includes("event"))
+    return PiGift;
+  if (
+    categoryLower.includes("marketing") ||
+    categoryLower.includes("advertising")
+  )
+    return PiMegaphone;
+  if (
+    categoryLower.includes("service") ||
+    categoryLower.includes("maintenance")
+  )
+    return PiGear;
+  if (
+    categoryLower.includes("subcontract") ||
+    categoryLower.includes("handyman")
+  )
+    return PiWrench;
+  if (categoryLower.includes("quality")) return PiCheckCircle;
+  if (
+    categoryLower.includes("merchandise") ||
+    categoryLower.includes("purchasing")
+  )
+    return PiShoppingCart;
 
   // Default icon
   return PiFileText;
@@ -148,7 +306,9 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
 
         {/* Title */}
-        <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">{title}</h3>
+        <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+          {title}
+        </h3>
 
         {/* Description */}
         <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
@@ -186,7 +346,9 @@ interface TemplatesProps {
 export function Templates({ folderId }: TemplatesProps) {
   const { createDocument } = useCloudStore();
   const authState = useStore($auth);
-  const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(null);
+  const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
+    null,
+  );
   const [templates, setTemplates] = useState<Template[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
 
@@ -195,17 +357,17 @@ export function Templates({ folderId }: TemplatesProps) {
     const fetchTemplates = async () => {
       try {
         setIsLoadingTemplates(true);
-        const response = await fetch('/api/templates');
+        const response = await fetch("/api/templates");
         const result = await response.json();
 
         if (result.success) {
-          console.log('[Templates] Loaded templates from API:', result.count);
+          console.log("[Templates] Loaded templates from API:", result.count);
           setTemplates(result.data);
         } else {
-          console.error('[Templates] Failed to fetch templates:', result.error);
+          console.error("[Templates] Failed to fetch templates:", result.error);
         }
       } catch (error) {
-        console.error('[Templates] Failed to fetch templates:', error);
+        console.error("[Templates] Failed to fetch templates:", error);
       } finally {
         setIsLoadingTemplates(false);
       }
@@ -219,53 +381,61 @@ export function Templates({ folderId }: TemplatesProps) {
 
     try {
       // Always create a new document from template
-      console.log('[Templates] Creating document from template:', template.name);
+      console.log(
+        "[Templates] Creating document from template:",
+        template.name,
+      );
       const parentFolder = folderId || authState.user?.id;
 
       const docId = await createDocument({
         folderId: parentFolder,
         title: template.name,
-        initialContent: template.content || `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`
+        initialContent:
+          template.content ||
+          `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`,
       });
 
       if (docId) {
-        console.log('[Templates] Document created with ID:', docId);
+        console.log("[Templates] Document created with ID:", docId);
         // Wait for CloudStore to propagate
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
         // Navigate to the new document
         window.location.href = `/document/${docId}`;
       } else {
-        console.error('[Templates] Failed to create document from template');
+        console.error("[Templates] Failed to create document from template");
       }
     } catch (error) {
-      console.error('[Templates] Error creating document from template:', error);
+      console.error(
+        "[Templates] Error creating document from template:",
+        error,
+      );
     } finally {
       setLoadingTemplateId(null);
     }
   };
 
   const handleBlankDocumentClick = async () => {
-    setLoadingTemplateId('blank');
+    setLoadingTemplateId("blank");
 
     try {
       // Always create a new blank document
-      console.log('[Templates] Creating new blank document');
+      console.log("[Templates] Creating new blank document");
       const parentFolder = folderId || authState.user?.id;
 
       const docId = await createDocument({
         folderId: parentFolder,
         title: `Untitled Document ${new Date().toLocaleDateString()}`,
-        initialContent: '<p></p>'
+        initialContent: "<p></p>",
       });
 
       if (docId) {
-        console.log('[Templates] Blank document created with ID:', docId);
+        console.log("[Templates] Blank document created with ID:", docId);
         // Wait a bit for CloudStore to propagate the creation
-        await new Promise(resolve => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, 300));
         window.location.href = `/document/${docId}`;
       }
     } catch (error) {
-      console.error('Failed to create blank document:', error);
+      console.error("Failed to create blank document:", error);
     } finally {
       setLoadingTemplateId(null);
     }
@@ -273,21 +443,24 @@ export function Templates({ folderId }: TemplatesProps) {
 
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {isLoadingTemplates && [...new Array(8)].map((_, index) => (
-        <SkeletonCard key={`skeleton-${index}`} />
-      ))}
+      {isLoadingTemplates &&
+        [...new Array(8)].map((_, index) => (
+          <SkeletonCard key={`skeleton-${index}`} />
+        ))}
       {!isLoadingTemplates && (
         <Card
           className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
           style={{
             animation: "fade-in 0.25s ease-in-out",
           }}
-          onClick={loadingTemplateId === 'blank' ? undefined : handleBlankDocumentClick}
+          onClick={
+            loadingTemplateId === "blank" ? undefined : handleBlankDocumentClick
+          }
         >
           <CardContent className="p-4">
             {/* Template Preview */}
             <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
-              {loadingTemplateId === 'blank' ? (
+              {loadingTemplateId === "blank" ? (
                 <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
               ) : (
                 <PiPlus className="h-8 w-8 text-muted-foreground" />
@@ -295,7 +468,9 @@ export function Templates({ folderId }: TemplatesProps) {
             </div>
 
             {/* Title */}
-            <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">Blank</h3>
+            <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+              Blank
+            </h3>
 
             {/* Description */}
             <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">

@@ -1,7 +1,7 @@
-import { atom } from 'nanostores';
-import type { IUser, IAuthTokens } from '@shared-types';
-import { authService } from '@/services/auth.service';
-import { clientCookies } from '@/lib/auth/cookies';
+import { atom } from "nanostores";
+import type { IUser, IAuthTokens } from "@shared-types";
+import { authService } from "@/services/auth.service";
+import { clientCookies } from "@/lib/auth/cookies";
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -25,14 +25,16 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
   const currentState = $auth.get();
 
   // Avoid unnecessary state updates if nothing changed
-  if (currentState.isAuthenticated &&
-      currentState.user?.id === user.id &&
-      currentState.tokens?.accessToken === tokens.accessToken) {
-    console.log('Auth: State unchanged, skipping update');
+  if (
+    currentState.isAuthenticated &&
+    currentState.user?.id === user.id &&
+    currentState.tokens?.accessToken === tokens.accessToken
+  ) {
+    console.log("Auth: State unchanged, skipping update");
     return;
   }
 
-  console.log('Auth: Saving auth state for user:', user.email);
+  console.log("Auth: Saving auth state for user:", user.email);
 
   $auth.set({
     user,
@@ -46,8 +48,8 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
 }
 
 function clearAuth(): void {
-  console.log('Auth: Clearing auth state');
-  console.trace('Auth: clearAuth stack trace');
+  console.log("Auth: Clearing auth state");
+  console.trace("Auth: clearAuth stack trace");
   $auth.set(initialState);
   clientCookies.clearAuthCookies();
   stopTokenRefreshTimer();
@@ -55,15 +57,17 @@ function clearAuth(): void {
 
 export function getAuthHeader(): string | null {
   const state = $auth.get();
-  return state.tokens ? `${state.tokens.tokenType} ${state.tokens.accessToken}` : null;
+  return state.tokens
+    ? `${state.tokens.tokenType} ${state.tokens.accessToken}`
+    : null;
 }
 
 export function getUserInitials(user: IUser | null): string | null {
   if (!user?.displayName) return null;
   return user.displayName
-    .split(' ')
-    .map(n => n[0])
-    .join('')
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
     .toUpperCase();
 }
 
@@ -74,7 +78,7 @@ function isTokenNearExpiry(tokens: IAuthTokens): boolean {
   const now = Date.now() / 1000;
   const fiveMinutes = 5 * 60; // 5 minutes
 
-  return (payload.exp - now) < fiveMinutes;
+  return payload.exp - now < fiveMinutes;
 }
 
 let tokenRefreshTimer: NodeJS.Timeout | null = null;
@@ -83,60 +87,85 @@ let visibilityChangeHandler: (() => Promise<void>) | null = null;
 function startTokenRefreshTimer(): void {
   stopTokenRefreshTimer();
 
-  // Check every 2 minutes
-  tokenRefreshTimer = setInterval(async () => {
-    const authState = $auth.get();
+  const authState = $auth.get();
+  if (!authState.tokens) return;
 
-    // Skip if page is hidden to save resources
-    if (typeof document !== 'undefined' && document.hidden) return;
+  // Calculate when token will expire
+  const payload = authService.decodeToken(authState.tokens.accessToken);
+  if (!payload?.exp) return;
 
-    if (authState.isAuthenticated && authState.tokens && !authState.isLoading) {
-      if (isTokenNearExpiry(authState.tokens)) {
-        console.log('Token near expiry, refreshing proactively...');
-        try {
-          await auth.refreshToken();
-        } catch (error) {
-          console.warn('Proactive token refresh failed:', error);
-        }
+  const now = Date.now() / 1000;
+  const fiveMinutesBeforeExpiry = 5 * 60; // Refresh 5 minutes before expiry
+  const secondsUntilRefresh = payload.exp - now - fiveMinutesBeforeExpiry;
+
+  // Only set timer if token needs refresh in the future
+  if (secondsUntilRefresh > 0) {
+    console.log(
+      `Token refresh scheduled in ${Math.round(secondsUntilRefresh / 60)} minutes`,
+    );
+
+    // Set single timeout to refresh at the right time
+    tokenRefreshTimer = setTimeout(async () => {
+      console.log("Token near expiry, refreshing proactively...");
+      try {
+        await auth.refreshToken();
+        // After refresh, schedule the next refresh
+        startTokenRefreshTimer();
+      } catch (error) {
+        console.warn("Proactive token refresh failed:", error);
       }
-    }
-  }, 2 * 60 * 1000); // 2 minutes
+    }, secondsUntilRefresh * 1000);
+  } else {
+    // Token expires soon, refresh immediately
+    console.log("Token near expiry, refreshing immediately...");
+    auth.refreshToken().catch((error) => {
+      console.warn("Immediate token refresh failed:", error);
+    });
+  }
 
-  // Handle page visibility changes
-  if (typeof document !== 'undefined') {
+  // Handle page visibility changes (check if refresh needed when page becomes visible)
+  if (typeof document !== "undefined") {
     visibilityChangeHandler = async () => {
       if (!document.hidden) {
-        // Page became visible, check if we need immediate refresh
         const authState = $auth.get();
-        if (authState.isAuthenticated && authState.tokens && isTokenNearExpiry(authState.tokens)) {
-          console.log('Page visible and token near expiry, refreshing immediately...');
+        if (
+          authState.isAuthenticated &&
+          authState.tokens &&
+          isTokenNearExpiry(authState.tokens)
+        ) {
+          console.log(
+            "Page visible and token near expiry, refreshing immediately...",
+          );
           try {
             await auth.refreshToken();
           } catch (error) {
-            console.warn('Visibility-triggered token refresh failed:', error);
+            console.warn("Visibility-triggered token refresh failed:", error);
           }
         }
       }
     };
 
-    document.addEventListener('visibilitychange', visibilityChangeHandler);
+    document.addEventListener("visibilitychange", visibilityChangeHandler);
   }
 }
 
 function stopTokenRefreshTimer(): void {
   if (tokenRefreshTimer) {
-    clearInterval(tokenRefreshTimer);
+    clearTimeout(tokenRefreshTimer);
     tokenRefreshTimer = null;
   }
 
-  if (visibilityChangeHandler && typeof document !== 'undefined') {
-    document.removeEventListener('visibilitychange', visibilityChangeHandler);
+  if (visibilityChangeHandler && typeof document !== "undefined") {
+    document.removeEventListener("visibilitychange", visibilityChangeHandler);
     visibilityChangeHandler = null;
   }
 }
 
 export const auth = {
-  async login(credentials: { email: string; password: string }): Promise<boolean> {
+  async login(credentials: {
+    email: string;
+    password: string;
+  }): Promise<boolean> {
     $auth.set({ ...$auth.get(), isLoading: true, error: null });
 
     try {
@@ -150,14 +179,23 @@ export const auth = {
       });
       return true;
     } catch (error) {
-      $auth.set({ ...$auth.get(), error: error instanceof Error ? error.message : 'Login failed', isLoading: false });
+      $auth.set({
+        ...$auth.get(),
+        error: error instanceof Error ? error.message : "Login failed",
+        isLoading: false,
+      });
       return false;
     }
   },
 
-  async signUp(userData: { displayName: string; email: string; password: string; confirmPassword: string }): Promise<boolean> {
+  async signUp(userData: {
+    displayName: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+  }): Promise<boolean> {
     if (userData.password !== userData.confirmPassword) {
-      $auth.set({ ...$auth.get(), error: 'Passwords do not match' });
+      $auth.set({ ...$auth.get(), error: "Passwords do not match" });
       return false;
     }
 
@@ -178,7 +216,11 @@ export const auth = {
       });
       return true;
     } catch (error) {
-      $auth.set({ ...$auth.get(), error: error instanceof Error ? error.message : 'Sign up failed', isLoading: false });
+      $auth.set({
+        ...$auth.get(),
+        error: error instanceof Error ? error.message : "Sign up failed",
+        isLoading: false,
+      });
       return false;
     }
   },
@@ -189,7 +231,7 @@ export const auth = {
       try {
         await authService.logout(tokens.accessToken);
       } catch (error) {
-        console.error('Logout request failed:', error);
+        console.error("Logout request failed:", error);
       }
     }
     clearAuth();
@@ -201,17 +243,21 @@ export const auth = {
 
       // If already loading, skip to prevent race conditions
       if (currentState.isLoading) {
-        console.log('Auth: Already initializing, skipping');
+        console.log("Auth: Already initializing, skipping");
         return;
       }
 
       const { tokens, user } = clientCookies.getAuthFromCookies();
 
       // If already authenticated with the same tokens, skip
-      if (currentState.isAuthenticated &&
-          currentState.user?.id === user?.id &&
-          currentState.tokens?.accessToken === tokens?.accessToken) {
-        console.log('Auth: Already initialized with same credentials, skipping');
+      if (
+        currentState.isAuthenticated &&
+        currentState.user?.id === user?.id &&
+        currentState.tokens?.accessToken === tokens?.accessToken
+      ) {
+        console.log(
+          "Auth: Already initialized with same credentials, skipping",
+        );
         return;
       }
 
@@ -219,15 +265,15 @@ export const auth = {
       $auth.set({ ...currentState, isLoading: true });
 
       if (tokens && user && !authService.isTokenExpired(tokens.accessToken)) {
-        console.log('Auth: Initializing with valid tokens from cookies');
+        console.log("Auth: Initializing with valid tokens from cookies");
         saveAuth(user, tokens);
       } else {
-        console.log('Auth: No valid tokens found, clearing cookies');
+        console.log("Auth: No valid tokens found, clearing cookies");
         clientCookies.clearAuthCookies();
         $auth.set({ ...initialState, isLoading: false });
       }
     } catch (error) {
-      console.error('Failed to initialize auth:', error);
+      console.error("Failed to initialize auth:", error);
       clientCookies.clearAuthCookies();
       $auth.set({ ...initialState, isLoading: false });
     }

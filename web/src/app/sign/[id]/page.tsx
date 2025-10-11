@@ -1,11 +1,15 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
+import React from "react";
+import { useRouter } from "next/navigation";
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
 
-export default function SignPage({ params }: { params: Promise<{ id: string }> }) {
+export default function SignPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const router = useRouter();
   const { user } = useStore($auth);
   const [documentId, setDocumentId] = React.useState<string | null>(null);
@@ -16,7 +20,7 @@ export default function SignPage({ params }: { params: Promise<{ id: string }> }
 
   React.useEffect(() => {
     if (!user) {
-      router.push('/auth/login');
+      router.push("/auth/login");
     }
   }, [user, router]);
 
@@ -29,7 +33,9 @@ export default function SignPage({ params }: { params: Promise<{ id: string }> }
       <div className="text-center">
         <h1 className="text-2xl font-bold mb-4">Document Signing</h1>
         <p className="text-neutral-600">Document ID: {documentId}</p>
-        <p className="mt-4 text-sm text-neutral-500">This feature is under development</p>
+        <p className="mt-4 text-sm text-neutral-500">
+          This feature is under development
+        </p>
       </div>
     </div>
   );

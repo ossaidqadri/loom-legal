@@ -3,7 +3,7 @@ export interface Props {
   heading?: {
     title: string;
     subtitle?: string;
-    align?: 'left' | 'center' | 'right';
+    align?: "left" | "center" | "right";
   };
   questions?: Array<{
     id: string;
@@ -12,35 +12,38 @@ export interface Props {
   }>;
 }
 
-const { 
+const {
   heading = {
     title: "Frequently Asked Questions",
     subtitle: "Everything you need to know about Lexa",
-    align: "center"
+    align: "center",
   },
   questions = [
     {
       id: "1",
       question: "Is Lexa legally compliant?",
-      answer: "Yes, Lexa is built with legal compliance in mind. We follow GDPR, SOC2, and other data protection standards to ensure your documents are secure and legally binding."
+      answer:
+        "Yes, Lexa is built with legal compliance in mind. We follow GDPR, SOC2, and other data protection standards to ensure your documents are secure and legally binding.",
     },
     {
       id: "2",
       question: "Can multiple people edit documents simultaneously?",
-      answer: "Absolutely! Lexa supports real-time collaboration with live cursors, comments, and change tracking, just like Google Docs but built specifically for legal documents."
+      answer:
+        "Absolutely! Lexa supports real-time collaboration with live cursors, comments, and change tracking, just like Google Docs but built specifically for legal documents.",
     },
     {
       id: "3",
       question: "How do e-signatures work?",
-      answer: "Our e-signature feature allows you to send documents for signature, track signing progress, and maintain complete audit trails. All signatures are legally binding and compliant with electronic signature laws."
-    }
-  ]
+      answer:
+        "Our e-signature feature allows you to send documents for signature, track signing progress, and maintain complete audit trails. All signatures are legally binding and compliant with electronic signature laws.",
+    },
+  ],
 } = Astro.props;
 
 const alignmentClasses = {
   left: "text-left",
-  center: "text-center", 
-  right: "text-right"
+  center: "text-center",
+  right: "text-right",
 };
 ---
 

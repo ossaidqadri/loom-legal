@@ -11,18 +11,18 @@ export interface Props {
   showCTA?: boolean;
 }
 
-const { 
+const {
   logo = {
     src: "/logo-black.svg",
-    alt: "Lexa"
+    alt: "Lexa",
   },
   navigation = [
     { title: "Features", url: "#" },
     { title: "Pricing", url: "#pricing" },
     { title: "About", url: "#" },
-    { title: "Contact", url: "#newsletter" }
+    { title: "Contact", url: "#newsletter" },
   ],
-  showCTA = true
+  showCTA = true,
 } = Astro.props;
 ---
 

@@ -1,5 +1,5 @@
-import { getAuthHeader, auth } from '@/state/auth';
-import { API_CONFIG } from '@/lib/endpoints';
+import { getAuthHeader, auth } from "@/state/auth";
+import { API_CONFIG } from "@/lib/endpoints";
 
 export interface ApiResponse<T> {
   data: T;
@@ -22,17 +22,19 @@ export class ApiClient {
 
   private async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
   ): Promise<T> {
-    const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`;
-    
+    const url = endpoint.startsWith("http")
+      ? endpoint
+      : `${this.baseUrl}${endpoint}`;
+
     // Get auth header if available
     const authHeader = getAuthHeader();
-    
+
     const config: RequestInit = {
       ...options,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         ...options.headers,
         ...(authHeader ? { Authorization: authHeader } : {}),
       },
@@ -46,7 +48,7 @@ export class ApiClient {
         // Handle 401 Unauthorized - try to refresh token
         if (response.status === 401 && authHeader) {
           const refreshSuccess = await auth.refreshToken();
-          
+
           if (refreshSuccess) {
             // Retry request with new token
             const newAuthHeader = getAuthHeader();
@@ -54,26 +56,26 @@ export class ApiClient {
               ...config,
               headers: {
                 ...config.headers,
-                Authorization: newAuthHeader || '',
+                Authorization: newAuthHeader || "",
               },
             };
-            
+
             const retryResponse = await fetch(url, retryConfig);
             const retryData = await retryResponse.json();
-            
+
             if (!retryResponse.ok) {
               throw new ApiError(
                 retryData.message || `HTTP ${retryResponse.status}`,
                 retryResponse.status,
-                retryData.error || 'request_failed'
+                retryData.error || "request_failed",
               );
             }
-            
+
             return retryData;
           } else {
             // Refresh failed, redirect to login (auth already cleared in refreshToken)
-            if (typeof window !== 'undefined') {
-              window.location.href = '/auth/login';
+            if (typeof window !== "undefined") {
+              window.location.href = "/auth/login";
             }
           }
         }
@@ -81,7 +83,7 @@ export class ApiClient {
         throw new ApiError(
           data.message || `HTTP ${response.status}`,
           response.status,
-          data.error || 'request_failed'
+          data.error || "request_failed",
         );
       }
 
@@ -92,25 +94,25 @@ export class ApiClient {
       }
 
       if (error instanceof Error) {
-        throw new ApiError(error.message, 0, 'network_error');
+        throw new ApiError(error.message, 0, "network_error");
       }
 
-      throw new ApiError('Unknown error occurred', 0, 'unknown_error');
+      throw new ApiError("Unknown error occurred", 0, "unknown_error");
     }
   }
 
   async get<T>(endpoint: string, options?: RequestInit): Promise<T> {
-    return this.request<T>(endpoint, { ...options, method: 'GET' });
+    return this.request<T>(endpoint, { ...options, method: "GET" });
   }
 
   async post<T>(
     endpoint: string,
     data?: any,
-    options?: RequestInit
+    options?: RequestInit,
   ): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
-      method: 'POST',
+      method: "POST",
       body: data ? JSON.stringify(data) : undefined,
     });
   }
@@ -118,27 +120,27 @@ export class ApiClient {
   async put<T>(
     endpoint: string,
     data?: any,
-    options?: RequestInit
+    options?: RequestInit,
   ): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
-      method: 'PUT',
+      method: "PUT",
       body: data ? JSON.stringify(data) : undefined,
     });
   }
 
   async delete<T>(endpoint: string, options?: RequestInit): Promise<T> {
-    return this.request<T>(endpoint, { ...options, method: 'DELETE' });
+    return this.request<T>(endpoint, { ...options, method: "DELETE" });
   }
 
   async patch<T>(
     endpoint: string,
     data?: any,
-    options?: RequestInit
+    options?: RequestInit,
   ): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
-      method: 'PATCH',
+      method: "PATCH",
       body: data ? JSON.stringify(data) : undefined,
     });
   }
@@ -147,13 +149,13 @@ export class ApiClient {
   async upload<T>(
     endpoint: string,
     formData: FormData,
-    options?: Omit<RequestInit, 'body'>
+    options?: Omit<RequestInit, "body">,
   ): Promise<T> {
     const authHeader = getAuthHeader();
-    
+
     return this.request<T>(endpoint, {
       ...options,
-      method: 'POST',
+      method: "POST",
       body: formData,
       headers: {
         // Don't set Content-Type for FormData - browser will set it with boundary
@@ -169,10 +171,10 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public statusCode: number,
-    public errorCode: string
+    public errorCode: string,
   ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
   }
 
   get isNetworkError() {
@@ -201,9 +203,13 @@ export class ApiError extends Error {
 }
 
 // Create API clients for different services
-export const backendApi = new ApiClient(process.env.PUBLIC_BACKEND_BASE_URL || 'http://localhost:5000');
-export const aiApi = new ApiClient(process.env.PUBLIC_AI_BASE_URL || 'http://localhost:8000');
-export const authApi = new ApiClient('http://localhost:8081');
+export const backendApi = new ApiClient(
+  process.env.PUBLIC_BACKEND_BASE_URL || "http://localhost:5000",
+);
+export const aiApi = new ApiClient(
+  process.env.PUBLIC_AI_BASE_URL || "http://localhost:8000",
+);
+export const authApi = new ApiClient("http://localhost:8081");
 
 // Export the main API client (backend by default)
 export const api = backendApi;

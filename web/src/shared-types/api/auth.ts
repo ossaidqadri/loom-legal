@@ -2,7 +2,7 @@
  * Authentication API types - shared with auth service
  */
 
-import type { IUser, IUserProfile, IBackendUser } from '../core/user';
+import type { IUser, IUserProfile, IBackendUser } from "../core/user";
 
 export interface IAuthTokens {
   accessToken: string;
@@ -28,7 +28,7 @@ export interface ISignUpData {
 // Backend auth response from Go service (matches models.AuthResponse exactly)
 export interface IBackendAuthResponse {
   user: IBackendUser;
-  access_token: string;        // Go service uses snake_case JSON tags
+  access_token: string; // Go service uses snake_case JSON tags
   refresh_token: string;
   id_token: string;
   expires_in: number;
@@ -37,8 +37,8 @@ export interface IBackendAuthResponse {
 
 // Frontend auth response (transformed for consistency)
 export interface IAuthResponse {
-  user: IUser;                 // Use base IUser, not IUserProfile
-  accessToken: string;         // Frontend uses camelCase
+  user: IUser; // Use base IUser, not IUserProfile
+  accessToken: string; // Frontend uses camelCase
   refreshToken: string;
   idToken: string;
   expiresIn: number;
@@ -75,12 +75,12 @@ export interface IRegisterRequest {
 
 // Backend token refresh request (matches Go models.TokenRefreshRequest)
 export interface IBackendTokenRefreshRequest {
-  refresh_token: string;        // Go service expects snake_case
+  refresh_token: string; // Go service expects snake_case
 }
 
 // Frontend token refresh request (for convenience)
 export interface ITokenRefreshRequest {
-  refreshToken: string;         // Frontend uses camelCase
+  refreshToken: string; // Frontend uses camelCase
 }
 
 export interface IApiError {

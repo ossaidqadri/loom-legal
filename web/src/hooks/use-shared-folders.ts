@@ -1,9 +1,9 @@
-import { useEffect, useState, useMemo } from 'react';
-import cloudStore from '@/lib/cloudstore';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import type { IFolderItem } from '@shared-types';
-import { useFolderFileCounts } from './use-folder-file-counts';
+import { useEffect, useState, useMemo } from "react";
+import cloudStore from "@/lib/cloudstore";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import type { IFolderItem } from "@shared-types";
+import { useFolderFileCounts } from "./use-folder-file-counts";
 
 // Shared folders data hook to prevent multiple watchers
 export function useSharedFolders() {
@@ -22,19 +22,21 @@ export function useSharedFolders() {
 
     const startWatching = () => {
       try {
-        const foldersCollection = cloudStore.collection('folders');
+        const foldersCollection = cloudStore.collection("folders");
         const query = cloudStore.query
           .limit(100)
-          .orderBy('timestamp.createdAt', 'DESCENDING')
-          .where('permissions.owner', 'EQUAL', user.id);
+          .orderBy("timestamp.createdAt", "DESCENDING")
+          .where("permissions.owner", "EQUAL", user.id);
 
-        watchableCollection = foldersCollection.watch(query, ({ collection: data }: { collection: IFolderItem[] }) => {
-          setRawFolders(data || []);
-          setIsLoading(false);
-        });
-
+        watchableCollection = foldersCollection.watch(
+          query,
+          ({ collection: data }: { collection: IFolderItem[] }) => {
+            setRawFolders(data || []);
+            setIsLoading(false);
+          },
+        );
       } catch (error) {
-        console.error('Failed to watch shared folders:', error);
+        console.error("Failed to watch shared folders:", error);
         setIsLoading(false);
       }
     };
@@ -42,7 +44,10 @@ export function useSharedFolders() {
     startWatching();
 
     return () => {
-      if (watchableCollection && typeof watchableCollection.stop === 'function') {
+      if (
+        watchableCollection &&
+        typeof watchableCollection.stop === "function"
+      ) {
         watchableCollection.stop();
       }
     };
@@ -50,12 +55,12 @@ export function useSharedFolders() {
 
   // Memoized folders with updated file counts
   const folders = useMemo(() => {
-    return rawFolders.map(folder => ({
+    return rawFolders.map((folder) => ({
       ...folder,
       meta: {
         ...folder.meta,
-        fileCount: getFileCount(folder.id)
-      }
+        fileCount: getFileCount(folder.id),
+      },
     }));
   }, [rawFolders, getFileCount]);
 
@@ -63,8 +68,8 @@ export function useSharedFolders() {
   const locationMap = useMemo(() => {
     const map: { [id: string]: string } = {};
     if (user) {
-      map[user.id] = 'Vault';
-      folders.forEach(folder => {
+      map[user.id] = "Vault";
+      folders.forEach((folder) => {
         map[folder.id] = folder.name;
       });
     }
@@ -72,14 +77,14 @@ export function useSharedFolders() {
   }, [folders, user]);
 
   const getLocationName = (locationId?: string): string => {
-    if (!locationId) return 'Unknown';
-    return locationMap[locationId] || 'Unknown';
+    if (!locationId) return "Unknown";
+    return locationMap[locationId] || "Unknown";
   };
 
   // Filter folders by parent for specific use cases
   const getFoldersByParent = (parentId?: string) => {
     if (!parentId) return folders;
-    return folders.filter(folder => folder.parents?.includes(parentId));
+    return folders.filter((folder) => folder.parents?.includes(parentId));
   };
 
   // Get recent folders (all folders sorted by creation)

@@ -1,6 +1,6 @@
 /*
  * TEMP DISABLED: Notification feature temporarily disabled
- * 
+ *
  * This component has been temporarily disabled to reduce system load.
  * To restore notifications:
  * 1. Replace the return null with the commented code below

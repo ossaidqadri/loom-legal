@@ -1,5 +1,10 @@
-import { API_CONFIG, DEFAULT_HEADERS, getAuthHeaders, type ApiResponse } from '../lib/api-config';
-import type { LegalDocument, DocumentPage } from '../state/document';
+import {
+  API_CONFIG,
+  DEFAULT_HEADERS,
+  getAuthHeaders,
+  type ApiResponse,
+} from "../lib/api-config";
+import type { LegalDocument, DocumentPage } from "../state/document";
 
 // Document API Service
 export class DocumentAPIService {
@@ -10,41 +15,52 @@ export class DocumentAPIService {
   }
 
   // Create a new document
-  async createDocument(title: string, folderId?: string): Promise<ApiResponse<LegalDocument>> {
+  async createDocument(
+    title: string,
+    folderId?: string,
+  ): Promise<ApiResponse<LegalDocument>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.DOCUMENTS}`, {
-        method: 'POST',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.DOCUMENTS}`,
+        {
+          method: "POST",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+          body: JSON.stringify({
+            title,
+            folderId,
+            format: "A4",
+            initialContent: {
+              type: "doc",
+              content: [],
+            },
+          }),
         },
-        body: JSON.stringify({
-          title,
-          folderId,
-          format: 'A4',
-          initialContent: {
-            type: "doc",
-            content: []
-          }
-        }),
-      });
+      );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create document'
+        error:
+          error instanceof Error ? error.message : "Failed to create document",
       };
     }
   }
 
   // Get all documents for the current user
-  async getDocuments(folderId?: string, page = 1, limit = 10): Promise<ApiResponse<LegalDocument[]>> {
+  async getDocuments(
+    folderId?: string,
+    page = 1,
+    limit = 10,
+  ): Promise<ApiResponse<LegalDocument[]>> {
     try {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: limit.toString(),
-        ...(folderId && { folderId })
+        ...(folderId && { folderId }),
       });
 
       const response = await fetch(
@@ -54,14 +70,15 @@ export class DocumentAPIService {
             ...DEFAULT_HEADERS,
             ...getAuthHeaders(),
           },
-        }
+        },
       );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to fetch documents'
+        error:
+          error instanceof Error ? error.message : "Failed to fetch documents",
       };
     }
   }
@@ -76,38 +93,43 @@ export class DocumentAPIService {
             ...DEFAULT_HEADERS,
             ...getAuthHeaders(),
           },
-        }
+        },
       );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to fetch document'
+        error:
+          error instanceof Error ? error.message : "Failed to fetch document",
       };
     }
   }
 
   // Update a document
-  async updateDocument(documentId: string, updates: Partial<LegalDocument>): Promise<ApiResponse<LegalDocument>> {
+  async updateDocument(
+    documentId: string,
+    updates: Partial<LegalDocument>,
+  ): Promise<ApiResponse<LegalDocument>> {
     try {
       const response = await fetch(
         `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.DOCUMENTS}/${documentId}`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           headers: {
             ...DEFAULT_HEADERS,
             ...getAuthHeaders(),
           },
           body: JSON.stringify(updates),
-        }
+        },
       );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update document'
+        error:
+          error instanceof Error ? error.message : "Failed to update document",
       };
     }
   }
@@ -118,49 +140,59 @@ export class DocumentAPIService {
       const response = await fetch(
         `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.DOCUMENTS}/${documentId}`,
         {
-          method: 'DELETE',
+          method: "DELETE",
           headers: {
             ...DEFAULT_HEADERS,
             ...getAuthHeaders(),
           },
-        }
+        },
       );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete document'
+        error:
+          error instanceof Error ? error.message : "Failed to delete document",
       };
     }
   }
 
   // Share a document with other users
-  async shareDocument(documentId: string, userIds: string[], access: 'viewer' | 'editor' = 'viewer'): Promise<ApiResponse> {
+  async shareDocument(
+    documentId: string,
+    userIds: string[],
+    access: "viewer" | "editor" = "viewer",
+  ): Promise<ApiResponse> {
     try {
       const response = await fetch(
         `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.DOCUMENTS}/${documentId}/share`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
             ...DEFAULT_HEADERS,
             ...getAuthHeaders(),
           },
           body: JSON.stringify({ userIds, access }),
-        }
+        },
       );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to share document'
+        error:
+          error instanceof Error ? error.message : "Failed to share document",
       };
     }
   }
 
   // Auto-save document changes
-  async autoSave(documentId: string, pages: DocumentPage[], wordCount: number): Promise<ApiResponse> {
+  async autoSave(
+    documentId: string,
+    pages: DocumentPage[],
+    wordCount: number,
+  ): Promise<ApiResponse> {
     return this.updateDocument(documentId, {
       pages,
       wordCount,
@@ -171,12 +203,17 @@ export class DocumentAPIService {
   // Health check
   async healthCheck(): Promise<ApiResponse> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.HEALTH}`);
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.HEALTH}`,
+      );
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Backend service unavailable'
+        error:
+          error instanceof Error
+            ? error.message
+            : "Backend service unavailable",
       };
     }
   }

@@ -1,4 +1,4 @@
-import { useSharedFolders } from './use-shared-folders';
+import { useSharedFolders } from "./use-shared-folders";
 
 export function useLocationNames() {
   const { getLocationName } = useSharedFolders();

@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
-import { searchActions } from '@/state/search';
+import React, { useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
+import { searchActions } from "@/state/search";
 
 // Lazy load heavy components
-const AI = dynamic(() => import('@/components/ai/ai'), {
+const AI = dynamic(() => import("@/components/ai/ai"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-full">
@@ -17,15 +17,21 @@ const AI = dynamic(() => import('@/components/ai/ai'), {
   ),
 });
 
-const ReactHome = dynamic(() => import('@/components/ai'), {
+const ReactHome = dynamic(() => import("@/components/ai"), {
   ssr: false,
   loading: () => null,
 });
 
-export default function ChatIdPage({ params }: { params: Promise<{ id: string }> }) {
+export default function ChatIdPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const router = useRouter();
   const authState = useStore($auth);
-  const [resolvedParams, setResolvedParams] = React.useState<{ id: string } | null>(null);
+  const [resolvedParams, setResolvedParams] = React.useState<{
+    id: string;
+  } | null>(null);
   const [isChecking, setIsChecking] = React.useState(true);
 
   React.useEffect(() => {
@@ -47,13 +53,13 @@ export default function ChatIdPage({ params }: { params: Promise<{ id: string }>
 
     // Check if user is authenticated
     if (!authState.user && !authState.isLoading) {
-      router.push('/auth/login');
+      router.push("/auth/login");
       return;
     }
 
     if (authState.user) {
       // Set the current page context for search
-      searchActions.setCurrentPage('home');
+      searchActions.setCurrentPage("home");
     }
   }, [authState.user, authState.isLoading, router, isChecking]);
 
@@ -66,7 +72,10 @@ export default function ChatIdPage({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <ReactHome pathname={`/chat/${resolvedParams.id}`} chatId={resolvedParams.id}>
+    <ReactHome
+      pathname={`/chat/${resolvedParams.id}`}
+      chatId={resolvedParams.id}
+    >
       <AI id={resolvedParams.id} />
     </ReactHome>
   );

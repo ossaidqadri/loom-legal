@@ -1,13 +1,13 @@
-'use client';
-import { useStore } from '@nanostores/react';
-import { pageSettingsState } from '@/state/editor';
-import { 
-  getPageDimensions, 
-  type PageSettings, 
-  type PageSizeId, 
-  type Orientation 
-} from '@/lib/page-config';
-import type { ReactNode } from 'react';
+"use client";
+import { useStore } from "@nanostores/react";
+import { pageSettingsState } from "@/state/editor";
+import {
+  getPageDimensions,
+  type PageSettings,
+  type PageSizeId,
+  type Orientation,
+} from "@/lib/page-config";
+import type { ReactNode } from "react";
 
 interface PageWrapperProps {
   children: ReactNode;
@@ -26,10 +26,13 @@ export function PageWrapper({ children }: PageWrapperProps) {
       bottom: currentSettings.marginBottom,
       left: currentSettings.marginLeft,
     },
-    customDimensions: currentSettings.pageSize === 'custom' ? {
-      width: currentSettings.customWidth,
-      height: currentSettings.customHeight,
-    } : undefined
+    customDimensions:
+      currentSettings.pageSize === "custom"
+        ? {
+            width: currentSettings.customWidth,
+            height: currentSettings.customHeight,
+          }
+        : undefined,
   };
 
   const dimensions = getPageDimensions(pageSettings);
@@ -39,21 +42,22 @@ export function PageWrapper({ children }: PageWrapperProps) {
   const pageWidth = Math.round(dimensions.width * pixelsPerInch);
   const pageHeight = Math.round(dimensions.height * pixelsPerInch);
 
-  const isDebug = process.env.NODE_ENV === 'development';
+  const isDebug = process.env.NODE_ENV === "development";
 
   return (
     <div className="flex justify-center w-full bg-neutral-300 min-h-screen py-6">
       <div
-        className={`bg-white shadow-lg relative ${isDebug ? 'border-2 border-blue-500' : ''}`}
+        className={`bg-white shadow-lg relative ${isDebug ? "border-2 border-blue-500" : ""}`}
         style={{
           width: `${pageWidth}px`,
           minHeight: `${pageHeight}px`,
-          maxWidth: '100vw',
+          maxWidth: "100vw",
         }}
       >
         {isDebug && (
           <div className="absolute top-0 left-0 bg-blue-500 text-white text-xs px-2 py-1 z-10">
-            {pageSettings.pageSize.toUpperCase()} - {dimensions.width.toFixed(1)}" × {dimensions.height.toFixed(1)}"
+            {pageSettings.pageSize.toUpperCase()} -{" "}
+            {dimensions.width.toFixed(1)}" × {dimensions.height.toFixed(1)}"
           </div>
         )}
         {children}

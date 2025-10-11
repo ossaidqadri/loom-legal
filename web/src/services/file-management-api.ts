@@ -1,4 +1,9 @@
-import { API_CONFIG, DEFAULT_HEADERS, getAuthHeaders, type ApiResponse } from '../lib/api-config';
+import {
+  API_CONFIG,
+  DEFAULT_HEADERS,
+  getAuthHeaders,
+  type ApiResponse,
+} from "../lib/api-config";
 
 // File Upload Types
 export interface FileUploadResponse {
@@ -29,7 +34,7 @@ export interface DeleteFileResponse {
 export interface SummarizeRequest {
   text: string;
   max_length?: number;
-  summary_type?: 'extractive' | 'abstractive';
+  summary_type?: "extractive" | "abstractive";
 }
 
 export interface SummarizeResponse {
@@ -53,34 +58,37 @@ export class FileManagementAPIService {
   async uploadFile(file: File): Promise<ApiResponse<FileUploadResponse>> {
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append("file", file);
 
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.UPLOAD}`, {
-        method: 'POST',
-        headers: {
-          // Don't set Content-Type for FormData - browser will set it with boundary
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.UPLOAD}`,
+        {
+          method: "POST",
+          headers: {
+            // Don't set Content-Type for FormData - browser will set it with boundary
+            ...getAuthHeaders(),
+          },
+          body: formData,
         },
-        body: formData,
-      });
+      );
 
       const result = await response.json();
-      
+
       if (!response.ok) {
         return {
           success: false,
-          error: result.detail || result.message || 'File upload failed'
+          error: result.detail || result.message || "File upload failed",
         };
       }
 
       return {
         success: true,
-        data: result
+        data: result,
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to upload file'
+        error: error instanceof Error ? error.message : "Failed to upload file",
       };
     }
   }
@@ -88,96 +96,114 @@ export class FileManagementAPIService {
   // Delete entire vector store
   async deleteVectorStore(): Promise<ApiResponse<DeleteVectorStoreResponse>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.DELETE_VECTOR}`, {
-        method: 'DELETE',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.DELETE_VECTOR}`,
+        {
+          method: "DELETE",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
         },
-      });
+      );
 
       const result = await response.json();
-      
+
       if (!response.ok) {
         return {
           success: false,
-          error: result.detail || result.message || 'Failed to delete vector store'
+          error:
+            result.detail || result.message || "Failed to delete vector store",
         };
       }
 
       return {
         success: true,
-        data: result
+        data: result,
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete vector store'
+        error:
+          error instanceof Error
+            ? error.message
+            : "Failed to delete vector store",
       };
     }
   }
 
   // Delete specific file by ID
-  async deleteFileById(fileId: string): Promise<ApiResponse<DeleteFileResponse>> {
+  async deleteFileById(
+    fileId: string,
+  ): Promise<ApiResponse<DeleteFileResponse>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.DELETE_FILE_BY_ID}/${fileId}`, {
-        method: 'DELETE',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.DELETE_FILE_BY_ID}/${fileId}`,
+        {
+          method: "DELETE",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
         },
-      });
+      );
 
       const result = await response.json();
-      
+
       if (!response.ok) {
         return {
           success: false,
-          error: result.detail || result.message || 'Failed to delete file'
+          error: result.detail || result.message || "Failed to delete file",
         };
       }
 
       return {
         success: true,
-        data: result
+        data: result,
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete file'
+        error: error instanceof Error ? error.message : "Failed to delete file",
       };
     }
   }
 
   // Summarize text using AI
-  async summarizeText(request: SummarizeRequest): Promise<ApiResponse<SummarizeResponse>> {
+  async summarizeText(
+    request: SummarizeRequest,
+  ): Promise<ApiResponse<SummarizeResponse>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.SUMMARIZE}`, {
-        method: 'POST',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.SUMMARIZE}`,
+        {
+          method: "POST",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+          body: JSON.stringify(request),
         },
-        body: JSON.stringify(request),
-      });
+      );
 
       const result = await response.json();
-      
+
       if (!response.ok) {
         return {
           success: false,
-          error: result.detail || result.message || 'Text summarization failed'
+          error: result.detail || result.message || "Text summarization failed",
         };
       }
 
       return {
         success: true,
-        data: result
+        data: result,
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to summarize text'
+        error:
+          error instanceof Error ? error.message : "Failed to summarize text",
       };
     }
   }
@@ -185,24 +211,29 @@ export class FileManagementAPIService {
   // Health check
   async healthCheck(): Promise<ApiResponse> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.HEALTH}`);
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.HEALTH}`,
+      );
       const result = await response.json();
       return {
         success: response.ok,
-        data: result
+        data: result,
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'AI service unavailable'
+        error:
+          error instanceof Error ? error.message : "AI service unavailable",
       };
     }
   }
 
   // Bulk file operations helper methods
-  
+
   // Upload multiple files sequentially
-  async uploadMultipleFiles(files: File[]): Promise<ApiResponse<FileUploadResponse[]>> {
+  async uploadMultipleFiles(
+    files: File[],
+  ): Promise<ApiResponse<FileUploadResponse[]>> {
     const results: FileUploadResponse[] = [];
     const errors: string[] = [];
 
@@ -218,19 +249,21 @@ export class FileManagementAPIService {
     if (errors.length > 0) {
       return {
         success: false,
-        error: `Some uploads failed: ${errors.join(', ')}`,
-        data: results
+        error: `Some uploads failed: ${errors.join(", ")}`,
+        data: results,
       };
     }
 
     return {
       success: true,
-      data: results
+      data: results,
     };
   }
 
   // Delete multiple files by ID
-  async deleteMultipleFiles(fileIds: string[]): Promise<ApiResponse<DeleteFileResponse[]>> {
+  async deleteMultipleFiles(
+    fileIds: string[],
+  ): Promise<ApiResponse<DeleteFileResponse[]>> {
     const results: DeleteFileResponse[] = [];
     const errors: string[] = [];
 
@@ -246,14 +279,14 @@ export class FileManagementAPIService {
     if (errors.length > 0) {
       return {
         success: false,
-        error: `Some deletions failed: ${errors.join(', ')}`,
-        data: results
+        error: `Some deletions failed: ${errors.join(", ")}`,
+        data: results,
       };
     }
 
     return {
       success: true,
-      data: results
+      data: results,
     };
   }
 }

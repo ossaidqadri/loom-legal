@@ -1,16 +1,16 @@
-'use client';
-import React from 'react';
-import { useStore } from '@nanostores/react';
-import { Button } from '@/components/ui/button';
-import { Printer } from 'lucide-react';
-import { editorInstance, pageSettingsState } from '@/state/editor';
-import { 
-  generatePageCSS, 
+"use client";
+import React from "react";
+import { useStore } from "@nanostores/react";
+import { Button } from "@/components/ui/button";
+import { Printer } from "lucide-react";
+import { editorInstance, pageSettingsState } from "@/state/editor";
+import {
+  generatePageCSS,
   getPageDimensions,
   type PageSettings,
   type PageSizeId,
-  type Orientation 
-} from '@/lib/page-config';
+  type Orientation,
+} from "@/lib/page-config";
 
 export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
   const editor = useStore(editorInstance);
@@ -26,10 +26,13 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
       bottom: pageSettings.marginBottom,
       left: pageSettings.marginLeft,
     },
-    customDimensions: pageSettings.pageSize === 'custom' ? {
-      width: pageSettings.customWidth,
-      height: pageSettings.customHeight,
-    } : undefined
+    customDimensions:
+      pageSettings.pageSize === "custom"
+        ? {
+            width: pageSettings.customWidth,
+            height: pageSettings.customHeight,
+          }
+        : undefined,
   });
 
   const handlePrint = () => {
@@ -37,34 +40,50 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
 
     const settings = getCurrentPageSettings();
     const pageCSS = generatePageCSS(settings);
-    
+
     // Get clean editor content and insert page breaks where needed
     const editorContent = editor.getHTML();
-    
+
     // Extract page break positions from editor and preserve spacing
     let cleanContent = editorContent
       // Replace pagination gaps with CSS page breaks
-      .replace(/<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>[\s\S]*?<\/div>/g, '<div style="page-break-before: always;"></div>')
+      .replace(
+        /<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>[\s\S]*?<\/div>/g,
+        '<div style="page-break-before: always;"></div>',
+      )
       // Remove other pagination UI elements
-      .replace(/<div[^>]*data-rm-pagination[^>]*>[\s\S]*?<\/div>/g, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-break[^"]*"[^>]*>[\s\S]*?<\/div>/g, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-header[^"]*"[^>]*>[\s\S]*?<\/div>/g, '')
-      .replace(/<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>[\s\S]*?<\/div>/g, '')
+      .replace(/<div[^>]*data-rm-pagination[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(
+        /<div[^>]*class="[^"]*rm-page-break[^"]*"[^>]*>[\s\S]*?<\/div>/g,
+        "",
+      )
+      .replace(
+        /<div[^>]*class="[^"]*rm-page-header[^"]*"[^>]*>[\s\S]*?<\/div>/g,
+        "",
+      )
+      .replace(
+        /<div[^>]*class="[^"]*rm-page-footer[^"]*"[^>]*>[\s\S]*?<\/div>/g,
+        "",
+      )
       // Ensure empty paragraphs are preserved
-      .replace(/<p[^>]*><br[^>]*><\/p>/g, '<p style="min-height: 1.2em;">&nbsp;</p>')
+      .replace(
+        /<p[^>]*><br[^>]*><\/p>/g,
+        '<p style="min-height: 1.2em;">&nbsp;</p>',
+      )
       .replace(/<p[^>]*>\s*<\/p>/g, '<p style="min-height: 1.2em;">&nbsp;</p>')
       // Preserve line breaks
-      .replace(/<br[^>]*>/g, '<br>');
-    
+      .replace(/<br[^>]*>/g, "<br>");
+
     // Use exact same dimensions as editor
     const pageDimensions = getPageDimensions(settings);
-    const contentWidth = pageDimensions.width - settings.margins.left - settings.margins.right;
+    const contentWidth =
+      pageDimensions.width - settings.margins.left - settings.margins.right;
     const contentWidthIn = contentWidth;
     const marginTopIn = settings.margins.top;
     const marginRightIn = settings.margins.right;
     const marginBottomIn = settings.margins.bottom;
     const marginLeftIn = settings.margins.left;
-    
+
     // Simple print CSS that lets browser handle page sizing
     const printCSS = `
       @page {
@@ -169,9 +188,9 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
         padding: 0;
       }
     `;
-    
+
     // Open simple print window
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open("", "_blank");
     if (printWindow) {
       printWindow.document.write(`
         <!DOCTYPE html>
@@ -187,9 +206,9 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
           </body>
         </html>
       `);
-      
+
       printWindow.document.close();
-      
+
       // Trigger print dialog after content loads
       printWindow.onload = () => {
         setTimeout(() => {
@@ -197,7 +216,7 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
           printWindow.close();
         }, 250);
       };
-      
+
       // Fallback for browsers that don't fire onload
       setTimeout(() => {
         if (printWindow && !printWindow.closed) {
@@ -228,4 +247,4 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
   );
 });
 
-PrintButton.displayName = 'PrintButton';
+PrintButton.displayName = "PrintButton";

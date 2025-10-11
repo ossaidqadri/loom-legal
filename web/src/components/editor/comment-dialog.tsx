@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import React, { useState } from "react";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 
 interface CommentDialogProps {
   isOpen: boolean;
@@ -24,30 +24,30 @@ export const CommentDialog: React.FC<CommentDialogProps> = ({
   onSubmit,
   isSubmitting = false,
 }) => {
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState("");
 
   const handleSubmit = () => {
     if (content.trim() && !isSubmitting) {
       onSubmit(content.trim());
-      setContent('');
+      setContent("");
     }
   };
 
   const handleClose = () => {
     if (!isSubmitting) {
-      setContent('');
+      setContent("");
       onClose();
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     // Submit on Cmd/Ctrl + Enter
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !isSubmitting) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !isSubmitting) {
       e.preventDefault();
       handleSubmit();
     }
     // Close on Escape
-    if (e.key === 'Escape' && !isSubmitting) {
+    if (e.key === "Escape" && !isSubmitting) {
       e.preventDefault();
       handleClose();
     }
@@ -64,10 +64,10 @@ export const CommentDialog: React.FC<CommentDialogProps> = ({
           {/* Selected text preview */}
           {selectedText && (
             <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg border-l-4 border-primary">
-              <div className="font-medium text-foreground mb-1">Selected text:</div>
-              <div className="italic line-clamp-3">
-                "{selectedText}"
+              <div className="font-medium text-foreground mb-1">
+                Selected text:
               </div>
+              <div className="italic line-clamp-3">"{selectedText}"</div>
             </div>
           )}
 
@@ -96,7 +96,7 @@ export const CommentDialog: React.FC<CommentDialogProps> = ({
               onClick={handleSubmit}
               disabled={!content.trim() || isSubmitting}
             >
-              {isSubmitting ? 'Adding...' : 'Add Comment'}
+              {isSubmitting ? "Adding..." : "Add Comment"}
             </Button>
           </div>
         </div>

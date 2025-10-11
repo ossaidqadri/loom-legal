@@ -1,9 +1,9 @@
-import { atom, computed } from 'nanostores';
-import { useCollection } from '@/hooks/use-collection';
-import { $auth } from './auth';
-import cloudStore from '@/lib/cloudstore';
-import type { IListItem } from '@/components/shared/ui/list-view';
-import { v4 } from 'uuid';
+import { atom, computed } from "nanostores";
+import { useCollection } from "@/hooks/use-collection";
+import { $auth } from "./auth";
+import cloudStore from "@/lib/cloudstore";
+import type { IListItem } from "@/components/shared/ui/list-view";
+import { v4 } from "uuid";
 
 // CloudStore document interface
 interface CloudStoreDocument {
@@ -17,7 +17,7 @@ interface CloudStoreDocument {
     isShared: boolean;
     sharedWith: Array<{
       id: string;
-      access: 'viewer' | 'editor';
+      access: "viewer" | "editor";
     }>;
   };
   meta?: {
@@ -33,7 +33,7 @@ interface CloudStoreDocument {
     createdAt: string;
     updatedAt: string;
   };
-  itemType: 'file' | 'folder';
+  itemType: "file" | "folder";
   category?: string;
 }
 
@@ -45,7 +45,7 @@ export const $documentsState = atom<{
 }>({
   isLoading: true,
   error: null,
-  collection: null
+  collection: null,
 });
 
 // Transform CloudStore documents to ListView format
@@ -55,7 +55,7 @@ const transformDocument = (doc: CloudStoreDocument): IListItem => ({
   tags: doc.tags || [],
   owner: doc.ownerId,
   sharing: doc.sharing,
-  location: 'my-drive', // Default location
+  location: "my-drive", // Default location
   parents: [], // CloudStore documents don't have parents array, default to empty
   permissions: {
     canRead: true,
@@ -65,7 +65,7 @@ const transformDocument = (doc: CloudStoreDocument): IListItem => ({
   timestamp: doc.timestamp,
   meta: doc.meta,
   itemType: doc.itemType,
-  category: doc.category || 'Document'
+  category: doc.category || "Document",
 });
 
 // Computed derived state for ListView
@@ -85,24 +85,27 @@ export const documentsActions = {
   },
 
   setCollection: (collection: CloudStoreDocument[] | null) => {
-    $documentsState.set({ 
-      ...$documentsState.get(), 
+    $documentsState.set({
+      ...$documentsState.get(),
       collection,
-      error: null 
+      error: null,
     });
   },
 
   // CRUD Operations
-  createDocument: async (name: string, itemType: 'file' | 'folder' = 'file') => {
+  createDocument: async (
+    name: string,
+    itemType: "file" | "folder" = "file",
+  ) => {
     const authState = $auth.get();
     if (!authState.user) {
-      documentsActions.setError('User not authenticated');
+      documentsActions.setError("User not authenticated");
       return false;
     }
 
     try {
       documentsActions.setLoading(true);
-      
+
       const newDoc: CloudStoreDocument = {
         id: v4(),
         name,
@@ -110,20 +113,22 @@ export const documentsActions = {
         itemType,
         timestamp: {
           createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
         },
         sharing: {
           isShared: false,
-          sharedWith: []
+          sharedWith: [],
         },
         tags: [],
-        category: itemType === 'folder' ? 'Folder' : 'Document'
+        category: itemType === "folder" ? "Folder" : "Document",
       };
 
       await cloudStore.collection("documents").insert(newDoc);
       return true;
     } catch (error) {
-      documentsActions.setError(error instanceof Error ? error.message : 'Failed to create document');
+      documentsActions.setError(
+        error instanceof Error ? error.message : "Failed to create document",
+      );
       return false;
     } finally {
       documentsActions.setLoading(false);
@@ -133,20 +138,21 @@ export const documentsActions = {
   updateDocument: async (id: string, updates: Partial<CloudStoreDocument>) => {
     try {
       documentsActions.setLoading(true);
-      
-      await cloudStore.collection("documents").update(
-        cloudStore.query.where("id", "EQUAL", id),
-        {
+
+      await cloudStore
+        .collection("documents")
+        .update(cloudStore.query.where("id", "EQUAL", id), {
           ...updates,
           timestamp: {
             ...updates.timestamp,
-            updatedAt: new Date().toISOString()
-          }
-        }
-      );
+            updatedAt: new Date().toISOString(),
+          },
+        });
       return true;
     } catch (error) {
-      documentsActions.setError(error instanceof Error ? error.message : 'Failed to update document');
+      documentsActions.setError(
+        error instanceof Error ? error.message : "Failed to update document",
+      );
       return false;
     } finally {
       documentsActions.setLoading(false);
@@ -156,13 +162,15 @@ export const documentsActions = {
   deleteDocument: async (id: string) => {
     try {
       documentsActions.setLoading(true);
-      
-      await cloudStore.collection("documents").remove(
-        cloudStore.query.where("id", "EQUAL", id)
-      );
+
+      await cloudStore
+        .collection("documents")
+        .remove(cloudStore.query.where("id", "EQUAL", id));
       return true;
     } catch (error) {
-      documentsActions.setError(error instanceof Error ? error.message : 'Failed to delete document');
+      documentsActions.setError(
+        error instanceof Error ? error.message : "Failed to delete document",
+      );
       return false;
     } finally {
       documentsActions.setLoading(false);
@@ -173,32 +181,35 @@ export const documentsActions = {
     return documentsActions.updateDocument(id, { name: newName });
   },
 
-  shareDocument: async (id: string, sharedWith: Array<{id: string, access: 'viewer' | 'editor'}>) => {
+  shareDocument: async (
+    id: string,
+    sharedWith: Array<{ id: string; access: "viewer" | "editor" }>,
+  ) => {
     return documentsActions.updateDocument(id, {
       sharing: {
         isShared: true,
-        sharedWith
-      }
+        sharedWith,
+      },
     });
   },
 
   clearError: () => {
     documentsActions.setError(null);
-  }
+  },
 };
 
 // Hook to use CloudStore collection with reactive updates
 export const getDocumentsCollection = () => {
   const authState = $auth.get();
-  
+
   // Only query user's documents or shared documents
-  const query = authState.user 
+  const query = authState.user
     ? cloudStore.query
         .where("ownerId", "EQUAL", authState.user.id)
         .orderBy("timestamp.updatedAt", "DESCENDING")
     : null;
 
-  const collection = query 
+  const collection = query
     ? useCollection(cloudStore.collection("documents"), query)
     : null;
 

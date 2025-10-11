@@ -1,5 +1,5 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(...inputs));
@@ -12,10 +12,13 @@ export const debounce = (callback: (...args: any[]) => any, wait: number) => {
       callback(...args);
     }, wait);
   };
-}
-export function debounce_leading(func: (...args: any[]) => void, timeout = 300){
+};
+export function debounce_leading(
+  func: (...args: any[]) => void,
+  timeout = 300,
+) {
   let timer: string | number | NodeJS.Timeout | undefined;
-  return function(this: any, ...args: any[]) {
+  return function (this: any, ...args: any[]) {
     if (!timer) {
       func.apply(this, args);
     }
@@ -38,16 +41,22 @@ export function debounce_leading(func: (...args: any[]) => void, timeout = 300){
  * @param {function} _        (private)
  * @returns {number}          Intenger
  */
-function findFirstPositive (f: (x: number) => boolean, b: number = 1, d?: (e: number, g: number, c?: number) => number): number {
-  const search = d || ((e: number, g: number, c: number = 0): number => {
-    if (g < e) return -1;
-    c = (e + g) >>> 1;
-    if (f(c)) {
-      if (c === e || !f(c - 1)) return c;
-      return search(e, c - 1);
-    }
-    return search(c + 1, g);
-  });
+function findFirstPositive(
+  f: (x: number) => boolean,
+  b: number = 1,
+  d?: (e: number, g: number, c?: number) => number,
+): number {
+  const search =
+    d ||
+    ((e: number, g: number, c: number = 0): number => {
+      if (g < e) return -1;
+      c = (e + g) >>> 1;
+      if (f(c)) {
+        if (c === e || !f(c - 1)) return c;
+        return search(e, c - 1);
+      }
+      return search(c + 1, g);
+    });
 
   while (!f(b)) {
     b <<= 1;
@@ -55,4 +64,7 @@ function findFirstPositive (f: (x: number) => boolean, b: number = 1, d?: (e: nu
   return search(b >>> 1, b) | 0;
 }
 
-export const getDPI = () => findFirstPositive((x: any) => matchMedia(`(max-resolution: ${x}dpi)`).matches)
+export const getDPI = () =>
+  findFirstPositive(
+    (x: any) => matchMedia(`(max-resolution: ${x}dpi)`).matches,
+  );

@@ -3,7 +3,7 @@
  * Includes files, folders, and related structures
  */
 
-import type { IUser, IUserPermissions, ISharedWithItem } from './user';
+import type { IUser, IUserPermissions, ISharedWithItem } from "./user";
 
 export interface ITimestamp {
   createdAt: Date | string | number;
@@ -33,7 +33,7 @@ export interface IFolderItem {
 }
 
 export interface IFilePreview {
-  type: 'image' | 'icon';
+  type: "image" | "icon";
   src?: string;
   srcset?: string[];
   color?: string;
@@ -53,7 +53,7 @@ export interface IFileSharing {
   isShared: boolean;
   sharedWith: Array<{
     id: string;
-    access: 'viewer' | 'editor';
+    access: "viewer" | "editor";
   }>;
 }
 
@@ -92,8 +92,8 @@ export interface IBreadcrumbItem {
 }
 
 // Search and filtering
-export type SortField = 'name' | 'modified' | 'owner' | 'location';
-export type SortDirection = 'asc' | 'desc';
+export type SortField = "name" | "modified" | "owner" | "location";
+export type SortDirection = "asc" | "desc";
 
 export interface ISortConfig {
   field: SortField;

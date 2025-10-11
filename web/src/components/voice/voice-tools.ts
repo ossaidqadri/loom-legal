@@ -1,8 +1,8 @@
-import type { ToolConfig } from '@upliftai/assistants-react';
-import { nanoid } from 'nanoid';
-import cloudStore from '@/lib/cloudstore';
-import type { Document } from '@shared-types';
-import { toast } from 'sonner';
+import type { ToolConfig } from "@upliftai/assistants-react";
+import { nanoid } from "nanoid";
+import cloudStore from "@/lib/cloudstore";
+import type { Document } from "@shared-types";
+import { toast } from "sonner";
 
 // Simple HTML template for FIR document
 const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
@@ -20,7 +20,7 @@ const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
 <p></p>
 
 <h2>Complainant Information</h2>
-<p><strong>Name:</strong> ${complainantName || '[Complainant Name]'}</p>
+<p><strong>Name:</strong> ${complainantName || "[Complainant Name]"}</p>
 <p><strong>Father's/Husband's Name:</strong> [Name]</p>
 <p><strong>CNIC:</strong> [XXXXX-XXXXXXX-X]</p>
 <p><strong>Address:</strong> [Complete Address]</p>
@@ -30,7 +30,7 @@ const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
 <h2>Incident Details</h2>
 <p><strong>Date & Time of Incident:</strong> [Date and Time]</p>
 <p><strong>Place of Occurrence:</strong> [Location]</p>
-<p><strong>Type of Offence:</strong> ${incidentType || '[Offence Type]'}</p>
+<p><strong>Type of Offence:</strong> ${incidentType || "[Offence Type]"}</p>
 <p></p>
 
 <h2>Details of Accused</h2>
@@ -63,114 +63,139 @@ const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
 
 export const voiceTools: ToolConfig[] = [
   {
-    name: 'test_tool',
-    description: 'A simple test tool to verify tool calling is working. Call this when user says "test", "test tool", or "hello tool".',
+    name: "test_tool",
+    description:
+      'A simple test tool to verify tool calling is working. Call this when user says "test", "test tool", or "hello tool".',
     parameters: {
-      type: 'object',
+      type: "object",
       properties: {
         message: {
-          type: 'string',
-          description: 'Any message from the user',
+          type: "string",
+          description: "Any message from the user",
         },
       },
-      required: ['message'],
+      required: ["message"],
     },
     timeout: 5,
     handler: async (data) => {
-      console.log('🎉 [TEST TOOL] TEST TOOL CALLED SUCCESSFULLY!');
-      console.log('📦 [TEST TOOL] Data received:', JSON.stringify(data, null, 2));
+      console.log("🎉 [TEST TOOL] TEST TOOL CALLED SUCCESSFULLY!");
+      console.log(
+        "📦 [TEST TOOL] Data received:",
+        JSON.stringify(data, null, 2),
+      );
 
       try {
         const payload = JSON.parse(data.payload);
         const args = payload.arguments?.raw_arguments || {};
-        console.log('✅ [TEST TOOL] Arguments:', args);
+        console.log("✅ [TEST TOOL] Arguments:", args);
 
         const response = {
           result: {
             success: true,
-            message: `Test tool worked! Got message: ${args.message || 'no message'}`
+            message: `Test tool worked! Got message: ${args.message || "no message"}`,
           },
-          presentationInstructions: `Great! The test tool is working perfectly. I received your message: "${args.message || 'no message'}". This confirms that tool calling is functional.`,
+          presentationInstructions: `Great! The test tool is working perfectly. I received your message: "${args.message || "no message"}". This confirms that tool calling is functional.`,
         };
 
-        console.log('🎉 [TEST TOOL] Returning success:', response);
+        console.log("🎉 [TEST TOOL] Returning success:", response);
         return JSON.stringify(response);
       } catch (error) {
-        console.error('❌ [TEST TOOL] Error:', error);
+        console.error("❌ [TEST TOOL] Error:", error);
         return JSON.stringify({
           result: { success: false, error: String(error) },
-          presentationInstructions: 'Test tool encountered an error.',
+          presentationInstructions: "Test tool encountered an error.",
         });
       }
     },
   },
   {
-    name: 'create_fir_document',
-    description: 'Creates a new FIR (First Information Report) document in the user\'s vault. Use this when the user asks to create a police report, FIR, or first information report.',
+    name: "create_fir_document",
+    description:
+      "Creates a new FIR (First Information Report) document in the user's vault. Use this when the user asks to create a police report, FIR, or first information report.",
     parameters: {
-      type: 'object',
+      type: "object",
       properties: {
         title: {
-          type: 'string',
-          description: 'Title for the FIR document (e.g., "FIR - Theft Case" or "FIR - Assault Report")',
+          type: "string",
+          description:
+            'Title for the FIR document (e.g., "FIR - Theft Case" or "FIR - Assault Report")',
         },
         complainantName: {
-          type: 'string',
-          description: 'Name of the complainant (optional)',
+          type: "string",
+          description: "Name of the complainant (optional)",
         },
         incidentType: {
-          type: 'string',
-          description: 'Type of incident/offence (optional, e.g., "Theft", "Assault", "Property Dispute")',
+          type: "string",
+          description:
+            'Type of incident/offence (optional, e.g., "Theft", "Assault", "Property Dispute")',
         },
       },
-      required: ['title'],
+      required: ["title"],
     },
     timeout: 15,
     handler: async (data) => {
-      console.log('🎤 [VOICE TOOL] create_fir_document CALLED!');
-      console.log('📦 [VOICE TOOL] Raw data received:', JSON.stringify(data, null, 2));
+      console.log("🎤 [VOICE TOOL] create_fir_document CALLED!");
+      console.log(
+        "📦 [VOICE TOOL] Raw data received:",
+        JSON.stringify(data, null, 2),
+      );
 
       try {
         // Parse the payload string
         const payload = JSON.parse(data.payload);
-        console.log('📄 [VOICE TOOL] Parsed payload:', JSON.stringify(payload, null, 2));
+        console.log(
+          "📄 [VOICE TOOL] Parsed payload:",
+          JSON.stringify(payload, null, 2),
+        );
 
         // Extract arguments - UpliftAI sends: { arguments: { raw_arguments: {...} } }
         const args = payload.arguments?.raw_arguments || {};
         const { title, complainantName, incidentType } = args;
 
-        console.log('✅ [VOICE TOOL] Extracted arguments:', { title, complainantName, incidentType });
+        console.log("✅ [VOICE TOOL] Extracted arguments:", {
+          title,
+          complainantName,
+          incidentType,
+        });
 
         // Validate required parameters
-        if (!title || typeof title !== 'string') {
-          throw new Error('Title is required and must be a string');
+        if (!title || typeof title !== "string") {
+          throw new Error("Title is required and must be a string");
         }
 
         // Get user info from auth state
-        const authData = localStorage.getItem('lexa_user_data');
+        const authData = localStorage.getItem("lexa_user_data");
         if (!authData) {
-          throw new Error('User not authenticated - lexa_user_data not found in localStorage');
+          throw new Error(
+            "User not authenticated - lexa_user_data not found in localStorage",
+          );
         }
 
         const user = JSON.parse(authData);
-        console.log('👤 [VOICE TOOL] User info:', { id: user?.id, name: user?.displayName });
+        console.log("👤 [VOICE TOOL] User info:", {
+          id: user?.id,
+          name: user?.displayName,
+        });
 
         if (!user || !user.id) {
-          throw new Error('User information not available');
+          throw new Error("User information not available");
         }
 
         // Generate document ID
         const docId = nanoid();
-        console.log('🆔 [VOICE TOOL] Generated document ID:', docId);
+        console.log("🆔 [VOICE TOOL] Generated document ID:", docId);
 
         // Get FIR HTML template with parameters
         const firContent = getFIRTemplate(complainantName, incidentType);
-        console.log('📝 [VOICE TOOL] FIR template generated, length:', firContent.length);
+        console.log(
+          "📝 [VOICE TOOL] FIR template generated, length:",
+          firContent.length,
+        );
 
         // Create document object with SIMPLE HTML CONTENT
         const defaultPageSettings = {
-          pageSize: 'Letter' as const,
-          orientation: 'portrait' as const,
+          pageSize: "Letter" as const,
+          orientation: "portrait" as const,
           marginTop: 72,
           marginBottom: 72,
           marginLeft: 72,
@@ -180,12 +205,14 @@ export const voiceTools: ToolConfig[] = [
         const newDocument: Document = {
           _id: docId,
           title: title,
-          pages: [{
-            id: nanoid(),
-            content: firContent, // Simple HTML string
-            format: 'Letter',
-            pageNumber: 1,
-          }],
+          pages: [
+            {
+              id: nanoid(),
+              content: firContent, // Simple HTML string
+              format: "Letter",
+              pageNumber: 1,
+            },
+          ],
           currentPage: 1,
           wordCount: 0,
           owner: user.id,
@@ -199,13 +226,13 @@ export const voiceTools: ToolConfig[] = [
             canDelete: true,
             canShare: true,
           },
-          location: 'root',
-          parents: ['root'],
-          tags: ['FIR', 'Legal', 'Police Report'],
+          location: "root",
+          parents: ["root"],
+          tags: ["FIR", "Legal", "Police Report"],
           meta: {
             type: {
-              mime: 'application/json',
-              extension: 'json',
+              mime: "application/json",
+              extension: "json",
             },
             size: 0,
           },
@@ -215,35 +242,39 @@ export const voiceTools: ToolConfig[] = [
           lastSaved: new Date(),
         };
 
-        console.log('📊 [VOICE TOOL] Document object created:', {
+        console.log("📊 [VOICE TOOL] Document object created:", {
           id: newDocument._id,
           title: newDocument.title,
           owner: newDocument.owner,
-          contentLength: firContent.length
+          contentLength: firContent.length,
         });
 
         // Insert into CloudStore
-        console.log('📊 [VOICE TOOL] Checking CloudStore availability...');
+        console.log("📊 [VOICE TOOL] Checking CloudStore availability...");
         if (!cloudStore) {
-          console.error('❌ [VOICE TOOL] CloudStore is NULL or undefined!');
-          throw new Error('CloudStore not available');
+          console.error("❌ [VOICE TOOL] CloudStore is NULL or undefined!");
+          throw new Error("CloudStore not available");
         }
 
-        console.log('✅ [VOICE TOOL] CloudStore is available, accessing documents collection...');
-        const documentsCollection = cloudStore.collection('documents');
+        console.log(
+          "✅ [VOICE TOOL] CloudStore is available, accessing documents collection...",
+        );
+        const documentsCollection = cloudStore.collection("documents");
 
-        console.log('💾 [VOICE TOOL] Inserting document into CloudStore...');
+        console.log("💾 [VOICE TOOL] Inserting document into CloudStore...");
         await documentsCollection.insert(newDocument);
-        console.log('✅ [VOICE TOOL] Document inserted successfully into CloudStore!');
+        console.log(
+          "✅ [VOICE TOOL] Document inserted successfully into CloudStore!",
+        );
 
         // Show custom toast with action button
-        console.log('🔔 [VOICE TOOL] Showing toast notification...');
-        toast.success('FIR Document Created', {
+        console.log("🔔 [VOICE TOOL] Showing toast notification...");
+        toast.success("FIR Document Created", {
           description: `"${title}" has been created in your vault`,
           action: {
-            label: 'Open Document',
+            label: "Open Document",
             onClick: () => {
-              console.log('📄 [VOICE TOOL] Opening document:', docId);
+              console.log("📄 [VOICE TOOL] Opening document:", docId);
               window.location.href = `/document/${docId}`;
             },
           },
@@ -252,30 +283,35 @@ export const voiceTools: ToolConfig[] = [
             zIndex: 10000,
           },
         });
-        console.log('✅ [VOICE TOOL] Toast notification shown');
+        console.log("✅ [VOICE TOOL] Toast notification shown");
 
         const successResponse = {
           result: {
             success: true,
             documentId: docId,
-            title: title
+            title: title,
           },
           presentationInstructions: `I've created a new FIR document titled "${title}" in your vault. You can open it to fill in the details.`,
         };
 
-        console.log('🎉 [VOICE TOOL] Returning success response:', successResponse);
+        console.log(
+          "🎉 [VOICE TOOL] Returning success response:",
+          successResponse,
+        );
         return JSON.stringify(successResponse);
-
       } catch (error) {
-        console.error('❌ [VOICE TOOL] ERROR in create_fir_document:', error);
-        console.error('❌ [VOICE TOOL] Error details:', {
-          name: error instanceof Error ? error.name : 'Unknown',
+        console.error("❌ [VOICE TOOL] ERROR in create_fir_document:", error);
+        console.error("❌ [VOICE TOOL] Error details:", {
+          name: error instanceof Error ? error.name : "Unknown",
           message: error instanceof Error ? error.message : String(error),
-          stack: error instanceof Error ? error.stack : undefined
+          stack: error instanceof Error ? error.stack : undefined,
         });
 
-        toast.error('Failed to create document', {
-          description: error instanceof Error ? error.message : 'An unknown error occurred',
+        toast.error("Failed to create document", {
+          description:
+            error instanceof Error
+              ? error.message
+              : "An unknown error occurred",
           style: {
             zIndex: 10000,
           },
@@ -284,12 +320,13 @@ export const voiceTools: ToolConfig[] = [
         const errorResponse = {
           result: {
             success: false,
-            error: error instanceof Error ? error.message : 'Unknown error'
+            error: error instanceof Error ? error.message : "Unknown error",
           },
-          presentationInstructions: 'I encountered an error while creating the FIR document. Please try again.',
+          presentationInstructions:
+            "I encountered an error while creating the FIR document. Please try again.",
         };
 
-        console.log('⚠️ [VOICE TOOL] Returning error response:', errorResponse);
+        console.log("⚠️ [VOICE TOOL] Returning error response:", errorResponse);
         return JSON.stringify(errorResponse);
       }
     },

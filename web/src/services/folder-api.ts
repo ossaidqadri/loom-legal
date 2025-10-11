@@ -1,4 +1,9 @@
-import { API_CONFIG, DEFAULT_HEADERS, getAuthHeaders, type ApiResponse } from '../lib/api-config';
+import {
+  API_CONFIG,
+  DEFAULT_HEADERS,
+  getAuthHeaders,
+  type ApiResponse,
+} from "../lib/api-config";
 
 // Folder API Service
 export class FolderAPIService {
@@ -9,74 +14,95 @@ export class FolderAPIService {
   }
 
   // Get all folders for the current user
-  async getFolders(parentId?: string, page = 1, limit = 10): Promise<ApiResponse<any[]>> {
+  async getFolders(
+    parentId?: string,
+    page = 1,
+    limit = 10,
+  ): Promise<ApiResponse<any[]>> {
     try {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: limit.toString(),
-        ...(parentId && { parentId })
+        ...(parentId && { parentId }),
       });
 
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}?${params}`, {
-        method: 'GET',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
-        }
-      });
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}?${params}`,
+        {
+          method: "GET",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+        },
+      );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to get folders'
+        error: error instanceof Error ? error.message : "Failed to get folders",
       };
     }
   }
 
   // Create a new folder
-  async createFolder(name: string, parentId?: string): Promise<ApiResponse<any>> {
+  async createFolder(
+    name: string,
+    parentId?: string,
+  ): Promise<ApiResponse<any>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}`, {
-        method: 'POST',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}`,
+        {
+          method: "POST",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+          body: JSON.stringify({
+            name,
+            parentId,
+          }),
         },
-        body: JSON.stringify({
-          name,
-          parentId,
-        }),
-      });
+      );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create folder'
+        error:
+          error instanceof Error ? error.message : "Failed to create folder",
       };
     }
   }
 
   // Update folder
-  async updateFolder(folderId: string, updates: { name?: string; description?: string }): Promise<ApiResponse<any>> {
+  async updateFolder(
+    folderId: string,
+    updates: { name?: string; description?: string },
+  ): Promise<ApiResponse<any>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}/${folderId}`, {
-        method: 'PUT',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}/${folderId}`,
+        {
+          method: "PUT",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+          body: JSON.stringify({
+            ...updates,
+          }),
         },
-        body: JSON.stringify({
-          ...updates,
-        }),
-      });
+      );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update folder'
+        error:
+          error instanceof Error ? error.message : "Failed to update folder",
       };
     }
   }
@@ -84,43 +110,55 @@ export class FolderAPIService {
   // Delete folder
   async deleteFolder(folderId: string): Promise<ApiResponse<any>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}/${folderId}`, {
-        method: 'DELETE',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
-        }
-      });
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}/${folderId}`,
+        {
+          method: "DELETE",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+        },
+      );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete folder'
+        error:
+          error instanceof Error ? error.message : "Failed to delete folder",
       };
     }
   }
 
   // Share folder
-  async shareFolder(folderId: string, userIds: string[], access: 'viewer' | 'editor' = 'viewer'): Promise<ApiResponse<any>> {
+  async shareFolder(
+    folderId: string,
+    userIds: string[],
+    access: "viewer" | "editor" = "viewer",
+  ): Promise<ApiResponse<any>> {
     try {
-      const response = await fetch(`${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}/${folderId}/share`, {
-        method: 'POST',
-        headers: {
-          ...DEFAULT_HEADERS,
-          ...getAuthHeaders(),
+      const response = await fetch(
+        `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.FOLDERS}/${folderId}/share`,
+        {
+          method: "POST",
+          headers: {
+            ...DEFAULT_HEADERS,
+            ...getAuthHeaders(),
+          },
+          body: JSON.stringify({
+            userIds,
+            access,
+          }),
         },
-        body: JSON.stringify({
-          userIds,
-          access,
-        }),
-      });
+      );
 
       return await response.json();
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to share folder'
+        error:
+          error instanceof Error ? error.message : "Failed to share folder",
       };
     }
   }

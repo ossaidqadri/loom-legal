@@ -1,11 +1,28 @@
-import { useState } from 'react';
-import { User, Settings, Bell, LogOut, HelpCircle, CreditCard, ChevronRight, Shield, Moon, Sun, Globe, Database } from "lucide-react";
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import { auth } from '@/state/auth';
+import { useState } from "react";
+import {
+  User,
+  Settings,
+  Bell,
+  LogOut,
+  HelpCircle,
+  CreditCard,
+  ChevronRight,
+  Shield,
+  Moon,
+  Sun,
+  Globe,
+  Database,
+} from "lucide-react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { auth } from "@/state/auth";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -13,40 +30,45 @@ import { formatDistanceToNow } from "date-fns";
 import currentUser from "@/data/users/user.json";
 
 function formatBytes(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return "0 Bytes";
   const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
 
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
   const { user } = useStore($auth);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   // Use auth store user data if available, fallback to static data
   const userData = user || currentUser;
 
   // Helper to get photo/avatar consistently
   const getPhoto = (): string | undefined => {
-    if ('photoURL' in userData && userData.photoURL) return userData.photoURL;
-    if ('avatar' in userData && userData.avatar) return userData.avatar as string;
+    if ("photoURL" in userData && userData.photoURL) return userData.photoURL;
+    if ("avatar" in userData && userData.avatar)
+      return userData.avatar as string;
     return undefined;
   };
 
   // Helper to get display name consistently
   const getDisplayName = (): string => {
-    if ('displayName' in userData && userData.displayName) return userData.displayName;
-    if ('name' in userData && userData.name) return userData.name as string;
-    if ('email' in userData && userData.email) return userData.email;
-    return 'User';
+    if ("displayName" in userData && userData.displayName)
+      return userData.displayName;
+    if ("name" in userData && userData.name) return userData.name as string;
+    if ("email" in userData && userData.email) return userData.email;
+    return "User";
   };
 
-  const storagePercentage = ((currentUser.stats?.storageUsed || 0) / (currentUser.stats?.storageLimit || 1)) * 100;
-  
+  const storagePercentage =
+    ((currentUser.stats?.storageUsed || 0) /
+      (currentUser.stats?.storageLimit || 1)) *
+    100;
+
   const handleThemeToggle = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
+    const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
     // In a real app, this would update the global theme
   };
@@ -54,40 +76,40 @@ export function AccountPopover() {
   const menuItems = [
     {
       icon: User,
-      label: 'Profile',
-      href: '/profile',
-      description: 'Manage your account'
+      label: "Profile",
+      href: "/profile",
+      description: "Manage your account",
     },
     {
       icon: Settings,
-      label: 'Settings',
-      href: '/settings',
-      description: 'Preferences and privacy'
+      label: "Settings",
+      href: "/settings",
+      description: "Preferences and privacy",
     },
     {
       icon: Bell,
-      label: 'Notifications',
-      href: '/settings/notifications',
-      description: 'Manage notifications'
+      label: "Notifications",
+      href: "/settings/notifications",
+      description: "Manage notifications",
     },
     {
       icon: CreditCard,
-      label: 'Billing',
-      href: '/settings/billing',
-      description: 'Subscription and usage'
+      label: "Billing",
+      href: "/settings/billing",
+      description: "Subscription and usage",
     },
     {
       icon: Shield,
-      label: 'Privacy & Security',
-      href: '/settings/security',
-      description: 'Account security'
+      label: "Privacy & Security",
+      href: "/settings/security",
+      description: "Account security",
     },
     {
       icon: HelpCircle,
-      label: 'Help & Support',
-      href: '/help',
-      description: 'Get help and support'
-    }
+      label: "Help & Support",
+      href: "/help",
+      description: "Get help and support",
+    },
   ];
 
   return (
@@ -96,7 +118,12 @@ export function AccountPopover() {
         <Button variant="ghost" className="p-0 h-auto rounded-full">
           <Avatar className="w-8 h-8">
             <AvatarImage src={getPhoto()} alt={getDisplayName()} />
-            <AvatarFallback>{getDisplayName().split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
+            <AvatarFallback>
+              {getDisplayName()
+                .split(" ")
+                .map((n: string) => n[0])
+                .join("")}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </PopoverTrigger>
@@ -106,18 +133,37 @@ export function AccountPopover() {
           <div className="flex items-center gap-3 mb-4">
             <Avatar className="w-12 h-12">
               <AvatarImage src={getPhoto()} alt={getDisplayName()} />
-              <AvatarFallback>{getDisplayName().split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
+              <AvatarFallback>
+                {getDisplayName()
+                  .split(" ")
+                  .map((n: string) => n[0])
+                  .join("")}
+              </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold truncate">{getDisplayName()}</h3>
                 <Badge variant="secondary" className="text-xs">
-                  {(('@meta' in userData ? userData['@meta']?.plan : null) || ('subscription' in userData ? (userData.subscription as any)?.plan : null) || 'free').toUpperCase()}
+                  {(
+                    ("@meta" in userData ? userData["@meta"]?.plan : null) ||
+                    ("subscription" in userData
+                      ? (userData.subscription as any)?.plan
+                      : null) ||
+                    "free"
+                  ).toUpperCase()}
                 </Badge>
               </div>
-              <p className="text-sm text-muted-foreground truncate">{userData.email}</p>
+              <p className="text-sm text-muted-foreground truncate">
+                {userData.email}
+              </p>
               <p className="text-xs text-muted-foreground">
-                {(('organization' in userData ? (userData.organization as any)?.role : null) || 'Member')} at {(('organization' in userData ? (userData.organization as any)?.name : null) || 'Individual')}
+                {("organization" in userData
+                  ? (userData.organization as any)?.role
+                  : null) || "Member"}{" "}
+                at{" "}
+                {("organization" in userData
+                  ? (userData.organization as any)?.name
+                  : null) || "Individual"}
               </p>
             </div>
           </div>
@@ -125,11 +171,15 @@ export function AccountPopover() {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="text-center p-2 rounded-lg bg-muted/50">
-              <div className="text-lg font-semibold">{currentUser.stats.filesCreated}</div>
+              <div className="text-lg font-semibold">
+                {currentUser.stats.filesCreated}
+              </div>
               <div className="text-xs text-muted-foreground">Files Created</div>
             </div>
             <div className="text-center p-2 rounded-lg bg-muted/50">
-              <div className="text-lg font-semibold">{currentUser.stats.foldersCreated}</div>
+              <div className="text-lg font-semibold">
+                {currentUser.stats.foldersCreated}
+              </div>
               <div className="text-xs text-muted-foreground">Folders</div>
             </div>
           </div>
@@ -139,7 +189,8 @@ export function AccountPopover() {
             <div className="flex items-center justify-between text-sm mb-2">
               <span className="text-muted-foreground">Storage used</span>
               <span className="font-medium">
-                {formatBytes(currentUser.stats.storageUsed)} / {formatBytes(currentUser.stats.storageLimit)}
+                {formatBytes(currentUser.stats.storageUsed)} /{" "}
+                {formatBytes(currentUser.stats.storageLimit)}
               </span>
             </div>
             <Progress value={storagePercentage} className="h-2" />
@@ -162,7 +213,7 @@ export function AccountPopover() {
               onClick={handleThemeToggle}
               className="h-8 w-8 p-0"
             >
-              {theme === 'light' ? (
+              {theme === "light" ? (
                 <Moon className="h-4 w-4" />
               ) : (
                 <Sun className="h-4 w-4" />
@@ -184,7 +235,9 @@ export function AccountPopover() {
                 <item.icon className="h-4 w-4 text-muted-foreground group-hover:text-foreground" />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium">{item.label}</div>
-                  <div className="text-xs text-muted-foreground">{item.description}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {item.description}
+                  </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground" />
               </a>
@@ -195,17 +248,20 @@ export function AccountPopover() {
 
           {/* Last Login */}
           <div className="text-xs text-muted-foreground mb-3">
-            Last login: {formatDistanceToNow(new Date(currentUser.stats.lastLogin), { addSuffix: true })}
+            Last login:{" "}
+            {formatDistanceToNow(new Date(currentUser.stats.lastLogin), {
+              addSuffix: true,
+            })}
           </div>
 
           {/* Logout */}
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
             onClick={async () => {
               setOpen(false);
               await auth.logout();
-              window.location.href = '/auth/login';
+              window.location.href = "/auth/login";
             }}
           >
             <LogOut className="h-4 w-4 mr-2" />

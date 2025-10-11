@@ -1,11 +1,21 @@
-import { AUTH_ENDPOINTS } from '@/lib/endpoints';
-import type { IAuthTokens, IRegisterRequest, IApiError, IAuthResponse, IBackendAuthResponse } from '@shared-types';
-import { transformBackendUserToUser } from '@shared-types';
+import { AUTH_ENDPOINTS } from "@/lib/endpoints";
+import type {
+  IAuthTokens,
+  IRegisterRequest,
+  IApiError,
+  IAuthResponse,
+  IBackendAuthResponse,
+} from "@shared-types";
+import { transformBackendUserToUser } from "@shared-types";
 
 // =============================================================================
 // TYPES
 // =============================================================================
-export type { IApiError as ApiError, IAuthResponse as AuthResponse, IRegisterRequest as RegisterRequest } from '@shared-types';
+export type {
+  IApiError as ApiError,
+  IAuthResponse as AuthResponse,
+  IRegisterRequest as RegisterRequest,
+} from "@shared-types";
 
 export interface LoginRequest {
   email: string;
@@ -25,10 +35,14 @@ class HttpClient {
 
   async request<T>(
     url: string,
-    options: RequestInit & { timeout?: number; retries?: number } = {}
+    options: RequestInit & { timeout?: number; retries?: number } = {},
   ): Promise<T> {
-    const { timeout = this.baseTimeout, retries = this.maxRetries, ...fetchOptions } = options;
-    
+    const {
+      timeout = this.baseTimeout,
+      retries = this.maxRetries,
+      ...fetchOptions
+    } = options;
+
     return this.requestWithRetry(url, fetchOptions, timeout, retries);
   }
 
@@ -36,7 +50,7 @@ class HttpClient {
     url: string,
     options: RequestInit,
     timeout: number,
-    retries: number
+    retries: number,
   ): Promise<T> {
     for (let attempt = 0; attempt <= retries; attempt++) {
       const controller = new AbortController();
@@ -47,7 +61,7 @@ class HttpClient {
           ...options,
           signal: controller.signal,
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             ...options.headers,
           },
         });
@@ -60,14 +74,14 @@ class HttpClient {
           throw new HttpError(
             data.message || `HTTP ${response.status}`,
             response.status,
-            data.error || 'request_failed'
+            data.error || "request_failed",
           );
         }
 
         return data;
       } catch (error) {
         clearTimeout(timeoutId);
-        
+
         if (error instanceof HttpError) {
           // Don't retry client errors (4xx) or auth errors
           if (error.isClientError || error.isUnauthorized) {
@@ -78,7 +92,7 @@ class HttpClient {
         // Only retry on network errors or server errors, and if we have retries left
         if (attempt < retries) {
           const delay = Math.min(1000 * Math.pow(2, attempt), 5000); // Exponential backoff, max 5s
-          await new Promise(resolve => setTimeout(resolve, delay));
+          await new Promise((resolve) => setTimeout(resolve, delay));
           continue;
         }
 
@@ -88,41 +102,55 @@ class HttpClient {
         }
 
         if (error instanceof Error) {
-          if (error.name === 'AbortError') {
-            throw new HttpError('Request timeout', 408, 'timeout');
+          if (error.name === "AbortError") {
+            throw new HttpError("Request timeout", 408, "timeout");
           }
-          throw new HttpError(error.message, 0, 'network_error');
+          throw new HttpError(error.message, 0, "network_error");
         }
 
-        throw new HttpError('Unknown error occurred', 0, 'unknown_error');
+        throw new HttpError("Unknown error occurred", 0, "unknown_error");
       }
     }
-    
-    throw new HttpError('Max retries exceeded', 0, 'max_retries_exceeded');
+
+    throw new HttpError("Max retries exceeded", 0, "max_retries_exceeded");
   }
 
-  async get<T>(url: string, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
-    return this.request<T>(url, { ...options, method: 'GET' });
+  async get<T>(
+    url: string,
+    options: RequestInit & { timeout?: number; retries?: number } = {},
+  ): Promise<T> {
+    return this.request<T>(url, { ...options, method: "GET" });
   }
 
-  async post<T>(url: string, body?: any, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
+  async post<T>(
+    url: string,
+    body?: any,
+    options: RequestInit & { timeout?: number; retries?: number } = {},
+  ): Promise<T> {
     return this.request<T>(url, {
       ...options,
-      method: 'POST',
+      method: "POST",
       body: body ? JSON.stringify(body) : undefined,
     });
   }
 
-  async put<T>(url: string, body?: any, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
+  async put<T>(
+    url: string,
+    body?: any,
+    options: RequestInit & { timeout?: number; retries?: number } = {},
+  ): Promise<T> {
     return this.request<T>(url, {
       ...options,
-      method: 'PUT',
+      method: "PUT",
       body: body ? JSON.stringify(body) : undefined,
     });
   }
 
-  async delete<T>(url: string, options: RequestInit & { timeout?: number; retries?: number } = {}): Promise<T> {
-    return this.request<T>(url, { ...options, method: 'DELETE' });
+  async delete<T>(
+    url: string,
+    options: RequestInit & { timeout?: number; retries?: number } = {},
+  ): Promise<T> {
+    return this.request<T>(url, { ...options, method: "DELETE" });
   }
 }
 
@@ -133,10 +161,10 @@ export class HttpError extends Error {
   constructor(
     message: string,
     public statusCode: number,
-    public errorCode: string
+    public errorCode: string,
   ) {
     super(message);
-    this.name = 'HttpError';
+    this.name = "HttpError";
   }
 
   get isNetworkError() {
@@ -178,13 +206,13 @@ export class AuthService {
       const backendResponse = await this.http.post<IBackendAuthResponse>(
         AUTH_ENDPOINTS.LOGIN,
         credentials,
-        { timeout: 8000, retries: 1 } // 8 seconds for auth requests with 1 retry
+        { timeout: 8000, retries: 0 }, // 8 seconds for auth requests, no retries (fail fast)
       );
 
       // Transform backend response to frontend format
       return {
         user: transformBackendUserToUser(backendResponse.user),
-        accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
+        accessToken: backendResponse.access_token, // Convert snake_case to camelCase
         refreshToken: backendResponse.refresh_token,
         idToken: backendResponse.id_token,
         expiresIn: backendResponse.expires_in,
@@ -194,10 +222,18 @@ export class AuthService {
       if (error instanceof HttpError) {
         // Map common auth errors to user-friendly messages
         if (error.isUnauthorized) {
-          throw new HttpError('Invalid email or password', 401, 'invalid_credentials');
+          throw new HttpError(
+            "Invalid email or password",
+            401,
+            "invalid_credentials",
+          );
         }
-        if (error.errorCode === 'auth_method_not_available') {
-          throw new HttpError('Password login is not enabled for this account', 403, 'auth_method_disabled');
+        if (error.errorCode === "auth_method_not_available") {
+          throw new HttpError(
+            "Password login is not enabled for this account",
+            403,
+            "auth_method_disabled",
+          );
         }
       }
       throw error;
@@ -212,13 +248,13 @@ export class AuthService {
       const backendResponse = await this.http.post<IBackendAuthResponse>(
         AUTH_ENDPOINTS.REGISTER,
         userData,
-        { timeout: 8000, retries: 1 }
+        { timeout: 8000, retries: 0 }, // No retries for auth requests
       );
 
       // Transform backend response to frontend format
       return {
         user: transformBackendUserToUser(backendResponse.user),
-        accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
+        accessToken: backendResponse.access_token, // Convert snake_case to camelCase
         refreshToken: backendResponse.refresh_token,
         idToken: backendResponse.id_token,
         expiresIn: backendResponse.expires_in,
@@ -227,11 +263,19 @@ export class AuthService {
     } catch (error) {
       if (error instanceof HttpError) {
         // Map common registration errors
-        if (error.errorCode === 'user_exists') {
-          throw new HttpError('An account with this email already exists', 409, 'user_exists');
+        if (error.errorCode === "user_exists") {
+          throw new HttpError(
+            "An account with this email already exists",
+            409,
+            "user_exists",
+          );
         }
-        if (error.errorCode === 'validation_failed') {
-          throw new HttpError('Please check your input and try again', 400, 'validation_failed');
+        if (error.errorCode === "validation_failed") {
+          throw new HttpError(
+            "Please check your input and try again",
+            400,
+            "validation_failed",
+          );
         }
       }
       throw error;
@@ -244,14 +288,14 @@ export class AuthService {
   async refreshToken(refreshToken: string): Promise<IAuthResponse> {
     const backendResponse = await this.http.post<IBackendAuthResponse>(
       AUTH_ENDPOINTS.REFRESH_TOKEN,
-      { refresh_token: refreshToken },    // Send snake_case to match Go service
-      { timeout: 8000, retries: 1 }
+      { refresh_token: refreshToken }, // Send snake_case to match Go service
+      { timeout: 8000, retries: 0 }, // No retries for token refresh
     );
 
     // Transform backend response to frontend format
     return {
       user: transformBackendUserToUser(backendResponse.user),
-      accessToken: backendResponse.access_token,    // Convert snake_case to camelCase
+      accessToken: backendResponse.access_token, // Convert snake_case to camelCase
       refreshToken: backendResponse.refresh_token,
       idToken: backendResponse.id_token,
       expiresIn: backendResponse.expires_in,
@@ -269,14 +313,14 @@ export class AuthService {
         {},
         {
           headers: {
-            'Authorization': `Bearer ${accessToken}`,
+            Authorization: `Bearer ${accessToken}`,
           },
-          timeout: 5000 // Short timeout for logout
-        }
+          timeout: 5000, // Short timeout for logout
+        },
       );
     } catch (error) {
       // Don't throw on logout errors - just log them
-      console.warn('Logout request failed:', error);
+      console.warn("Logout request failed:", error);
     }
   }
 
@@ -286,24 +330,24 @@ export class AuthService {
   async revokeRefreshToken(refreshToken: string): Promise<void> {
     await this.http.post(
       AUTH_ENDPOINTS.REVOKE_TOKEN,
-      { refresh_token: refreshToken },    // Send snake_case to match Go service
-      { timeout: 5000 }
+      { refresh_token: refreshToken }, // Send snake_case to match Go service
+      { timeout: 5000 },
     );
   }
 
   /**
    * Get current user profile
    */
-  async getProfile(accessToken: string): Promise<IAuthResponse['user']> {
-    const response = await this.http.get<{ user: IAuthResponse['user'] }>(
+  async getProfile(accessToken: string): Promise<IAuthResponse["user"]> {
+    const response = await this.http.get<{ user: IAuthResponse["user"] }>(
       AUTH_ENDPOINTS.PROFILE,
       {
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     );
-    
+
     return response.user;
   }
 
@@ -312,18 +356,18 @@ export class AuthService {
    */
   async updateProfile(
     accessToken: string,
-    updates: Partial<IAuthResponse['user']>
-  ): Promise<IAuthResponse['user']> {
-    const response = await this.http.put<{ user: IAuthResponse['user'] }>(
+    updates: Partial<IAuthResponse["user"]>,
+  ): Promise<IAuthResponse["user"]> {
+    const response = await this.http.put<{ user: IAuthResponse["user"] }>(
       AUTH_ENDPOINTS.UPDATE_PROFILE,
       updates,
       {
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     );
-    
+
     return response.user;
   }
 
@@ -333,7 +377,7 @@ export class AuthService {
   async changePassword(
     accessToken: string,
     oldPassword: string,
-    newPassword: string
+    newPassword: string,
   ): Promise<void> {
     await this.http.post(
       AUTH_ENDPOINTS.CHANGE_PASSWORD,
@@ -343,9 +387,9 @@ export class AuthService {
       },
       {
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     );
   }
 
@@ -353,33 +397,24 @@ export class AuthService {
    * Request password reset
    */
   async requestPasswordReset(email: string): Promise<void> {
-    await this.http.post(
-      AUTH_ENDPOINTS.FORGOT_PASSWORD,
-      { email }
-    );
+    await this.http.post(AUTH_ENDPOINTS.FORGOT_PASSWORD, { email });
   }
 
   /**
    * Reset password with token
    */
   async resetPassword(token: string, newPassword: string): Promise<void> {
-    await this.http.post(
-      AUTH_ENDPOINTS.RESET_PASSWORD,
-      {
-        token,
-        newPassword,
-      }
-    );
+    await this.http.post(AUTH_ENDPOINTS.RESET_PASSWORD, {
+      token,
+      newPassword,
+    });
   }
 
   /**
    * Verify email address
    */
   async verifyEmail(token: string): Promise<void> {
-    await this.http.post(
-      AUTH_ENDPOINTS.VERIFY_EMAIL,
-      { token }
-    );
+    await this.http.post(AUTH_ENDPOINTS.VERIFY_EMAIL, { token });
   }
 
   /**
@@ -391,9 +426,9 @@ export class AuthService {
       {},
       {
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     );
   }
 
@@ -403,11 +438,11 @@ export class AuthService {
   isTokenNearExpiry(tokens: IAuthTokens): boolean {
     const payload = this.decodeToken(tokens.accessToken);
     if (!payload?.exp) return true;
-    
+
     const now = Date.now() / 1000;
     const twoMinutes = 2 * 60; // Reduced from 5 minutes to reduce refresh frequency
-    
-    return (payload.exp - now) < twoMinutes;
+
+    return payload.exp - now < twoMinutes;
   }
 
   /**
@@ -415,7 +450,7 @@ export class AuthService {
    */
   decodeToken(token: string): any {
     try {
-      const payload = token.split('.')[1];
+      const payload = token.split(".")[1];
       return JSON.parse(atob(payload));
     } catch {
       return null;
@@ -428,7 +463,7 @@ export class AuthService {
   isTokenExpired(token: string): boolean {
     const payload = this.decodeToken(token);
     if (!payload?.exp) return true;
-    
+
     const now = Date.now() / 1000;
     return payload.exp < now;
   }

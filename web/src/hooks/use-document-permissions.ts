@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import type { Document } from '@shared-types';
+import { useMemo } from "react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import type { Document } from "@shared-types";
 
-export type UserAccessLevel = 'owner' | 'editor' | 'viewer' | 'signer' | null;
+export type UserAccessLevel = "owner" | "editor" | "viewer" | "signer" | null;
 
 export interface DocumentPermissions {
   canEdit: boolean;
@@ -16,7 +16,9 @@ export interface DocumentPermissions {
   accessLevel: UserAccessLevel;
 }
 
-export function useDocumentPermissions(document: Document | null): DocumentPermissions {
+export function useDocumentPermissions(
+  document: Document | null,
+): DocumentPermissions {
   const { user } = useStore($auth);
 
   return useMemo(() => {
@@ -44,15 +46,14 @@ export function useDocumentPermissions(document: Document | null): DocumentPermi
         canDownload: true,
         canComment: true,
         canSign: true,
-        accessLevel: 'owner',
+        accessLevel: "owner",
       };
     }
 
     const sharedAccess = document.sharing?.sharedWith?.find(
-      s => s.status === 'active' && (
-        s.userId === user.id ||
-        s.email === user.email
-      )
+      (s) =>
+        s.status === "active" &&
+        (s.userId === user.id || s.email === user.email),
     );
 
     if (!sharedAccess) {
@@ -69,7 +70,7 @@ export function useDocumentPermissions(document: Document | null): DocumentPermi
     }
 
     switch (sharedAccess.access) {
-      case 'editor':
+      case "editor":
         return {
           canEdit: true,
           canRename: false,
@@ -78,10 +79,10 @@ export function useDocumentPermissions(document: Document | null): DocumentPermi
           canDownload: true,
           canComment: true,
           canSign: false,
-          accessLevel: 'editor',
+          accessLevel: "editor",
         };
 
-      case 'viewer':
+      case "viewer":
         return {
           canEdit: false,
           canRename: false,
@@ -90,10 +91,10 @@ export function useDocumentPermissions(document: Document | null): DocumentPermi
           canDownload: true,
           canComment: true,
           canSign: false,
-          accessLevel: 'viewer',
+          accessLevel: "viewer",
         };
 
-      case 'signer':
+      case "signer":
         return {
           canEdit: false,
           canRename: false,
@@ -102,7 +103,7 @@ export function useDocumentPermissions(document: Document | null): DocumentPermi
           canDownload: true,
           canComment: false,
           canSign: true,
-          accessLevel: 'signer',
+          accessLevel: "signer",
         };
 
       default:

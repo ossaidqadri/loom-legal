@@ -4,10 +4,10 @@
 export function nameToSlug(name: string): string {
   return name
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters except spaces and hyphens
-    .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/-+/g, '-') // Replace multiple hyphens with single hyphen
-    .replace(/^-|-$/g, ''); // Remove leading/trailing hyphens
+    .replace(/[^a-z0-9\s-]/g, "") // Remove special characters except spaces and hyphens
+    .replace(/\s+/g, "-") // Replace spaces with hyphens
+    .replace(/-+/g, "-") // Replace multiple hyphens with single hyphen
+    .replace(/^-|-$/g, ""); // Remove leading/trailing hyphens
 }
 
 /**
@@ -15,23 +15,23 @@ export function nameToSlug(name: string): string {
  */
 export function slugToSearchPattern(slug: string): string {
   return slug
-    .split('-')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 /**
  * Find file by slug in files array
  */
 export function findFileBySlug(files: any[], slug: string): any | null {
-  return files.find(file => nameToSlug(file.name) === slug) || null;
+  return files.find((file) => nameToSlug(file.name) === slug) || null;
 }
 
 /**
  * Find folder by slug in folders array
  */
 export function findFolderBySlug(folders: any[], slug: string): any | null {
-  return folders.find(folder => nameToSlug(folder.name) === slug) || null;
+  return folders.find((folder) => nameToSlug(folder.name) === slug) || null;
 }
 
 /**
@@ -42,7 +42,7 @@ export function generateFileUrl(fileName: string): string {
 }
 
 /**
- * Generate folder URL based on folder name  
+ * Generate folder URL based on folder name
  */
 export function generateFolderUrl(folderName: string): string {
   return `/folder/${nameToSlug(folderName)}`;

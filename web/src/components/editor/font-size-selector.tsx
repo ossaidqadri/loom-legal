@@ -1,19 +1,20 @@
-'use client';
-import { useState } from 'react';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Minus, Plus } from 'lucide-react';
-import { editorInstance } from '@/state/editor';
+"use client";
+import { useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Minus, Plus } from "lucide-react";
+import { editorInstance } from "@/state/editor";
 
 const commonFontSizes = [
-  8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72
+  8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 48, 54, 60,
+  66, 72,
 ];
 
 export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
@@ -29,7 +30,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
     try {
       // Check if editor view is available
       if (!editor.view) {
-        console.warn('Editor view not ready yet');
+        console.warn("Editor view not ready yet");
         return;
       }
 
@@ -37,12 +38,12 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
       let editorElement: HTMLElement;
       try {
         if (!editor.view.dom) {
-          console.warn('Editor DOM not mounted yet');
+          console.warn("Editor DOM not mounted yet");
           return;
         }
         editorElement = editor.view.dom as HTMLElement;
       } catch (domError) {
-        console.warn('Editor DOM not accessible yet');
+        console.warn("Editor DOM not accessible yet");
         return;
       }
 
@@ -54,7 +55,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
 
       editor.commands.focus();
     } catch (error) {
-      console.warn('Error setting font size:', error);
+      console.warn("Error setting font size:", error);
     }
   };
 
@@ -103,9 +104,9 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
             }}
             onBlur={() => setIsCustomInput(false)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') {
+              if (e.key === "Enter") {
                 handleCustomSizeSubmit(e.currentTarget.value);
-              } else if (e.key === 'Escape') {
+              } else if (e.key === "Escape") {
                 setIsCustomInput(false);
               }
             }}

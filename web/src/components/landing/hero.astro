@@ -1,5 +1,5 @@
 ---
-import { GradientText } from '@/components/ui/shadcn-io/gradient-text';
+import { GradientText } from "@/components/ui/shadcn-io/gradient-text";
 
 export interface Props {
   title?: string;
@@ -8,18 +8,18 @@ export interface Props {
   actions?: Array<{
     href: string;
     label: string;
-    type: 'primary' | 'secondary';
+    type: "primary" | "secondary";
   }>;
 }
 
-const { 
+const {
   title = "Draft, Share and Store your contracts in Any language",
   subtitle = "Create, translate, sign, and manage contracts autonomously — powered by AI intelligence designed for SMEs and small law firms.",
   customerSatisfactionText = "Trusted by 1000's of legal professionals and SMEs across Asia and the Middle East.",
   actions = [
     { href: "#newsletter", label: "Request Demo", type: "primary" },
-    { href: "/auth/login", label: "Get Started for Free", type: "secondary" }
-  ]
+    { href: "/auth/login", label: "Get Started for Free", type: "secondary" },
+  ],
 } = Astro.props;
 ---
 

@@ -1,54 +1,64 @@
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useState } from "react"
-import { useStore } from "@nanostores/react"
-import { $auth } from "@/state/auth"
-import { auth } from "@/state/auth"
-import { Eye, EyeOff, Loader2, Mail, Lock, User } from 'lucide-react'
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useState } from "react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { auth } from "@/state/auth";
+import { Eye, EyeOff, Loader2, Mail, Lock, User } from "lucide-react";
 
 export function OnboardForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
-  const authState = useStore($auth)
-  const [formData, setFormData] = useState({ displayName: '', email: '', password: '', confirmPassword: '' })
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const authState = useStore($auth);
+  const [formData, setFormData] = useState({
+    displayName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const success = await auth.signUp(formData)
+    e.preventDefault();
+    const success = await auth.signUp(formData);
     if (success) {
       setTimeout(() => {
-        window.location.href = "/home"
-      }, 100)
+        window.location.href = "/home";
+      }, 100);
     }
-  }
+  };
 
-  const handleInputChange = (field: keyof typeof formData) => (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setFormData(prev => ({ ...prev, [field]: e.target.value }))
-  }
+  const handleInputChange =
+    (field: keyof typeof formData) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    };
 
-  const passwordsMatch = formData.password === formData.confirmPassword
-  const isFormValid = formData.displayName && 
-                     formData.email && 
-                     formData.password && 
-                     formData.confirmPassword && 
-                     passwordsMatch
+  const passwordsMatch = formData.password === formData.confirmPassword;
+  const isFormValid =
+    formData.displayName &&
+    formData.email &&
+    formData.password &&
+    formData.confirmPassword &&
+    passwordsMatch;
 
   return (
-    <form className={cn("flex flex-col gap-3", className)} onSubmit={handleSubmit} {...props}>
+    <form
+      className={cn("flex flex-col gap-3", className)}
+      onSubmit={handleSubmit}
+      {...props}
+    >
       <div className="flex flex-col items-center gap-1 text-center">
         <h1 className="text-xl font-bold">Welcome to Lexa</h1>
         <p className="text-muted-foreground text-xs text-balance">
           Let's get you started with your AI-powered workspace
         </p>
       </div>
-      
+
       {authState.error && (
         <div className="bg-destructive/10 text-destructive px-3 py-2 rounded-md text-xs">
           {authState.error}
@@ -57,7 +67,9 @@ export function OnboardForm({
 
       <div className="grid gap-2">
         <div className="grid gap-1">
-          <Label htmlFor="displayName" className="text-xs font-semibold">Full Name</Label>
+          <Label htmlFor="displayName" className="text-xs font-semibold">
+            Full Name
+          </Label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -66,7 +78,7 @@ export function OnboardForm({
               placeholder="Lexa Lawyer"
               required
               value={formData.displayName}
-              onChange={handleInputChange('displayName')}
+              onChange={handleInputChange("displayName")}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
             />
@@ -74,7 +86,9 @@ export function OnboardForm({
         </div>
 
         <div className="grid gap-1">
-          <Label htmlFor="email" className="text-xs font-semibold">Email</Label>
+          <Label htmlFor="email" className="text-xs font-semibold">
+            Email
+          </Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -83,7 +97,7 @@ export function OnboardForm({
               placeholder="example@lexa.com"
               required
               value={formData.email}
-              onChange={handleInputChange('email')}
+              onChange={handleInputChange("email")}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
             />
@@ -91,16 +105,18 @@ export function OnboardForm({
         </div>
 
         <div className="grid gap-1">
-          <Label htmlFor="password" className="text-xs font-semibold">Password</Label>
+          <Label htmlFor="password" className="text-xs font-semibold">
+            Password
+          </Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              id="password" 
-              type={showPassword ? "text" : "password"} 
-              required 
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              required
               placeholder="Create a secure password"
               value={formData.password}
-              onChange={handleInputChange('password')}
+              onChange={handleInputChange("password")}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
             />
@@ -122,20 +138,24 @@ export function OnboardForm({
         </div>
 
         <div className="grid gap-1">
-          <Label htmlFor="confirmPassword" className="text-xs font-semibold">Confirm Password</Label>
+          <Label htmlFor="confirmPassword" className="text-xs font-semibold">
+            Confirm Password
+          </Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              id="confirmPassword" 
-              type={showConfirmPassword ? "text" : "password"} 
-              required 
+            <Input
+              id="confirmPassword"
+              type={showConfirmPassword ? "text" : "password"}
+              required
               placeholder="Confirm your password"
               value={formData.confirmPassword}
-              onChange={handleInputChange('confirmPassword')}
+              onChange={handleInputChange("confirmPassword")}
               disabled={authState.isLoading}
               className={cn(
                 "h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl",
-                formData.confirmPassword && !passwordsMatch && "border-destructive focus-visible:ring-destructive"
+                formData.confirmPassword &&
+                  !passwordsMatch &&
+                  "border-destructive focus-visible:ring-destructive",
               )}
             />
             <Button
@@ -158,9 +178,9 @@ export function OnboardForm({
           )}
         </div>
 
-        <Button 
-          type="submit" 
-          className="w-full h-9 rounded-xl text-sm mt-2" 
+        <Button
+          type="submit"
+          className="w-full h-9 rounded-xl text-sm mt-2"
           disabled={authState.isLoading || !isFormValid}
         >
           {authState.isLoading ? (
@@ -181,5 +201,5 @@ export function OnboardForm({
         </a>
       </div>
     </form>
-  )
+  );
 }

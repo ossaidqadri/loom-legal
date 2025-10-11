@@ -1,4 +1,4 @@
-import { atom } from 'nanostores';
+import { atom } from "nanostores";
 
 export type Language = {
   name: string;
@@ -20,16 +20,16 @@ const initialState: CyclingTextState = {
 export const $cyclingTextState = atom<CyclingTextState>(initialState);
 
 export const languages: Language[] = [
-  { name: 'English', native: 'English' },
-  { name: 'Urdu', native: 'اردو' },
-  { name: 'Hindi', native: 'हिंदी' },
-  { name: 'Arabic', native: 'العربية' },
+  { name: "English", native: "English" },
+  { name: "Urdu", native: "اردو" },
+  { name: "Hindi", native: "हिंदी" },
+  { name: "Arabic", native: "العربية" },
 ];
 
 export const cyclingTextActions = {
   startCycling: (interval: number = 2800) => {
     const currentState = $cyclingTextState.get();
-    
+
     // Clear any existing interval
     if (currentState.intervalId) {
       clearInterval(currentState.intervalId);
@@ -38,7 +38,7 @@ export const cyclingTextActions = {
     const intervalId = setInterval(() => {
       const state = $cyclingTextState.get();
       const nextIndex = (state.currentIndex + 1) % languages.length;
-      
+
       $cyclingTextState.set({
         ...state,
         currentIndex: nextIndex,

@@ -1,5 +1,5 @@
-import { AuthGuard } from '@/components/auth/auth-guard';
-import type { ReactNode } from 'react';
+import { AuthGuard } from "@/components/auth/auth-guard";
+import type { ReactNode } from "react";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -14,8 +14,8 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({
   children,
   fallback,
-  redirectTo = '/auth/login',
-  loadingComponent
+  redirectTo = "/auth/login",
+  loadingComponent,
 }: ProtectedRouteProps) {
   return (
     <AuthGuard
@@ -34,8 +34,8 @@ export function ProtectedRoute({
  */
 export function GuestRoute({
   children,
-  redirectTo = '/home',
-  loadingComponent
+  redirectTo = "/home",
+  loadingComponent,
 }: {
   children: ReactNode;
   redirectTo?: string;

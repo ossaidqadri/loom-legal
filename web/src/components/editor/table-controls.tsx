@@ -1,26 +1,26 @@
-'use client';
-import { useState } from 'react';
-import { useStore } from '@nanostores/react';
-import { Button } from '@/components/ui/button';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
+"use client";
+import { useState } from "react";
+import { useStore } from "@nanostores/react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from '@/components/ui/dropdown-menu';
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table as TableIcon,
   Plus,
@@ -28,9 +28,9 @@ import {
   Trash2,
   Settings,
   Grid3X3,
-  ChevronDown
-} from 'lucide-react';
-import { editorUIState, editorActions } from '@/state/editor';
+  ChevronDown,
+} from "lucide-react";
+import { editorUIState, editorActions } from "@/state/editor";
 
 export function TableControls({ disabled = false }: { disabled?: boolean }) {
   const uiState = useStore(editorUIState);
@@ -54,7 +54,12 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" disabled={disabled} className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={disabled}
+            className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
+          >
             <Grid3X3 className="h-3.5 w-3.5 transition-transform duration-200" />
           </Button>
         </DropdownMenuTrigger>
@@ -73,7 +78,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          
+
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <Plus className="h-4 w-4 mr-2" />
@@ -88,10 +93,10 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          
+
           <DropdownMenuSeparator />
-          
-          <DropdownMenuItem 
+
+          <DropdownMenuItem
             onClick={editorActions.deleteTable}
             className="text-destructive focus:text-destructive"
           >
@@ -108,7 +113,13 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" disabled={disabled} className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95" aria-label="Insert table">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={disabled}
+            className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
+            aria-label="Insert table"
+          >
             <TableIcon className="h-3.5 w-3.5 transition-transform duration-200" />
           </Button>
         </DropdownMenuTrigger>
@@ -194,12 +205,13 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
               </div>
             </div>
             <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setInsertDialogOpen(false)}>
+              <Button
+                variant="outline"
+                onClick={() => setInsertDialogOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button onClick={handleInsertCustomTable}>
-                Insert Table
-              </Button>
+              <Button onClick={handleInsertCustomTable}>Insert Table</Button>
             </div>
           </div>
         </DialogContent>

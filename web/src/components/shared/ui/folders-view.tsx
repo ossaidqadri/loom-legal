@@ -1,50 +1,60 @@
-import { EllipsisVertical, Share, Trash, Edit, Download, Copy } from "lucide-react"
-import { FolderIcon } from "@/lib/folder-icons"
-import { Skeleton } from "@/components/ui/skeleton"
+import {
+  EllipsisVertical,
+  Share,
+  Trash,
+  Edit,
+  Download,
+  Copy,
+} from "lucide-react";
+import { FolderIcon } from "@/lib/folder-icons";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@/components/ui/context-menu"
+} from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 
-import { DeleteConfirmationDialog, RenameDialog } from "@/components/ui/confirmation-dialog"
-import { Fragment, useState, type ReactNode } from "react"
-import type { IFolderItem, IMenuAction } from '@shared-types'
-import { Button } from "../../ui/button"
-import { useCloudStore } from "@/hooks/use-cloudstore"
+import {
+  DeleteConfirmationDialog,
+  RenameDialog,
+} from "@/components/ui/confirmation-dialog";
+import { Fragment, useState, type ReactNode } from "react";
+import type { IFolderItem, IMenuAction } from "@shared-types";
+import { Button } from "../../ui/button";
+import { useCloudStore } from "@/hooks/use-cloudstore";
 
 // Folder-specific menu action interface
 export interface IFolderMenuAction extends IMenuAction {
-  onClick: (folder: IFolderItem) => void
+  onClick: (folder: IFolderItem) => void;
 }
 
 export interface IFolderViewProps {
-  showHeadline?: boolean
-  headlineText?: string | ReactNode
-  initialFolderCount?: number
-  folders: IFolderItem[]
-  openInNew?: boolean
-  isLoading?: boolean
-  onFolderOpen?: (folder: IFolderItem) => void
-  generateFolderUrl?: (folderName: string) => string
-  enableContextMenu?: boolean
-  enableDropdownMenu?: boolean
-  showViewMoreButton?: boolean
+  showHeadline?: boolean;
+  headlineText?: string | ReactNode;
+  initialFolderCount?: number;
+  folders: IFolderItem[];
+  openInNew?: boolean;
+  isLoading?: boolean;
+  onFolderOpen?: (folder: IFolderItem) => void;
+  generateFolderUrl?: (folderName: string) => string;
+  enableContextMenu?: boolean;
+  enableDropdownMenu?: boolean;
+  showViewMoreButton?: boolean;
   // Action enablers
-  enableRename?: boolean
-  enableShare?: boolean
-  enableCopy?: boolean
-  enableDownload?: boolean
-  enableDelete?: boolean
+  enableRename?: boolean;
+  enableShare?: boolean;
+  enableCopy?: boolean;
+  enableDownload?: boolean;
+  enableDelete?: boolean;
 }
 
 export function FoldersView({
@@ -63,165 +73,216 @@ export function FoldersView({
   enableShare = true,
   enableCopy = true,
   enableDownload = true,
-  enableDelete = true
+  enableDelete = true,
 }: IFolderViewProps) {
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; folder?: IFolderItem; action?: IMenuAction }>({ open: false })
-  const [renameDialog, setRenameDialog] = useState<{ open: boolean; folder?: IFolderItem }>({ open: false })
-  const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set())
-  const { updateFolder } = useCloudStore()
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    folder?: IFolderItem;
+    action?: IMenuAction;
+  }>({ open: false });
+  const [renameDialog, setRenameDialog] = useState<{
+    open: boolean;
+    folder?: IFolderItem;
+  }>({ open: false });
+  const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
+  const { updateFolder } = useCloudStore();
 
-  const displayFolders = folders.slice(0, initialFolderCount)
-  const hasMoreFolders = folders.length > initialFolderCount
+  const displayFolders = folders.slice(0, initialFolderCount);
+  const hasMoreFolders = folders.length > initialFolderCount;
 
   // Define menu actions internally
   const menuActions: IFolderMenuAction[] = [
-    ...(enableRename ? [{
-      id: 'rename',
-      label: 'Rename',
-      icon: Edit,
-      onClick: (folder: IFolderItem) => {
-        setRenameDialog({ open: true, folder })
-      }
-    }] : []),
-    ...(enableShare ? [{
-      id: 'share',
-      label: 'Share',
-      icon: Share,
-      separator: 'before' as const,
-      onClick: (folder: IFolderItem) => {
-        if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          navigator.clipboard
-            .writeText(`${window.location.origin}/folder/${folder.id}/share`)
-            .then(() => alert(`Share link for ${folder.name} copied to clipboard!`))
-            .catch(() => alert('Failed to copy share link'))
-        } else {
-          alert('Clipboard not supported')
-        }
-      }
-    }] : []),
-    ...(enableCopy ? [{
-      id: 'copy',
-      label: 'Make a copy',
-      icon: Copy,
-      onClick: (folder: IFolderItem) => {
-        // TODO: Implement copy functionality
-      }
-    }] : []),
-    ...(enableDownload ? [{
-      id: 'download',
-      label: 'Download',
-      icon: Download,
-      onClick: (folder: IFolderItem) => {
-        window.open(`/api/folders/${folder.id}/download`, '_blank')
-      }
-    }] : []),
-    ...(enableDelete ? [{
-      id: 'delete',
-      label: 'Delete',
-      icon: Trash,
-      variant: 'destructive' as const,
-      separator: 'before' as const,
-      onClick: (folder: IFolderItem) => {
-        fetch(`/api/folders/${folder.id}`, { method: 'DELETE' })
-          .then(() => {
-            alert(`${folder.name} has been deleted`)
-            window.location.reload()
-          })
-          .catch(() => alert('Failed to delete folder'))
-      }
-    }] : [])
-  ]
+    ...(enableRename
+      ? [
+          {
+            id: "rename",
+            label: "Rename",
+            icon: Edit,
+            onClick: (folder: IFolderItem) => {
+              setRenameDialog({ open: true, folder });
+            },
+          },
+        ]
+      : []),
+    ...(enableShare
+      ? [
+          {
+            id: "share",
+            label: "Share",
+            icon: Share,
+            separator: "before" as const,
+            onClick: (folder: IFolderItem) => {
+              if (typeof navigator !== "undefined" && navigator.clipboard) {
+                navigator.clipboard
+                  .writeText(
+                    `${window.location.origin}/folder/${folder.id}/share`,
+                  )
+                  .then(() =>
+                    alert(`Share link for ${folder.name} copied to clipboard!`),
+                  )
+                  .catch(() => alert("Failed to copy share link"));
+              } else {
+                alert("Clipboard not supported");
+              }
+            },
+          },
+        ]
+      : []),
+    ...(enableCopy
+      ? [
+          {
+            id: "copy",
+            label: "Make a copy",
+            icon: Copy,
+            onClick: (folder: IFolderItem) => {
+              // TODO: Implement copy functionality
+            },
+          },
+        ]
+      : []),
+    ...(enableDownload
+      ? [
+          {
+            id: "download",
+            label: "Download",
+            icon: Download,
+            onClick: (folder: IFolderItem) => {
+              window.open(`/api/folders/${folder.id}/download`, "_blank");
+            },
+          },
+        ]
+      : []),
+    ...(enableDelete
+      ? [
+          {
+            id: "delete",
+            label: "Delete",
+            icon: Trash,
+            variant: "destructive" as const,
+            separator: "before" as const,
+            onClick: (folder: IFolderItem) => {
+              fetch(`/api/folders/${folder.id}`, { method: "DELETE" })
+                .then(() => {
+                  alert(`${folder.name} has been deleted`);
+                  window.location.reload();
+                })
+                .catch(() => alert("Failed to delete folder"));
+            },
+          },
+        ]
+      : []),
+  ];
 
   const handleFolderOpen = (folder: IFolderItem, event?: React.MouseEvent) => {
-    event?.preventDefault()
-    event?.stopPropagation()
+    event?.preventDefault();
+    event?.stopPropagation();
 
     if (onFolderOpen) {
-      onFolderOpen(folder)
+      onFolderOpen(folder);
     } else {
-      window.open(generateFolderUrl(folder.name), openInNew ? '_blank' : '_self')
+      window.open(
+        generateFolderUrl(folder.name),
+        openInNew ? "_blank" : "_self",
+      );
     }
-  }
+  };
 
-  const handleMenuAction = (action: IFolderMenuAction, folder: IFolderItem, event?: React.MouseEvent) => {
-    event?.preventDefault()
-    event?.stopPropagation()
+  const handleMenuAction = (
+    action: IFolderMenuAction,
+    folder: IFolderItem,
+    event?: React.MouseEvent,
+  ) => {
+    event?.preventDefault();
+    event?.stopPropagation();
 
-    if (action.variant === 'destructive') {
-      setDeleteDialog({ open: true, folder, action })
+    if (action.variant === "destructive") {
+      setDeleteDialog({ open: true, folder, action });
     } else {
-      action.onClick(folder)
+      action.onClick(folder);
     }
-  }
+  };
 
   const handleDeleteConfirm = () => {
     if (deleteDialog.folder && deleteDialog.action) {
-      deleteDialog.action.onClick(deleteDialog.folder)
-      setDeleteDialog({ open: false })
+      deleteDialog.action.onClick(deleteDialog.folder);
+      setDeleteDialog({ open: false });
     }
-  }
+  };
 
   const handleRename = async (newName: string) => {
-    if (!renameDialog.folder) return
+    if (!renameDialog.folder) return;
 
-    const folder = renameDialog.folder
-    setIsProcessing(prev => new Set(prev).add(folder.id))
+    const folder = renameDialog.folder;
+    setIsProcessing((prev) => new Set(prev).add(folder.id));
 
     try {
-      const success = await updateFolder(folder.id, { name: newName })
+      const success = await updateFolder(folder.id, { name: newName });
 
       if (success) {
-        setRenameDialog({ open: false })
+        setRenameDialog({ open: false });
       } else {
-        alert('Failed to rename folder')
+        alert("Failed to rename folder");
       }
     } catch (error) {
-      console.error('Rename error:', error)
-      alert('Failed to rename folder')
+      console.error("Rename error:", error);
+      alert("Failed to rename folder");
     } finally {
-      setIsProcessing(prev => {
-        const newSet = new Set(prev)
-        newSet.delete(folder.id)
-        return newSet
-      })
+      setIsProcessing((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(folder.id);
+        return newSet;
+      });
     }
-  }
+  };
 
   const handleMenuClick = (event: React.MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-  }
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
-  const renderMenuItems = (folder: IFolderItem, isContextMenu: boolean = false) => {
-    const MenuItemComponent = isContextMenu ? ContextMenuItem : DropdownMenuItem
-    const SeparatorComponent = isContextMenu ? ContextMenuSeparator : DropdownMenuSeparator
+  const renderMenuItems = (
+    folder: IFolderItem,
+    isContextMenu: boolean = false,
+  ) => {
+    const MenuItemComponent = isContextMenu
+      ? ContextMenuItem
+      : DropdownMenuItem;
+    const SeparatorComponent = isContextMenu
+      ? ContextMenuSeparator
+      : DropdownMenuSeparator;
 
     return menuActions.map((action, index) => (
       <Fragment key={action.id}>
-        {action.separator === 'before' || action.separator === 'both' ? (
+        {action.separator === "before" || action.separator === "both" ? (
           <SeparatorComponent />
         ) : null}
         <MenuItemComponent
           onClick={(e) => handleMenuAction(action, folder, e)}
-          className={action.variant === 'destructive' ? 'text-destructive focus:text-destructive' : ''}
+          className={
+            action.variant === "destructive"
+              ? "text-destructive focus:text-destructive"
+              : ""
+          }
         >
           <action.icon className="mr-2 h-4 w-4" />
-          {typeof action.label === 'function' ? action.label(folder) : action.label}
+          {typeof action.label === "function"
+            ? action.label(folder)
+            : action.label}
         </MenuItemComponent>
-        {action.separator === 'after' || action.separator === 'both' ? (
+        {action.separator === "after" || action.separator === "both" ? (
           <SeparatorComponent />
         ) : null}
       </Fragment>
-    ))
-  }
+    ));
+  };
 
   const renderFolderItem = (folder: IFolderItem) => {
-    const isFolderProcessing = isProcessing.has(folder.id)
+    const isFolderProcessing = isProcessing.has(folder.id);
     const folderElement = (
       <div
         aria-label={`Open folder ${folder.name} containing ${folder.meta.fileCount} files`}
         aria-describedby={`folder-${folder.id}-description`}
-        className={`group cursor-pointer ${isFolderProcessing ? 'opacity-50 pointer-events-none' : ''}`}
+        className={`group cursor-pointer ${isFolderProcessing ? "opacity-50 pointer-events-none" : ""}`}
         onClick={(e) => handleFolderOpen(folder, e)}
       >
         <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border space-between bg-white w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-neutral-300">
@@ -233,7 +294,9 @@ export function FoldersView({
             />
           </div>
           <div className="w-full relative overflow-hidden">
-            <h3 className="whitespace-nowrap text-ellipsis font-semibold">{folder.name}</h3>
+            <h3 className="whitespace-nowrap text-ellipsis font-semibold">
+              {folder.name}
+            </h3>
             <p className="whitespace-nowrap text-ellipsis text-sm text-neutral-500 capitalize">
               {folder.category} · {folder.meta.fileCount} Files
             </p>
@@ -242,9 +305,9 @@ export function FoldersView({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  variant={'ghost'}
+                  variant={"ghost"}
                   className="hidden md:flex group-hover:opacity-100 opacity-0 transition-all duration-150 rounded-full p-0 m-0"
-                  size={'icon'}
+                  size={"icon"}
                   onClick={handleMenuClick}
                 >
                   <EllipsisVertical className="p-0 m-0" />
@@ -262,14 +325,12 @@ export function FoldersView({
           )}
         </div>
       </div>
-    )
+    );
 
     if (enableContextMenu) {
       return (
         <ContextMenu key={folder.id}>
-          <ContextMenuTrigger asChild>
-            {folderElement}
-          </ContextMenuTrigger>
+          <ContextMenuTrigger asChild>{folderElement}</ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuItem onClick={(e) => handleFolderOpen(folder, e)}>
               <FolderIcon folder={folder} className="mr-2 h-4 w-4" />
@@ -279,11 +340,11 @@ export function FoldersView({
             {renderMenuItems(folder, true)}
           </ContextMenuContent>
         </ContextMenu>
-      )
+      );
     }
 
-    return <div key={folder.id}>{folderElement}</div>
-  }
+    return <div key={folder.id}>{folderElement}</div>;
+  };
 
   const FolderSkeleton = () => (
     <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border bg-white w-full rounded-md">
@@ -295,7 +356,7 @@ export function FoldersView({
         <Skeleton className="h-3 w-16 rounded" />
       </div>
     </div>
-  )
+  );
 
   if (isLoading) {
     return (
@@ -304,9 +365,7 @@ export function FoldersView({
           {/* Header with title - always visible during loading */}
           <div className="flex items-center justify-between mb-4">
             {showHeadline && (
-              <h2 className="text-lg font-semibold">
-                {headlineText}
-              </h2>
+              <h2 className="text-lg font-semibold">{headlineText}</h2>
             )}
             {showViewMoreButton && (
               <Skeleton className="h-8 w-20 rounded-full" />
@@ -321,14 +380,14 @@ export function FoldersView({
           </div>
         </div>
       </Fragment>
-    )
+    );
   }
 
-  if (!folders.length) return null
+  if (!folders.length) return null;
 
   // Find destructive action for delete dialog
-  const destructiveAction = deleteDialog.action
-  const hasDestructiveActions = enableDelete
+  const destructiveAction = deleteDialog.action;
+  const hasDestructiveActions = enableDelete;
 
   return (
     <Fragment>
@@ -336,16 +395,14 @@ export function FoldersView({
         {/* Header with title and view more button */}
         <div className="flex items-center justify-between mb-4">
           {showHeadline && (
-            <h2 className="text-lg font-semibold">
-              {headlineText}
-            </h2>
+            <h2 className="text-lg font-semibold">{headlineText}</h2>
           )}
           {showViewMoreButton && hasMoreFolders && (
             <Button
               variant="ghost"
               size="sm"
               className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
-              onClick={() => window.location.href = '/vault'}
+              onClick={() => (window.location.href = "/vault")}
             >
               View More
             </Button>
@@ -362,7 +419,7 @@ export function FoldersView({
         <DeleteConfirmationDialog
           open={deleteDialog.open}
           onOpenChange={(open) => setDeleteDialog({ open })}
-          itemName={deleteDialog.folder?.name || ''}
+          itemName={deleteDialog.folder?.name || ""}
           itemType="folder"
           onConfirm={handleDeleteConfirm}
         />
@@ -372,12 +429,16 @@ export function FoldersView({
         <RenameDialog
           open={renameDialog.open}
           onOpenChange={(open) => setRenameDialog({ open })}
-          itemName={renameDialog.folder?.name || ''}
+          itemName={renameDialog.folder?.name || ""}
           itemType="folder"
           onConfirm={handleRename}
-          isLoading={renameDialog.folder ? isProcessing.has(renameDialog.folder.id) : false}
+          isLoading={
+            renameDialog.folder
+              ? isProcessing.has(renameDialog.folder.id)
+              : false
+          }
         />
       )}
     </Fragment>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { atom } from 'nanostores';
+import { atom } from "nanostores";
 
 export type ChatAttachment = {
   name: string;
@@ -20,7 +20,7 @@ export type UploadedFile = {
 export type ChatMessage = {
   id: string;
   content: string;
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   timestamp: Date;
   reasoning?: string;
   sources?: Array<{ title: string; url: string }>;
@@ -29,7 +29,7 @@ export type ChatMessage = {
 };
 
 export const $messages = atom<ChatMessage[]>([]);
-export const $inputValue = atom<string>('');
+export const $inputValue = atom<string>("");
 export const $isTyping = atom<boolean>(false);
 export const $isStreaming = atom<boolean>(false);
 export const $uploadedFiles = atom<UploadedFile[]>([]);
@@ -46,22 +46,27 @@ export const aiChatActions = {
     const currentMessages = $messages.get();
 
     // Find the message index for efficient update
-    const messageIndex = currentMessages.findIndex(msg => msg.id === id);
+    const messageIndex = currentMessages.findIndex((msg) => msg.id === id);
     if (messageIndex === -1) return; // Message not found
 
     // Create new array with updated message
     const newMessages = [...currentMessages];
-    newMessages[messageIndex] = { ...currentMessages[messageIndex], ...updates };
+    newMessages[messageIndex] = {
+      ...currentMessages[messageIndex],
+      ...updates,
+    };
     $messages.set(newMessages);
   },
 
   // Batch message updates for better performance
-  updateMultipleMessages: (updates: Array<{ id: string; updates: Partial<ChatMessage> }>) => {
+  updateMultipleMessages: (
+    updates: Array<{ id: string; updates: Partial<ChatMessage> }>,
+  ) => {
     const currentMessages = $messages.get();
     const newMessages = [...currentMessages];
 
     updates.forEach(({ id, updates: msgUpdates }) => {
-      const index = newMessages.findIndex(msg => msg.id === id);
+      const index = newMessages.findIndex((msg) => msg.id === id);
       if (index !== -1) {
         newMessages[index] = { ...newMessages[index], ...msgUpdates };
       }
@@ -89,7 +94,7 @@ export const aiChatActions = {
 
   removeUploadedFile: (fileId: string) => {
     const currentFiles = $uploadedFiles.get();
-    const newFiles = currentFiles.filter(f => f.id !== fileId);
+    const newFiles = currentFiles.filter((f) => f.id !== fileId);
     $uploadedFiles.set(newFiles);
   },
 
@@ -101,7 +106,7 @@ export const aiChatActions = {
 
   resetChat: () => {
     $messages.set([]);
-    $inputValue.set('');
+    $inputValue.set("");
     $isTyping.set(false);
     $isStreaming.set(false);
     $uploadedFiles.set([]);
@@ -113,5 +118,5 @@ export const aiChatActions = {
 
   setRightSidebarOpen: (open: boolean) => {
     $isRightSidebarOpen.set(open);
-  }
+  },
 };

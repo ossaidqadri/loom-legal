@@ -4,57 +4,62 @@ export interface Props {
     title: string;
     subtitle?: string;
     tag?: string;
-    align?: 'left' | 'center' | 'right';
+    align?: "left" | "center" | "right";
   };
   questions?: Array<{
     id: string;
     question: string;
     answer: string;
   }>;
-  layout?: 'grid' | 'single-column';
+  layout?: "grid" | "single-column";
 }
 
-const { 
+const {
   heading = {
     title: "Frequently asked questions",
     subtitle: "Everything you need to know about Lexa",
     tag: "FAQs",
-    align: "center"
+    align: "center",
   },
   questions = [
     {
       id: "1",
       question: "Is Lexa legally compliant?",
-      answer: "Yes, Lexa is built with legal compliance in mind. We follow GDPR, SOC2, and other data protection standards to ensure your documents are secure and legally binding."
+      answer:
+        "Yes, Lexa is built with legal compliance in mind. We follow GDPR, SOC2, and other data protection standards to ensure your documents are secure and legally binding.",
     },
     {
       id: "2",
       question: "Can multiple people edit documents simultaneously?",
-      answer: "Absolutely! Lexa supports real-time collaboration with live cursors, comments, and change tracking, just like Google Docs but built specifically for legal documents."
+      answer:
+        "Absolutely! Lexa supports real-time collaboration with live cursors, comments, and change tracking, just like Google Docs but built specifically for legal documents.",
     },
     {
       id: "3",
       question: "How do e-signatures work?",
-      answer: "Our e-signature feature allows you to send documents for signature, track signing progress, and maintain complete audit trails. All signatures are legally binding and compliant with electronic signature laws."
+      answer:
+        "Our e-signature feature allows you to send documents for signature, track signing progress, and maintain complete audit trails. All signatures are legally binding and compliant with electronic signature laws.",
     },
     {
       id: "4",
       question: "What types of legal documents can I create with Lexa?",
-      answer: "Lexa supports all types of legal documents including contracts, agreements, NDAs, terms of service, privacy policies, and more. Our templates library covers the most common legal document types."
+      answer:
+        "Lexa supports all types of legal documents including contracts, agreements, NDAs, terms of service, privacy policies, and more. Our templates library covers the most common legal document types.",
     },
     {
       id: "5",
       question: "How secure is my data on Lexa?",
-      answer: "Security is our top priority. We use enterprise-grade encryption, secure cloud infrastructure, and regular security audits to protect your sensitive legal documents and data."
-    }
+      answer:
+        "Security is our top priority. We use enterprise-grade encryption, secure cloud infrastructure, and regular security audits to protect your sensitive legal documents and data.",
+    },
   ],
-  layout = "grid"
+  layout = "grid",
 } = Astro.props;
 
 const alignmentClasses = {
   left: "text-left",
-  center: "text-center", 
-  right: "text-right"
+  center: "text-center",
+  right: "text-right",
 };
 ---
 

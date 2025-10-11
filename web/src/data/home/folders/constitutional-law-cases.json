@@ -62,7 +62,11 @@
     },
     {
       "name": "Fundamental Rights",
-      "tags": ["fundamental-rights", "civil-liberties", "constitutional-protection"],
+      "tags": [
+        "fundamental-rights",
+        "civil-liberties",
+        "constitutional-protection"
+      ],
       "category": "legal",
       "id": "folder-1-2",
       "parentId": "folder-1",

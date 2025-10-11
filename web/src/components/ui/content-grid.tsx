@@ -1,7 +1,13 @@
 import React from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface FilterOption {
   value: string;
@@ -14,7 +20,7 @@ interface ContentGridProps {
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
-  
+
   // Filter props
   filters?: {
     value: string;
@@ -24,21 +30,21 @@ interface ContentGridProps {
     icon?: React.ReactNode;
     width?: string;
   }[];
-  
+
   // Grid props
   children: React.ReactNode;
   gridCols?: string;
-  
+
   // Results info
   totalCount?: number;
   filteredCount?: number;
   itemName?: string;
-  
+
   // Empty state
   emptyIcon?: React.ReactNode;
   emptyTitle?: string;
   emptyDescription?: string;
-  
+
   className?: string;
 }
 
@@ -52,10 +58,12 @@ export function ContentGrid({
   totalCount,
   filteredCount,
   itemName = "items",
-  emptyIcon = <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />,
+  emptyIcon = (
+    <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+  ),
   emptyTitle = "No results found",
   emptyDescription = "Try adjusting your search terms or filters.",
-  className = ""
+  className = "",
 }: ContentGridProps) {
   const hasResults = React.Children.count(children) > 0;
 
@@ -74,11 +82,15 @@ export function ContentGrid({
             />
           </div>
         )}
-        
+
         {filters.length > 0 && (
           <div className="flex gap-2 flex-wrap">
             {filters.map((filter, index) => (
-              <Select key={index} value={filter.value} onValueChange={filter.onValueChange}>
+              <Select
+                key={index}
+                value={filter.value}
+                onValueChange={filter.onValueChange}
+              >
                 <SelectTrigger className={filter.width || "w-48"}>
                   {filter.icon}
                   <SelectValue placeholder={filter.placeholder || "Filter"} />
@@ -86,19 +98,21 @@ export function ContentGrid({
                 <SelectContent>
                   {filter.options.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
-                      {option.icon && <span className="mr-2">{option.icon}</span>}
+                      {option.icon && (
+                        <span className="mr-2">{option.icon}</span>
+                      )}
                       {option.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
-                </Select>
-              ))}
-            </div>
-          )}
-        </div>
+              </Select>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Results Summary */}
-      {(totalCount !== undefined && filteredCount !== undefined) && (
+      {totalCount !== undefined && filteredCount !== undefined && (
         <div className="text-sm text-muted-foreground">
           Showing {filteredCount} of {totalCount} {itemName}
         </div>
@@ -106,13 +120,13 @@ export function ContentGrid({
 
       {/* Content Grid */}
       {hasResults ? (
-        <div className={`grid ${gridCols} gap-6`}>
-          {children}
-        </div>
+        <div className={`grid ${gridCols} gap-6`}>{children}</div>
       ) : (
         <div className="text-center py-12">
           {emptyIcon}
-          <h3 className="text-lg font-medium text-foreground mb-2">{emptyTitle}</h3>
+          <h3 className="text-lg font-medium text-foreground mb-2">
+            {emptyTitle}
+          </h3>
           <p className="text-muted-foreground">{emptyDescription}</p>
         </div>
       )}

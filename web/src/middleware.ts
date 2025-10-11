@@ -1,18 +1,19 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   // Handle CORS for API requests
-  if (request.method === 'OPTIONS') {
+  if (request.method === "OPTIONS") {
     return new NextResponse(null, {
       status: 200,
       headers: {
-        'Access-Control-Allow-Origin': getAllowedOrigin(request),
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
-        'Access-Control-Allow-Credentials': 'true',
-        'Access-Control-Max-Age': '86400', // 24 hours
-      }
+        "Access-Control-Allow-Origin": getAllowedOrigin(request),
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers":
+          "Content-Type, Authorization, X-Requested-With",
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Max-Age": "86400", // 24 hours
+      },
     });
   }
 
@@ -20,27 +21,40 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // Only set CORS headers if this is an API route or needs CORS
-  if (request.nextUrl.pathname.startsWith('/api/') || shouldAllowCORS(request)) {
-    response.headers.set('Access-Control-Allow-Origin', getAllowedOrigin(request));
-    response.headers.set('Access-Control-Allow-Credentials', 'true');
+  if (
+    request.nextUrl.pathname.startsWith("/api/") ||
+    shouldAllowCORS(request)
+  ) {
+    response.headers.set(
+      "Access-Control-Allow-Origin",
+      getAllowedOrigin(request),
+    );
+    response.headers.set("Access-Control-Allow-Credentials", "true");
 
     // Set security headers for production
-    const environment = process.env.NEXT_PUBLIC_ENVIRONMENT || 'development';
-    if (environment === 'production') {
-      response.headers.set('X-Content-Type-Options', 'nosniff');
-      response.headers.set('X-Frame-Options', 'DENY');
-      response.headers.set('X-XSS-Protection', '1; mode=block');
-      response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    const environment = process.env.NEXT_PUBLIC_ENVIRONMENT || "development";
+    if (environment === "production") {
+      response.headers.set("X-Content-Type-Options", "nosniff");
+      response.headers.set("X-Frame-Options", "DENY");
+      response.headers.set("X-XSS-Protection", "1; mode=block");
+      response.headers.set(
+        "Referrer-Policy",
+        "strict-origin-when-cross-origin",
+      );
 
       // Basic CSP header - should be customized based on your needs
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL || '';
-      const aiUrl = process.env.NEXT_PUBLIC_AI_BASE_URL || '';
-      const backendWs = (process.env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL || '').replace('ws://', 'wss://').replace('ws:', 'wss:');
-      const aiWs = (process.env.NEXT_PUBLIC_AI_WEBSOCKET_URL || '').replace('ws://', 'wss://').replace('ws:', 'wss:');
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL || "";
+      const aiUrl = process.env.NEXT_PUBLIC_AI_BASE_URL || "";
+      const backendWs = (process.env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL || "")
+        .replace("ws://", "wss://")
+        .replace("ws:", "wss:");
+      const aiWs = (process.env.NEXT_PUBLIC_AI_WEBSOCKET_URL || "")
+        .replace("ws://", "wss://")
+        .replace("ws:", "wss:");
 
       response.headers.set(
-        'Content-Security-Policy',
-        `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https:; connect-src 'self' ${backendUrl} ${aiUrl} ${backendWs} ${aiWs};`
+        "Content-Security-Policy",
+        `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https:; connect-src 'self' ${backendUrl} ${aiUrl} ${backendWs} ${aiWs};`,
       );
     }
   }
@@ -49,18 +63,19 @@ export function middleware(request: NextRequest) {
 }
 
 function getAllowedOrigin(request: NextRequest): string {
-  const origin = request.headers.get('origin');
-  const allowedOriginsString = process.env.NEXT_PUBLIC_ALLOWED_ORIGINS || '';
-  const allowedOrigins = allowedOriginsString.split(',').map(o => o.trim());
-  const environment = process.env.NEXT_PUBLIC_ENVIRONMENT || 'development';
+  const origin = request.headers.get("origin");
+  const allowedOriginsString = process.env.NEXT_PUBLIC_ALLOWED_ORIGINS || "";
+  const allowedOrigins = allowedOriginsString.split(",").map((o) => o.trim());
+  const environment = process.env.NEXT_PUBLIC_ENVIRONMENT || "development";
 
   // For development, allow localhost origins
-  if (environment === 'development') {
-    if (origin && (
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:') ||
-      allowedOrigins.includes(origin)
-    )) {
+  if (environment === "development") {
+    if (
+      origin &&
+      (origin.startsWith("http://localhost:") ||
+        origin.startsWith("http://127.0.0.1:") ||
+        allowedOrigins.includes(origin))
+    ) {
       return origin;
     }
   }
@@ -71,13 +86,13 @@ function getAllowedOrigin(request: NextRequest): string {
   }
 
   // Fallback to first allowed origin or '*' for development
-  return allowedOrigins[0] || (environment === 'development' ? '*' : 'null');
+  return allowedOrigins[0] || (environment === "development" ? "*" : "null");
 }
 
 function shouldAllowCORS(request: NextRequest): boolean {
   // Add logic to determine if CORS headers should be set
   // For now, allow CORS for requests with Origin header
-  return !!request.headers.get('origin');
+  return !!request.headers.get("origin");
 }
 
 // Configure which routes the middleware should run on
@@ -90,6 +105,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public files (images, etc.)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)',
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)",
   ],
 };

@@ -1,81 +1,96 @@
 ---
-import { LucideIcon } from '@/components/ui/lucide-icon';
+import { LucideIcon } from "@/components/ui/lucide-icon";
 
 export interface Props {
   heading?: {
     title: string;
     subtitle?: string;
     tag?: string;
-    align?: 'left' | 'center' | 'right';
+    align?: "left" | "center" | "right";
   };
   features?: Array<{
     id: string;
     title: string;
     subtitle: string;
-    iconName: 'document' | 'form' | 'translation' | 'security' | 'voice' | 'library' | 'compliance';
+    iconName:
+      | "document"
+      | "form"
+      | "translation"
+      | "security"
+      | "voice"
+      | "library"
+      | "compliance";
   }>;
   actions?: Array<{
     href: string;
     label: string;
-    type: 'primary' | 'secondary';
+    type: "primary" | "secondary";
   }>;
 }
 
-const { 
+const {
   heading = {
     title: "Supercharge Team Productivity",
-    subtitle: "Keep your team focused and productive as they collaborate on building and shipping products swiftly.",
+    subtitle:
+      "Keep your team focused and productive as they collaborate on building and shipping products swiftly.",
     tag: "Productivity",
-    align: "left"
+    align: "left",
   },
   features = [
     {
       id: "1",
       title: "AI-Powered Contract Creation",
-      subtitle: "Craft binding legal documents instantly using pre-designed templates and smart prompts tailored for your jurisdiction.",
-      iconName: "document" as const
+      subtitle:
+        "Craft binding legal documents instantly using pre-designed templates and smart prompts tailored for your jurisdiction.",
+      iconName: "document" as const,
     },
     {
       id: "2",
       title: "Form-Based Drafting with Contextual Input",
-      subtitle: "Upload any contract template, and Lexa turns it into a guided, fillable form—no legal expertise needed.",
-      iconName: "form" as const
+      subtitle:
+        "Upload any contract template, and Lexa turns it into a guided, fillable form—no legal expertise needed.",
+      iconName: "form" as const,
     },
     {
       id: "3",
       title: "Live Translation & Jargon Decoder",
-      subtitle: "Translate entire contracts in real-time and get clear, plain-English explanations of complex legal terms for better understanding.",
-      iconName: "translation" as const
+      subtitle:
+        "Translate entire contracts in real-time and get clear, plain-English explanations of complex legal terms for better understanding.",
+      iconName: "translation" as const,
     },
     {
       id: "4",
       title: "Secure E-Signing & Sharing",
-      subtitle: "E-sign documents swiftly and share them securely with built-in encryption, audit logs, and file tracking.",
-      iconName: "security" as const
+      subtitle:
+        "E-sign documents swiftly and share them securely with built-in encryption, audit logs, and file tracking.",
+      iconName: "security" as const,
     },
     {
       id: "5",
       title: "Voice & Meeting Intelligence",
-      subtitle: "Lexa listens in on negotiations, provides real-time legal advice, flags risks, and suggests clauses live—just like a legal co-pilot.",
-      iconName: "voice" as const
+      subtitle:
+        "Lexa listens in on negotiations, provides real-time legal advice, flags risks, and suggests clauses live—just like a legal co-pilot.",
+      iconName: "voice" as const,
     },
     {
       id: "6",
       title: "Legal Research & Judgment Library",
-      subtitle: "Access over 200K digitized judgments and 10K+ legal documents instantly to inform your drafting and review process.",
-      iconName: "library" as const
+      subtitle:
+        "Access over 200K digitized judgments and 10K+ legal documents instantly to inform your drafting and review process.",
+      iconName: "library" as const,
     },
     {
       id: "7",
       title: "Compliance & Risk Dashboard",
-      subtitle: "Stay ahead of liabilities with automated compliance checks, risk alerts, and renewal reminders.",
-      iconName: "compliance" as const
-    }
+      subtitle:
+        "Stay ahead of liabilities with automated compliance checks, risk alerts, and renewal reminders.",
+      iconName: "compliance" as const,
+    },
   ],
   actions = [
     { href: "/home", label: "Start Free Trial", type: "primary" },
-    { href: "#", label: "Schedule Demo", type: "secondary" }
-  ]
+    { href: "#", label: "Schedule Demo", type: "secondary" },
+  ],
 } = Astro.props;
 ---
 

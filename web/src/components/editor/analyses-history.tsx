@@ -1,5 +1,5 @@
-import React from 'react';
-import { Button } from '@/components/ui/button';
+import React from "react";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -7,15 +7,10 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet';
-import {
-  AlertTriangle,
-  CheckCircle,
-  History,
-  Trash2,
-} from 'lucide-react';
-import type { IAnalysis } from '@shared-types';
-import { formatDistanceToNow } from 'date-fns';
+} from "@/components/ui/sheet";
+import { AlertTriangle, CheckCircle, History, Trash2 } from "lucide-react";
+import type { IAnalysis } from "@shared-types";
+import { formatDistanceToNow } from "date-fns";
 
 interface AnalysesHistoryProps {
   analyses: IAnalysis[];
@@ -23,17 +18,21 @@ interface AnalysesHistoryProps {
   onView?: (analysis: IAnalysis) => void;
 }
 
-export function AnalysesHistory({ analyses = [], onDelete, onView }: AnalysesHistoryProps) {
+export function AnalysesHistory({
+  analyses = [],
+  onDelete,
+  onView,
+}: AnalysesHistoryProps) {
   const getRiskColor = (score: number) => {
-    if (score >= 70) return 'text-red-600';
-    if (score >= 40) return 'text-yellow-600';
-    return 'text-green-600';
+    if (score >= 70) return "text-red-600";
+    if (score >= 40) return "text-yellow-600";
+    return "text-green-600";
   };
 
   const getRiskLabel = (score: number) => {
-    if (score >= 70) return 'High Risk';
-    if (score >= 40) return 'Medium Risk';
-    return 'Low Risk';
+    if (score >= 70) return "High Risk";
+    if (score >= 40) return "Medium Risk";
+    return "Low Risk";
   };
 
   return (
@@ -57,7 +56,9 @@ export function AnalysesHistory({ analyses = [], onDelete, onView }: AnalysesHis
             <div className="text-center py-12 text-muted-foreground">
               <AlertTriangle className="h-12 w-12 mx-auto mb-4 opacity-20" />
               <p>No analyses yet</p>
-              <p className="text-sm mt-2">Select text and click "Analyze" to get started</p>
+              <p className="text-sm mt-2">
+                Select text and click "Analyze" to get started
+              </p>
             </div>
           ) : (
             analyses.map((analysis) => (
@@ -69,7 +70,9 @@ export function AnalysesHistory({ analyses = [], onDelete, onView }: AnalysesHis
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-lg font-bold ${getRiskColor(analysis.riskScore)}`}>
+                      <span
+                        className={`text-lg font-bold ${getRiskColor(analysis.riskScore)}`}
+                      >
                         {analysis.riskScore}/100
                       </span>
                       <span className="text-xs text-muted-foreground">
@@ -77,7 +80,10 @@ export function AnalysesHistory({ analyses = [], onDelete, onView }: AnalysesHis
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(analysis.timestamp.createdAt), { addSuffix: true })}
+                      {formatDistanceToNow(
+                        new Date(analysis.timestamp.createdAt),
+                        { addSuffix: true },
+                      )}
                     </p>
                   </div>
                   {onDelete && (

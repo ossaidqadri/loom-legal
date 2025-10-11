@@ -1,21 +1,28 @@
-import { Mark, mergeAttributes } from '@tiptap/core';
+import { Mark, mergeAttributes } from "@tiptap/core";
 
 export interface FlagOptions {
   HTMLAttributes: Record<string, any>;
 }
 
-declare module '@tiptap/core' {
+declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     flag: {
-      setRedFlag: (attributes: { reason: string; severity: string; recommendation?: string }) => ReturnType;
-      setGreenFlag: (attributes: { reason: string; severity: string }) => ReturnType;
+      setRedFlag: (attributes: {
+        reason: string;
+        severity: string;
+        recommendation?: string;
+      }) => ReturnType;
+      setGreenFlag: (attributes: {
+        reason: string;
+        severity: string;
+      }) => ReturnType;
       unsetFlag: () => ReturnType;
     };
   }
 }
 
 export const RedFlag = Mark.create<FlagOptions>({
-  name: 'redFlag',
+  name: "redFlag",
 
   addOptions() {
     return {
@@ -29,7 +36,7 @@ export const RedFlag = Mark.create<FlagOptions>({
         default: null,
       },
       severity: {
-        default: 'medium',
+        default: "medium",
       },
       recommendation: {
         default: null,
@@ -40,36 +47,44 @@ export const RedFlag = Mark.create<FlagOptions>({
   parseHTML() {
     return [
       {
-        tag: 'span[data-red-flag]',
+        tag: "span[data-red-flag]",
       },
     ];
   },
 
   renderHTML({ HTMLAttributes }) {
-    return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-      'data-red-flag': 'true',
-      'data-reason': HTMLAttributes.reason || '',
-      'data-severity': HTMLAttributes.severity || '',
-      'data-recommendation': HTMLAttributes.recommendation || '',
-      class: 'red-flag-underline',
-      title: `${HTMLAttributes.reason || ''}${HTMLAttributes.recommendation ? '\n\nRecommendation: ' + HTMLAttributes.recommendation : ''}`,
-    }), 0];
+    return [
+      "span",
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+        "data-red-flag": "true",
+        "data-reason": HTMLAttributes.reason || "",
+        "data-severity": HTMLAttributes.severity || "",
+        "data-recommendation": HTMLAttributes.recommendation || "",
+        class: "red-flag-underline",
+        title: `${HTMLAttributes.reason || ""}${HTMLAttributes.recommendation ? "\n\nRecommendation: " + HTMLAttributes.recommendation : ""}`,
+      }),
+      0,
+    ];
   },
 
   addCommands() {
     return {
-      setRedFlag: attributes => ({ commands }) => {
-        return commands.setMark(this.name, attributes);
-      },
-      unsetFlag: () => ({ commands }) => {
-        return commands.unsetMark(this.name);
-      },
+      setRedFlag:
+        (attributes) =>
+        ({ commands }) => {
+          return commands.setMark(this.name, attributes);
+        },
+      unsetFlag:
+        () =>
+        ({ commands }) => {
+          return commands.unsetMark(this.name);
+        },
     };
   },
 });
 
 export const GreenFlag = Mark.create<FlagOptions>({
-  name: 'greenFlag',
+  name: "greenFlag",
 
   addOptions() {
     return {
@@ -83,7 +98,7 @@ export const GreenFlag = Mark.create<FlagOptions>({
         default: null,
       },
       severity: {
-        default: 'medium',
+        default: "medium",
       },
     };
   },
@@ -91,29 +106,37 @@ export const GreenFlag = Mark.create<FlagOptions>({
   parseHTML() {
     return [
       {
-        tag: 'span[data-green-flag]',
+        tag: "span[data-green-flag]",
       },
     ];
   },
 
   renderHTML({ HTMLAttributes }) {
-    return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-      'data-green-flag': 'true',
-      'data-reason': HTMLAttributes.reason || '',
-      'data-severity': HTMLAttributes.severity || '',
-      class: 'green-flag-underline',
-      title: HTMLAttributes.reason || '',
-    }), 0];
+    return [
+      "span",
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+        "data-green-flag": "true",
+        "data-reason": HTMLAttributes.reason || "",
+        "data-severity": HTMLAttributes.severity || "",
+        class: "green-flag-underline",
+        title: HTMLAttributes.reason || "",
+      }),
+      0,
+    ];
   },
 
   addCommands() {
     return {
-      setGreenFlag: attributes => ({ commands }) => {
-        return commands.setMark(this.name, attributes);
-      },
-      unsetFlag: () => ({ commands }) => {
-        return commands.unsetMark(this.name);
-      },
+      setGreenFlag:
+        (attributes) =>
+        ({ commands }) => {
+          return commands.setMark(this.name, attributes);
+        },
+      unsetFlag:
+        () =>
+        ({ commands }) => {
+          return commands.unsetMark(this.name);
+        },
     };
   },
 });

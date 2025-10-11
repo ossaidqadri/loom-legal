@@ -14,30 +14,30 @@ interface FolderOptionsProps {
 
 export function FolderOptions({ folderId }: FolderOptionsProps) {
   const handleShare = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
       const shareUrl = `${window.location.origin}/folder/${folderId}/share`;
       navigator.clipboard
         .writeText(shareUrl)
         .then(() => alert(`Share link copied to clipboard!`))
-        .catch(() => alert('Failed to copy share link'));
+        .catch(() => alert("Failed to copy share link"));
     } else {
-      alert('Clipboard not supported');
+      alert("Clipboard not supported");
     }
   };
 
   const handleChangeCategory = () => {
     // TODO: Implement category change modal
-    alert('Category change coming soon!');
+    alert("Category change coming soon!");
   };
 
   const handleManageSharing = () => {
     // TODO: Implement sharing management modal
-    alert('Sharing management coming soon!');
+    alert("Sharing management coming soon!");
   };
 
   const handleFolderSettings = () => {
     // TODO: Implement folder settings modal
-    alert('Folder settings coming soon!');
+    alert("Folder settings coming soon!");
   };
 
   return (

@@ -1,6 +1,6 @@
-import { atom, computed } from 'nanostores';
-import type { Editor } from '@tiptap/react';
-import { debounce, debounce_leading } from '../lib/utils';
+import { atom, computed } from "nanostores";
+import type { Editor } from "@tiptap/react";
+import { debounce, debounce_leading } from "../lib/utils";
 
 // Editor instance
 export const editorInstance = atom<Editor | null>(null);
@@ -8,23 +8,23 @@ export const editorInstance = atom<Editor | null>(null);
 // AI prompt state
 export const aiPromptState = atom({
   isOpen: false,
-  prompt: '',
+  prompt: "",
   isLoading: false,
-  selectedText: '',
-  position: { x: 0, y: 0 }
+  selectedText: "",
+  position: { x: 0, y: 0 },
 });
 
 // Collaboration state
 export const collaborationState = atom({
   isConnected: false,
   connectedUsers: [] as Array<{ name: string; color: string; id: string }>,
-  documentId: ''
+  documentId: "",
 });
 
 // Page settings state
 export const pageSettingsState = atom({
-  pageSize: 'letter',
-  orientation: 'portrait',
+  pageSize: "letter",
+  orientation: "portrait",
   marginTop: 1,
   marginBottom: 1,
   marginLeft: 1,
@@ -35,7 +35,7 @@ export const pageSettingsState = atom({
 
 // Editor UI state
 export const editorUIState = atom({
-  selectedText: '',
+  selectedText: "",
   isConnected: false,
   showToolbar: true,
   currentPage: 1,
@@ -46,10 +46,10 @@ export const editorUIState = atom({
   isAIBarOpen: false,
   showTableControls: false,
   isCommentsSidebarOpen: false,
-  aiProcessing: null as 'analyzing' | 'explaining' | 'summarizing' | null,
-  saveStatus: 'idle' as 'idle' | 'saving' | 'saved' | 'error',
+  aiProcessing: null as "analyzing" | "explaining" | "summarizing" | null,
+  saveStatus: "idle" as "idle" | "saving" | "saved" | "error",
   lastSaved: null as Date | null,
-  saveErrorMessage: null as string | null
+  saveErrorMessage: null as string | null,
 });
 
 // Editor format state for toolbar buttons
@@ -64,11 +64,14 @@ export const editorFormatState = atom({
   isBlockquote: false,
   isHeading1: false,
   isHeading2: false,
-  isTable: false
+  isTable: false,
 });
 
 // Computed values
-export const isEditorReady = computed(editorInstance, (editor) => editor !== null);
+export const isEditorReady = computed(
+  editorInstance,
+  (editor) => editor !== null,
+);
 export const canUndo = computed(editorInstance, (editor) => {
   if (!editor || !editor.can) return false;
   try {
@@ -93,10 +96,13 @@ export const editorActions = {
     if (editor && !editor.isDestroyed) {
       // Wait for editor to be fully initialized before setting up listeners
       // Set up event listeners for format state updates
-      editor.on('transaction', debounce(() => {
-        editorActions.updateFormatState();
-        editorActions.updateCounts();
-      }, 200));
+      editor.on(
+        "transaction",
+        debounce(() => {
+          editorActions.updateFormatState();
+          editorActions.updateCounts();
+        }, 200),
+      );
       // Initial state update
       editorActions.updateFormatState();
       editorActions.updateCounts();
@@ -109,27 +115,27 @@ export const editorActions = {
 
     try {
       editorFormatState.set({
-        isBold: editor.isActive('bold'),
-        isItalic: editor.isActive('italic'),
-        isUnderline: editor.isActive('underline'),
-        isStrikethrough: editor.isActive('strike'),
-        isCode: editor.isActive('code'),
-        isBulletList: editor.isActive('bulletList'),
-        isOrderedList: editor.isActive('orderedList'),
-        isBlockquote: editor.isActive('blockquote'),
-        isHeading1: editor.isActive('heading', { level: 1 }),
-        isHeading2: editor.isActive('heading', { level: 2 }),
-        isTable: editor.isActive('table')
+        isBold: editor.isActive("bold"),
+        isItalic: editor.isActive("italic"),
+        isUnderline: editor.isActive("underline"),
+        isStrikethrough: editor.isActive("strike"),
+        isCode: editor.isActive("code"),
+        isBulletList: editor.isActive("bulletList"),
+        isOrderedList: editor.isActive("orderedList"),
+        isBlockquote: editor.isActive("blockquote"),
+        isHeading1: editor.isActive("heading", { level: 1 }),
+        isHeading2: editor.isActive("heading", { level: 2 }),
+        isTable: editor.isActive("table"),
       });
 
       // Update table controls visibility
       const currentUI = editorUIState.get();
       editorUIState.set({
         ...currentUI,
-        showTableControls: editor.isActive('table')
+        showTableControls: editor.isActive("table"),
       });
     } catch (error) {
-      console.warn('Error updating format state:', error);
+      console.warn("Error updating format state:", error);
     }
   },
 
@@ -139,27 +145,32 @@ export const editorActions = {
 
     try {
       const text = editor.getText();
-      const wordCount = text.split(/\s+/).filter(word => word.length > 0).length;
+      const wordCount = text
+        .split(/\s+/)
+        .filter((word) => word.length > 0).length;
       const characterCount = text.length;
 
       const currentUI = editorUIState.get();
       editorUIState.set({
         ...currentUI,
         wordCount,
-        characterCount
+        characterCount,
       });
     } catch (error) {
-      console.warn('Error updating counts:', error);
+      console.warn("Error updating counts:", error);
     }
   },
   setSelectedText: (text: string) => {
     const currentUI = editorUIState.get();
     editorUIState.set({ ...currentUI, selectedText: text });
-
   },
   setAIBarOpen: (isOpen: boolean) => {
     const currentUI = editorUIState.get();
-    editorUIState.set({ ...currentUI, isAIBarOpen: isOpen, isAIPanelOpen: false, });
+    editorUIState.set({
+      ...currentUI,
+      isAIBarOpen: isOpen,
+      isAIPanelOpen: false,
+    });
   },
 
   // AI Panel management
@@ -169,7 +180,7 @@ export const editorActions = {
       ...currentUI,
       isAIPanelOpen: isOpen,
       isAIBarOpen: false,
-      isCommentsSidebarOpen: isOpen ? false : currentUI.isCommentsSidebarOpen
+      isCommentsSidebarOpen: isOpen ? false : currentUI.isCommentsSidebarOpen,
     });
   },
 
@@ -262,7 +273,11 @@ export const editorActions = {
   // Table commands
   insertTable: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().insertTable({ rows: 3, cols: 4, withHeaderRow: true }).run();
+    editor
+      ?.chain()
+      .focus()
+      .insertTable({ rows: 3, cols: 4, withHeaderRow: true })
+      .run();
   },
 
   addColumnBefore: () => {
@@ -295,7 +310,7 @@ export const editorActions = {
     const current = pageSettingsState.get();
     pageSettingsState.set({
       ...current,
-      ...settings
+      ...settings,
     });
   },
 
@@ -305,18 +320,23 @@ export const editorActions = {
     editorUIState.set({
       ...current,
       isCommentsSidebarOpen: isOpen,
-      isAIPanelOpen: isOpen ? false : current.isAIPanelOpen
+      isAIPanelOpen: isOpen ? false : current.isAIPanelOpen,
     });
   },
 
   // Save status management
-  setSaveStatus: (status: 'idle' | 'saving' | 'saved' | 'error', lastSaved?: Date | null, errorMessage?: string | null) => {
+  setSaveStatus: (
+    status: "idle" | "saving" | "saved" | "error",
+    lastSaved?: Date | null,
+    errorMessage?: string | null,
+  ) => {
     const current = editorUIState.get();
     editorUIState.set({
       ...current,
       saveStatus: status,
       lastSaved: lastSaved !== undefined ? lastSaved : current.lastSaved,
-      saveErrorMessage: errorMessage !== undefined ? errorMessage : current.saveErrorMessage
+      saveErrorMessage:
+        errorMessage !== undefined ? errorMessage : current.saveErrorMessage,
     });
-  }
+  },
 };

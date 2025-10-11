@@ -1,15 +1,15 @@
-import { auth } from '@/state/auth';
+import { auth } from "@/state/auth";
 
 let authInitialized = false;
 
 export function initializeAuth(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
 
   try {
     auth.init();
     authInitialized = true;
   } catch (error) {
-    console.error('Failed to initialize auth:', error);
+    console.error("Failed to initialize auth:", error);
   }
 }
 

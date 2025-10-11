@@ -1,16 +1,16 @@
-import { useMemo } from 'react';
-import { useSharedFolders } from './use-shared-folders';
-import { useDocuments } from './use-documents';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import type { IListItem } from '@/components/shared/ui/list-view';
+import { useMemo } from "react";
+import { useSharedFolders } from "./use-shared-folders";
+import { useDocuments } from "./use-documents";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import type { IListItem } from "@/components/shared/ui/list-view";
 
 export interface SearchableItem {
   id: string;
   title: string;
   subtitle?: string;
   description?: string;
-  type: 'file' | 'folder';
+  type: "file" | "folder";
   tags?: string[];
   category?: string;
   path: string;
@@ -21,46 +21,49 @@ export interface SearchableItem {
  * Hook to get searchable data from user's files and folders
  * Follows established patterns using shared hooks
  */
-export function useSearchData(currentPage: string = 'home') {
+export function useSearchData(currentPage: string = "home") {
   const { user } = useStore($auth);
   const { folders, isLoading: foldersLoading } = useSharedFolders();
-  const { documents, isLoading: documentsLoading } = useDocuments(undefined, 'recent-files');
+  const { documents, isLoading: documentsLoading } = useDocuments(
+    undefined,
+    "recent-files",
+  );
 
   // Transform folders and documents into searchable format
   const searchableItems = useMemo(() => {
     const items: SearchableItem[] = [];
 
     // Add folders (except on templates page)
-    if (currentPage !== 'templates') {
-      folders.forEach(folder => {
+    if (currentPage !== "templates") {
+      folders.forEach((folder) => {
         items.push({
           id: folder.id,
           title: folder.name,
-          subtitle: `${folder.meta?.fileCount || 0} files • ${folder.category || 'folder'}`,
-          description: folder.tags?.join(', '),
-          type: 'folder',
+          subtitle: `${folder.meta?.fileCount || 0} files • ${folder.category || "folder"}`,
+          description: folder.tags?.join(", "),
+          type: "folder",
           tags: folder.tags,
           category: folder.category,
           path: `/home/${folder.id}`,
-          meta: folder
+          meta: folder,
         });
       });
     }
 
     // Add documents (except on templates page)
-    if (currentPage !== 'templates') {
-      documents.forEach(doc => {
-        if (doc.itemType === 'file') {
+    if (currentPage !== "templates") {
+      documents.forEach((doc) => {
+        if (doc.itemType === "file") {
           items.push({
             id: doc.id,
             title: doc.name,
-            subtitle: `${doc.tags?.join(', ') || ''} • ${new Date(doc.timestamp.createdAt).toLocaleDateString()}`,
-            description: `File in ${doc.location || 'root'}`,
-            type: 'file',
+            subtitle: `${doc.tags?.join(", ") || ""} • ${new Date(doc.timestamp.createdAt).toLocaleDateString()}`,
+            description: `File in ${doc.location || "root"}`,
+            type: "file",
             tags: doc.tags,
             category: doc.meta?.type?.mime,
             path: `/document/${doc.id}`,
-            meta: doc
+            meta: doc,
           });
         }
       });
@@ -79,11 +82,15 @@ export function useSearchData(currentPage: string = 'home') {
     const lowerQuery = query.toLowerCase();
 
     // Simple fuzzy search - can be replaced with Fuse.js if needed
-    const results = searchableItems.filter(item => {
+    const results = searchableItems.filter((item) => {
       const titleMatch = item.title?.toLowerCase().includes(lowerQuery);
-      const tagsMatch = item.tags?.some(tag => tag.toLowerCase().includes(lowerQuery));
+      const tagsMatch = item.tags?.some((tag) =>
+        tag.toLowerCase().includes(lowerQuery),
+      );
       const categoryMatch = item.category?.toLowerCase().includes(lowerQuery);
-      const descriptionMatch = item.description?.toLowerCase().includes(lowerQuery);
+      const descriptionMatch = item.description
+        ?.toLowerCase()
+        .includes(lowerQuery);
 
       return titleMatch || tagsMatch || categoryMatch || descriptionMatch;
     });

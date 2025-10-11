@@ -1,16 +1,24 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { MessageSquare, MoreHorizontal, Check, X, Reply, Edit2, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import React, { useState, useRef, useEffect } from "react";
+import {
+  MessageSquare,
+  MoreHorizontal,
+  Check,
+  X,
+  Reply,
+  Edit2,
+  Trash2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
-import type { IComment, ICommentReply } from '@shared-types';
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import type { IComment, ICommentReply } from "@shared-types";
 
 interface CommentThreadProps {
   comment: IComment;
@@ -36,9 +44,9 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
   currentUserId,
 }) => {
   const [isReplying, setIsReplying] = useState(false);
-  const [replyContent, setReplyContent] = useState('');
+  const [replyContent, setReplyContent] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
-  const [editContent, setEditContent] = useState('');
+  const [editContent, setEditContent] = useState("");
   const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -57,7 +65,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
   const handleReply = () => {
     if (replyContent.trim()) {
       onReply(comment.id, replyContent.trim());
-      setReplyContent('');
+      setReplyContent("");
       setIsReplying(false);
     }
   };
@@ -66,7 +74,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
     if (content.trim()) {
       onEdit(id, content.trim());
       setEditingCommentId(null);
-      setEditContent('');
+      setEditContent("");
     }
   };
 
@@ -77,7 +85,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
 
   const cancelEdit = () => {
     setEditingCommentId(null);
-    setEditContent('');
+    setEditContent("");
   };
 
   const formatTimestamp = (timestamp: string) => {
@@ -88,7 +96,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (diffMins < 1) return 'just now';
+    if (diffMins < 1) return "just now";
     if (diffMins < 60) return `${diffMins}m ago`;
     if (diffHours < 24) return `${diffHours}h ago`;
     if (diffDays < 7) return `${diffDays}d ago`;
@@ -98,9 +106,9 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
 
   const getUserInitials = (name: string) => {
     return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
       .toUpperCase();
   };
 
@@ -110,13 +118,13 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
         "fixed z-50 w-80 bg-white border border-gray-200 rounded-lg shadow-lg",
         "transition-all duration-200 ease-in-out",
         isActive ? "shadow-xl border-blue-300" : "shadow-lg",
-        comment.resolved && "opacity-75"
+        comment.resolved && "opacity-75",
       )}
       style={{
         left: position.x,
         top: position.y,
-        maxHeight: '400px',
-        overflowY: 'auto',
+        maxHeight: "400px",
+        overflowY: "auto",
       }}
     >
       {/* Header */}
@@ -124,7 +132,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
         <div className="flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-blue-500" />
           <span className="text-sm font-medium text-gray-700">
-            {comment.resolved ? 'Resolved' : 'Comment'}
+            {comment.resolved ? "Resolved" : "Comment"}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -176,7 +184,9 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-32">
-                    <DropdownMenuItem onClick={() => startEdit(comment.id, comment.content)}>
+                    <DropdownMenuItem
+                      onClick={() => startEdit(comment.id, comment.content)}
+                    >
                       <Edit2 className="w-3 h-3 mr-2" />
                       Edit
                     </DropdownMenuItem>
@@ -209,11 +219,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                   >
                     Save
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={cancelEdit}
-                  >
+                  <Button size="sm" variant="outline" onClick={cancelEdit}>
                     Cancel
                   </Button>
                 </div>
@@ -235,7 +241,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
             {comment.suggestions.map((suggestion) => (
               <div key={suggestion.id} className="text-xs text-blue-700">
                 <span className="line-through">{suggestion.originalText}</span>
-                {' → '}
+                {" → "}
                 <span className="font-medium">{suggestion.suggestedText}</span>
               </div>
             ))}
@@ -297,7 +303,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                     variant="outline"
                     onClick={() => {
                       setIsReplying(false);
-                      setReplyContent('');
+                      setReplyContent("");
                     }}
                   >
                     Cancel

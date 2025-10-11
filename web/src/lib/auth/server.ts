@@ -1,5 +1,5 @@
-import type { IUser, IAuthTokens } from '@shared-types';
-import { serverCookies, getAuthFromRequest } from './cookies';
+import type { IUser, IAuthTokens } from "@shared-types";
+import { serverCookies, getAuthFromRequest } from "./cookies";
 
 /**
  * Server-side authentication utilities for SSR, middleware, and API routes
@@ -27,7 +27,7 @@ export function getServerAuthState(request?: Request): ServerAuthState {
 
   // Check if access token is expired
   try {
-    const tokenPayload = JSON.parse(atob(tokens.accessToken.split('.')[1]));
+    const tokenPayload = JSON.parse(atob(tokens.accessToken.split(".")[1]));
     const now = Date.now() / 1000;
 
     const isAuthenticated = tokenPayload.exp > now;
@@ -38,7 +38,7 @@ export function getServerAuthState(request?: Request): ServerAuthState {
       tokens: isAuthenticated ? tokens : null,
     };
   } catch (error) {
-    console.error('Failed to parse access token:', error);
+    console.error("Failed to parse access token:", error);
     return {
       isAuthenticated: false,
       user: null,
@@ -53,7 +53,7 @@ export function getServerAuthState(request?: Request): ServerAuthState {
 export function createAuthResponse(
   response: Response,
   tokens: IAuthTokens,
-  user: IUser
+  user: IUser,
 ): Response {
   const headers = new Headers(response.headers);
   serverCookies.setAuthCookies(tokens, user, headers);
@@ -82,7 +82,10 @@ export function createLogoutResponse(response: Response): Response {
 /**
  * Middleware helper to check if user is authenticated
  */
-export function requireAuth(request: Request): { isAuthenticated: boolean; authState: ServerAuthState } {
+export function requireAuth(request: Request): {
+  isAuthenticated: boolean;
+  authState: ServerAuthState;
+} {
   const authState = getServerAuthState(request);
   return {
     isAuthenticated: authState.isAuthenticated,
@@ -94,8 +97,8 @@ export function requireAuth(request: Request): { isAuthenticated: boolean; authS
  * Extract bearer token from Authorization header (fallback for API routes)
  */
 export function getBearerToken(request: Request): string | null {
-  const authHeader = request.headers.get('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  const authHeader = request.headers.get("Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return null;
   }
   return authHeader.substring(7);

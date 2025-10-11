@@ -13,11 +13,11 @@ export async function loadEssentialExtensions() {
     { default: Color },
     { default: ListItem },
   ] = await Promise.all([
-    import('@tiptap/starter-kit'),
-    import('@tiptap/extension-underline'),
-    import('@tiptap/extension-text-style'),
-    import('@tiptap/extension-color'),
-    import('@tiptap/extension-list-item'),
+    import("@tiptap/starter-kit"),
+    import("@tiptap/extension-underline"),
+    import("@tiptap/extension-text-style"),
+    import("@tiptap/extension-color"),
+    import("@tiptap/extension-list-item"),
   ]);
 
   return {
@@ -35,14 +35,10 @@ export async function loadEssentialExtensions() {
  * These include Yjs and collaboration features - heavy modules
  */
 export async function loadCollaborationExtensions() {
-  const [
-    { Collaboration },
-    { CollaborationCaret },
-    Y
-  ] = await Promise.all([
-    import('@tiptap/extension-collaboration'),
-    import('tiptap-collaboration-caret-plus'),
-    import('yjs'),
+  const [{ Collaboration }, { CollaborationCaret }, Y] = await Promise.all([
+    import("@tiptap/extension-collaboration"),
+    import("tiptap-collaboration-caret-plus"),
+    import("yjs"),
   ]);
 
   return {
@@ -63,7 +59,7 @@ export async function loadTableExtensions() {
     TableRowPlus,
     TableCellPlus,
     TableHeaderPlus,
-  } = await import('tiptap-pagination-plus');
+  } = await import("tiptap-pagination-plus");
 
   return {
     PaginationPlus,
@@ -79,15 +75,12 @@ export async function loadTableExtensions() {
  * These are project-specific extensions
  */
 export async function loadCustomExtensions() {
-  const [
-    { RedFlag, GreenFlag },
-    { FontFamily },
-    { CustomHeading },
-  ] = await Promise.all([
-    import('./extensions/flag-mark'),
-    import('./extensions/font-family'),
-    import('./extensions/custom-heading'),
-  ]);
+  const [{ RedFlag, GreenFlag }, { FontFamily }, { CustomHeading }] =
+    await Promise.all([
+      import("./extensions/flag-mark"),
+      import("./extensions/font-family"),
+      import("./extensions/custom-heading"),
+    ]);
 
   return {
     RedFlag,

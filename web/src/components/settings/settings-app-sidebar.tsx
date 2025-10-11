@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from "react";
 import {
   Home,
   MessageSquare,
@@ -9,7 +9,7 @@ import {
   FileText,
   Plus,
   ChevronLeft,
-} from "lucide-react"
+} from "lucide-react";
 
 // import { NavUser } from "@/components/home/nav-user" // Commented out - not used
 import {
@@ -20,10 +20,10 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+} from "@/components/ui/sidebar";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 
 const data = {
   user: {
@@ -63,15 +63,13 @@ const data = {
       isActive: false,
     },
   ],
-}
+};
 
-export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function SettingsAppSidebar({
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar
-      collapsible="offcanvas"
-      {...props}
-      className="border-r-0 "
-    >
+    <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -95,9 +93,7 @@ export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sid
               key={item.title}
               asChild
               className={`w-full justify-start ${
-                item.isActive 
-                  ? 'bg-neutral-300' 
-                  : ''
+                item.isActive ? "bg-neutral-300" : ""
               }`}
             >
               <a href={item.url}>
@@ -110,30 +106,40 @@ export function SettingsAppSidebar({ ...props }: React.ComponentProps<typeof Sid
 
         {/* Storage Overview - light styling to match sidebar */}
         <div className="px-4 pb-4 mt-auto">
-          <p className="text-[#727272] text-[16px] font-semibold mb-4">STORAGE OVERVIEW</p>
+          <p className="text-[#727272] text-[16px] font-semibold mb-4">
+            STORAGE OVERVIEW
+          </p>
           <Card className="bg-neutral-100 border border-neutral-300">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-neutral-800 text-[16px] font-medium">Total Files</span>
-                <span className="text-neutral-800 text-[16px] font-medium">127</span>
+                <span className="text-neutral-800 text-[16px] font-medium">
+                  Total Files
+                </span>
+                <span className="text-neutral-800 text-[16px] font-medium">
+                  127
+                </span>
               </div>
               <Progress value={85} className="mb-2 h-2 bg-neutral-300" />
-              <p className="text-[#727272] text-[12px] font-medium">4.25 GB of 5GB used</p>
+              <p className="text-[#727272] text-[12px] font-medium">
+                4.25 GB of 5GB used
+              </p>
             </CardContent>
           </Card>
         </div>
 
         {/* Upgrade Storage Button */}
         <div className="px-4 pb-4">
-          <Button variant="ghost" className="w-full justify-between text-[#727272] p-3 h-auto hover:bg-neutral-100">
+          <Button
+            variant="ghost"
+            className="w-full justify-between text-[#727272] p-3 h-auto hover:bg-neutral-100"
+          >
             <span className="text-[16px] font-medium">Upgrade Storage</span>
             <Plus className="w-4 h-4" />
           </Button>
         </div>
       </SidebarContent>
 
-      <SidebarFooter>
-      </SidebarFooter>
+      <SidebarFooter></SidebarFooter>
     </Sidebar>
-  )
+  );
 }

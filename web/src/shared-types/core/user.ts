@@ -6,28 +6,28 @@
 // Backend subscription structure from Go service (JSON response)
 // Matches models.Subscription struct exactly with Go JSON tags
 export interface IBackendSubscription {
-  plan: 'free' | 'pro' | 'enterprise';    // PlanType enum
+  plan: "free" | "pro" | "enterprise"; // PlanType enum
   status: string;
-  expires_at?: string | null;              // *time.Time as RFC3339 string or null
-  created_at: string;                      // time.Time as RFC3339 string
-  updated_at: string;                      // time.Time as RFC3339 string
+  expires_at?: string | null; // *time.Time as RFC3339 string or null
+  created_at: string; // time.Time as RFC3339 string
+  updated_at: string; // time.Time as RFC3339 string
 }
 
 // Backend user structure from Go authentication service (JSON response)
 // Matches models.User struct exactly with Go JSON tags
 export interface IBackendUser {
-  id: string;                  // primitive.ObjectID serialized as string
+  id: string; // primitive.ObjectID serialized as string
   email: string;
   name: string;
-  auth_methods: string[];      // []AuthMethod serialized as string array
-  google_id?: string;          // Optional Google ID
-  tenant_id: string;           // Tenant_id Added in #5c1e5b8
-  credentials?: any[];         // WebAuthn credentials (omitted for security)
-  email_verified: boolean;     // Snake_case from Go JSON tag
+  auth_methods: string[]; // []AuthMethod serialized as string array
+  google_id?: string; // Optional Google ID
+  tenant_id: string; // Tenant_id Added in #5c1e5b8
+  credentials?: any[]; // WebAuthn credentials (omitted for security)
+  email_verified: boolean; // Snake_case from Go JSON tag
   subscription: IBackendSubscription;
-  created_at: string;          // time.Time serialized as RFC3339 string
-  updated_at: string;          // time.Time serialized as RFC3339 string
-  last_login_at?: string;      // *time.Time serialized as RFC3339 string or null
+  created_at: string; // time.Time serialized as RFC3339 string
+  updated_at: string; // time.Time serialized as RFC3339 string
+  last_login_at?: string; // *time.Time serialized as RFC3339 string or null
 }
 
 // Raw MongoDB user structure (for reference, not used in API responses)
@@ -40,7 +40,7 @@ export interface IMongoUser {
   email_verified: boolean;
   tenant_id: string;
   subscription: {
-    plan: 'free' | 'pro' | 'enterprise';
+    plan: "free" | "pro" | "enterprise";
     status: string;
     expires_at?: { $date: string } | null;
     created_at: { $date: string };
@@ -58,9 +58,9 @@ export interface IUser {
   displayName: string | null;
   email: string | null;
   photoURL: string | null;
-  '@meta': {
+  "@meta": {
     isPremium: boolean;
-    plan: 'free' | 'pro' | 'enterprise';
+    plan: "free" | "pro" | "enterprise";
   };
 }
 
@@ -79,7 +79,7 @@ export interface IUserProfile extends IUser {
 }
 
 export interface IUserPreferences {
-  theme: 'light' | 'dark' | 'system';
+  theme: "light" | "dark" | "system";
   language: string;
   notifications: {
     email: boolean;
@@ -107,7 +107,7 @@ export interface IUserOrganization {
 }
 
 export interface IUserSubscription {
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: "free" | "pro" | "enterprise";
   status: string;
   expiresAt?: string | null;
   createdAt: string;
@@ -124,6 +124,5 @@ export interface IUserPermissions {
 
 export interface ISharedWithItem {
   id: string;
-  access: 'viewer' | 'editor' | 'admin';
+  access: "viewer" | "editor" | "admin";
 }
-

@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import { $auth } from '@/state/auth';
-import { useStore } from '@nanostores/react';
-import { searchActions } from '@/state/search';
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { $auth } from "@/state/auth";
+import { useStore } from "@nanostores/react";
+import { searchActions } from "@/state/search";
 
 // Lazy load heavy components
-const ReactHome = dynamic(() => import('@/components/home'), {
+const ReactHome = dynamic(() => import("@/components/home"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-screen">
@@ -17,19 +17,25 @@ const ReactHome = dynamic(() => import('@/components/home'), {
   ),
 });
 
-const LiveFoldersView = dynamic(() =>
-  import('@/components/shared/ui/live-folders-view').then(m => ({ default: m.LiveFoldersView })),
-  { ssr: false }
+const LiveFoldersView = dynamic(
+  () =>
+    import("@/components/shared/ui/live-folders-view").then((m) => ({
+      default: m.LiveFoldersView,
+    })),
+  { ssr: false },
 );
 
-const LiveListView = dynamic(() =>
-  import('@/components/shared/ui/live-list-view').then(m => ({ default: m.LiveListView })),
-  { ssr: false }
+const LiveListView = dynamic(
+  () =>
+    import("@/components/shared/ui/live-list-view").then((m) => ({
+      default: m.LiveListView,
+    })),
+  { ssr: false },
 );
 
-const Banner = dynamic(() =>
-  import('@/components/home/banner').then(m => ({ default: m.Banner })),
-  { ssr: false }
+const Banner = dynamic(
+  () => import("@/components/home/banner").then((m) => ({ default: m.Banner })),
+  { ssr: false },
 );
 
 export default function HomePage() {
@@ -53,16 +59,16 @@ export default function HomePage() {
 
     // Check if user is authenticated
     if (!authState.user && !authState.isLoading) {
-      router.push('/auth/login');
+      router.push("/auth/login");
       return;
     }
 
     if (authState.user) {
       // Set the current page context for search
-      searchActions.setCurrentPage('home');
+      searchActions.setCurrentPage("home");
 
       // Check if banner should be shown (check cookie)
-      const bannerClosed = document.cookie.includes('lx.popups.0152.cl=true');
+      const bannerClosed = document.cookie.includes("lx.popups.0152.cl=true");
       setShowBanner(!bannerClosed);
     }
   }, [authState.user, authState.isLoading, router, isChecking]);

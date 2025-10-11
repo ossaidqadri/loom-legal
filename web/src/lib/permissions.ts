@@ -1,7 +1,7 @@
-import type { IFolderItem, IFileItem } from '@shared-types';
+import type { IFolderItem, IFileItem } from "@shared-types";
 
 // Mock current user - in a real app this would come from auth
-export const CURRENT_USER = 'user-a';
+export const CURRENT_USER = "user-a";
 
 export interface UserPermissions {
   canRead: boolean;
@@ -11,9 +11,12 @@ export interface UserPermissions {
   isOwner: boolean;
 }
 
-export function getFolderPermissions(folder: IFolderItem, userId: string = CURRENT_USER): UserPermissions {
+export function getFolderPermissions(
+  folder: IFolderItem,
+  userId: string = CURRENT_USER,
+): UserPermissions {
   const isOwner = folder.permissions.owner === userId;
-  
+
   if (isOwner) {
     return {
       canRead: true,
@@ -25,14 +28,16 @@ export function getFolderPermissions(folder: IFolderItem, userId: string = CURRE
   }
 
   // Check if user is in shared list
-  const sharedWith = folder.permissions.sharedWith?.find(user => user.id === userId);
-  
+  const sharedWith = folder.permissions.sharedWith?.find(
+    (user) => user.id === userId,
+  );
+
   if (sharedWith) {
     return {
       canRead: true,
-      canWrite: sharedWith.access === 'editor' || sharedWith.access === 'admin',
-      canDelete: sharedWith.access === 'admin',
-      canShare: sharedWith.access === 'admin',
+      canWrite: sharedWith.access === "editor" || sharedWith.access === "admin",
+      canDelete: sharedWith.access === "admin",
+      canShare: sharedWith.access === "admin",
       isOwner: false,
     };
   }
@@ -47,9 +52,12 @@ export function getFolderPermissions(folder: IFolderItem, userId: string = CURRE
   };
 }
 
-export function getFilePermissions(file: IFileItem, userId: string = CURRENT_USER): UserPermissions {
+export function getFilePermissions(
+  file: IFileItem,
+  userId: string = CURRENT_USER,
+): UserPermissions {
   const isOwner = file.owner === userId;
-  
+
   if (isOwner) {
     return {
       canRead: true,
@@ -61,12 +69,14 @@ export function getFilePermissions(file: IFileItem, userId: string = CURRENT_USE
   }
 
   // Check if user is in shared list
-  const sharedWith = file.sharing?.sharedWith?.find(user => user.id === userId);
-  
+  const sharedWith = file.sharing?.sharedWith?.find(
+    (user) => user.id === userId,
+  );
+
   if (sharedWith) {
     return {
       canRead: true,
-      canWrite: sharedWith.access === 'editor',
+      canWrite: sharedWith.access === "editor",
       canDelete: false, // Files can only be deleted by owner
       canShare: false, // Files can only be shared by owner
       isOwner: false,
@@ -85,29 +95,29 @@ export function getFilePermissions(file: IFileItem, userId: string = CURRENT_USE
 
 export function getUserDisplayName(userId: string): string {
   const userMap: Record<string, string> = {
-    'user-a': 'John Doe',
-    'user-b': 'Jane Smith',
-    'user-c': 'Mike Johnson',
-    'user-d': 'Sarah Wilson',
-    'user-family': 'Family Members',
+    "user-a": "John Doe",
+    "user-b": "Jane Smith",
+    "user-c": "Mike Johnson",
+    "user-d": "Sarah Wilson",
+    "user-family": "Family Members",
   };
-  
+
   return userMap[userId] || userId;
 }
 
 export function getAccessLevelDisplay(access: string): string {
   const accessMap: Record<string, string> = {
-    'viewer': 'Can View',
-    'editor': 'Can Edit',
-    'admin': 'Admin',
+    viewer: "Can View",
+    editor: "Can Edit",
+    admin: "Admin",
   };
-  
+
   return accessMap[access] || access;
 }
 
 export function getPermissionSummary(permissions: UserPermissions): string {
-  if (permissions.isOwner) return 'Owner';
-  if (permissions.canWrite) return 'Editor';
-  if (permissions.canRead) return 'Viewer';
-  return 'No Access';
+  if (permissions.isOwner) return "Owner";
+  if (permissions.canWrite) return "Editor";
+  if (permissions.canRead) return "Viewer";
+  return "No Access";
 }

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
-import { useStore } from '@nanostores/react';
-import { $auth } from '@/state/auth';
-import { isAuthInitialized } from '@/lib/auth-init';
+import { useEffect, useState } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
+import { isAuthInitialized } from "@/lib/auth-init";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -12,14 +13,17 @@ interface AuthGuardProps {
   loadingComponent?: React.ReactNode;
 }
 
-export function AuthGuard({ 
-  children, 
+export function AuthGuard({
+  children,
   fallback,
-  redirectTo = '/auth/login',
+  redirectTo = "/auth/login",
   requireAuth = true,
-  loadingComponent
+  loadingComponent,
 }: AuthGuardProps) {
   const { isAuthenticated, isLoading: authLoading } = useStore($auth);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -28,19 +32,29 @@ export function AuthGuard({
 
   useEffect(() => {
     // Handle redirects after component mounts
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     if (requireAuth && !isAuthenticated && !authLoading && isInitialized) {
-      const currentPath = window.location.pathname + window.location.search;
-      const loginUrl = new URL(redirectTo, window.location.origin);
-      loginUrl.searchParams.set('redirect', currentPath);
-      window.location.href = loginUrl.toString();
+      const currentPath =
+        pathname +
+        (searchParams.toString() ? `?${searchParams.toString()}` : "");
+      const redirectUrl = `${redirectTo}?redirect=${encodeURIComponent(currentPath)}`;
+      router.push(redirectUrl);
     }
 
     if (!requireAuth && isAuthenticated && !authLoading) {
-      window.location.href = '/home';
+      router.push("/home");
     }
-  }, [requireAuth, isAuthenticated, authLoading, isInitialized, redirectTo]);
+  }, [
+    requireAuth,
+    isAuthenticated,
+    authLoading,
+    isInitialized,
+    redirectTo,
+    router,
+    pathname,
+    searchParams,
+  ]);
 
   // Show loading while initializing or during auth operations
   if (!isInitialized || authLoading) {
@@ -81,7 +95,7 @@ function AuthLoadingSpinner() {
 // Higher-order component for protecting pages
 export function withAuthGuard<P extends object>(
   Component: React.ComponentType<P>,
-  options: Omit<AuthGuardProps, 'children'> = {}
+  options: Omit<AuthGuardProps, "children"> = {},
 ) {
   return function ProtectedComponent(props: P) {
     return (
@@ -92,7 +106,6 @@ export function withAuthGuard<P extends object>(
   };
 }
 
-
 // Component for conditionally rendering content based on auth state
 interface AuthStateProps {
   authenticated?: React.ReactNode;
@@ -100,7 +113,11 @@ interface AuthStateProps {
   loading?: React.ReactNode;
 }
 
-export function AuthState({ authenticated, unauthenticated, loading }: AuthStateProps) {
+export function AuthState({
+  authenticated,
+  unauthenticated,
+  loading,
+}: AuthStateProps) {
   const { isAuthenticated, isLoading: authLoading } = useStore($auth);
 
   if (authLoading) {

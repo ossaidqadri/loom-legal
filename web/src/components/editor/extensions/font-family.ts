@@ -1,10 +1,10 @@
-import { Extension } from '@tiptap/core';
+import { Extension } from "@tiptap/core";
 
 export interface FontFamilyOptions {
   types: string[];
 }
 
-declare module '@tiptap/core' {
+declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     fontFamily: {
       /**
@@ -20,11 +20,11 @@ declare module '@tiptap/core' {
 }
 
 export const FontFamily = Extension.create<FontFamilyOptions>({
-  name: 'fontFamily',
+  name: "fontFamily",
 
   addOptions() {
     return {
-      types: ['textStyle'],
+      types: ["textStyle"],
     };
   },
 
@@ -35,8 +35,9 @@ export const FontFamily = Extension.create<FontFamilyOptions>({
         attributes: {
           fontFamily: {
             default: null,
-            parseHTML: element => element.style.fontFamily?.replace(/['"]+/g, ''),
-            renderHTML: attributes => {
+            parseHTML: (element) =>
+              element.style.fontFamily?.replace(/['"]+/g, ""),
+            renderHTML: (attributes) => {
               if (!attributes.fontFamily) {
                 return {};
               }
@@ -53,17 +54,19 @@ export const FontFamily = Extension.create<FontFamilyOptions>({
 
   addCommands() {
     return {
-      setFontFamily: fontFamily => ({ chain }) => {
-        return chain()
-          .setMark('textStyle', { fontFamily })
-          .run();
-      },
-      unsetFontFamily: () => ({ chain }) => {
-        return chain()
-          .setMark('textStyle', { fontFamily: null })
-          .removeEmptyTextStyle()
-          .run();
-      },
+      setFontFamily:
+        (fontFamily) =>
+        ({ chain }) => {
+          return chain().setMark("textStyle", { fontFamily }).run();
+        },
+      unsetFontFamily:
+        () =>
+        ({ chain }) => {
+          return chain()
+            .setMark("textStyle", { fontFamily: null })
+            .removeEmptyTextStyle()
+            .run();
+        },
     };
   },
 });

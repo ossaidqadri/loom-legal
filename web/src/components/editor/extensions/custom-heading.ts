@@ -1,4 +1,4 @@
-import Heading from '@tiptap/extension-heading';
+import Heading from "@tiptap/extension-heading";
 
 export const CustomHeading = Heading.extend({
   addAttributes() {
@@ -6,8 +6,8 @@ export const CustomHeading = Heading.extend({
       ...this.parent?.(),
       class: {
         default: null,
-        parseHTML: element => element.getAttribute('class'),
-        renderHTML: attributes => {
+        parseHTML: (element) => element.getAttribute("class"),
+        renderHTML: (attributes) => {
           if (!attributes.class) {
             return {};
           }

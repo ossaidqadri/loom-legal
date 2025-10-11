@@ -1,21 +1,21 @@
 export interface IRedFlag {
   flagged_text: string;
   reason: string;
-  severity: 'high' | 'medium' | 'low';
+  severity: "high" | "medium" | "low";
   recommendation?: string;
 }
 
 export interface IGreenFlag {
   flagged_text: string;
   reason: string;
-  severity: 'high' | 'medium' | 'low';
+  severity: "high" | "medium" | "low";
 }
 
 export interface IAnalysis {
   id: string;
   documentId: string;
   userId: string;
-  perspective: 'client' | 'contractor' | 'general';
+  perspective: "client" | "contractor" | "general";
   contractType: string;
   selectedText: string;
   riskScore: number;
@@ -29,7 +29,7 @@ export interface IAnalysis {
 
 export interface IAnalysisCreateInput {
   documentId: string;
-  perspective: 'client' | 'contractor' | 'general';
+  perspective: "client" | "contractor" | "general";
   contractType: string;
   selectedText: string;
   riskScore: number;

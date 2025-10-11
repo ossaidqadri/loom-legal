@@ -1,4 +1,4 @@
-import React from 'react'
+import React from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,7 +8,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -16,20 +16,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 interface ConfirmationDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  title: string
-  description: string
-  confirmText?: string
-  cancelText?: string
-  variant?: 'default' | 'destructive'
-  onConfirm: () => void
-  onCancel?: () => void
-  isLoading?: boolean
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  confirmText?: string;
+  cancelText?: string;
+  variant?: "default" | "destructive";
+  onConfirm: () => void;
+  onCancel?: () => void;
+  isLoading?: boolean;
 }
 
 export function ConfirmationDialog({
@@ -37,22 +37,22 @@ export function ConfirmationDialog({
   onOpenChange,
   title,
   description,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
-  variant = 'default',
+  confirmText = "Confirm",
+  cancelText = "Cancel",
+  variant = "default",
   onConfirm,
   onCancel,
   isLoading = false,
 }: ConfirmationDialogProps) {
   const handleConfirm = () => {
-    onConfirm()
-    onOpenChange(false)
-  }
+    onConfirm();
+    onOpenChange(false);
+  };
 
   const handleCancel = () => {
-    onCancel?.()
-    onOpenChange(false)
-  }
+    onCancel?.();
+    onOpenChange(false);
+  };
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -69,17 +69,17 @@ export function ConfirmationDialog({
             onClick={handleConfirm}
             disabled={isLoading}
             className={
-              variant === 'destructive'
-                ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              variant === "destructive"
+                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 : undefined
             }
           >
-            {isLoading ? 'Loading...' : confirmText}
+            {isLoading ? "Loading..." : confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
+  );
 }
 
 // Specific confirmation dialogs for common actions
@@ -87,18 +87,18 @@ export function DeleteConfirmationDialog({
   open,
   onOpenChange,
   itemName,
-  itemType = 'item',
+  itemType = "item",
   onConfirm,
   isLoading = false,
   count,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  itemName?: string
-  itemType?: 'file' | 'folder' | 'item'
-  onConfirm: () => void
-  isLoading?: boolean
-  count?: number
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  itemName?: string;
+  itemType?: "file" | "folder" | "item";
+  onConfirm: () => void;
+  isLoading?: boolean;
+  count?: number;
 }) {
   const isBulk = count && count > 1;
   const title = isBulk ? `Delete ${count} items` : `Delete ${itemType}`;
@@ -117,7 +117,7 @@ export function DeleteConfirmationDialog({
       onConfirm={onConfirm}
       isLoading={isLoading}
     />
-  )
+  );
 }
 
 export function MoveConfirmationDialog({
@@ -125,17 +125,17 @@ export function MoveConfirmationDialog({
   onOpenChange,
   itemName,
   destination,
-  itemType = 'item',
+  itemType = "item",
   onConfirm,
   isLoading = false,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  itemName: string
-  destination: string
-  itemType?: 'file' | 'folder' | 'item'
-  onConfirm: () => void
-  isLoading?: boolean
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  itemName: string;
+  destination: string;
+  itemType?: "file" | "folder" | "item";
+  onConfirm: () => void;
+  isLoading?: boolean;
 }) {
   return (
     <ConfirmationDialog
@@ -147,63 +147,63 @@ export function MoveConfirmationDialog({
       onConfirm={onConfirm}
       isLoading={isLoading}
     />
-  )
+  );
 }
 
 export function RenameDialog({
   open,
   onOpenChange,
   itemName,
-  itemType = 'item',
+  itemType = "item",
   onConfirm,
   isLoading = false,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  itemName: string
-  itemType?: 'file' | 'folder' | 'item'
-  onConfirm: (newName: string) => void
-  isLoading?: boolean
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  itemName: string;
+  itemType?: "file" | "folder" | "item";
+  onConfirm: (newName: string) => void;
+  isLoading?: boolean;
 }) {
-  const [newName, setNewName] = React.useState(itemName)
-  const inputRef = React.useRef<HTMLInputElement>(null)
+  const [newName, setNewName] = React.useState(itemName);
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (open) {
-      setNewName(itemName)
+      setNewName(itemName);
       // Small delay to ensure the dialog is fully rendered
       setTimeout(() => {
         if (inputRef.current) {
-          inputRef.current.focus()
-          inputRef.current.select()
+          inputRef.current.focus();
+          inputRef.current.select();
         }
-      }, 50)
+      }, 50);
     }
-  }, [open, itemName])
+  }, [open, itemName]);
 
   const handleConfirm = () => {
-    const trimmedName = newName.trim()
+    const trimmedName = newName.trim();
     if (trimmedName && trimmedName !== itemName) {
-      onConfirm(trimmedName)
+      onConfirm(trimmedName);
     } else {
-      onOpenChange(false)
+      onOpenChange(false);
     }
-  }
+  };
 
   const handleCancel = () => {
-    setNewName(itemName) // Reset to original name
-    onOpenChange(false)
-  }
+    setNewName(itemName); // Reset to original name
+    onOpenChange(false);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleConfirm()
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      handleCancel()
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleConfirm();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      handleCancel();
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
@@ -230,21 +230,19 @@ export function RenameDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
+          <Button variant="outline" onClick={handleCancel} disabled={isLoading}>
             Cancel
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={isLoading || !newName.trim() || newName.trim() === itemName}
+            disabled={
+              isLoading || !newName.trim() || newName.trim() === itemName
+            }
           >
-            {isLoading ? 'Renaming...' : 'Rename'}
+            {isLoading ? "Renaming..." : "Rename"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

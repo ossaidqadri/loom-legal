@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { MessagesSquare, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
-import type { IComment } from '@shared-types';
+import React, { useState } from "react";
+import { MessagesSquare, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import type { IComment } from "@shared-types";
 
 interface CommentsSidebarProps {
   comments: IComment[];
@@ -31,17 +31,17 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
   const [showResolved, setShowResolved] = useState(false);
 
   const filteredComments = showResolved
-    ? comments.filter(c => c.resolved)
-    : comments.filter(c => !c.resolved);
+    ? comments.filter((c) => c.resolved)
+    : comments.filter((c) => !c.resolved);
 
-  const unresolvedCount = comments.filter(c => !c.resolved).length;
-  const resolvedCount = comments.filter(c => c.resolved).length;
+  const unresolvedCount = comments.filter((c) => !c.resolved).length;
+  const resolvedCount = comments.filter((c) => c.resolved).length;
 
   return (
     <div
       className={cn(
         "fixed top-0 right-0 h-full w-80 bg-background border-l border-border shadow-lg transition-transform duration-300 ease-in-out z-50 flex flex-col",
-        isOpen ? "translate-x-0" : "translate-x-full"
+        isOpen ? "translate-x-0" : "translate-x-full",
       )}
     >
       {/* Header */}
@@ -52,7 +52,9 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-semibold">Comments</h3>
-            <p className="text-xs text-muted-foreground">{unresolvedCount} open</p>
+            <p className="text-xs text-muted-foreground">
+              {unresolvedCount} open
+            </p>
           </div>
         </div>
         <Button
@@ -94,7 +96,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                 <MessagesSquare className="w-8 h-8 text-muted-foreground" />
               </div>
               <p className="text-sm font-medium text-foreground mb-1">
-                {showResolved ? 'No resolved comments' : 'No open comments'}
+                {showResolved ? "No resolved comments" : "No open comments"}
               </p>
               <p className="text-xs text-muted-foreground">
                 Select text to add a comment
@@ -108,7 +110,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                   "group rounded-lg border transition-all cursor-pointer",
                   activeCommentId === comment.id
                     ? "border-primary bg-primary/5 shadow-sm"
-                    : "border-border bg-card hover:border-primary/50 hover:bg-accent/50"
+                    : "border-border bg-card hover:border-primary/50 hover:bg-accent/50",
                 )}
                 onClick={() => onCommentClick(comment.id)}
               >
@@ -125,9 +127,11 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                         </span>
                         <span className="text-xs text-muted-foreground">·</span>
                         <span className="text-xs text-muted-foreground">
-                          {new Date(comment.timestamp.createdAt).toLocaleDateString(undefined, {
-                            month: 'short',
-                            day: 'numeric'
+                          {new Date(
+                            comment.timestamp.createdAt,
+                          ).toLocaleDateString(undefined, {
+                            month: "short",
+                            day: "numeric",
                           })}
                         </span>
                       </div>
@@ -168,7 +172,8 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                       )}
                       {comment.replies && comment.replies.length > 0 && (
                         <span className="ml-auto text-xs text-muted-foreground">
-                          {comment.replies.length} {comment.replies.length === 1 ? 'reply' : 'replies'}
+                          {comment.replies.length}{" "}
+                          {comment.replies.length === 1 ? "reply" : "replies"}
                         </span>
                       )}
                     </div>

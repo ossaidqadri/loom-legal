@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import cloudStore from '@/lib/cloudstore';
-import type { Document } from '@shared-types';
-import { useStore } from '@nanostores/react';
-import { $auth } from '../state/auth';
+import { useEffect, useState } from "react";
+import cloudStore from "@/lib/cloudstore";
+import type { Document } from "@shared-types";
+import { useStore } from "@nanostores/react";
+import { $auth } from "../state/auth";
 
 export function useSharedDocuments() {
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -20,42 +20,47 @@ export function useSharedDocuments() {
 
     const startWatching = () => {
       try {
-        const documentsCollection = cloudStore.collection('documents');
+        const documentsCollection = cloudStore.collection("documents");
 
         const query = cloudStore.query
-          .where('sharing.isShared', 'EQUAL', true)
-          .orderBy('updatedAt', 'DESCENDING')
+          .where("sharing.isShared", "EQUAL", true)
+          .orderBy("updatedAt", "DESCENDING")
           .limit(100);
 
-        watcher = documentsCollection.watch(query, ({ collection: data }: { collection: Document[] }) => {
-          if (!user?.email) {
-            setDocuments([]);
-            setIsLoading(false);
-            return;
-          }
+        watcher = documentsCollection.watch(
+          query,
+          ({ collection: data }: { collection: Document[] }) => {
+            if (!user?.email) {
+              setDocuments([]);
+              setIsLoading(false);
+              return;
+            }
 
-          const sharedWithMe = (data || []).filter(doc => {
-            // Exclude documents owned by the current user
-            if (doc.owner === user.id) return false;
+            const sharedWithMe = (data || []).filter((doc) => {
+              // Exclude documents owned by the current user
+              if (doc.owner === user.id) return false;
 
-            // Only include documents where user is explicitly shared with (and is not the owner)
-            const isSharedWithUser = doc.sharing?.sharedWith?.some(
-              shared => shared.status === 'active' && (
-                (shared.userId && shared.userId === user.id) ||
-                (shared.email && shared.email === user.email)
-              )
+              // Only include documents where user is explicitly shared with (and is not the owner)
+              const isSharedWithUser = doc.sharing?.sharedWith?.some(
+                (shared) =>
+                  shared.status === "active" &&
+                  ((shared.userId && shared.userId === user.id) ||
+                    (shared.email && shared.email === user.email)),
+              );
+
+              return isSharedWithUser && doc.owner !== user.id;
+            });
+
+            console.log(
+              "[useSharedDocuments] Found shared documents:",
+              sharedWithMe.length,
             );
-
-            return isSharedWithUser && doc.owner !== user.id;
-          });
-
-          console.log('[useSharedDocuments] Found shared documents:', sharedWithMe.length);
-          setDocuments(sharedWithMe);
-          setIsLoading(false);
-        });
-
+            setDocuments(sharedWithMe);
+            setIsLoading(false);
+          },
+        );
       } catch (error) {
-        console.error('Failed to watch shared documents:', error);
+        console.error("Failed to watch shared documents:", error);
         setIsLoading(false);
       }
     };
@@ -63,7 +68,7 @@ export function useSharedDocuments() {
     startWatching();
 
     return () => {
-      if (watcher && typeof watcher.stop === 'function') {
+      if (watcher && typeof watcher.stop === "function") {
         watcher.stop();
       }
     };

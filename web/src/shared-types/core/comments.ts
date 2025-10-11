@@ -43,7 +43,7 @@ export interface ICommentReply {
 
 export interface ICommentSuggestion {
   id: string;
-  type: 'replace' | 'insert' | 'delete';
+  type: "replace" | "insert" | "delete";
   originalText: string;
   suggestedText: string;
   accepted: boolean;
@@ -75,7 +75,10 @@ export interface ICommentCreateInput {
     to: number;
   };
   documentId: string;
-  suggestions?: Omit<ICommentSuggestion, 'id' | 'accepted' | 'rejectedBy' | 'acceptedBy'>[];
+  suggestions?: Omit<
+    ICommentSuggestion,
+    "id" | "accepted" | "rejectedBy" | "acceptedBy"
+  >[];
 }
 
 export interface ICommentReplyInput {
@@ -90,7 +93,12 @@ export interface ICommentUpdateInput {
 
 // Comment events for real-time collaboration
 export interface ICommentEvent {
-  type: 'comment_added' | 'comment_updated' | 'comment_deleted' | 'comment_resolved' | 'reply_added';
+  type:
+    | "comment_added"
+    | "comment_updated"
+    | "comment_deleted"
+    | "comment_resolved"
+    | "reply_added";
   commentId: string;
   documentId: string;
   userId: string;

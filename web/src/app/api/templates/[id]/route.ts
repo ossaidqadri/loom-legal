@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import templatesData from '@/data/templates.json';
+import { NextResponse } from "next/server";
+import templatesData from "@/data/templates.json";
 
 export interface Template {
   id: string;
@@ -15,20 +15,20 @@ export interface Template {
 // GET /api/templates/:id
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params;
     const templates = templatesData as Template[];
-    const template = templates.find(t => t.id === id);
+    const template = templates.find((t) => t.id === id);
 
     if (!template) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Template not found',
+          error: "Template not found",
         },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -37,13 +37,13 @@ export async function GET(
       data: template,
     });
   } catch (error) {
-    console.error('Error fetching template:', error);
+    console.error("Error fetching template:", error);
     return NextResponse.json(
       {
         success: false,
-        error: 'Failed to fetch template',
+        error: "Failed to fetch template",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
