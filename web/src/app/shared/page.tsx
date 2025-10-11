@@ -51,7 +51,7 @@ export default function SharedPage() {
             showHeadline={true}
             defaultSortField="modified"
             collapsible={true}
-            mode="folder-contents"
+            mode="shared-with-me"
           />
         </div>
       </div>
