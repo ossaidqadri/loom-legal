@@ -1,49 +1,13 @@
-import { useEffect, useState, useMemo } from "react";
-import cloudStore from "@/lib/cloudstore";
+import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
-import type { Document } from "@shared-types";
+import { $documents } from "@/state/cloudstore-data";
 
 interface FileCounts {
   [folderId: string]: number;
 }
 
 export function useFolderFileCounts() {
-  const [documents, setDocuments] = useState<Document[]>([]);
-  const { user } = useStore($auth);
-
-  useEffect(() => {
-    if (!cloudStore || !user) return;
-
-    let watchableCollection: any = null;
-
-    const startWatching = () => {
-      try {
-        const documentsCollection = cloudStore.collection("documents");
-        const query = cloudStore.query.where("owner", "EQUAL", user.id);
-
-        watchableCollection = documentsCollection.watch(
-          query,
-          ({ collection: data }: { collection: Document[] }) => {
-            setDocuments(data || []);
-          },
-        );
-      } catch (error) {
-        console.error("Failed to watch documents for file counts:", error);
-      }
-    };
-
-    startWatching();
-
-    return () => {
-      if (
-        watchableCollection &&
-        typeof watchableCollection.stop === "function"
-      ) {
-        watchableCollection.stop();
-      }
-    };
-  }, [cloudStore, user]);
+  const documents = useStore($documents);
 
   // Calculate file counts per folder
   const fileCounts = useMemo(() => {

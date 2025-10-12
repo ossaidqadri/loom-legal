@@ -1,9 +1,9 @@
-import { useEffect, useState, useMemo } from "react";
-import cloudStore from "@/lib/cloudstore";
-import type { Document, IFolderItem } from "@shared-types";
+import { useMemo } from "react";
+import type { Document } from "@shared-types";
 import type { IListItem } from "@/components/shared/ui/list-view";
 import { useStore } from "@nanostores/react";
 import { $auth } from "../state/auth";
+import { $documents, $documentsLoading } from "../state/cloudstore-data";
 import { useSharedFolders } from "./use-shared-folders";
 import { useSharedDocuments } from "./use-shared-documents";
 
@@ -14,12 +14,35 @@ export function useDocuments(
     | "folder-contents"
     | "shared-with-me" = "folder-contents",
 ) {
-  const [documentsData, setDocumentsData] = useState<Document[]>([]);
   const user = useStore($auth);
-  const [isLoading, setIsLoading] = useState(true);
-  const { getFoldersByParent, folders: allFolders } = useSharedFolders();
+  const allDocuments = useStore($documents);
+  const globalLoading = useStore($documentsLoading);
+  const { getFoldersByParent } = useSharedFolders();
   const { documents: sharedDocuments, isLoading: sharedLoading } =
     useSharedDocuments();
+
+  // Filter documents based on mode and parent
+  const documentsData = useMemo(() => {
+    if (mode === "shared-with-me") {
+      return []; // Handled by sharedDocuments
+    }
+
+    if (mode === "recent-files") {
+      // Show all recent documents without parent filtering
+      return allDocuments;
+    }
+
+    // folder-contents mode: filter by parent
+    const rootFolder = user.user?.id;
+    const targetFolder = parent || rootFolder;
+
+    if (!targetFolder) return allDocuments;
+
+    return allDocuments.filter((doc) => {
+      const docParent = doc.parents?.at(-1) || doc.location;
+      return docParent === targetFolder;
+    });
+  }, [allDocuments, mode, parent, user.user?.id]);
 
   // Combine documents and folders data
   const documents = useMemo(() => {
@@ -136,7 +159,6 @@ export function useDocuments(
     return [...folderItems, ...documentItems];
   }, [
     documentsData,
-    allFolders,
     mode,
     parent,
     user,
@@ -144,69 +166,8 @@ export function useDocuments(
     sharedDocuments,
   ]);
 
-  useEffect(() => {
-    // Skip watching if in shared-with-me mode (handled by useSharedDocuments)
-    if (mode === "shared-with-me") {
-      setIsLoading(sharedLoading);
-      return;
-    }
-
-    if (!cloudStore || !user.user?.id) {
-      return;
-    }
-
-    setIsLoading(true);
-    let documentsWatcher: any = null;
-
-    const startWatching = () => {
-      try {
-        const documentsCollection = cloudStore.collection("documents");
-
-        let documentsQuery = cloudStore.query
-          .limit(50)
-          .orderBy("createdAt", "DESCENDING")
-          .where("owner", "EQUAL", user.user?.id);
-
-        if (mode === "recent-files") {
-          // For recent files, don't filter by parent - show all recent documents only
-        } else {
-          // For folder contents, filter by parent folder
-          const rootFolder = user.user?.id;
-          const targetFolder = parent || rootFolder;
-          if (targetFolder) {
-            documentsQuery = documentsQuery.where(
-              "parents",
-              "ARRAY.ELEMENT_AT",
-              { index: -1, value: targetFolder },
-            );
-          }
-        }
-
-        // Watch documents only
-        documentsWatcher = documentsCollection.watch(
-          documentsQuery,
-          ({ collection: data }: { collection: Document[] }) => {
-            setDocumentsData(data || []);
-            setIsLoading(false);
-          },
-        );
-      } catch (error) {
-        console.error("Failed to watch collections:", error);
-        setIsLoading(false);
-      }
-    };
-
-    startWatching();
-
-    return () => {
-      if (documentsWatcher && typeof documentsWatcher.stop === "function") {
-        documentsWatcher.stop();
-      }
-    };
-  }, [cloudStore, parent, mode, user, sharedLoading]);
-
   return {
     documents,
-    isLoading: mode === "shared-with-me" ? sharedLoading : isLoading,
+    isLoading: mode === "shared-with-me" ? sharedLoading : globalLoading,
   };
 }

@@ -1,57 +1,15 @@
-import { useEffect, useState, useMemo } from "react";
-import cloudStore from "@/lib/cloudstore";
+import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
-import type { IFolderItem } from "@shared-types";
+import { $folders, $foldersLoading } from "@/state/cloudstore-data";
 import { useFolderFileCounts } from "./use-folder-file-counts";
 
-// Shared folders data hook to prevent multiple watchers
+// Shared folders data hook - now reads from global state
 export function useSharedFolders() {
-  const [rawFolders, setRawFolders] = useState<IFolderItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { user } = useStore($auth);
+  const rawFolders = useStore($folders);
+  const isLoading = useStore($foldersLoading);
   const { getFileCount } = useFolderFileCounts();
-
-  useEffect(() => {
-    if (!cloudStore || !user) {
-      setIsLoading(false);
-      return;
-    }
-
-    let watchableCollection: any = null;
-
-    const startWatching = () => {
-      try {
-        const foldersCollection = cloudStore.collection("folders");
-        const query = cloudStore.query
-          .limit(100)
-          .orderBy("timestamp.createdAt", "DESCENDING")
-          .where("permissions.owner", "EQUAL", user.id);
-
-        watchableCollection = foldersCollection.watch(
-          query,
-          ({ collection: data }: { collection: IFolderItem[] }) => {
-            setRawFolders(data || []);
-            setIsLoading(false);
-          },
-        );
-      } catch (error) {
-        console.error("Failed to watch shared folders:", error);
-        setIsLoading(false);
-      }
-    };
-
-    startWatching();
-
-    return () => {
-      if (
-        watchableCollection &&
-        typeof watchableCollection.stop === "function"
-      ) {
-        watchableCollection.stop();
-      }
-    };
-  }, [cloudStore, user]);
 
   // Memoized folders with updated file counts
   const folders = useMemo(() => {
