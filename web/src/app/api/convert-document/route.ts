@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       htmlContent = paragraphs || "<p></p>";
     } else {
       // Parse Word document
-      const result = await mammoth.convertToHtml({ buffer });
+      const result = await mammoth.convertToHtml({ buffer } as any);
       htmlContent = result.value;
       plainText = result.value.replace(/<[^>]*>/g, ""); // Strip HTML for plain text
     }
@@ -90,191 +90,150 @@ export async function POST(request: Request) {
   }
 }
 
-// Helper function to convert HTML to TipTap JSON format (server-safe)
+// Helper function to convert HTML to TipTap JSON format (optimized)
 function htmlToTipTapJSON(html: string): any {
   const content: any[] = [];
 
-  // Split HTML into block elements while preserving structure
-  const blockPattern = /<(p|h1|h2|h3|ul|ol)[^>]*>[\s\S]*?<\/\1>/gi;
-  const blocks = html.match(blockPattern) || [];
+  // Single regex to match block elements
+  const blockPattern = /<(p|h1|h2|h3|ul|ol)([^>]*)>([\s\S]*?)<\/\1>/gi;
+  let match;
 
-  // If no blocks found, treat entire content as paragraphs separated by double line breaks
-  if (blocks.length === 0) {
-    const lines = html.split(/\n\n+/);
-    lines.forEach((line) => {
-      const trimmed = line.trim();
-      if (trimmed) {
-        const textContent = parseInlineContent(trimmed);
-        if (textContent.length > 0) {
-          content.push({
-            type: "paragraph",
-            content: textContent,
-          });
-        }
+  // Use exec for better performance than match + forEach
+  while ((match = blockPattern.exec(html)) !== null) {
+    const [fullMatch, tag, attributes, innerHtml] = match;
+
+    const textAlign = extractTextAlign(attributes);
+
+    if (tag === "p") {
+      const textContent = parseInlineContent(innerHtml);
+      if (textContent.length > 0) {
+        const node: any = { type: "paragraph", content: textContent };
+        if (textAlign) node.attrs = { textAlign };
+        content.push(node);
       }
-    });
-  } else {
-    blocks.forEach((block) => {
-      const tagMatch = block.match(/<(\w+)([^>]*)>/);
-      if (!tagMatch) return;
-
-      const tag = tagMatch[1].toLowerCase();
-      const attributes = tagMatch[2];
-
-      // Extract inner HTML (everything between opening and closing tags)
-      const innerHtml = block.replace(new RegExp(`<${tag}[^>]*>|<\/${tag}>`, "gi"), "");
-
-      if (tag === "p") {
-        const textContent = parseInlineContent(innerHtml);
-        if (textContent.length > 0) {
-          content.push({
-            type: "paragraph",
-            content: textContent,
-          });
-        }
-      } else if (tag === "h1") {
-        const textContent = parseInlineContent(innerHtml);
-        if (textContent.length > 0) {
-          content.push({
-            type: "heading",
-            attrs: { level: 1 },
-            content: textContent,
-          });
-        }
-      } else if (tag === "h2") {
-        const textContent = parseInlineContent(innerHtml);
-        if (textContent.length > 0) {
-          content.push({
-            type: "heading",
-            attrs: { level: 2 },
-            content: textContent,
-          });
-        }
-      } else if (tag === "ul" || tag === "ol") {
-        const items = block.match(/<li[^>]*>[\s\S]*?<\/li>/gi) || [];
-        const listItems = items
-          .map((li) => {
-            const innerContent = li.replace(/<\/?li[^>]*>/gi, "");
-            const textContent = parseInlineContent(innerContent);
-            if (textContent.length > 0) {
-              return {
-                type: "listItem",
-                content: [
-                  {
-                    type: "paragraph",
-                    content: textContent,
-                  },
-                ],
-              };
-            }
-            return null;
-          })
-          .filter(Boolean);
-
-        if (listItems.length > 0) {
-          content.push({
-            type: tag === "ul" ? "bulletList" : "orderedList",
-            content: listItems,
-          });
-        }
+    } else if (tag === "h1" || tag === "h2") {
+      const textContent = parseInlineContent(innerHtml);
+      if (textContent.length > 0) {
+        const level = tag === "h1" ? 1 : 2;
+        const node: any = { type: "heading", attrs: { level }, content: textContent };
+        if (textAlign) node.attrs.textAlign = textAlign;
+        content.push(node);
       }
-    });
+    } else if (tag === "ul" || tag === "ol") {
+      const items = innerHtml.match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || [];
+      const listItems = items
+        .map((li) => {
+          const liContent = li.replace(/<\/?li[^>]*>/gi, "");
+          const textContent = parseInlineContent(liContent);
+          return textContent.length > 0
+            ? { type: "listItem", content: [{ type: "paragraph", content: textContent }] }
+            : null;
+        })
+        .filter(Boolean);
+
+      if (listItems.length > 0) {
+        content.push({
+          type: tag === "ul" ? "bulletList" : "orderedList",
+          content: listItems,
+        });
+      }
+    }
   }
 
-  // If no content parsed, add empty paragraph
+  // Fallback: if no blocks found, treat as plain text paragraphs
+  if (content.length === 0) {
+    const lines = html.split(/\n\n+/).filter((l) => l.trim());
+    for (const line of lines) {
+      const textContent = parseInlineContent(line.trim());
+      if (textContent.length > 0) {
+        content.push({ type: "paragraph", content: textContent });
+      }
+    }
+  }
+
+  // Final fallback
   if (content.length === 0) {
     content.push({ type: "paragraph", content: [] });
   }
 
-  return {
-    type: "doc",
-    content,
-  };
+  return { type: "doc", content };
 }
 
-// Parse inline content with formatting (bold, italic, line breaks)
+// Parse inline content with formatting (bold, italic, line breaks) - optimized
 function parseInlineContent(html: string): any[] {
+  if (!html) return [];
+
   const result: any[] = [];
 
-  // Handle line breaks first - split by <br> tags
+  // Handle line breaks - split by <br> tags
   const segments = html.split(/<br\s*\/?>/i);
 
-  segments.forEach((segment, index) => {
-    if (index > 0) {
-      // Add hard break between segments
+  for (let i = 0; i < segments.length; i++) {
+    if (i > 0) {
       result.push({ type: "hardBreak" });
     }
 
-    const trimmed = segment.trim();
-    if (!trimmed) return;
-
-    // Process inline formatting
-    processInlineFormatting(trimmed, result);
-  });
+    const trimmed = segments[i].trim();
+    if (trimmed) {
+      processInlineFormatting(trimmed, result);
+    }
+  }
 
   return result;
 }
 
-// Process inline formatting like <strong>, <em>, <b>, <i>
+// Extract text alignment from HTML attributes (optimized)
+function extractTextAlign(attributes: string): string | null {
+  if (!attributes) return null;
+
+  // Check class attribute (mammoth output: class="center", class="right")
+  if (attributes.includes('class="center"') || attributes.includes("class='center'")) {
+    return "center";
+  }
+  if (attributes.includes('class="right"') || attributes.includes("class='right'")) {
+    return "right";
+  }
+
+  // Check align attribute (HTML: align="center")
+  const alignMatch = attributes.match(/align=["']?(left|center|right|justify)["']?/i);
+  if (alignMatch) {
+    return alignMatch[1].toLowerCase();
+  }
+
+  // Check style attribute (CSS: style="text-align: center")
+  const styleMatch = attributes.match(/text-align:\s*(left|center|right|justify)/i);
+  if (styleMatch) {
+    return styleMatch[1].toLowerCase();
+  }
+
+  return null;
+}
+
+// Process inline formatting - optimized with single regex
 function processInlineFormatting(html: string, result: any[]): void {
-  let position = 0;
+  // Pattern to match: bold tags, italic tags, or plain text
+  const pattern = /<(strong|b)>(.*?)<\/\1>|<(em|i)>(.*?)<\/\3>|([^<]+)/gi;
+  let match;
 
-  while (position < html.length) {
-    // Look for next tag
-    const tagStart = html.indexOf("<", position);
-
-    // If no more tags, add remaining text
-    if (tagStart === -1) {
-      const remainingText = html.substring(position);
-      if (remainingText) {
-        result.push({
-          type: "text",
-          text: remainingText,
-        });
-      }
-      break;
-    }
-
-    // Add any text before the tag
-    if (tagStart > position) {
-      const textBefore = html.substring(position, tagStart);
-      if (textBefore) {
-        result.push({
-          type: "text",
-          text: textBefore,
-        });
-      }
-    }
-
-    // Try to match formatting tags
-    const boldMatch = html.substring(tagStart).match(/^<(strong|b)>([\s\S]*?)<\/\1>/i);
-    const italicMatch = html.substring(tagStart).match(/^<(em|i)>([\s\S]*?)<\/\1>/i);
-
-    if (boldMatch) {
-      const text = boldMatch[2];
+  while ((match = pattern.exec(html)) !== null) {
+    if (match[1]) {
+      // Bold text (<strong> or <b>)
+      const text = match[2];
       if (text) {
-        result.push({
-          type: "text",
-          text: text,
-          marks: [{ type: "bold" }],
-        });
+        result.push({ type: "text", text, marks: [{ type: "bold" }] });
       }
-      position = tagStart + boldMatch[0].length;
-    } else if (italicMatch) {
-      const text = italicMatch[2];
+    } else if (match[3]) {
+      // Italic text (<em> or <i>)
+      const text = match[4];
       if (text) {
-        result.push({
-          type: "text",
-          text: text,
-          marks: [{ type: "italic" }],
-        });
+        result.push({ type: "text", text, marks: [{ type: "italic" }] });
       }
-      position = tagStart + italicMatch[0].length;
-    } else {
-      // Unknown tag, skip it
-      const tagEnd = html.indexOf(">", tagStart);
-      if (tagEnd === -1) break;
-      position = tagEnd + 1;
+    } else if (match[5]) {
+      // Plain text
+      const text = match[5];
+      if (text) {
+        result.push({ type: "text", text });
+      }
     }
   }
 }

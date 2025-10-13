@@ -260,6 +260,12 @@ export const editorActions = {
     editor?.chain().focus().setHeading({ level: 2 }).run();
   },
 
+  // Text alignment
+  setTextAlign: (alignment: "left" | "center" | "right" | "justify") => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setTextAlign(alignment).run();
+  },
+
   undo: () => {
     const editor = editorInstance.get();
     editor?.chain().focus().undo().run();

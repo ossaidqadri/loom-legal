@@ -5,6 +5,7 @@ import Underline from "@tiptap/extension-underline";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
+import TextAlign from "@tiptap/extension-text-align";
 import { RedFlag, GreenFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
 import { CustomHeading } from "./extensions/custom-heading";
@@ -387,6 +388,11 @@ const DocumentEditor = ({
         FontFamily,
         Color,
         ListItem,
+        TextAlign.configure({
+          types: ["heading", "paragraph"],
+          alignments: ["left", "center", "right", "justify"],
+          defaultAlignment: "left",
+        }),
         RedFlag,
         GreenFlag,
         TablePlus,

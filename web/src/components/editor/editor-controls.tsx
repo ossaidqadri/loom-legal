@@ -24,6 +24,10 @@ import {
   Printer,
   Copy,
   Star,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignJustify,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -262,6 +266,52 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
 
         {/* List Controls */}
         <ListControls disabled={!canEdit} />
+
+        <div className="w-px h-5 bg-border mx-2" />
+
+        {/* Text Alignment */}
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorActions.setTextAlign("left")}
+            className="h-8 w-8 p-0"
+            aria-label="Align Left"
+            disabled={!canEdit}
+          >
+            <AlignLeft className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorActions.setTextAlign("center")}
+            className="h-8 w-8 p-0"
+            aria-label="Align Center"
+            disabled={!canEdit}
+          >
+            <AlignCenter className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorActions.setTextAlign("right")}
+            className="h-8 w-8 p-0"
+            aria-label="Align Right"
+            disabled={!canEdit}
+          >
+            <AlignRight className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorActions.setTextAlign("justify")}
+            className="h-8 w-8 p-0"
+            aria-label="Justify"
+            disabled={!canEdit}
+          >
+            <AlignJustify className="h-4 w-4" />
+          </Button>
+        </div>
 
         <div className="w-px h-5 bg-border mx-2" />
 
