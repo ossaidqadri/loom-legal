@@ -4,6 +4,8 @@ import { OnboardForm } from "@/components/auth/onboard-form";
 import Image from "next/image";
 import Link from "next/link";
 
+export const dynamic = 'force-dynamic';
+
 export default function OnboardPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">

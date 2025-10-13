@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import * as pdfParse from "pdf-parse";
 import * as mammoth from "mammoth";
 
-// Handle pdf-parse import
-const pdf = (pdfParse as any).default || pdfParse;
+// Dynamic import for pdf-parse to avoid build issues
+const pdfParse = require("pdf-parse");
 
 export async function POST(request: Request) {
   try {
@@ -44,7 +43,7 @@ export async function POST(request: Request) {
     // Convert based on file type
     if (file.type === "application/pdf") {
       // Parse PDF
-      const pdfData = await pdf(buffer);
+      const pdfData = await pdfParse(buffer);
       plainText = pdfData.text;
 
       // Convert plain text to basic HTML paragraphs

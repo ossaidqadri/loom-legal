@@ -64,8 +64,8 @@ export function usePaginationConfig(): PaginationPlusConfig {
       const configKey = `${pageSettings.pageSize}-${pageSettings.orientation}-${config.pageHeight}-${config.marginLeft}-${config.marginRight}`;
       // @ts-ignore
       if (
-        !window.__lastPaginationConfigKey ||
-        window.__lastPaginationConfigKey !== configKey
+        !(window as any).__lastPaginationConfigKey ||
+        (window as any).__lastPaginationConfigKey !== configKey
       ) {
         console.log("PaginationPlus Config Updated:", {
           pageSize: pageSettings.pageSize,
@@ -79,7 +79,7 @@ export function usePaginationConfig(): PaginationPlusConfig {
           },
         });
         // @ts-ignore
-        window.__lastPaginationConfigKey = configKey;
+        (window as any).__lastPaginationConfigKey = configKey;
       }
     }
 
