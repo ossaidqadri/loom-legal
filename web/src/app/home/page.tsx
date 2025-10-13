@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useStore } from "@nanostores/react";
+import { Upload } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { $auth } from "@/state/auth";
-import { useStore } from "@nanostores/react";
-import { searchActions } from "@/state/search";
+import { useCallback, useEffect, useState } from "react";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
-import { Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { $auth } from "@/state/auth";
+import { searchActions } from "@/state/search";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -47,7 +47,7 @@ export default function HomePage() {
   const [showBanner, setShowBanner] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragCounter, setDragCounter] = useState(0);
+  const [_dragCounter, setDragCounter] = useState(0);
   const { uploadFiles, isUploading, uploadingFiles } = useDocumentUpload();
 
   useEffect(() => {
@@ -144,26 +144,35 @@ export default function HomePage() {
     <ReactHome pathname="/home">
       <div
         className={cn(
-          "px-2 md:px-4 pb-2 relative",
-          isDragOver && "bg-blue-50/50",
+          "px-4 sm:px-6 md:px-8 lg:px-12 pb-8 md:pb-12 relative",
         )}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
+        role="region"
+        aria-label="Home page content with drag-and-drop file upload"
       >
         {/* Drag Overlay */}
         {isDragOver && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm pointer-events-none">
-            <div className="text-center">
-              <div className="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
-                <Upload className="w-10 h-10 text-blue-600" />
+          <div
+            className="absolute inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-background/50 dark:bg-background/50 pointer-events-none"
+            role="status"
+            aria-live="polite"
+            aria-label="Drop zone active"
+          >
+            <div className="text-center px-4">
+              <div className="w-20 h-20 mx-auto mb-4 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center shadow-lg border-2 border-primary/30">
+                <Upload className="w-10 h-10 text-primary" />
               </div>
-              <h3 className="text-xl font-semibold text-blue-900 mb-2">
+              <h3 className="text-xl font-semibold text-foreground mb-2">
                 Drop documents to upload
               </h3>
-              <p className="text-blue-700 text-sm">
+              <p className="text-muted-foreground text-sm max-w-md">
                 PDF and Word documents will be converted and added to your vault
+              </p>
+              <p className="text-muted-foreground text-xs mt-2">
+                Or press Escape to cancel
               </p>
             </div>
           </div>
@@ -171,34 +180,43 @@ export default function HomePage() {
 
         {/* Upload Progress Indicator */}
         {isUploading && uploadingFiles.size > 0 && (
-          <div className="fixed bottom-4 right-4 z-50 bg-white rounded-lg shadow-lg border border-border p-4 min-w-[300px]">
-            <h4 className="font-semibold text-sm mb-2">Uploading Documents</h4>
-            <div className="space-y-2">
-              {Array.from(uploadingFiles.entries()).map(
-                ([id, fileInfo]) => (
-                  <div key={id} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="truncate max-w-[200px]">
-                        {fileInfo.name}
-                      </span>
-                      <span className="text-muted-foreground">
-                        {fileInfo.progress}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-1.5">
-                      <div
-                        className="bg-primary h-1.5 rounded-full transition-all duration-300"
-                        style={{ width: `${fileInfo.progress}%` }}
-                      />
-                    </div>
+          <div
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-card dark:bg-card rounded-xl shadow-2xl border border-border p-4 min-w-[300px] max-w-[90vw] sm:max-w-[400px]"
+            role="status"
+            aria-live="polite"
+            aria-label="Upload progress"
+          >
+            <h4 className="font-semibold text-sm mb-3 text-foreground">
+              Uploading Documents
+            </h4>
+            <div className="space-y-3">
+              {Array.from(uploadingFiles.entries()).map(([id, fileInfo]) => (
+                <div key={id} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="truncate max-w-[200px] text-foreground">
+                      {fileInfo.name}
+                    </span>
+                    <span className="text-muted-foreground font-medium">
+                      {fileInfo.progress}%
+                    </span>
                   </div>
-                ),
-              )}
+                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                    <div
+                      className="bg-primary h-2 rounded-full transition-all duration-300 ease-out"
+                      style={{ width: `${fileInfo.progress}%` }}
+                      role="progressbar"
+                      aria-valuenow={fileInfo.progress}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        <div className="mx-auto max-w-7xl flex flex-col gap-y-8">
+        <div className="mx-auto max-w-7xl flex flex-col gap-y-10 md:gap-y-12">
           {showBanner && <Banner />}
 
           <LiveFoldersView

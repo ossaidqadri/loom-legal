@@ -1,15 +1,15 @@
 import { useStore } from "@nanostores/react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { computed } from "nanostores";
 import { AppSearch } from "@/components/home/navigation/app-search";
 import { NotificationsPopover } from "@/components/home/notifications-popover"; // TEMP DISABLED: Returns null, see component file
-import { $searchOpen, $isSearching } from "@/state/search";
-import { $auth, getUserInitials } from "@/state/auth";
+import { Button } from "@/components/ui/button";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { $auth, getUserInitials } from "@/state/auth";
+import { $isSearching, $searchOpen } from "@/state/search";
 import { openSettingsDialog } from "@/state/settings-dialog";
-import { Input } from "../ui/input";
-import { computed } from "nanostores";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 interface SiteHeaderProps {
   hideSearch?: boolean;
@@ -54,7 +54,7 @@ export function SiteHeader({
           <>
             {/* Regular Pages: Show search bar unless hideSearch prop is true */}
             {!hideSearch && (
-              <div className={cn("flex-1 max-w-xl mx-auto")}>
+              <div className={cn("flex-1 max-w-md lg:max-w-xl mx-auto")}>
                 <AppSearch placeholder="Search documents, folders, templates..." />
               </div>
             )}
@@ -70,26 +70,39 @@ export function SiteHeader({
               <NotificationsPopover />{" "}
               {/* TEMP DISABLED: Returns null, see component file */}
               <div className="flex items-center gap-2">
-                {/* <span className="text-sm font-medium">{currentUser?.displayName || 'User'}</span> */}
-                <Avatar
-                  className="cursor-pointer bg-neutral-200"
+                <Button
+                  variant="ghost"
+                  className="rounded-full p-0 h-11 w-11 min-h-[44px] min-w-[44px]"
                   onClick={() => openSettingsDialog()}
+                  aria-label="Open user settings"
                 >
-                  <AvatarImage src="/avatars/avatar-3.png" />
-                  <AvatarFallback>{userInitials || "U"}</AvatarFallback>
-                </Avatar>
+                  <Avatar className="cursor-pointer bg-muted dark:bg-muted h-10 w-10">
+                    <AvatarImage
+                      src="/avatars/avatar-3.png"
+                      alt={`${currentUser?.displayName || "User"} avatar`}
+                    />
+                    <AvatarFallback>{userInitials || "U"}</AvatarFallback>
+                  </Avatar>
+                </Button>
               </div>
             </div>
             <div className="md:hidden flex items-center gap-2">
               <NotificationsPopover />{" "}
               {/* TEMP DISABLED: Returns null, see component file */}
-              <Avatar
-                className="cursor-pointer bg-neutral-200"
+              <Button
+                variant="ghost"
+                className="rounded-full p-0 h-11 w-11 min-h-[44px] min-w-[44px]"
                 onClick={() => openSettingsDialog()}
+                aria-label="Open user settings"
               >
-                <AvatarImage src="/avatars/avatar-3.png" />
-                <AvatarFallback>{userInitials || "U"}</AvatarFallback>
-              </Avatar>
+                <Avatar className="cursor-pointer bg-muted dark:bg-muted h-10 w-10">
+                  <AvatarImage
+                    src="/avatars/avatar-3.png"
+                    alt={`${currentUser?.displayName || "User"} avatar`}
+                  />
+                  <AvatarFallback>{userInitials || "U"}</AvatarFallback>
+                </Avatar>
+              </Button>
             </div>
           </div>
         )}
