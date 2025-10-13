@@ -1,13 +1,18 @@
+import type { IFolderItem, IMenuAction } from "@shared-types";
 import {
+  Copy,
+  Download,
+  Edit,
   EllipsisVertical,
+  FolderOpen,
   Share,
   Trash,
-  Edit,
-  Download,
-  Copy,
 } from "lucide-react";
-import { FolderIcon } from "@/lib/folder-icons";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Fragment, type ReactNode, useState } from "react";
+import {
+  DeleteConfirmationDialog,
+  RenameDialog,
+} from "@/components/ui/confirmation-dialog";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -22,15 +27,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-import {
-  DeleteConfirmationDialog,
-  RenameDialog,
-} from "@/components/ui/confirmation-dialog";
-import { Fragment, useState, type ReactNode } from "react";
-import type { IFolderItem, IMenuAction } from "@shared-types";
-import { Button } from "../../ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { FolderIcon } from "@/lib/folder-icons";
+import { Button } from "../../ui/button";
 
 // Folder-specific menu action interface
 export interface IFolderMenuAction extends IMenuAction {
@@ -285,7 +285,7 @@ export function FoldersView({
         className={`group cursor-pointer ${isFolderProcessing ? "opacity-50 pointer-events-none" : ""}`}
         onClick={(e) => handleFolderOpen(folder, e)}
       >
-        <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border space-between bg-white w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-neutral-300">
+        <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border space-between bg-card dark:bg-card w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-muted dark:group-hover:bg-muted">
           <div className="mr-4">
             <FolderIcon
               folder={folder}
@@ -297,7 +297,7 @@ export function FoldersView({
             <h3 className="whitespace-nowrap text-ellipsis font-semibold">
               {folder.name}
             </h3>
-            <p className="whitespace-nowrap text-ellipsis text-sm text-neutral-500 capitalize">
+            <p className="whitespace-nowrap text-ellipsis text-sm text-muted-foreground capitalize">
               {folder.category} · {folder.meta.fileCount} Files
             </p>
           </div>
@@ -347,7 +347,7 @@ export function FoldersView({
   };
 
   const FolderSkeleton = () => (
-    <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border bg-white w-full rounded-md">
+    <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border bg-card dark:bg-card w-full rounded-md">
       <div className="mr-4">
         <Skeleton className="w-6 h-6 rounded" />
       </div>
@@ -383,7 +383,33 @@ export function FoldersView({
     );
   }
 
-  if (!folders.length) return null;
+  if (!folders.length) {
+    return (
+      <Fragment>
+        <div>
+          {showHeadline && (
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold">{headlineText}</h2>
+            </div>
+          )}
+          <div className="flex flex-col items-center justify-center py-16 px-4 text-center border border-border rounded-lg bg-card">
+            <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
+              <FolderOpen className="w-12 h-12 text-muted-foreground" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              No folders yet
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-sm mb-6">
+              Create your first folder to organize your documents
+            </p>
+            <Button asChild size="lg">
+              <a href="/folder/new">Create Folder</a>
+            </Button>
+          </div>
+        </div>
+      </Fragment>
+    );
+  }
 
   // Find destructive action for delete dialog
   const destructiveAction = deleteDialog.action;

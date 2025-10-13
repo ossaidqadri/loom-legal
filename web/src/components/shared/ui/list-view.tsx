@@ -908,25 +908,32 @@ export const ListView = React.memo(function ListView({
           icon: FileText,
           title: "No recent files",
           description: "Create your first document to get started",
+          action: "Create Document",
+          actionLink: "/document/new"
         };
       } else {
         return {
-          icon: FolderOpen,
+          icon: FileText,
           title: "This folder is empty",
-          description: "Create folders and files to organize your content",
+          description: "Create your first document to get started",
+          action: "Create Document",
+          actionLink: "/document/new"
         };
       }
     };
 
-    const { icon: Icon, title, description } = getEmptyStateContent();
+    const { icon: Icon, title, description, action, actionLink } = getEmptyStateContent();
 
     return (
-      <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-        <div className="mb-4 p-3 rounded-full bg-muted">
-          <Icon className="w-8 h-8 text-muted-foreground" />
+      <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+        <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
+          <Icon className="w-12 h-12 text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-medium text-foreground mb-2">{title}</h3>
-        <p className="text-sm text-muted-foreground max-w-sm">{description}</p>
+        <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
+        <p className="text-sm text-muted-foreground max-w-sm mb-6">{description}</p>
+        <Button asChild size="lg">
+          <a href={actionLink}>{action}</a>
+        </Button>
       </div>
     );
   };

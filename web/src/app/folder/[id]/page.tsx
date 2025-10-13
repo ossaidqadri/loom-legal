@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import { $auth } from "@/state/auth";
-import { useStore } from "@nanostores/react";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -46,8 +46,30 @@ export default function FolderPage({
   params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { user } = useStore($auth);
+  const authState = useStore($auth);
   const [folderId, setFolderId] = React.useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(true);
+
+  // Give auth state time to initialize
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setIsChecking(false);
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  // Handle auth check and redirect
+  useEffect(() => {
+    // Don't redirect while still checking
+    if (isChecking) return;
+
+    // Check if user is authenticated
+    if (!authState.user && !authState.isLoading) {
+      router.push("/auth/login");
+      return;
+    }
+  }, [authState.user, authState.isLoading, router, isChecking]);
 
   React.useEffect(() => {
     params.then((p) => {
@@ -58,21 +80,16 @@ export default function FolderPage({
         return;
       }
       // Redirect if folder ID matches current user ID
-      if (user && id === user.id) {
+      if (authState.user && id === authState.user.id) {
         router.push("/vault");
         return;
       }
       setFolderId(id);
     });
-  }, [params, user, router]);
+  }, [params, authState.user, router]);
 
-  useEffect(() => {
-    if (!user) {
-      router.push("/auth/login");
-    }
-  }, [user, router]);
-
-  if (!user || !folderId) {
+  // Show loading while checking auth
+  if (isChecking || authState.isLoading || !authState.user || !folderId) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
