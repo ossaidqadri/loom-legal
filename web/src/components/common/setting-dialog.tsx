@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import {
   Settings,
   Bell,
@@ -44,7 +45,6 @@ import { auth } from "@/state/auth";
 const settingsSections = [
   { id: "general" as SettingsSection, label: "General", icon: Settings },
   { id: "security" as SettingsSection, label: "Security", icon: Shield },
-  // { id: 'account' as SettingsSection, label: 'Subscription & Billing', icon: CreditCard }, // COMMENTED OUT: Subscription & Billing section temporarily disabled
 ];
 
 function GeneralSettings() {
@@ -279,336 +279,12 @@ function GeneralSettings() {
   );
 }
 
-function AccountSettings() {
-  const settings = useStore($settingsState);
-  const [editingField, setEditingField] = React.useState<string | null>(null);
-  const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
 
-  return (
-    <div className="space-y-4 md:space-y-6 p-3 md:p-6">
-      <div className="space-y-6">
-        {/* Get Lexa Plus */}
-        <div className="space-y-2 py-3 border-b border-border/50">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">
-                Get Lexa Plus
-              </Label>
-              <p className="text-xs text-foreground/60 mt-1">
-                Upgrade to access premium features
-              </p>
-              {confirmAction === "upgrade" && (
-                <div className="mt-3 p-3 bg-primary/10 rounded-lg border border-primary/20">
-                  <p className="text-sm text-foreground/80 mb-3">
-                    Ready to upgrade to Lexa Plus?
-                  </p>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <Button
-                      variant="default"
-                      size="sm"
-                      className="bg-primary text-primary-foreground hover:bg-primary/90"
-                      onClick={() => {
-                        alert("Redirecting to upgrade page...");
-                        setConfirmAction(null);
-                      }}
-                    >
-                      Continue to upgrade
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setConfirmAction(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            {confirmAction !== "upgrade" && (
-              <Button
-                variant="default"
-                size="sm"
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
-                onClick={() => {
-                  setEditingField(null);
-                  setConfirmAction("upgrade");
-                }}
-              >
-                Upgrade
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Current Plan */}
-        <div className="space-y-2 py-3 border-b border-border/50">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">
-                Current Plan
-              </Label>
-              <p className="text-sm text-foreground/80 mt-1">
-                Starter Individual Plan
-              </p>
-              {confirmAction === "change-plan" && (
-                <div className="mt-3 p-3 bg-muted/50 rounded-lg border">
-                  <p className="text-sm text-foreground/80 mb-3">
-                    Choose a different plan for your needs
-                  </p>
-                  <div className="space-y-2 mb-3">
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="text-sm">Free Plan</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          alert("Switched to Free Plan");
-                          setConfirmAction(null);
-                        }}
-                      >
-                        Select
-                      </Button>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded bg-primary/5">
-                      <span className="text-sm">Starter Plan (Current)</span>
-                      <span className="text-xs text-muted-foreground">
-                        Active
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="text-sm">Pro Plan</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          alert("Upgrading to Pro Plan...");
-                          setConfirmAction(null);
-                        }}
-                      >
-                        Select
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setConfirmAction(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            {confirmAction !== "change-plan" && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
-                onClick={() => {
-                  setEditingField(null);
-                  setConfirmAction("change-plan");
-                }}
-              >
-                Change Plan
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Billing Cycle */}
-        <div className="space-y-2 py-3 border-b border-border/50">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">
-                Billing Cycle
-              </Label>
-              <p className="text-sm text-foreground/80 mt-1">
-                Monthly with automatic renewal
-              </p>
-              {confirmAction === "manage-billing" && (
-                <div className="mt-3 p-3 bg-muted/50 rounded-lg border">
-                  <p className="text-sm text-foreground/80 mb-3">
-                    Choose your billing frequency
-                  </p>
-                  <div className="space-y-2 mb-3">
-                    <div className="flex items-center justify-between p-2 border rounded bg-primary/5">
-                      <div>
-                        <span className="text-sm">Monthly</span>
-                        <p className="text-xs text-muted-foreground">
-                          $20/month
-                        </p>
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        Current
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <div>
-                        <span className="text-sm">Annual</span>
-                        <p className="text-xs text-green-600">
-                          $200/year (Save $40)
-                        </p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          alert("Switched to Annual billing");
-                          setConfirmAction(null);
-                        }}
-                      >
-                        Select
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setConfirmAction(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            {confirmAction !== "manage-billing" && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
-                onClick={() => {
-                  setEditingField(null);
-                  setConfirmAction("manage-billing");
-                }}
-              >
-                Manage Billing
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Payment Method */}
-        <div className="space-y-2 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <Label className="text-sm font-medium text-foreground">
-                Payment Method
-              </Label>
-              <p className="text-sm text-foreground/80 mt-1">
-                Visa ending in 7382, expires 11/26
-              </p>
-              {editingField === "payment" && (
-                <div
-                  className="mt-2 p-2 bg-muted/50 rounded-lg border"
-                  data-payment-form
-                >
-                  <p className="text-sm text-foreground/80 mb-2">
-                    Update payment method
-                  </p>
-                  <div className="space-y-2">
-                    <div>
-                      <Label className="text-xs text-foreground/60">
-                        Card Number
-                      </Label>
-                      <Input
-                        placeholder="1234 5678 9012 3456"
-                        className="text-sm mt-1 h-8"
-                        type="text"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <Label className="text-xs text-foreground/60">
-                          Expiry
-                        </Label>
-                        <Input
-                          placeholder="MM/YY"
-                          className="text-sm mt-1 h-8"
-                          type="text"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs text-foreground/60">
-                          CVV
-                        </Label>
-                        <Input
-                          placeholder="123"
-                          className="text-sm mt-1 h-8"
-                          type="text"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-xs text-foreground/60">Name</Label>
-                      <Input
-                        placeholder="John Doe"
-                        className="text-sm mt-1 h-8"
-                        type="text"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 pt-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        alert("Payment method updated successfully!");
-                        setEditingField(null);
-                      }}
-                    >
-                      Save
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setEditingField(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            {editingField !== "payment" && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
-                onClick={() => {
-                  setConfirmAction(null);
-                  setEditingField("payment");
-                  // Scroll to payment form after it renders
-                  setTimeout(() => {
-                    const paymentForm = document.querySelector(
-                      "[data-payment-form]",
-                    );
-                    if (paymentForm) {
-                      paymentForm.scrollIntoView({
-                        behavior: "smooth",
-                        block: "center",
-                      });
-                    }
-                  }, 100);
-                }}
-              >
-                Update Method
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function SecuritySettings() {
   const settings = useStore($settingsState);
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = React.useState("");
 
   return (
     <div className="space-y-4 md:space-y-6 p-3 md:p-6">
@@ -689,14 +365,8 @@ function SecuritySettings() {
                       <Input
                         placeholder="Type DELETE to confirm"
                         className="text-sm mt-1 h-8"
-                        onChange={(e) => {
-                          const deleteBtn = document.getElementById(
-                            "delete-confirm-btn",
-                          ) as HTMLButtonElement;
-                          if (deleteBtn) {
-                            deleteBtn.disabled = e.target.value !== "DELETE";
-                          }
-                        }}
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
                       />
                     </div>
                     <div className="flex items-center gap-2 pt-1">
@@ -704,7 +374,7 @@ function SecuritySettings() {
                         id="delete-confirm-btn"
                         variant="destructive"
                         size="sm"
-                        disabled
+                        disabled={deleteConfirmText !== "DELETE"}
                         onClick={() => {
                           alert(
                             "Account deletion initiated. You will receive an email confirmation.",
@@ -766,8 +436,6 @@ export function SettingsDialog() {
         return <GeneralSettings />;
       case "security":
         return <SecuritySettings />;
-      // case 'account':
-      //   return <AccountSettings />; // COMMENTED OUT: Subscription & Billing section temporarily disabled
       default:
         return <GeneralSettings />;
     }
@@ -776,6 +444,9 @@ export function SettingsDialog() {
   return (
     <Dialog open={dialogState.isOpen} onOpenChange={closeSettingsDialog}>
       <DialogContent className="w-full max-w-[95vw] max-h-[70vh] h-[70vh] md:max-w-[1200px] md:w-auto md:min-w-[900px] md:h-[600px] md:max-h-[80vh] p-0 bg-background border border-border shadow-2xl">
+        <VisuallyHidden>
+          <DialogTitle>{activeSection?.label}</DialogTitle>
+        </VisuallyHidden>
         <div className="flex flex-col md:flex-row h-full overflow-hidden">
           {/* Sidebar */}
           <div className="w-full md:w-80 bg-muted/30 border-r md:border-r border-b md:border-b-0 flex flex-col">

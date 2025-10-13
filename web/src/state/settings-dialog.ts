@@ -1,5 +1,5 @@
 import { atom, computed } from "nanostores";
-import { $auth } from "@/state/auth";
+import { $auth, auth } from "@/state/auth";
 
 export type SettingsSection =
   | "general"
@@ -93,13 +93,7 @@ export const updateSettings = (updates: Partial<SettingsState>) => {
     $baseSettingsState.set({ ...$baseSettingsState.get(), ...baseUpdates });
   }
 
-  // For auth-related fields, you would typically update through auth service
-  // This is a placeholder - implement actual user profile update logic
   if (name || email || profilePicture) {
-    console.warn(
-      "Updating user profile fields (name, email, profilePicture) requires auth service integration",
-    );
-    // TODO: Implement auth service profile update
-    // await authActions.updateProfile({ displayName: name, email, photoURL: profilePicture });
+    auth.updateProfile({ displayName: name, email, photoURL: profilePicture });
   }
 };

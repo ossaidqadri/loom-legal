@@ -321,6 +321,40 @@ export const auth = {
     stopTokenRefreshTimer();
   },
 
+  async updateProfile(userData: Partial<IUser>): Promise<boolean> {
+    const state = $auth.get();
+    if (!state.isAuthenticated || !state.user) return false;
+
+    $auth.set({ ...state, isLoading: true, error: null });
+
+    try {
+      // TODO: Implement authService.updateProfile
+      // const updatedUser = await authService.updateProfile(userData);
+      const updatedUser = { ...state.user, ...userData }; // Placeholder
+      
+      $auth.set({
+        ...state,
+        user: updatedUser,
+        isLoading: false,
+      });
+      
+      // Update cookies if necessary
+      const tokens = state.tokens;
+      if (tokens) {
+        clientCookies.setAuthCookies(tokens, updatedUser);
+      }
+      
+      return true;
+    } catch (error) {
+      $auth.set({
+        ...state,
+        error: error instanceof Error ? error.message : "Profile update failed",
+        isLoading: false,
+      });
+      return false;
+    }
+  },
+
   async refreshToken(): Promise<boolean> {
     const currentState = $auth.get();
     const tokens = currentState.tokens;
