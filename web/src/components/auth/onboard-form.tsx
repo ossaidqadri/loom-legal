@@ -7,43 +7,39 @@ import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
 import { auth } from "@/state/auth";
 import { Eye, EyeOff, Loader2, Mail, Lock, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export function OnboardForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const authState = useStore($auth);
-  const [formData, setFormData] = useState({
-    displayName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = await auth.signUp(formData);
+    const success = await auth.signUp();
     if (success) {
-      setTimeout(() => {
-        window.location.href = "/home";
-      }, 100);
+      router.push("/home");
     }
   };
 
   const handleInputChange =
-    (field: keyof typeof formData) =>
+    (field: keyof typeof authState.onboardForm) =>
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+      auth.handleOnboardFormChange(field, e.target.value);
     };
 
-  const passwordsMatch = formData.password === formData.confirmPassword;
+  const passwordsMatch =
+    authState.onboardForm.password === authState.onboardForm.confirmPassword;
   const isFormValid =
-    formData.displayName &&
-    formData.email &&
-    formData.password &&
-    formData.confirmPassword &&
+    authState.onboardForm.displayName &&
+    authState.onboardForm.email &&
+    authState.onboardForm.password &&
+    authState.onboardForm.confirmPassword &&
     passwordsMatch;
 
   return (
@@ -77,7 +73,7 @@ export function OnboardForm({
               type="text"
               placeholder="Lexa Lawyer"
               required
-              value={formData.displayName}
+              value={authState.onboardForm.displayName}
               onChange={handleInputChange("displayName")}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -96,7 +92,7 @@ export function OnboardForm({
               type="email"
               placeholder="example@lexa.com"
               required
-              value={formData.email}
+              value={authState.onboardForm.email}
               onChange={handleInputChange("email")}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -115,7 +111,7 @@ export function OnboardForm({
               type={showPassword ? "text" : "password"}
               required
               placeholder="Create a secure password"
-              value={formData.password}
+              value={authState.onboardForm.password}
               onChange={handleInputChange("password")}
               disabled={authState.isLoading}
               className="h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -148,12 +144,12 @@ export function OnboardForm({
               type={showConfirmPassword ? "text" : "password"}
               required
               placeholder="Confirm your password"
-              value={formData.confirmPassword}
+              value={authState.onboardForm.confirmPassword}
               onChange={handleInputChange("confirmPassword")}
               disabled={authState.isLoading}
               className={cn(
                 "h-9 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl",
-                formData.confirmPassword &&
+                authState.onboardForm.confirmPassword &&
                   !passwordsMatch &&
                   "border-destructive focus-visible:ring-destructive",
               )}
@@ -173,7 +169,7 @@ export function OnboardForm({
               )}
             </Button>
           </div>
-          {formData.confirmPassword && !passwordsMatch && (
+          {authState.onboardForm.confirmPassword && !passwordsMatch && (
             <p className="text-xs text-destructive">Passwords do not match</p>
           )}
         </div>
@@ -196,9 +192,9 @@ export function OnboardForm({
 
       <div className="text-center text-xs mt-2">
         Already have an account?{" "}
-        <a href="/auth/login" className="underline underline-offset-4">
+        <Link href="/auth/login" className="underline underline-offset-4">
           Sign in
-        </a>
+        </Link>
       </div>
     </form>
   );

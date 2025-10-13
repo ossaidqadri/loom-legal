@@ -8,6 +8,7 @@ import { auth } from "@/state/auth";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 
 export function LoginForm({
   className,
@@ -17,11 +18,10 @@ export function LoginForm({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({ email: "", password: "" });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = await auth.login(formData);
+    const success = await auth.login();
     if (success) {
       const redirectTo = searchParams.get("redirect") || "/home";
       router.push(redirectTo);
@@ -29,9 +29,9 @@ export function LoginForm({
   };
 
   const handleInputChange =
-    (field: keyof typeof formData) =>
+    (field: keyof typeof authState.loginForm) =>
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+      auth.handleLoginFormChange(field, e.target.value);
     };
 
   return (
@@ -65,7 +65,7 @@ export function LoginForm({
               type="email"
               placeholder="example@lexa.com"
               required
-              value={formData.email}
+              value={authState.loginForm.email}
               onChange={handleInputChange("email")}
               disabled={authState.isLoading}
               className="h-10 pl-10 pr-3 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -77,12 +77,12 @@ export function LoginForm({
             <Label htmlFor="password" className="text-xs font-semibold">
               Password
             </Label>
-            <a
-              href="#"
+            <Link
+              href="/auth/forgot-password"
               className="ml-auto text-xs underline-offset-4 hover:underline"
             >
               Forgot your password?
-            </a>
+            </Link>
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -90,7 +90,7 @@ export function LoginForm({
               id="password"
               type={showPassword ? "text" : "password"}
               required
-              value={formData.password}
+              value={authState.loginForm.password}
               onChange={handleInputChange("password")}
               disabled={authState.isLoading}
               className="h-10 pl-10 pr-10 text-sm border-2 focus:border-primary shadow-sm rounded-xl"
@@ -115,7 +115,9 @@ export function LoginForm({
           type="submit"
           className="w-full h-10 rounded-xl text-sm"
           disabled={
-            authState.isLoading || !formData.email || !formData.password
+            authState.isLoading ||
+            !authState.loginForm.email ||
+            !authState.loginForm.password
           }
         >
           {authState.isLoading ? (
@@ -130,9 +132,9 @@ export function LoginForm({
       </div>
       <div className="text-center text-xs">
         Don&apos;t have an account?{" "}
-        <a href="/auth/onboard" className="underline underline-offset-4">
+        <Link href="/auth/onboard" className="underline underline-offset-4">
           Sign up
-        </a>
+        </Link>
       </div>
     </form>
   );

@@ -1,13 +1,16 @@
 .vscode/
 .ignored
 .claude/
+.gemini/
 CLAUDE.md
 CLAUDE.local.md
 *.claude
 DEPLOYMENT-CONFIG.md
+GEMINI.md
 **node_modules/
 .astro
 /.txt/
+GEMINI.md
 # Package dist files
 packages/*/dist/
 

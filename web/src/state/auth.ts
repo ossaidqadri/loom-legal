@@ -10,6 +10,13 @@ interface AuthState {
   isLoading: boolean;
   isInitialized: boolean;
   error: string | null;
+  loginForm: { email: "", password: "" };
+  onboardForm: {
+    displayName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  };
 }
 
 const initialState: AuthState = {
@@ -19,6 +26,13 @@ const initialState: AuthState = {
   isLoading: false,
   isInitialized: false,
   error: null,
+  loginForm: { email: "", password: "" },
+  onboardForm: {
+    displayName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  },
 };
 
 export const $auth = atom<AuthState>(initialState);
@@ -39,6 +53,7 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
   console.log("Auth: Saving auth state for user:", user.email);
 
   $auth.set({
+    ...currentState,
     user,
     tokens,
     isAuthenticated: true,
@@ -165,10 +180,30 @@ function stopTokenRefreshTimer(): void {
 }
 
 export const auth = {
-  async login(credentials: {
-    email: string;
-    password: string;
-  }): Promise<boolean> {
+  handleLoginFormChange(field: string, value: string) {
+    const state = $auth.get();
+    $auth.set({
+      ...state,
+      loginForm: {
+        ...state.loginForm,
+        [field]: value,
+      },
+    });
+  },
+
+  handleOnboardFormChange(field: string, value: string) {
+    const state = $auth.get();
+    $auth.set({
+      ...state,
+      onboardForm: {
+        ...state.onboardForm,
+        [field]: value,
+      },
+    });
+  },
+
+  async login(): Promise<boolean> {
+    const credentials = $auth.get().loginForm;
     $auth.set({ ...$auth.get(), isLoading: true, error: null });
 
     try {
@@ -191,12 +226,8 @@ export const auth = {
     }
   },
 
-  async signUp(userData: {
-    displayName: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-  }): Promise<boolean> {
+  async signUp(): Promise<boolean> {
+    const userData = $auth.get().onboardForm;
     if (userData.password !== userData.confirmPassword) {
       $auth.set({ ...$auth.get(), error: "Passwords do not match" });
       return false;
