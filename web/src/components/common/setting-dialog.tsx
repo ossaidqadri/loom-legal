@@ -59,7 +59,7 @@ function GeneralSettings() {
         <div className="space-y-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-neutral-200 flex items-center justify-center overflow-hidden">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center overflow-hidden">
                 {settings.profilePicture ? (
                   <img
                     src={settings.profilePicture}
