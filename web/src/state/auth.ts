@@ -1,13 +1,14 @@
+import type { IAuthTokens, IUser } from "@shared-types";
 import { atom } from "nanostores";
-import type { IUser, IAuthTokens } from "@shared-types";
-import { authService } from "@/services/auth.service";
 import { clientCookies } from "@/lib/auth/cookies";
+import { authService } from "@/services/auth.service";
 
 interface AuthState {
   isAuthenticated: boolean;
   user: IUser | null;
   tokens: IAuthTokens | null;
   isLoading: boolean;
+  isInitialized: boolean;
   error: string | null;
 }
 
@@ -16,6 +17,7 @@ const initialState: AuthState = {
   user: null,
   tokens: null,
   isLoading: false,
+  isInitialized: false,
   error: null,
 };
 
@@ -41,6 +43,7 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
     tokens,
     isAuthenticated: true,
     isLoading: false,
+    isInitialized: true,
     error: null,
   });
   clientCookies.setAuthCookies(tokens, user);
@@ -270,12 +273,12 @@ export const auth = {
       } else {
         console.log("Auth: No valid tokens found, clearing cookies");
         clientCookies.clearAuthCookies();
-        $auth.set({ ...initialState, isLoading: false });
+        $auth.set({ ...initialState, isLoading: false, isInitialized: true });
       }
     } catch (error) {
       console.error("Failed to initialize auth:", error);
       clientCookies.clearAuthCookies();
-      $auth.set({ ...initialState, isLoading: false });
+      $auth.set({ ...initialState, isLoading: false, isInitialized: true });
     }
   },
 
@@ -288,12 +291,15 @@ export const auth = {
   },
 
   async refreshToken(): Promise<boolean> {
-    const tokens = $auth.get().tokens;
-    if (!tokens?.refreshToken) return false;
+    const currentState = $auth.get();
+    const tokens = currentState.tokens;
+    const user = currentState.user;
+
+    if (!tokens?.refreshToken || !user) return false;
 
     try {
       const response = await authService.refreshToken(tokens.refreshToken);
-      saveAuth($auth.get().user!, {
+      saveAuth(user, {
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,
         idToken: response.idToken,
@@ -301,7 +307,7 @@ export const auth = {
         tokenType: response.tokenType,
       });
       return true;
-    } catch (error) {
+    } catch (_error) {
       clearAuth();
       return false;
     }

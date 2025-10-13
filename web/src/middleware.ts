@@ -1,7 +1,33 @@
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { AUTH_COOKIES } from "@/lib/auth/cookies";
+
+// Define route patterns
+const AUTH_ROUTES = ["/auth/login", "/auth/signup"];
+const PROTECTED_ROUTE_PATTERNS = [
+  "/home",
+  "/vault",
+  "/folder",
+  "/document",
+  "/chat",
+  "/shared",
+  "/templates",
+  "/settings",
+];
+
+function isAuthRoute(pathname: string): boolean {
+  return AUTH_ROUTES.some((route) => pathname.startsWith(route));
+}
+
+function isProtectedRoute(pathname: string): boolean {
+  return PROTECTED_ROUTE_PATTERNS.some((pattern) =>
+    pathname.startsWith(pattern),
+  );
+}
 
 export function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
   // Handle CORS for API requests
   if (request.method === "OPTIONS") {
     return new NextResponse(null, {
@@ -15,6 +41,22 @@ export function middleware(request: NextRequest) {
         "Access-Control-Max-Age": "86400", // 24 hours
       },
     });
+  }
+
+  // Auth check for protected routes
+  const accessToken = request.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value;
+  const hasValidAuth = !!accessToken;
+
+  // Redirect to login if accessing protected route without authentication
+  if (isProtectedRoute(pathname) && !hasValidAuth) {
+    const loginUrl = new URL("/auth/login", request.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Redirect to home if accessing auth pages while already authenticated
+  if (isAuthRoute(pathname) && hasValidAuth) {
+    return NextResponse.redirect(new URL("/home", request.url));
   }
 
   // Create response
