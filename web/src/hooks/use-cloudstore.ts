@@ -92,6 +92,9 @@ export function useCloudStore() {
           marginRight: 72,
         };
 
+        // Default to user.id as parent (same pattern as folders)
+        const parentLocation = input.folderId || user.id;
+
         const newDocument: Document = {
           _id: docId,
           title: input.title || "Untitled Document",
@@ -116,8 +119,8 @@ export function useCloudStore() {
             canDelete: true,
             canShare: true,
           },
-          location: input.folderId || "root",
-          parents: input.folderId ? [input.folderId] : ["root"],
+          location: parentLocation,
+          parents: [parentLocation],
           tags: [],
           meta: {
             type: {
