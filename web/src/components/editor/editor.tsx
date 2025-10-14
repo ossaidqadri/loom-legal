@@ -356,9 +356,9 @@ const DocumentEditor = ({
     {
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,
-      autofocus: "start",
+      autofocus: true, // updated from "start" => true, to enable autofocus
       enableInputRules: false,
-      enablePasteRules: false,
+      enablePasteRules: true,
       extensions: [
         StarterKit.configure({
           // @ts-expect-error
