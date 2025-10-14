@@ -89,6 +89,10 @@ export interface Document {
   currentPage: number;
   wordCount: number;
   owner: string;
+  ownerMetadata?: {
+    displayName: string | null;
+    email: string | null;
+  };
   sharing: {
     isShared: boolean;
     sharedWith: Array<{
