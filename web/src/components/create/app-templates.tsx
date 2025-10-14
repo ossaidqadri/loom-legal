@@ -7,7 +7,7 @@ import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
   PiAirplane,
@@ -297,6 +297,31 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   content,
   onClick,
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(false);
+
+  // Intersection Observer to detect when card enters viewport
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setIsInView(true);
+        }
+      },
+      {
+        rootMargin: "100px", // Start loading 100px before card enters viewport
+        threshold: 0.01,
+      },
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  // Only initialize editor when card is in/near viewport
   const previewEditor = useEditor(
     {
       immediatelyRender: false,
@@ -327,11 +352,12 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         },
       },
     },
-    [content],
+    isInView ? [content] : undefined, // undefined prevents editor creation until in view
   );
 
   return (
     <Card
+      ref={cardRef}
       className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
       style={{
         animation: "fade-in 0.25s ease-in-out",
@@ -341,10 +367,16 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       <CardContent className="p-4">
         <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-white mb-3 overflow-hidden relative">
           <div className="absolute inset-0 p-2 overflow-hidden pointer-events-none">
-            <EditorContent
-              editor={previewEditor}
-              className="text-[0.5rem] leading-tight line-clamp-[20] opacity-70"
-            />
+            {isInView && previewEditor ? (
+              <EditorContent
+                editor={previewEditor}
+                className="text-[0.5rem] leading-tight line-clamp-[20] opacity-70"
+              />
+            ) : (
+              <div className="text-[0.5rem] leading-tight opacity-30 text-muted-foreground">
+                {/* Subtle placeholder while editor loads */}
+              </div>
+            )}
           </div>
         </div>
 
@@ -389,8 +421,7 @@ export function Templates({ folderId }: TemplatesProps) {
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
     null,
   );
-  const [_templates, setTemplates] = useState<Template[]>([]);
-  const [displayedTemplates, setDisplayedTemplates] = useState<Template[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -407,14 +438,6 @@ export function Templates({ folderId }: TemplatesProps) {
         if (result.success) {
           console.log("[Templates] Loaded templates from API:", result.count);
           setTemplates(result.data);
-
-          // Show first 10 immediately
-          setDisplayedTemplates(result.data.slice(0, 10));
-
-          // Load remaining templates after a short delay
-          setTimeout(() => {
-            setDisplayedTemplates(result.data);
-          }, 100);
         } else {
           console.error("[Templates] Failed to fetch templates:", result.error);
         }
@@ -534,7 +557,7 @@ export function Templates({ folderId }: TemplatesProps) {
         </Card>
       )}
       {!isLoadingTemplates &&
-        displayedTemplates.map((template) => (
+        templates.map((template) => (
           <TemplateCard
             key={template.id}
             id={template.id}
