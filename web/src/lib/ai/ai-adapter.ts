@@ -80,7 +80,7 @@ export class AIAdapter {
       : EventHandler<StreamDeltaEvent>,
   ) {
     if (!Object.keys(this.EVENT_LISTENER_MAP).includes(name)) {
-      throw new Error("Unrecognised event name: " + name);
+      throw new Error(`Unrecognised event name: ${name}`);
     }
     (this.EVENT_LISTENER_MAP[name] as any[]).push(callback);
   }
@@ -92,7 +92,7 @@ export class AIAdapter {
       : EventHandler<StreamDeltaEvent>,
   ) {
     if (!Object.keys(this.EVENT_LISTENER_MAP).includes(name)) {
-      throw new Error("Unrecognised event name: " + name);
+      throw new Error(`Unrecognised event name: ${name}`);
     }
     const listeners = this.EVENT_LISTENER_MAP[name] as any[];
     const index = listeners.indexOf(callback);
@@ -143,7 +143,7 @@ export class AIAdapter {
         this._streamingMessageId = null;
         this._streamDataBuffer = "";
       }
-    } catch (error) {
+    } catch (_error) {
       // Silent fail
     }
   };

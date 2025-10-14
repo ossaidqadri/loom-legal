@@ -134,7 +134,7 @@ export function FoldersView({
             id: "copy",
             label: "Make a copy",
             icon: Copy,
-            onClick: (folder: IFolderItem) => {
+            onClick: (_folder: IFolderItem) => {
               // TODO: Implement copy functionality
             },
           },
@@ -251,7 +251,7 @@ export function FoldersView({
       ? ContextMenuSeparator
       : DropdownMenuSeparator;
 
-    return menuActions.map((action, index) => (
+    return menuActions.map((action, _index) => (
       <Fragment key={action.id}>
         {action.separator === "before" || action.separator === "both" ? (
           <SeparatorComponent />
@@ -360,59 +360,53 @@ export function FoldersView({
 
   if (isLoading) {
     return (
-      <Fragment>
-        <div>
-          {/* Header with title - always visible during loading */}
-          <div className="flex items-center justify-between mb-4">
-            {showHeadline && (
-              <h2 className="text-lg font-semibold">{headlineText}</h2>
-            )}
-            {showViewMoreButton && (
-              <Skeleton className="h-8 w-20 rounded-full" />
-            )}
-          </div>
-
-          {/* Skeleton folder grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
-            {Array.from({ length: initialFolderCount }, (_, i) => (
-              <FolderSkeleton key={i} />
-            ))}
-          </div>
+      <div>
+        {/* Header with title - always visible during loading */}
+        <div className="flex items-center justify-between mb-4">
+          {showHeadline && (
+            <h2 className="text-lg font-semibold">{headlineText}</h2>
+          )}
+          {showViewMoreButton && <Skeleton className="h-8 w-20 rounded-full" />}
         </div>
-      </Fragment>
+
+        {/* Skeleton folder grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
+          {Array.from({ length: initialFolderCount }, (_, i) => (
+            <FolderSkeleton key={i} />
+          ))}
+        </div>
+      </div>
     );
   }
 
   if (!folders.length) {
     return (
-      <Fragment>
-        <div>
-          {showHeadline && (
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold">{headlineText}</h2>
-            </div>
-          )}
-          <div className="flex flex-col items-center justify-center py-16 px-4 text-center border border-border rounded-lg bg-card">
-            <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
-              <FolderOpen className="w-12 h-12 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">
-              No folders yet
-            </h3>
-            <p className="text-sm text-muted-foreground max-w-sm mb-6">
-              Create your first folder to organize your documents
-            </p>
-            <Button asChild size="lg">
-              <a href="/folder/new">Create Folder</a>
-            </Button>
+      <div>
+        {showHeadline && (
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold">{headlineText}</h2>
           </div>
+        )}
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center border border-border rounded-lg bg-card">
+          <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
+            <FolderOpen className="w-12 h-12 text-muted-foreground" />
+          </div>
+          <h3 className="text-lg font-semibold text-foreground mb-2">
+            No folders yet
+          </h3>
+          <p className="text-sm text-muted-foreground max-w-sm mb-6">
+            Create your first folder to organize your documents
+          </p>
+          <Button asChild size="lg">
+            <a href="/folder/new">Create Folder</a>
+          </Button>
         </div>
-      </Fragment>
+      </div>
     );
   }
 
   // Find destructive action for delete dialog
-  const destructiveAction = deleteDialog.action;
+  const _destructiveAction = deleteDialog.action;
   const hasDestructiveActions = enableDelete;
 
   return (

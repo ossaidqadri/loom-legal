@@ -19,7 +19,6 @@ import {
   ExternalLink,
   FileText,
   Folder,
-  FolderOpen,
   MoreVertical,
   Share,
   Trash,
@@ -66,7 +65,6 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -245,7 +243,7 @@ export const ListView = React.memo(function ListView({
         );
       }
     }
-  }, [items]);
+  }, [items, selectedItems]);
 
   // Define menu actions internally - memoized to prevent recreation
   const menuActions: IMenuAction[] = useMemo(
@@ -291,7 +289,7 @@ export const ListView = React.memo(function ListView({
                   ? "Show folder details"
                   : "Show details",
               icon: PiInfo,
-              onClick: (item: IListItem) => {},
+              onClick: (_item: IListItem) => {},
             },
           ]
         : []),
@@ -463,9 +461,6 @@ export const ListView = React.memo(function ListView({
       enableCopy,
       enableDownload,
       enableDelete,
-      deleteDocument,
-      deleteFolder,
-      updateDocument,
       updateFolder,
       duplicateDocument,
       duplicateFolder,
@@ -533,7 +528,14 @@ export const ListView = React.memo(function ListView({
       if (a.itemType === "file" && b.itemType === "folder") return 1;
       return 0;
     });
-  }, [itemsWithFormattedDates, sortField, sortDirection, enableSorting]);
+  }, [
+    itemsWithFormattedDates,
+    sortField,
+    sortDirection,
+    enableSorting,
+    getLocationName,
+    getUserName,
+  ]);
 
   const handleSort = useCallback(
     (field: SortField) => {
@@ -583,7 +585,7 @@ export const ListView = React.memo(function ListView({
       // Execute the action
       action.onClick(item);
     },
-    [setOpenDropdowns, setSheetOpen],
+    [sheetOpen.open],
   );
 
   const handleDotsClick = useCallback(
@@ -947,7 +949,7 @@ export const ListView = React.memo(function ListView({
   };
 
   // Memoized individual row component for maximum performance
-  const TableRowItem = React.memo(({ item }: { item: IListItem }) => {
+  const _TableRowItem = React.memo(({ item }: { item: IListItem }) => {
     const isItemProcessing = isProcessing.has(item.id);
     const itemElement = (
       <TableRow
@@ -1291,6 +1293,9 @@ export const ListView = React.memo(function ListView({
       handleItemClick,
       toggleItemSelection,
       getLocationName,
+      getUserInitials,
+      getUserName,
+      toggleDropdown,
     ],
   );
 

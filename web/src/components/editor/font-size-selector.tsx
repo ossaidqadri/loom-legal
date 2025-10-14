@@ -3,16 +3,9 @@ import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { editorInstance } from "@/state/editor";
 
-const commonFontSizes = [
+const _commonFontSizes = [
   8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 48, 54, 60,
   66, 72,
 ];
@@ -42,7 +35,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
           return;
         }
         editorElement = editor.view.dom as HTMLElement;
-      } catch (domError) {
+      } catch (_domError) {
         console.warn("Editor DOM not accessible yet");
         return;
       }
@@ -60,7 +53,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
   };
 
   const handleCustomSizeSubmit = (value: string) => {
-    const size = parseInt(value);
+    const size = parseInt(value, 10);
     if (size >= 8 && size <= 72) {
       handleSizeChange(size);
     }

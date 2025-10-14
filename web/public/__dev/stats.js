@@ -2,7 +2,7 @@
   const script = document.createElement("script");
   script.onload = () => {
     const stats = new Stats();
-    const panels = [0, 1, 2]; // 0: fps, 1: ms, 2: mbtion = 'relative';
+    const _panels = [0, 1, 2]; // 0: fps, 1: ms, 2: mbtion = 'relative';
     // stats.dom.style.float = 'left';
     stats.dom.style.top = "unset";
     stats.dom.style.left = "unset";

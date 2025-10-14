@@ -89,7 +89,7 @@ export const serverCookies = {
         refreshToken,
         idToken: idToken?.trim() || undefined,
         tokenType,
-        expiresIn: parseInt(expiresIn) || 3600,
+        expiresIn: parseInt(expiresIn, 10) || 3600,
       };
 
       // Validate user data before parsing

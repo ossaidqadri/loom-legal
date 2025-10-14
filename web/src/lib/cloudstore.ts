@@ -131,7 +131,7 @@ $auth.subscribe((authState) => {
 
 // Create a proxy that always returns the current cloudStore
 const cloudStoreProxy = new Proxy({} as typeof CloudStore, {
-  get(target, prop, receiver) {
+  get(_target, prop, _receiver) {
     if (!cloudStore) {
       return undefined;
     }
@@ -140,15 +140,15 @@ const cloudStoreProxy = new Proxy({} as typeof CloudStore, {
     return typeof value === "function" ? value.bind(cloudStore) : value;
   },
 
-  has(target, prop) {
+  has(_target, prop) {
     return cloudStore ? prop in cloudStore : false;
   },
 
-  ownKeys(target) {
+  ownKeys(_target) {
     return cloudStore ? Reflect.ownKeys(cloudStore) : [];
   },
 
-  getOwnPropertyDescriptor(target, prop) {
+  getOwnPropertyDescriptor(_target, prop) {
     return cloudStore
       ? Reflect.getOwnPropertyDescriptor(cloudStore, prop)
       : undefined;

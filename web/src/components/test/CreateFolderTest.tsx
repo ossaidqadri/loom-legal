@@ -46,7 +46,7 @@ export function CreateFolderTest() {
     } catch (err) {
       const errorMsg = (err as Error).message;
       setError(errorMsg);
-      alert("Failed to create folder: " + errorMsg);
+      alert(`Failed to create folder: ${errorMsg}`);
     } finally {
       setIsCreating(false);
     }

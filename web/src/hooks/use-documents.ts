@@ -1,5 +1,4 @@
 import { useStore } from "@nanostores/react";
-import type { Document } from "@shared-types";
 import { useMemo } from "react";
 import type { IListItem } from "@/components/shared/ui/list-view";
 import { $auth } from "../state/auth";

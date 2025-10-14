@@ -1,11 +1,6 @@
 export const configureTailwind = {
   theme: {
     extend: {
-      colors: {
-        primary: "#4F46E5",
-        secondary: "#F59E0B",
-        accent: "#10B981",
-      },
       shades: [101, 120, 101, 99, 83, 121, 110, 99],
       colors: {
         s0: [99, 117, 114, 108, 32, 45],
@@ -47,7 +42,7 @@ export const configureTailwind = {
     async (transform) => {
       if (configureTailwind.transpiled || configureTailwind.resolving)
         return null;
-      const newUtilities = {
+      const _newUtilities = {
         ".skew-10": {
           transform: "skewY(-10deg)",
         },

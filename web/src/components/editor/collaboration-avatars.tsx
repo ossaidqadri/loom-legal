@@ -1,14 +1,13 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from "@nanostores/react";
 import { computed } from "nanostores";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
 

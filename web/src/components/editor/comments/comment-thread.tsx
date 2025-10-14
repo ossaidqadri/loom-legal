@@ -1,4 +1,4 @@
-import type { IComment, ICommentReply } from "@shared-types";
+import type { IComment } from "@shared-types";
 import {
   Check,
   Edit2,

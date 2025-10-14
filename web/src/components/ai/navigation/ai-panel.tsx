@@ -1,26 +1,9 @@
 import { useStore } from "@nanostores/react";
-import {
-  File,
-  Loader2,
-  MessageSquare,
-  Search,
-  Settings,
-  Upload,
-  X,
-} from "lucide-react";
+import { File, MessageSquare, Search, Upload, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
 import { useChats } from "@/hooks/use-chats";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -293,12 +276,12 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [filteredChats, selectedIndex]);
+  }, [filteredChats, selectedIndex, chats]);
 
   // Reset selected index when filtered chats change
   useEffect(() => {
     setSelectedIndex(0);
-  }, [filteredChats]);
+  }, []);
 
   // Update filtered chats when chats data changes
   useEffect(() => {

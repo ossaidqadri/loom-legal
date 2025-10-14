@@ -323,10 +323,10 @@
 }
 
 .scrollbar-hidden::-webkit-scrollbar {
-  display: none !important;
+  display: none;
   /* Safari and Chrome */
-  width: 0 !important;
-  height: 0 !important;
+  width: 0;
+  height: 0;
 }
 
 /* Hide all scrollbars globally */
@@ -338,29 +338,29 @@
 }
 
 *::-webkit-scrollbar {
-  display: none !important;
+  display: none;
   /* Safari and Chrome */
-  width: 0 !important;
-  height: 0 !important;
+  width: 0;
+  height: 0;
 }
 
 /* Toolbar scrollbar - always visible */
 .toolbar-scroll [data-radix-scroll-area-scrollbar] {
-  opacity: 1 !important;
-  visibility: visible !important;
-  display: flex !important;
+  opacity: 1;
+  visibility: visible;
+  display: flex;
 }
 
 .toolbar-scroll [data-radix-scroll-area-scrollbar][data-state="hidden"] {
-  opacity: 1 !important;
-  visibility: visible !important;
-  display: flex !important;
+  opacity: 1;
+  visibility: visible;
+  display: flex;
 }
 
 .toolbar-scroll [data-radix-scroll-area-scrollbar][data-orientation="horizontal"] {
-  opacity: 1 !important;
-  visibility: visible !important;
-  display: flex !important;
+  opacity: 1;
+  visibility: visible;
+  display: flex;
 }
 
 /* Satisfying summary animations */
@@ -411,9 +411,9 @@
 
 .summary-ready {
   /* background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6) !important; */
-  background-size: 400% 400% !important;
+  background-size: 400% 400%;
   animation: gradient-pulse 2s ease-in-out infinite;
-  border: none !important;
+  border: none;
   /* border-radius: 50% !important; */
 }
 

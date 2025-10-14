@@ -25,7 +25,7 @@ export function TypographySelector({
 }: {
   disabled?: boolean;
 }) {
-  const formatState = useStore(editorFormatState);
+  const _formatState = useStore(editorFormatState);
 
   const getCurrentTypography = (): string => {
     const editor = editorInstance.get();

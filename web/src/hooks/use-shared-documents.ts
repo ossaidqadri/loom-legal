@@ -72,7 +72,7 @@ export function useSharedDocuments() {
         watcher.stop();
       }
     };
-  }, [cloudStore, user]);
+  }, [user]);
 
   return {
     documents,

@@ -128,7 +128,7 @@ export function useCloudStoreSaver(
         await saveWithRetry(htmlContent);
       }
     }, saveInterval),
-    [saveWithRetry, saveInterval],
+    [],
   );
 
   // Force save function for immediate saves

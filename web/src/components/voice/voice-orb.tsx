@@ -212,8 +212,8 @@ export function VoiceOrb({
       const width = container.clientWidth;
       const height = container.clientHeight;
       renderer.setSize(width * dpr, height * dpr);
-      gl.canvas.style.width = width + "px";
-      gl.canvas.style.height = height + "px";
+      gl.canvas.style.width = `${width}px`;
+      gl.canvas.style.height = `${height}px`;
       program.uniforms.iResolution.value.set(
         gl.canvas.width,
         gl.canvas.height,

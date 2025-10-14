@@ -1,7 +1,6 @@
 "use client";
 import { useStore } from "@nanostores/react";
 import {
-  ChevronDown,
   Grid3X3,
   Minus,
   Plus,
@@ -16,7 +15,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -160,7 +158,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
                     min="1"
                     max="20"
                     value={rows}
-                    onChange={(e) => setRows(parseInt(e.target.value) || 1)}
+                    onChange={(e) => setRows(parseInt(e.target.value, 10) || 1)}
                     className="w-16 text-center"
                   />
                   <Button
@@ -190,7 +188,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
                     min="1"
                     max="10"
                     value={cols}
-                    onChange={(e) => setCols(parseInt(e.target.value) || 1)}
+                    onChange={(e) => setCols(parseInt(e.target.value, 10) || 1)}
                     className="w-16 text-center"
                   />
                   <Button

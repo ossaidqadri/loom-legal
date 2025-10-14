@@ -27,7 +27,7 @@ export function LiveFoldersView({
       headlineText={headlineText}
       folders={folders}
       onFolderOpen={(folder) => {
-        window.location.href = "/folder/" + folder.id;
+        window.location.href = `/folder/${folder.id}`;
       }}
       showHeadline={showHeadline}
       isLoading={isLoading}

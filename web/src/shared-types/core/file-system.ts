@@ -3,7 +3,7 @@
  * Includes files, folders, and related structures
  */
 
-import type { ISharedWithItem, IUser, IUserPermissions } from "./user";
+import type { ISharedWithItem, IUserPermissions } from "./user";
 
 export interface ITimestamp {
   createdAt: Date | string | number;

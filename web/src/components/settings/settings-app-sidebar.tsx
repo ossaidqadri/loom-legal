@@ -1,14 +1,4 @@
-import {
-  Book,
-  ChevronLeft,
-  FileText,
-  Home,
-  MessageSquare,
-  Plus,
-  Scale,
-  Settings,
-  User,
-} from "lucide-react";
+import { Home, MessageSquare, Plus, Settings, User } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

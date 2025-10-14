@@ -7,22 +7,8 @@ import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import {
-  ArrowUpCircle,
-  Download,
-  MousePointer,
-  RotateCcw,
-  XIcon,
-} from "lucide-react";
-import {
-  Fragment,
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Download, MousePointer, RotateCcw, XIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import {
   PaginationPlus,
@@ -33,11 +19,7 @@ import {
 } from "tiptap-pagination-plus";
 import * as Y from "yjs";
 import { cn } from "@/lib/utils";
-import {
-  editorActions,
-  editorFormatState,
-  editorUIState,
-} from "@/state/editor";
+import { editorActions, editorUIState } from "@/state/editor";
 import { Button } from "../ui/button";
 
 // Fixed pagination config to prevent memory leaks
@@ -81,7 +63,7 @@ const DocumentEditor = ({
       height: number;
     }>
   >([]);
-  const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
+  const [_provider, setProvider] = useState<HocuspocusProvider | null>(null);
 
   // Initialize provider with cleanup
   useEffect(() => {
@@ -222,7 +204,6 @@ const DocumentEditor = ({
           onPageCountChange: (t: number) =>
             editorUIState.set({ ...editorUIState.get(), totalPages: t }),
         }),
-        // @ts-expect-error
         Collaboration.configure({
           document: yDoc,
         }),

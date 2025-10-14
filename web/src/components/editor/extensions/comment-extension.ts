@@ -227,7 +227,7 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
         key: new PluginKey("commentSelection"),
         props: {
           handleDOMEvents: {
-            mouseup: (view, event) => {
+            mouseup: (view, _event) => {
               const { state } = view;
               const { from, to } = state.selection;
 
@@ -265,7 +265,7 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
                     (spec: any) => spec["data-comment-id"] === commentId,
                   );
 
-                  if (decorations && decorations[0]) {
+                  if (decorations?.[0]) {
                     this.options.onCommentClick(commentId, {
                       from: decorations[0].from,
                       to: decorations[0].to,

@@ -40,7 +40,7 @@ export default function DocumentTemplatesPage({
   const router = useRouter();
   const searchParams = useSearchParams();
   const authState = useStore($auth);
-  const [documentId, setDocumentId] = React.useState<string | null>(null);
+  const [_documentId, setDocumentId] = React.useState<string | null>(null);
   const [folderId, setFolderId] = React.useState<string | null>(null);
   const [isChecking, setIsChecking] = React.useState(true);
 

@@ -61,7 +61,7 @@ export const RedFlag = Mark.create<FlagOptions>({
         "data-severity": HTMLAttributes.severity || "",
         "data-recommendation": HTMLAttributes.recommendation || "",
         class: "red-flag-underline",
-        title: `${HTMLAttributes.reason || ""}${HTMLAttributes.recommendation ? "\n\nRecommendation: " + HTMLAttributes.recommendation : ""}`,
+        title: `${HTMLAttributes.reason || ""}${HTMLAttributes.recommendation ? `\n\nRecommendation: ${HTMLAttributes.recommendation}` : ""}`,
       }),
       0,
     ];

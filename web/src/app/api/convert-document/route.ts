@@ -98,7 +98,7 @@ function htmlToTipTapJSON(html: string): any {
 
   // Use exec for better performance than match + forEach
   while ((match = blockPattern.exec(html)) !== null) {
-    const [fullMatch, tag, attributes, innerHtml] = match;
+    const [_fullMatch, tag, attributes, innerHtml] = match;
 
     const textAlign = extractTextAlign(attributes);
 

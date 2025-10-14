@@ -2,31 +2,20 @@ import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from "@nanostores/react";
 import type { Document } from "@shared-types";
 import {
-  Bold,
   Check,
   Clock,
   Code,
   Copy,
   Download,
   FileText,
-  Italic,
-  List,
-  ListOrdered,
   Lock,
-  MoreHorizontal,
   MoreVertical,
-  Printer,
   Quote,
-  Settings,
   Share,
   Star,
-  StarOff,
-  Strikethrough,
-  Underline as UnderlineIcon,
-  Users,
 } from "lucide-react";
 import { computed } from "nanostores";
-import React, { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -35,7 +24,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import {
   Tooltip,
   TooltipContent,
@@ -51,7 +39,6 @@ import {
   editorInstance,
   pageSettingsState,
 } from "@/state/editor";
-import { PageSetup } from "./page-setup";
 import { PrintButton } from "./print-button";
 import { ShareDialog } from "./share-dialog";
 
@@ -73,14 +60,14 @@ export function DocumentHeader({
   isDocumentLocked = false,
 }: DocumentHeaderProps) {
   const formatState = useStore(computed(editorFormatState, (state) => state));
-  const editor = useStore(editorInstance);
+  const _editor = useStore(editorInstance);
   const pageSettings = useStore(pageSettingsState);
   const { updateDocument, duplicateDocument } = useCloudStore();
 
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
 
-  const getCurrentPageSettings = (): PageSettings => ({
+  const _getCurrentPageSettings = (): PageSettings => ({
     pageSize: pageSettings.pageSize as PageSizeId,
     orientation: pageSettings.orientation as Orientation,
     margins: {
@@ -98,7 +85,7 @@ export function DocumentHeader({
         : undefined,
   });
 
-  const [showPageSetup, setShowPageSetup] = useState(false);
+  const [_showPageSetup, setShowPageSetup] = useState(false);
 
   const handlePageSetup = () => {
     setShowPageSetup(true);

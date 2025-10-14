@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { atom, computed } from "nanostores";
-import { debounce, debounce_leading } from "../lib/utils";
+import { debounce } from "../lib/utils";
 
 // Editor instance
 export const editorInstance = atom<Editor | null>(null);

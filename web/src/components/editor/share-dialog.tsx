@@ -1,7 +1,7 @@
 import { useStore } from "@nanostores/react";
 import type { Document } from "@shared-types";
 import { Check, Copy, Link, Loader2, Mail, Users, X } from "lucide-react";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

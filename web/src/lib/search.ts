@@ -1,7 +1,6 @@
 import Fuse from "fuse.js";
 import templatesData from "@/data/templates.json";
 import type { SearchableItem } from "@/hooks/use-search-data";
-import { generateFileUrl, generateFolderUrl } from "@/lib/slug-utils";
 import type { SearchResult, SearchResultType } from "@/state/search";
 
 // Import judgment data
@@ -330,7 +329,7 @@ export const performSearch = (
   return prioritizeResultsByContext(searchResults, currentPage);
 };
 
-const getQuickActions = (currentPage: string): SearchResult[] => {
+const getQuickActions = (_currentPage: string): SearchResult[] => {
   // Return empty array for all pages - no quick actions
   return [];
 };

@@ -1,14 +1,12 @@
 import { useStore } from "@nanostores/react";
 import cloudStore from "@repo/shadcn-ui/lib/cloudstore";
 import { $auth } from "@repo/shadcn-ui/state/auth";
-import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents";
 import {
   ArrowDown,
   ArrowUpRight,
   FileText,
   HomeIcon,
   InfoIcon,
-  Loader2,
   LockIcon,
   MessageSquare,
   PlusIcon,
@@ -151,106 +149,101 @@ export function AppSidebar({
   };
 
   return (
-    <>
-      <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
-        <SidebarHeader className="p-0">
-          <SidebarMenu className="p-0">
-            <SidebarMenuItem className="px-2">
-              <SidebarMenuButton asChild>
-                <a href="/home" className="flex items-center gap-2">
-                  <img
-                    src="/logo-black.svg"
-                    alt="Lexa"
-                    className="h-6 w-auto"
-                  />
-                </a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarHeader>
-
-        <SidebarContent className="flex flex-col">
-          <div className="px-2 mt-4">
-            <div className="flex items-center">
-              <Button
-                variant="ghost"
-                className={"border border-r-1 rounded-r-none"}
-                onClick={(e) => handleNewDocument(e)}
-                disabled={isChecking || !authState.user || authState.isLoading}
-              >
-                {" "}
-                <div className="relative z-10 flex items-center gap-2 font-medium">
-                  <PlusIcon className="w-4 h-4" />
-                  New Document
-                </div>
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className={"border rounded-l-none border-l-0 px-2"}
-                  >
-                    <ArrowDown />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
-                    Create Folder
-                  </DropdownMenuItem>
-                  {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
-                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-          {/* <NavMain items={data.navMain} /> */}
-          <div className="px-2">
-            <SidebarMenuButton
-              tooltip={"Home"}
-              asChild
-              className={
-                props.pathname === "/home"
-                  ? "bg-accent text-accent-foreground"
-                  : ""
-              }
-            >
-              <a href={"/home"} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <HomeIcon className="w-4 h-4" />
-                  <span>Home</span>
-                </div>
+    <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
+      <SidebarHeader className="p-0">
+        <SidebarMenu className="p-0">
+          <SidebarMenuItem className="px-2">
+            <SidebarMenuButton asChild>
+              <a href="/home" className="flex items-center gap-2">
+                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
-          </div>
-          <div className="px-2 flex-1">
-            <Accordion
-              type="multiple"
-              defaultValue={["essentials", "documents", "settings"]}
-              className="w-full"
-            >
-              <AccordionItem value="essentials" className="border-none">
-                <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-                  Lexa Essentials
-                </AccordionTrigger>
-                <AccordionContent className="px-0 pb-2">
-                  <div className="space-y-1">
-                    {data.lexaEssentials.map((item) => (
-                      <SidebarMenuButton
-                        key={item.title}
-                        asChild
-                        className="w-full justify-start"
-                      >
-                        <a href={item.url}>
-                          <item.icon className="w-4 h-4" />
-                          <span>{item.title}</span>
-                        </a>
-                      </SidebarMenuButton>
-                    ))}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
 
-              {/* <AccordionItem value="documents" className="border-none">
+      <SidebarContent className="flex flex-col">
+        <div className="px-2 mt-4">
+          <div className="flex items-center">
+            <Button
+              variant="ghost"
+              className={"border border-r-1 rounded-r-none"}
+              onClick={(e) => handleNewDocument(e)}
+              disabled={isChecking || !authState.user || authState.isLoading}
+            >
+              {" "}
+              <div className="relative z-10 flex items-center gap-2 font-medium">
+                <PlusIcon className="w-4 h-4" />
+                New Document
+              </div>
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className={"border rounded-l-none border-l-0 px-2"}
+                >
+                  <ArrowDown />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
+                  Create Folder
+                </DropdownMenuItem>
+                {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
+                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+        {/* <NavMain items={data.navMain} /> */}
+        <div className="px-2">
+          <SidebarMenuButton
+            tooltip={"Home"}
+            asChild
+            className={
+              props.pathname === "/home"
+                ? "bg-accent text-accent-foreground"
+                : ""
+            }
+          >
+            <a href={"/home"} className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <HomeIcon className="w-4 h-4" />
+                <span>Home</span>
+              </div>
+            </a>
+          </SidebarMenuButton>
+        </div>
+        <div className="px-2 flex-1">
+          <Accordion
+            type="multiple"
+            defaultValue={["essentials", "documents", "settings"]}
+            className="w-full"
+          >
+            <AccordionItem value="essentials" className="border-none">
+              <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
+                Lexa Essentials
+              </AccordionTrigger>
+              <AccordionContent className="px-0 pb-2">
+                <div className="space-y-1">
+                  {data.lexaEssentials.map((item) => (
+                    <SidebarMenuButton
+                      key={item.title}
+                      asChild
+                      className="w-full justify-start"
+                    >
+                      <a href={item.url}>
+                        <item.icon className="w-4 h-4" />
+                        <span>{item.title}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  ))}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* <AccordionItem value="documents" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
                 Documents
               </AccordionTrigger>
@@ -267,52 +260,51 @@ export function AppSidebar({
                 </div>
               </AccordionContent>
             </AccordionItem> */}
-            </Accordion>
-            <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-              Lexa Pro
-            </span>
+          </Accordion>
+          <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
+            Lexa Pro
+          </span>
 
-            <div className="space-y-1 pt-1.5">
-              <SidebarMenuButton asChild className="w-full justify-start">
-                <a href={"item.url"}>
-                  <ArrowUpRight className="w-4 h-4" />
-                  <span>Lexa Pro</span>
-                  {/* DO NOT REMOVE (for claude) */}
-                  {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
-                </a>
-              </SidebarMenuButton>
-              <SidebarMenuButton asChild className="w-full justify-start">
-                <a href="/about">
-                  <InfoIcon className="w-4 h-4" />
-                  <span>About Lexa Pro</span>
-                </a>
-              </SidebarMenuButton>
-            </div>
-            <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-              About Lexa
-            </span>
-
-            <div className="space-y-1 pt-1.5">
-              {data.otherMenus.map((item) => (
-                <SidebarMenuButton
-                  key={item.title}
-                  asChild
-                  className="w-full justify-start"
-                >
-                  <a href={item.url}>
-                    <item.icon className="w-4 h-4" />
-                    <span>{item.title}</span>
-                  </a>
-                </SidebarMenuButton>
-              ))}
-            </div>
+          <div className="space-y-1 pt-1.5">
+            <SidebarMenuButton asChild className="w-full justify-start">
+              <a href={"item.url"}>
+                <ArrowUpRight className="w-4 h-4" />
+                <span>Lexa Pro</span>
+                {/* DO NOT REMOVE (for claude) */}
+                {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
+              </a>
+            </SidebarMenuButton>
+            <SidebarMenuButton asChild className="w-full justify-start">
+              <a href="/about">
+                <InfoIcon className="w-4 h-4" />
+                <span>About Lexa Pro</span>
+              </a>
+            </SidebarMenuButton>
           </div>
-        </SidebarContent>
-        <SidebarFooter>
-          <AccountStorage />
-        </SidebarFooter>
-      </Sidebar>
-    </>
+          <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
+            About Lexa
+          </span>
+
+          <div className="space-y-1 pt-1.5">
+            {data.otherMenus.map((item) => (
+              <SidebarMenuButton
+                key={item.title}
+                asChild
+                className="w-full justify-start"
+              >
+                <a href={item.url}>
+                  <item.icon className="w-4 h-4" />
+                  <span>{item.title}</span>
+                </a>
+              </SidebarMenuButton>
+            ))}
+          </div>
+        </div>
+      </SidebarContent>
+      <SidebarFooter>
+        <AccountStorage />
+      </SidebarFooter>
+    </Sidebar>
   );
 }
 

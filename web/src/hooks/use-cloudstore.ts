@@ -455,7 +455,7 @@ export function useCloudStore() {
       try {
         const chatsCollection = cloudStore.collection("chats");
         const query = cloudStore.query.where("id", "EQUAL", id);
-        const result = await chatsCollection.update(query, {
+        const _result = await chatsCollection.update(query, {
           ...updates,
           updatedAt: new Date().toISOString(),
         });
@@ -478,7 +478,7 @@ export function useCloudStore() {
     try {
       const chatsCollection = cloudStore.collection("chats");
       const query = cloudStore.query.where("id", "EQUAL", id);
-      const result = await chatsCollection.remove(query);
+      const _result = await chatsCollection.remove(query);
       return true;
     } catch (error) {
       console.error("Failed to delete chat:", error);

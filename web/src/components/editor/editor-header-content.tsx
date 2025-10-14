@@ -11,13 +11,7 @@ import {
   PenTool,
   Share,
 } from "lucide-react";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -122,7 +116,7 @@ export function EditorHeaderContent({
   }, []);
 
   const handleTemplateSelect = useCallback(
-    (templateContent: string, templateTitle: string) => {
+    (_templateContent: string, _templateTitle: string) => {
       // Template selection would be handled by the Editor component
       // This is just a placeholder for the EditableTitle component
     },

@@ -1,13 +1,5 @@
 import { useStore } from "@nanostores/react";
-import {
-  Command,
-  File,
-  FileText,
-  Folder,
-  Image,
-  Plus,
-  Search,
-} from "lucide-react";
+import { File, FileText, Folder, Image, Plus, Search } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

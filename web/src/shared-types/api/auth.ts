@@ -2,7 +2,7 @@
  * Authentication API types - shared with auth service
  */
 
-import type { IBackendUser, IUser, IUserProfile } from "../core/user";
+import type { IBackendUser, IUser } from "../core/user";
 
 export interface IAuthTokens {
   accessToken: string;

@@ -2,7 +2,6 @@ import { useStore } from "@nanostores/react";
 import { useMemo } from "react";
 import {
   generatePaginationConfig,
-  inchesToPixels,
   type Orientation,
   type PageSettings,
   type PageSizeId,
@@ -62,7 +61,6 @@ export function usePaginationConfig(): PaginationPlusConfig {
       typeof window !== "undefined"
     ) {
       const configKey = `${pageSettings.pageSize}-${pageSettings.orientation}-${config.pageHeight}-${config.marginLeft}-${config.marginRight}`;
-      // @ts-expect-error
       if (
         !(window as any).__lastPaginationConfigKey ||
         (window as any).__lastPaginationConfigKey !== configKey
@@ -78,7 +76,6 @@ export function usePaginationConfig(): PaginationPlusConfig {
             left: config.marginLeft,
           },
         });
-        // @ts-expect-error
         (window as any).__lastPaginationConfigKey = configKey;
       }
     }

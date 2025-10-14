@@ -71,7 +71,7 @@ const hex2dec = (hex: string): number => {
 };
 
 // Loading skeleton for messages
-const MessagesSkeleton = () => (
+const _MessagesSkeleton = () => (
   <div className="max-w-3xl mx-auto px-4 py-4 pb-2 space-y-6 animate-in fade-in duration-300">
     {[1, 2, 3].map((i) => (
       <div key={i} className="space-y-4">
@@ -113,7 +113,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     string | null
   >(null);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragCounter, setDragCounter] = useState(0);
+  const [_dragCounter, setDragCounter] = useState(0);
   const [isLoadingChat, setIsLoadingChat] = useState(false);
   const [previousMessages, setPreviousMessages] = useState<any[]>([]);
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
@@ -181,7 +181,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         } else {
           adapterInstance.disconnect();
         }
-      } catch (error) {
+      } catch (_error) {
         if (mounted) {
           aiChatActions.setIsTyping(false);
           aiChatActions.setIsStreaming(false);
@@ -199,7 +199,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       }
       setAdapter(null);
     };
-  }, [chatId, currentUser]);
+  }, [chatId, currentUser, createChat, getChat]);
 
   // Set up event listeners when adapter changes
   useEffect(() => {
@@ -250,7 +250,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               messages: messagesToSave,
               lastMessageAt: new Date().toISOString(),
             });
-          } catch (error) {
+          } catch (_error) {
             // Silent fail
           }
         };
@@ -271,7 +271,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       adapter.removeEventListener("onstreamdelta", handleStreamDelta);
       adapter.removeEventListener("onmessage", handleMessage);
     };
-  }, [adapter, currentAssistantMessageId]);
+  }, [adapter, currentAssistantMessageId, chatId, updateChat]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
@@ -284,7 +284,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         const title =
           words.length <= 3
             ? userMessage.trim()
-            : words.slice(0, 3).join(" ") + "...";
+            : `${words.slice(0, 3).join(" ")}...`;
         const preview =
           userMessage.slice(0, 120) + (userMessage.length > 120 ? "..." : "");
 
@@ -293,7 +293,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
           preview,
           lastMessageAt: new Date().toISOString(),
         });
-      } catch (error) {
+      } catch (_error) {
         // Silent fail
       }
     },
@@ -391,7 +391,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
             messages: messagesToSave,
             lastMessageAt: new Date().toISOString(),
           });
-        } catch (error) {
+        } catch (_error) {
           // Silent fail
         }
       };
@@ -411,7 +411,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         if (fileIds.length > 0) {
           fileIds.forEach((fileId) => aiChatActions.removeUploadedFile(fileId));
         }
-      } catch (error) {
+      } catch (_error) {
         // Reset states and show error
         aiChatActions.updateMessage(assistantMessageId, {
           content: "Sorry, I encountered an error. Please try again.",
@@ -453,120 +453,117 @@ const AI = ({ id: chatId }: { id: string | number }) => {
     [messages, sendMessage],
   );
 
-  const handleFileUpload = useCallback(
-    async (files: FileList | File[]) => {
-      if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
-        alert("File upload is currently disabled");
-        return;
+  const handleFileUpload = useCallback(async (files: FileList | File[]) => {
+    if (!API_CONFIG.FEATURES.FILE_UPLOAD_ENABLED) {
+      alert("File upload is currently disabled");
+      return;
+    }
+
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    const ALLOWED_TYPES = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "text/plain",
+      "text/markdown",
+      "image/jpeg",
+      "image/png",
+    ];
+
+    for (const file of Array.from(files)) {
+      // Validate file size
+      if (file.size > MAX_FILE_SIZE) {
+        alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
+        continue;
       }
 
-      const MAX_FILE_SIZE = 10 * 1024 * 1024;
-      const ALLOWED_TYPES = [
-        "application/pdf",
-        "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "text/plain",
-        "text/markdown",
-        "image/jpeg",
-        "image/png",
-      ];
+      // Validate file type
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        alert(
+          `File type not supported: "${file.name}". Please upload PDF, DOC, DOCX, TXT, MD, JPG, or PNG files.`,
+        );
+        continue;
+      }
 
-      for (const file of Array.from(files)) {
-        // Validate file size
-        if (file.size > MAX_FILE_SIZE) {
-          alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
-          continue;
-        }
+      // Add file to uploaded files with loading state
+      const tempFileId = nanoid();
+      const tempFile: UploadedFile = {
+        id: tempFileId,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        uploadedAt: new Date(),
+        url: "uploading...",
+      };
+      aiChatActions.addUploadedFile(tempFile);
 
-        // Validate file type
-        if (!ALLOWED_TYPES.includes(file.type)) {
-          alert(
-            `File type not supported: "${file.name}". Please upload PDF, DOC, DOCX, TXT, MD, JPG, or PNG files.`,
-          );
-          continue;
-        }
+      const formData = new FormData();
+      formData.append("file", file);
 
-        // Add file to uploaded files with loading state
-        const tempFileId = nanoid();
-        const tempFile: UploadedFile = {
-          id: tempFileId,
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          uploadedAt: new Date(),
-          url: "uploading...",
-        };
-        aiChatActions.addUploadedFile(tempFile);
+      try {
+        const response = await fetch(
+          `${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}`,
+          {
+            method: "POST",
+            body: formData,
+          },
+        );
 
-        const formData = new FormData();
-        formData.append("file", file);
+        if (response.ok) {
+          const result = await response.json();
+          console.log("Upload response:", result);
 
-        try {
-          const response = await fetch(
-            `${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.UPLOAD}`,
-            {
-              method: "POST",
-              body: formData,
-            },
-          );
+          // Backend returns s3_url, not file_url
+          const fileUrl = result.s3_url || result.file_url || result.url;
+          const fileId = result.file_id;
 
-          if (response.ok) {
-            const result = await response.json();
-            console.log("Upload response:", result);
+          console.log("Extracted file_id:", fileId);
+          console.log("Extracted file URL:", fileUrl);
 
-            // Backend returns s3_url, not file_url
-            const fileUrl = result.s3_url || result.file_url || result.url;
-            const fileId = result.file_id;
-
-            console.log("Extracted file_id:", fileId);
-            console.log("Extracted file URL:", fileUrl);
-
-            if (!fileId) {
-              aiChatActions.removeUploadedFile(tempFileId);
-              alert(
-                `Failed to upload "${file.name}": No file_id returned from server. Response: ${JSON.stringify(result)}`,
-              );
-              return;
-            }
-
-            if (fileUrl) {
-              // Update temp file with actual URL
-              aiChatActions.removeUploadedFile(tempFileId);
-              const uploadedFile: UploadedFile = {
-                id: fileId, // Use the file_id from backend (critical!)
-                name: file.name,
-                size: file.size,
-                type: file.type,
-                uploadedAt: new Date(),
-                url: fileUrl,
-              };
-              aiChatActions.addUploadedFile(uploadedFile);
-              console.log("File uploaded successfully with ID:", fileId);
-            } else {
-              // Remove temp file if no URL returned
-              aiChatActions.removeUploadedFile(tempFileId);
-              alert(
-                `Failed to upload "${file.name}": No file URL returned from server`,
-              );
-            }
-          } else {
-            // Remove temp file on error
+          if (!fileId) {
             aiChatActions.removeUploadedFile(tempFileId);
             alert(
-              `Failed to upload "${file.name}": ${response.status} ${response.statusText}`,
+              `Failed to upload "${file.name}": No file_id returned from server. Response: ${JSON.stringify(result)}`,
+            );
+            return;
+          }
+
+          if (fileUrl) {
+            // Update temp file with actual URL
+            aiChatActions.removeUploadedFile(tempFileId);
+            const uploadedFile: UploadedFile = {
+              id: fileId, // Use the file_id from backend (critical!)
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              uploadedAt: new Date(),
+              url: fileUrl,
+            };
+            aiChatActions.addUploadedFile(uploadedFile);
+            console.log("File uploaded successfully with ID:", fileId);
+          } else {
+            // Remove temp file if no URL returned
+            aiChatActions.removeUploadedFile(tempFileId);
+            alert(
+              `Failed to upload "${file.name}": No file URL returned from server`,
             );
           }
-        } catch (error) {
+        } else {
           // Remove temp file on error
           aiChatActions.removeUploadedFile(tempFileId);
           alert(
-            `Error uploading "${file.name}": ${error instanceof Error ? error.message : "Unknown error"}`,
+            `Failed to upload "${file.name}": ${response.status} ${response.statusText}`,
           );
         }
+      } catch (error) {
+        // Remove temp file on error
+        aiChatActions.removeUploadedFile(tempFileId);
+        alert(
+          `Error uploading "${file.name}": ${error instanceof Error ? error.message : "Unknown error"}`,
+        );
       }
-    },
-    [chatId],
-  );
+    }
+  }, []);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();

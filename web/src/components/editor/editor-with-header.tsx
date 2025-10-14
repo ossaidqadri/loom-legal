@@ -2,7 +2,7 @@
 
 import { useStore } from "@nanostores/react";
 import type { Document } from "@shared-types";
-import { Lock, MessagesSquare, PenTool } from "lucide-react";
+import { MessagesSquare, PenTool } from "lucide-react";
 import dynamic from "next/dynamic";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -44,11 +44,11 @@ export function EditorWithHeader({
   const { getDocument, updateDocument } = useCloudStore();
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isLoadingDocument, setIsLoadingDocument] = useState(true);
-  const [saveStatus, setSaveStatus] = useState<
+  const [saveStatus, _setSaveStatus] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [lastSaved, _setLastSaved] = useState<Date | null>(null);
+  const [errorMessage, _setErrorMessage] = useState<string | null>(null);
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
 
   const isCommentsSidebarOpen = useStore(editorUIState).isCommentsSidebarOpen;
@@ -124,7 +124,7 @@ export function EditorWithHeader({
   }, []);
 
   const handleTemplateSelect = useCallback(
-    (templateContent: string, templateTitle: string) => {
+    (_templateContent: string, _templateTitle: string) => {
       // Will be handled by Editor component
     },
     [],

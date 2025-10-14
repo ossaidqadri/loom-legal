@@ -5,7 +5,7 @@ import {
   editorInstance,
   editorUIState,
 } from "@repo/shadcn-ui/state/editor";
-import { MessageSquare, Minimize2, Send, Sparkles, X } from "lucide-react";
+import { MessageSquare, Send, Sparkles, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import { computed } from "nanostores";
 import {
@@ -31,7 +31,6 @@ import {
   $uploadedFiles,
   aiChatActions,
   type ChatMessage,
-  type UploadedFile,
 } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
 
@@ -106,7 +105,7 @@ export function EditorAIChatPanel({
         } else {
           adapterInstance.disconnect();
         }
-      } catch (error) {
+      } catch (_error) {
         if (mounted) {
           aiChatActions.setIsTyping(false);
           aiChatActions.setIsStreaming(false);
@@ -121,14 +120,14 @@ export function EditorAIChatPanel({
       if (adapterInstance) {
         try {
           adapterInstance.disconnect();
-        } catch (error) {
+        } catch (_error) {
           // Silent fail
         } finally {
           setAdapter(null);
         }
       }
     };
-  }, [chatId]);
+  }, [chatId, currentUser?.id]);
 
   // Set up event listeners when adapter changes
   useEffect(() => {
@@ -241,7 +240,7 @@ export function EditorAIChatPanel({
         if (fileIds.length > 0) {
           fileIds.forEach((fileId) => aiChatActions.removeUploadedFile(fileId));
         }
-      } catch (error) {
+      } catch (_error) {
         // Reset states and show error
         aiChatActions.updateMessage(assistantMessageId, {
           content: "Sorry, I encountered an error. Please try again.",
@@ -279,7 +278,7 @@ export function EditorAIChatPanel({
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages]);
+  }, []);
 
   useEffect(() => {
     if (isOpen && textareaRef.current) {

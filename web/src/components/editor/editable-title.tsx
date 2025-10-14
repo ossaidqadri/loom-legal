@@ -1,23 +1,6 @@
-import {
-  Briefcase,
-  Clock,
-  Edit3,
-  FileCheck,
-  FileText,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
+import { Briefcase, Clock, Edit3, FileCheck, Loader2 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -47,7 +30,7 @@ interface DocumentTemplate {
 }
 
 // Fake template data - replace with API later
-const FAKE_TEMPLATES: DocumentTemplate[] = [
+const _FAKE_TEMPLATES: DocumentTemplate[] = [
   {
     id: "meeting-notes",
     title: "Meeting Notes",
@@ -306,7 +289,7 @@ export function EditableTitle({
   const [localTitle, setLocalTitle] = useState(title);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showTemplates, setShowTemplates] = useState(false);
+  const [_showTemplates, setShowTemplates] = useState(false);
   const { updateDocument } = useCloudStore();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -357,7 +340,7 @@ export function EditableTitle({
         setLocalTitle(title); // Revert
         setTimeout(() => setIsEditing(false), 2000); // Auto-close after showing error
       }
-    } catch (err) {
+    } catch (_err) {
       setError("Network error");
       setLocalTitle(title); // Revert
       setTimeout(() => setIsEditing(false), 2000); // Auto-close after showing error
@@ -387,7 +370,7 @@ export function EditableTitle({
     }
   };
 
-  const handleTemplateSelect = async (template: DocumentTemplate) => {
+  const _handleTemplateSelect = async (template: DocumentTemplate) => {
     setIsLoading(true);
     setShowTemplates(false);
 
@@ -403,12 +386,12 @@ export function EditableTitle({
         await updateDocument(documentId, {
           title: template.title,
         });
-      } catch (updateErr) {
+      } catch (_updateErr) {
         // Template still applied to editor even if save fails
         setError("Template applied but save failed");
         setTimeout(() => setError(null), 3000);
       }
-    } catch (err) {
+    } catch (_err) {
       setError("Error applying template");
       setTimeout(() => setError(null), 3000);
     } finally {

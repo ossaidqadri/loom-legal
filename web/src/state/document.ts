@@ -1,4 +1,4 @@
-import { map, type WritableAtom } from "nanostores";
+import { map } from "nanostores";
 
 export interface DocumentPage {
   id: string;

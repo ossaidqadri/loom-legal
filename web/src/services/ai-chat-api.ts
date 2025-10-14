@@ -1,5 +1,4 @@
 import { API_CONFIG, getCurrentUserId } from "../lib/api-config";
-import type { ChatMessage } from "../state/ai-chat";
 
 // WebSocket message types from AI API documentation
 export interface WebSocketMessage {
@@ -66,7 +65,7 @@ export class AIChatAPIService {
     const userIdStr = getCurrentUserId();
     // Extract numeric ID from user ID format (user-123 -> 123)
     this.userId =
-      parseInt(userIdStr.replace("user-", "")) ||
+      parseInt(userIdStr.replace("user-", ""), 10) ||
       Math.floor(Math.random() * 1000);
   }
 
@@ -310,7 +309,7 @@ export class AIChatAPIService {
         resolve(response);
       });
 
-      this.websocket!.send(JSON.stringify(wsMessage));
+      this.websocket?.send(JSON.stringify(wsMessage));
     });
   }
 
@@ -368,7 +367,7 @@ export class AIChatAPIService {
       };
 
       window.addEventListener("ai-message", eventListener as EventListener);
-      this.websocket!.send(JSON.stringify(wsMessage));
+      this.websocket?.send(JSON.stringify(wsMessage));
     });
   }
 

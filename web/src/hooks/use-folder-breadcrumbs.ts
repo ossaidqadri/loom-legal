@@ -100,7 +100,7 @@ export function useFolderBreadcrumbs(folderId?: string) {
         watchableCollection.stop();
       }
     };
-  }, [cloudStore, folderId, user]);
+  }, [folderId, user]);
 
   return {
     breadcrumbs,

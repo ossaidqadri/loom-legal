@@ -1,23 +1,7 @@
 "use client";
 import { useStore } from "@nanostores/react";
-import {
-  ChevronDown,
-  Circle,
-  Diamond,
-  Indent,
-  List,
-  ListOrdered,
-  Outdent,
-  Square,
-} from "lucide-react";
+import { Indent, List, ListOrdered, Outdent } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   editorActions,
   editorFormatState,

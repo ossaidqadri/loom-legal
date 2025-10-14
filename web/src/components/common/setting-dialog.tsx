@@ -1,36 +1,10 @@
 import { useStore } from "@nanostores/react";
-import {
-  Bell,
-  CreditCard,
-  Database,
-  Palette,
-  Play,
-  Plug,
-  Settings,
-  Shield,
-  User,
-  X,
-} from "lucide-react";
+import { Settings, Shield } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { auth } from "@/state/auth";
 import {
@@ -280,7 +254,7 @@ function GeneralSettings() {
 }
 
 function SecuritySettings() {
-  const settings = useStore($settingsState);
+  const _settings = useStore($settingsState);
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = React.useState("");
 
@@ -412,7 +386,7 @@ function SecuritySettings() {
   );
 }
 
-function PlaceholderSection({ title }: { title: string }) {
+function _PlaceholderSection({ title }: { title: string }) {
   return (
     <div className="space-y-6 p-6">
       <div className="text-center text-muted-foreground">

@@ -39,7 +39,7 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
     if (!editor) return;
 
     const settings = getCurrentPageSettings();
-    const pageCSS = generatePageCSS(settings);
+    const _pageCSS = generatePageCSS(settings);
 
     // Get clean editor content and insert page breaks where needed
     const editorContent = editor.getHTML();
@@ -78,7 +78,7 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
     const pageDimensions = getPageDimensions(settings);
     const contentWidth =
       pageDimensions.width - settings.margins.left - settings.margins.right;
-    const contentWidthIn = contentWidth;
+    const _contentWidthIn = contentWidth;
     const marginTopIn = settings.margins.top;
     const marginRightIn = settings.margins.right;
     const marginBottomIn = settings.margins.bottom;

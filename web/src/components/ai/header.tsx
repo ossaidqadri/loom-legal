@@ -4,7 +4,6 @@ import {
   Edit,
   PanelRightClose,
   PanelRightOpen,
-  Star,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,11 +18,8 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 import { $isRightSidebarOpen, aiChatActions } from "@/state/ai-chat";
 import { $auth, getUserInitials } from "@/state/auth";
-import { openSettingsDialog } from "@/state/settings-dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 
 interface SiteHeaderProps {
@@ -34,13 +30,13 @@ interface SiteHeaderProps {
 const truncateToThreeWords = (title: string): string => {
   const words = title.trim().split(/\s+/);
   if (words.length <= 3) return title.trim();
-  return words.slice(0, 3).join(" ") + "...";
+  return `${words.slice(0, 3).join(" ")}...`;
 };
 
 export function SiteHeader({ chatId }: SiteHeaderProps) {
-  const isMobile = useIsMobile();
+  const _isMobile = useIsMobile();
   const { user: currentUser } = useStore($auth);
-  const userInitials = getUserInitials(currentUser);
+  const _userInitials = getUserInitials(currentUser);
   const isRightSidebarOpen = useStore($isRightSidebarOpen);
   const { getChat, updateChat, deleteChat } = useCloudStore();
   const [chatTitle, setChatTitle] = useState<string>("New Chat");
@@ -58,12 +54,12 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
     const loadChatTitle = async () => {
       try {
         const chat = await getChat(chatId);
-        if (chat && chat.title) {
+        if (chat?.title) {
           setChatTitle(truncateToThreeWords(chat.title));
         } else {
           setChatTitle("New Chat");
         }
-      } catch (error) {
+      } catch (_error) {
         setChatTitle("New Chat");
       }
     };
@@ -74,10 +70,10 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
     const checkInterval = setInterval(async () => {
       try {
         const chat = await getChat(chatId);
-        if (chat && chat.title) {
+        if (chat?.title) {
           setChatTitle(truncateToThreeWords(chat.title));
         }
-      } catch (error) {
+      } catch (_error) {
         // Silent fail
       }
     }, 2000); // Check every 2 seconds for title updates
@@ -105,7 +101,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
       await updateChat(chatId, { title: newTitle });
       setChatTitle(truncateToThreeWords(newTitle));
       setIsRenaming(false);
-    } catch (error) {
+    } catch (_error) {
       setIsRenaming(false);
     }
   };
@@ -126,7 +122,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
       try {
         await deleteChat(chatId);
         window.location.href = "/chat";
-      } catch (error) {
+      } catch (_error) {
         alert("Failed to delete chat");
       }
     }
@@ -150,7 +146,6 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
                   if (e.key === "Escape") handleCancelRename();
                 }}
                 className="flex-1 px-2 py-1 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                autoFocus
               />
               <Button
                 size="sm"

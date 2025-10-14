@@ -92,7 +92,7 @@ export function useUserNames() {
         watcher.stop();
       }
     };
-  }, [cloudStore, currentUser]);
+  }, [currentUser]);
 
   // Fetch user from API
   const fetchUserFromAPI = useCallback(

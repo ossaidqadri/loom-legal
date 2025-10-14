@@ -79,7 +79,7 @@ export const getAuthHeaders = (): Record<string, string> => {
       const trimmed = cookie.trim();
       if (trimmed.startsWith("lexa_access_token=")) {
         const token = trimmed.substring("lexa_access_token=".length);
-        headers["Authorization"] = `Bearer ${token}`;
+        headers.Authorization = `Bearer ${token}`;
         break;
       }
     }

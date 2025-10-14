@@ -19,7 +19,7 @@ export function useFolders(
       const targetFolder = parent || rootFolder;
       return getFoldersByParent(targetFolder);
     }
-  }, [folders, mode, parent, user, getFoldersByParent, getRecentFolders]);
+  }, [mode, parent, user, getFoldersByParent, getRecentFolders]);
 
   return {
     folders: filteredFolders,

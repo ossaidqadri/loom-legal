@@ -95,7 +95,7 @@ interface Template {
 }
 
 // Map template categories to appropriate icons
-const getTemplateIcon = (category: string, title: string): IconType => {
+const _getTemplateIcon = (category: string, title: string): IconType => {
   const categoryLower = category.toLowerCase();
   const _titleLower = title.toLowerCase();
 
@@ -389,7 +389,7 @@ export function Templates({ folderId }: TemplatesProps) {
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
     null,
   );
-  const [templates, setTemplates] = useState<Template[]>([]);
+  const [_templates, setTemplates] = useState<Template[]>([]);
   const [displayedTemplates, setDisplayedTemplates] = useState<Template[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);

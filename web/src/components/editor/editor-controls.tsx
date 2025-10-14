@@ -7,33 +7,20 @@ import {
   Bold,
   Code,
   Copy,
-  FileText,
   Italic,
-  MoreHorizontal,
   Printer,
   Quote,
-  Redo,
   ShipWheel,
   Star,
   Strikethrough,
   Underline as UnderlineIcon,
-  Undo,
 } from "lucide-react";
 import { computed } from "nanostores";
 import React from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { showToast } from "@/lib/toast";
 import {
-  canRedo,
-  canUndo,
   editorActions,
   editorFormatState,
   editorInstance,
@@ -45,7 +32,7 @@ import { ListControls } from "./list-controls";
 import { TableControls } from "./table-controls";
 import { TypographySelector } from "./typography-selector";
 
-const SummarizeButton = () => {
+const _SummarizeButton = () => {
   const [isLoading, setIsLoading] = React.useState(false);
   const [pendingSummary, setPendingSummary] = React.useState<string | null>(
     null,

@@ -2,7 +2,6 @@ import {
   AudioTrack,
   useLocalParticipant,
   useTracks,
-  useUpliftAIRoom,
   useVoiceAssistant,
 } from "@upliftai/assistants-react";
 import { Track } from "livekit-client";
@@ -18,7 +17,7 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
   const { state } = useVoiceAssistant();
   const { localParticipant } = useLocalParticipant();
   const [isMicEnabled, setIsMicEnabled] = useState(true);
-  const [volumeLevel, setVolumeLevel] = useState(0);
+  const [_volumeLevel, setVolumeLevel] = useState(0);
 
   // Get audio tracks for visualization
   const tracks = useTracks([Track.Source.Microphone], {

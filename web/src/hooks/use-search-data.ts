@@ -1,6 +1,5 @@
 import { useStore } from "@nanostores/react";
 import { useMemo } from "react";
-import type { IListItem } from "@/components/shared/ui/list-view";
 import { $auth } from "@/state/auth";
 import { useDocuments } from "./use-documents";
 import { useSharedFolders } from "./use-shared-folders";

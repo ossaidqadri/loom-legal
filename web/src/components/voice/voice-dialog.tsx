@@ -1,5 +1,4 @@
 import { UpliftAIRoom } from "@upliftai/assistants-react";
-import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { VoiceInterface } from "./voice-interface";
 import { voiceTools } from "./voice-tools";
@@ -97,7 +96,7 @@ export function VoiceDialog({
     if (open && !sessionData && !loading) {
       connectToAssistant();
     }
-  }, [open]);
+  }, [open, connectToAssistant, loading, sessionData]);
 
   // Cleanup on unmount
   useEffect(() => {

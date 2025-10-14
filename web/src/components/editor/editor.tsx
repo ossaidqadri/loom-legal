@@ -10,7 +10,7 @@ import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Lock, MessagesSquare, PenTool, X as XIcon } from "lucide-react";
+import { Lock, PenTool, X as XIcon } from "lucide-react";
 import { nanoid } from "nanoid";
 import { computed } from "nanostores";
 import {
@@ -33,12 +33,6 @@ import {
 } from "tiptap-pagination-plus";
 import * as Y from "yjs";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import { useComments } from "@/hooks/use-comments";
@@ -47,22 +41,15 @@ import cloudStore from "@/lib/cloudstore";
 import { cn } from "@/lib/utils";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
-import {
-  editorActions,
-  editorFormatState,
-  editorUIState,
-} from "@/state/editor";
+import { editorActions, editorUIState } from "@/state/editor";
 import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
 import { CommentDialog } from "./comment-dialog";
 import { CommentsSidebar } from "./comments/comments-sidebar";
-import { DocumentHeader } from "./document-header";
-import { EditableTitle } from "./editable-title";
 import { EditorControls } from "./editor-controls";
 import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
-import { PageSetup } from "./page-setup";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
 
@@ -344,7 +331,7 @@ const DocumentEditor = ({
           sig.signedBy.email === currentUser?.email,
       ) || false
     );
-  }, [documentData?.signatures, currentUser]);
+  }, [documentData?.signatures, currentUser, documentData]);
 
   // Check if document is locked (all signature requests completed)
   const isDocumentLocked = useMemo(() => {
@@ -415,7 +402,6 @@ const DocumentEditor = ({
             color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
           },
         }),
-        // @ts-expect-error
         Collaboration.configure({
           document: yDocRef.current,
         }),
@@ -530,7 +516,7 @@ const DocumentEditor = ({
     try {
       currentContent = editor.getHTML();
       currentText = editor.getText().trim();
-    } catch (error) {
+    } catch (_error) {
       console.log("[Editor] Editor not fully ready, skipping content load");
       return;
     }
@@ -573,7 +559,7 @@ const DocumentEditor = ({
         currentText: currentText.substring(0, 50),
       });
     }
-  }, [editor, documentData?.pages?.[0]?.content]);
+  }, [editor, documentData?.pages?.[0]?.content, provider?.isSynced]);
 
   // Initialize CloudStore saver
   const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
@@ -588,12 +574,12 @@ const DocumentEditor = ({
   }, [saveStatus, lastSaved, errorMessage]);
 
   // Memoize title change handler
-  const handleTitleChange = useCallback((newTitle: string) => {
+  const _handleTitleChange = useCallback((newTitle: string) => {
     setDocumentData((prev) => (prev ? { ...prev, title: newTitle } : null));
   }, []);
 
   // Handle template selection
-  const handleTemplateSelect = useCallback(
+  const _handleTemplateSelect = useCallback(
     (templateContent: string, templateTitle: string) => {
       // Check that editor is fully initialized following codebase patterns
       if (!editor || editor.isDestroyed) {
@@ -1027,7 +1013,7 @@ const DocumentEditor = ({
       // Get exact click position within the signature
       const sigElement = e.currentTarget as HTMLElement;
       const sigRect = sigElement.getBoundingClientRect();
-      const containerRect = editorContainerRef.current.getBoundingClientRect();
+      const _containerRect = editorContainerRef.current.getBoundingClientRect();
 
       // Calculate offset from signature's top-left corner
       const offsetX = e.clientX - sigRect.left;
