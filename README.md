@@ -229,9 +229,6 @@ SESSION_SECRET=your-super-secure-session-secret-minimum-32-characters
 MONGODB_URI=mongodb://your-mongodb-connection-string
 MONGODB_DB_NAME=lexa-database
 
-# OAuth secrets
-AUTH_GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
-```
 
 **Optional External Services**
 ```env
