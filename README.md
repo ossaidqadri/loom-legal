@@ -252,7 +252,6 @@ cp .env.example .env.local
 ```bash
 # For production deployment, set environment variables via your deployment platform:
 # - Vercel: Project Settings → Environment Variables
-# - Netlify: Site Settings → Environment Variables  
 # - GCP: App Engine environment variables
 # - Docker: Environment variables or env files
 ```
