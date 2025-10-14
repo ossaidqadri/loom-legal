@@ -1,16 +1,18 @@
-import * as React from "react";
 import {
+  Book,
+  ChevronLeft,
+  FileText,
   Home,
   MessageSquare,
-  Scale,
-  Book,
-  User,
-  Settings,
-  FileText,
   Plus,
-  ChevronLeft,
+  Scale,
+  Settings,
+  User,
 } from "lucide-react";
-
+import type * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 // import { NavUser } from "@/components/home/nav-user" // Commented out - not used
 import {
   Sidebar,
@@ -21,9 +23,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 
 const data = {
   user: {

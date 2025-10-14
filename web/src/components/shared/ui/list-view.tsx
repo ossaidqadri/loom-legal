@@ -1,48 +1,52 @@
+import { useStore } from "@nanostores/react";
+import type {
+  Document,
+  IFileItem,
+  IFolderItem,
+  IMenuAction,
+  SortDirection,
+  SortField,
+} from "@shared-types";
+import { formatDistanceToNow } from "date-fns";
 import {
-  ChevronDown,
-  Users,
-  Share,
-  Trash,
-  Edit,
-  Download,
-  Copy,
-  ExternalLink,
-  MoreVertical,
-  ArrowUpDown,
-  ArrowUp,
   ArrowDown,
-  FolderOpen,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  Copy,
+  Download,
+  Edit,
+  ExternalLink,
   FileText,
   Folder,
+  FolderOpen,
+  MoreVertical,
+  Share,
+  Trash,
+  Users,
   X,
 } from "lucide-react";
-import { FolderIcon } from "@/lib/folder-icons";
+import React, {
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { PiFilePdf, PiFileText, PiInfo } from "react-icons/pi";
+import { ShareDialog } from "@/components/editor/share-dialog";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
-import { useUserNames } from "@/hooks/use-user-names";
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  DeleteConfirmationDialog,
+  RenameDialog,
+} from "@/components/ui/confirmation-dialog";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -64,33 +68,29 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  DeleteConfirmationDialog,
-  RenameDialog,
-} from "@/components/ui/confirmation-dialog";
-import { useIsMobile } from "@/hooks/use-mobile";
-import React, {
-  Fragment,
-  useState,
-  useMemo,
-  useCallback,
-  useEffect,
-  type ReactNode,
-} from "react";
-import type {
-  IFileItem,
-  IFolderItem,
-  SortField,
-  SortDirection,
-  IMenuAction,
-  Document,
-} from "@shared-types";
-import { formatDistanceToNow } from "date-fns";
-import { Avatar } from "../../ui/avatar";
-import { useLocationNames } from "@/hooks/use-location-names";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import { ShareDialog } from "@/components/editor/share-dialog";
+import { useLocationNames } from "@/hooks/use-location-names";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useUserNames } from "@/hooks/use-user-names";
 import cloudStore from "@/lib/cloudstore";
+import { FolderIcon } from "@/lib/folder-icons";
+import { $auth } from "@/state/auth";
+import { Avatar } from "../../ui/avatar";
 
 export interface IListItem extends Omit<IFileItem, "meta"> {
   // Extend with folder-specific properties when it's a folder
@@ -116,7 +116,7 @@ export interface IFileMenuAction extends IMenuAction {
 }
 
 // Re-export shared types for convenience
-export type { SortField, SortDirection } from "@shared-types";
+export type { SortDirection, SortField } from "@shared-types";
 
 export interface IListViewProps {
   showHeadline?: boolean;
@@ -909,7 +909,7 @@ export const ListView = React.memo(function ListView({
           title: "No recent files",
           description: "Create your first document to get started",
           action: "Create Document",
-          actionLink: "/document/new"
+          actionLink: "/document/new",
         };
       } else {
         return {
@@ -917,12 +917,18 @@ export const ListView = React.memo(function ListView({
           title: "This folder is empty",
           description: "Create your first document to get started",
           action: "Create Document",
-          actionLink: "/document/new"
+          actionLink: "/document/new",
         };
       }
     };
 
-    const { icon: Icon, title, description, action, actionLink } = getEmptyStateContent();
+    const {
+      icon: Icon,
+      title,
+      description,
+      action,
+      actionLink,
+    } = getEmptyStateContent();
 
     return (
       <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
@@ -930,7 +936,9 @@ export const ListView = React.memo(function ListView({
           <Icon className="w-12 h-12 text-muted-foreground" />
         </div>
         <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
-        <p className="text-sm text-muted-foreground max-w-sm mb-6">{description}</p>
+        <p className="text-sm text-muted-foreground max-w-sm mb-6">
+          {description}
+        </p>
         <Button asChild size="lg">
           <a href={actionLink}>{action}</a>
         </Button>

@@ -2,7 +2,7 @@
  * Common UI types - used across components
  */
 
-import React from "react";
+import type React from "react";
 
 export interface IMenuAction {
   id: string;

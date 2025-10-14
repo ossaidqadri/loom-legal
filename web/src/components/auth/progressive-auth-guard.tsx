@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
+import { useEffect, useState } from "react";
 import { isAuthInitialized } from "@/lib/auth-init";
+import { $auth } from "@/state/auth";
 
 interface ProgressiveAuthGuardProps {
   children: React.ReactNode;

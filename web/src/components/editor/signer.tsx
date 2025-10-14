@@ -1,25 +1,29 @@
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import Underline from "@tiptap/extension-underline";
-import { FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { debounce } from "@repo/shadcn-ui/lib/utils";
+import { Collaboration } from "@tiptap/extension-collaboration";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
+import { FontSize, TextStyle } from "@tiptap/extension-text-style";
+import Underline from "@tiptap/extension-underline";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import {
-  useState,
-  useEffect,
-  useMemo,
+  ArrowUpCircle,
+  Download,
+  MousePointer,
+  RotateCcw,
+  XIcon,
+} from "lucide-react";
+import {
+  Fragment,
   lazy,
   Suspense,
+  useEffect,
+  useMemo,
   useRef,
-  Fragment,
+  useState,
 } from "react";
-import {
-  editorActions,
-  editorFormatState,
-  editorUIState,
-} from "@/state/editor";
-import * as Y from "yjs";
+import SignatureCanvas from "react-signature-canvas";
 import {
   PaginationPlus,
   TableCellPlus,
@@ -27,18 +31,14 @@ import {
   TablePlus,
   TableRowPlus,
 } from "tiptap-pagination-plus";
-import SignatureCanvas from "react-signature-canvas";
-import { Button } from "../ui/button";
-import {
-  ArrowUpCircle,
-  RotateCcw,
-  XIcon,
-  Download,
-  MousePointer,
-} from "lucide-react";
-import { debounce } from "@repo/shadcn-ui/lib/utils";
+import * as Y from "yjs";
 import { cn } from "@/lib/utils";
-import { Collaboration } from "@tiptap/extension-collaboration";
+import {
+  editorActions,
+  editorFormatState,
+  editorUIState,
+} from "@/state/editor";
+import { Button } from "../ui/button";
 
 // Fixed pagination config to prevent memory leaks
 const PAGINATION_CONFIG = {
@@ -203,7 +203,7 @@ const DocumentEditor = ({
       editable: false,
       extensions: [
         StarterKit.configure({
-          // @ts-ignore
+          // @ts-expect-error
           history: false,
           heading: { levels: [1, 2] },
           undoRedo: false,
@@ -222,7 +222,7 @@ const DocumentEditor = ({
           onPageCountChange: (t: number) =>
             editorUIState.set({ ...editorUIState.get(), totalPages: t }),
         }),
-        // @ts-ignore
+        // @ts-expect-error
         Collaboration.configure({
           document: yDoc,
         }),

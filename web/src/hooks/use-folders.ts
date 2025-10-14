@@ -1,7 +1,7 @@
-import { useMemo } from "react";
-import { useSharedFolders } from "./use-shared-folders";
 import { useStore } from "@nanostores/react";
+import { useMemo } from "react";
 import { $auth } from "../state/auth";
+import { useSharedFolders } from "./use-shared-folders";
 
 export function useFolders(
   parent?: string,

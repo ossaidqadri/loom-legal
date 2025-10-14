@@ -1,8 +1,8 @@
+import { useStore } from "@nanostores/react";
+import type { IFolderItem } from "@shared-types";
 import { useEffect, useState } from "react";
 import cloudStore from "@/lib/cloudstore";
-import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
-import type { IFolderItem } from "@shared-types";
 
 interface BreadcrumbItem {
   id: string;

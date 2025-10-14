@@ -1,9 +1,9 @@
 import { useStore } from "@nanostores/react";
-import { useCallback } from "react";
+import type { Document, DocumentCreateInput, IFolderItem } from "@shared-types";
 import { nanoid } from "nanoid";
+import { useCallback } from "react";
 import cloudStore from "@/lib/cloudstore";
 import { $auth } from "@/state/auth";
-import type { DocumentCreateInput, Document, IFolderItem } from "@shared-types";
 
 export interface ChatConversation {
   id: string;

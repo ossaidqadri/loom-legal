@@ -1,10 +1,16 @@
 "use client";
+import { useStore } from "@nanostores/react";
 import {
-  PromptInput,
-  PromptInputSubmit,
-  PromptInputTextarea,
-} from "@/components/ui/shadcn-io/ai/prompt-input";
-import { MessageItem } from "./message-item";
+  Building,
+  File,
+  Mic,
+  Paperclip,
+  Scale,
+  Shield,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
 import { nanoid } from "nanoid";
 import {
   type FormEventHandler,
@@ -13,28 +19,31 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
-  $messages,
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from "@/components/ui/shadcn-io/ai/prompt-input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { VoiceDialog } from "@/components/voice/voice-dialog";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { AIAdapter } from "@/lib/ai/ai-adapter";
+import { API_CONFIG } from "@/lib/api-config";
+import { cn } from "@/lib/utils";
+import {
   $inputValue,
+  $isStreaming,
   $isTyping,
+  $messages,
+  $uploadedFiles,
   aiChatActions,
   type ChatMessage,
-  $isStreaming,
-  $uploadedFiles,
   type UploadedFile,
 } from "@/state/ai-chat";
-import { useStore } from "@nanostores/react";
 import { $auth, getUserInitials } from "@/state/auth";
-import { API_CONFIG } from "@/lib/api-config";
-import { Sparkles, Upload, Paperclip, X, Mic } from "lucide-react";
-import { File, Scale, Building, Shield } from "lucide-react";
-import { VoiceDialog } from "@/components/voice/voice-dialog";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { AIAdapter } from "@/lib/ai/ai-adapter";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import { Skeleton } from "@/components/ui/skeleton";
+import { MessageItem } from "./message-item";
 
 const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
@@ -130,7 +139,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         let newMessages: any[] = [];
 
         if (chatId && typeof chatId === "string" && currentUser) {
-          let chat = await getChat(chatId);
+          const chat = await getChat(chatId);
 
           if (!chat) {
             // Chat doesn't exist, create it with the specific ID

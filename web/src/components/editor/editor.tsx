@@ -1,34 +1,29 @@
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import Underline from "@tiptap/extension-underline";
-import { FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { useStore } from "@nanostores/react";
+import { debounce } from "@repo/shadcn-ui/lib/utils";
+import type { Document } from "@shared-types";
+import { Collaboration } from "@tiptap/extension-collaboration";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import TextAlign from "@tiptap/extension-text-align";
-import { RedFlag, GreenFlag } from "./extensions/flag-mark";
-import { FontFamily } from "./extensions/font-family";
-import { CustomHeading } from "./extensions/custom-heading";
+import { FontSize, TextStyle } from "@tiptap/extension-text-style";
+import Underline from "@tiptap/extension-underline";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { Lock, MessagesSquare, PenTool, X as XIcon } from "lucide-react";
+import { nanoid } from "nanoid";
+import { computed } from "nanostores";
 import {
-  useEffect,
-  useMemo,
+  Fragment,
   lazy,
   Suspense,
-  useRef,
-  Fragment,
-  useState,
   useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
-import { useStore } from "@nanostores/react";
-import { Collaboration } from "@tiptap/extension-collaboration";
-import {
-  editorActions,
-  editorFormatState,
-  editorUIState,
-} from "@/state/editor";
-import * as Y from "yjs";
-import { computed } from "nanostores";
-import { EditorControls } from "./editor-controls";
+import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
 import {
   PaginationPlus,
   TableCellPlus,
@@ -36,35 +31,40 @@ import {
   TablePlus,
   TableRowPlus,
 } from "tiptap-pagination-plus";
-import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
-import { debounce } from "@repo/shadcn-ui/lib/utils";
-import { cn } from "@/lib/utils";
-import { $auth } from "@/state/auth";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
-import type { Document } from "@shared-types";
-import cloudStore from "@/lib/cloudstore";
+import * as Y from "yjs";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { DocumentHeader } from "./document-header";
-import { CollaborationAvatars } from "./collaboration-avatars";
-import { EditableTitle } from "./editable-title";
-import { PageSetup } from "./page-setup";
-import { CommentsSidebar } from "./comments/comments-sidebar";
-import { SelectionMenu } from "./selection-menu";
-import { CommentDialog } from "./comment-dialog";
-import { AnalysisDialog } from "./analysis-dialog";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import { useComments } from "@/hooks/use-comments";
-import { MessagesSquare, PenTool, X as XIcon, Lock } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { aiChatActions } from "@/state/ai-chat";
-import { nanoid } from "nanoid";
-import { SignaturePanel } from "./signature-panel";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import cloudStore from "@/lib/cloudstore";
+import { cn } from "@/lib/utils";
+import { aiChatActions } from "@/state/ai-chat";
+import { $auth } from "@/state/auth";
+import {
+  editorActions,
+  editorFormatState,
+  editorUIState,
+} from "@/state/editor";
+import { AnalysisDialog } from "./analysis-dialog";
+import { CollaborationAvatars } from "./collaboration-avatars";
+import { CommentDialog } from "./comment-dialog";
+import { CommentsSidebar } from "./comments/comments-sidebar";
+import { DocumentHeader } from "./document-header";
+import { EditableTitle } from "./editable-title";
+import { EditorControls } from "./editor-controls";
+import { CustomHeading } from "./extensions/custom-heading";
+import { GreenFlag, RedFlag } from "./extensions/flag-mark";
+import { FontFamily } from "./extensions/font-family";
+import { PageSetup } from "./page-setup";
+import { SelectionMenu } from "./selection-menu";
+import { SignaturePanel } from "./signature-panel";
 
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
@@ -374,7 +374,7 @@ const DocumentEditor = ({
       enablePasteRules: false,
       extensions: [
         StarterKit.configure({
-          // @ts-ignore
+          // @ts-expect-error
           history: false,
           heading: false, // Disable default heading, we'll use CustomHeading
           undoRedo: false,
@@ -415,7 +415,7 @@ const DocumentEditor = ({
             color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
           },
         }),
-        // @ts-ignore
+        // @ts-expect-error
         Collaboration.configure({
           document: yDocRef.current,
         }),

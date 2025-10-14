@@ -1,9 +1,9 @@
-import { useMemo } from "react";
-import { useSharedFolders } from "./use-shared-folders";
-import { useDocuments } from "./use-documents";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
+import { useMemo } from "react";
 import type { IListItem } from "@/components/shared/ui/list-view";
+import { $auth } from "@/state/auth";
+import { useDocuments } from "./use-documents";
+import { useSharedFolders } from "./use-shared-folders";
 
 export interface SearchableItem {
   id: string;

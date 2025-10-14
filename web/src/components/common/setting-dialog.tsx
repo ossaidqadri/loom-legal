@@ -1,5 +1,17 @@
-import * as React from "react";
 import { useStore } from "@nanostores/react";
+import {
+  Bell,
+  CreditCard,
+  Database,
+  Palette,
+  Play,
+  Plug,
+  Settings,
+  Shield,
+  User,
+  X,
+} from "lucide-react";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,9 +20,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -19,28 +30,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
-import {
-  Settings,
-  Bell,
-  Palette,
-  Plug,
-  Database,
-  Shield,
-  User,
-  X,
-  Play,
-  CreditCard,
-} from "lucide-react";
+import { auth } from "@/state/auth";
 import {
   $settingsDialogState,
   $settingsState,
   closeSettingsDialog,
+  type SettingsSection,
   setActiveSection,
   updateSettings,
-  type SettingsSection,
 } from "@/state/settings-dialog";
-import { auth } from "@/state/auth";
 
 const settingsSections = [
   { id: "general" as SettingsSection, label: "General", icon: Settings },
@@ -278,8 +278,6 @@ function GeneralSettings() {
     </div>
   );
 }
-
-
 
 function SecuritySettings() {
   const settings = useStore($settingsState);

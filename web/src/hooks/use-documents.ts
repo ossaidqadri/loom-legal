@@ -1,11 +1,11 @@
-import { useMemo } from "react";
-import type { Document } from "@shared-types";
-import type { IListItem } from "@/components/shared/ui/list-view";
 import { useStore } from "@nanostores/react";
+import type { Document } from "@shared-types";
+import { useMemo } from "react";
+import type { IListItem } from "@/components/shared/ui/list-view";
 import { $auth } from "../state/auth";
 import { $documents, $documentsLoading } from "../state/cloudstore-data";
-import { useSharedFolders } from "./use-shared-folders";
 import { useSharedDocuments } from "./use-shared-documents";
+import { useSharedFolders } from "./use-shared-folders";
 
 export function useDocuments(
   parent?: string,
@@ -157,14 +157,7 @@ export function useDocuments(
     }));
 
     return [...folderItems, ...documentItems];
-  }, [
-    documentsData,
-    mode,
-    parent,
-    user,
-    getFoldersByParent,
-    sharedDocuments,
-  ]);
+  }, [documentsData, mode, parent, user, getFoldersByParent, sharedDocuments]);
 
   return {
     documents,

@@ -1,17 +1,17 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { useStore } from "@nanostores/react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import { useStore } from "@nanostores/react";
+import { cn } from "@/lib/utils";
 import { $auth, auth } from "@/state/auth";
-import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 export function OnboardForm({
   className,
@@ -134,7 +134,9 @@ export function OnboardForm({
                       variant="ghost"
                       size="icon"
                       className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
                       disabled={authState.isLoading}
                     >
                       {showConfirmPassword ? (
@@ -147,14 +149,23 @@ export function OnboardForm({
                 </div>
               </div>
               {!passwordsMatch && authState.onboardForm.confirmPassword && (
-                <p className="text-xs text-destructive">Passwords do not match</p>
+                <p className="text-xs text-destructive">
+                  Passwords do not match
+                </p>
               )}
 
-              <Button type="submit" className="w-full" disabled={!isFormValid || authState.isLoading}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={!isFormValid || authState.isLoading}
+              >
                 {authState.isLoading ? (
-                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating account...</>
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating
+                    account...
+                  </>
                 ) : (
-                    "Create Account"
+                  "Create Account"
                 )}
               </Button>
 
@@ -196,7 +207,10 @@ export function OnboardForm({
 
               <div className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/auth/login" className="underline underline-offset-4 hover:text-primary">
+                <Link
+                  href="/auth/login"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
                   Sign in
                 </Link>
               </div>
@@ -216,8 +230,20 @@ export function OnboardForm({
       </Card>
       <div className="text-balance text-center text-xs text-muted-foreground">
         By clicking continue, you agree to our{" "}
-        <Link href="/terms" className="underline underline-offset-4 hover:text-primary">Terms of Service</Link> and{" "}
-        <Link href="/privacy" className="underline underline-offset-4 hover:text-primary">Privacy Policy</Link>.
+        <Link
+          href="/terms"
+          className="underline underline-offset-4 hover:text-primary"
+        >
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link
+          href="/privacy"
+          className="underline underline-offset-4 hover:text-primary"
+        >
+          Privacy Policy
+        </Link>
+        .
       </div>
     </div>
   );

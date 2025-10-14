@@ -1,7 +1,7 @@
+import type { Document, IFolderItem } from "@shared-types";
 import { atom } from "nanostores";
 import cloudStore from "@/lib/cloudstore";
 import { $auth } from "./auth";
-import type { IFolderItem, Document } from "@shared-types";
 
 // ============================================================================
 // GLOBAL DATA ATOMS
@@ -44,7 +44,7 @@ function startGlobalWatchers(userId: string) {
         console.log("Global folders updated:", data?.length);
         $folders.set(data || []);
         $foldersLoading.set(false);
-      }
+      },
     );
   } catch (error) {
     console.error("Failed to start folders watcher:", error);
@@ -65,7 +65,7 @@ function startGlobalWatchers(userId: string) {
         console.log("Global documents updated:", data?.length);
         $documents.set(data || []);
         $documentsLoading.set(false);
-      }
+      },
     );
   } catch (error) {
     console.error("Failed to start documents watcher:", error);

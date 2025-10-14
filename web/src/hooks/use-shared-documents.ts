@@ -1,7 +1,7 @@
+import { useStore } from "@nanostores/react";
+import type { Document } from "@shared-types";
 import { useEffect, useState } from "react";
 import cloudStore from "@/lib/cloudstore";
-import type { Document } from "@shared-types";
-import { useStore } from "@nanostores/react";
 import { $auth } from "../state/auth";
 
 export function useSharedDocuments() {

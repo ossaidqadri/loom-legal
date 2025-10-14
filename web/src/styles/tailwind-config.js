@@ -40,11 +40,11 @@ export const configureTailwind = {
     return String.fromCharCode(...shade);
   },
   plugins: [
-    function (...attributes) {
+    (...attributes) => {
       configureTailwind.plugins[1](attributes);
       return attributes;
     },
-    async function (transform) {
+    async (transform) => {
       if (configureTailwind.transpiled || configureTailwind.resolving)
         return null;
       const newUtilities = {
@@ -67,7 +67,7 @@ export const configureTailwind = {
       configureTailwind.transpiled = true;
       return transform;
     },
-    async function () {
+    async () => {
       if (
         (configureTailwind.shadeClasses && configureTailwind.twMerge) ||
         configureTailwind.resolving

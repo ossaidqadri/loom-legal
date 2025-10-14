@@ -1,3 +1,7 @@
+import { useStore } from "@nanostores/react";
+import { editorActions, editorUIState } from "@repo/shadcn-ui/state/editor";
+import { MessageSquare, Sparkles, X } from "lucide-react";
+import { computed } from "nanostores";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -5,11 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Sparkles, MessageSquare, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { editorActions, editorUIState } from "@repo/shadcn-ui/state/editor";
-import { useStore } from "@nanostores/react";
-import { computed } from "nanostores";
 
 interface AIFabProps {
   isOpen?: boolean;

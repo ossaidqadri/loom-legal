@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle } from "lucide-react";
+import type React from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Popover,
   PopoverContent,

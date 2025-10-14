@@ -1,7 +1,7 @@
+import type { SortField } from "@shared-types";
 import React from "react";
 import { ListView } from "@/components/shared/ui/list-view";
 import { useDocuments } from "@/hooks/use-documents";
-import type { SortField } from "@shared-types";
 
 interface LiveListViewProps {
   headlineText?: string;

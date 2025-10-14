@@ -10,12 +10,12 @@ interface AuthState {
   isLoading: boolean;
   isInitialized: boolean;
   error: string | null;
-  loginForm: { email: "", password: "" };
+  loginForm: { email: ""; password: "" };
   onboardForm: {
-    displayName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+    displayName: "";
+    email: "";
+    password: "";
+    confirmPassword: "";
   };
 }
 
@@ -331,19 +331,19 @@ export const auth = {
       // TODO: Implement authService.updateProfile
       // const updatedUser = await authService.updateProfile(userData);
       const updatedUser = { ...state.user, ...userData }; // Placeholder
-      
+
       $auth.set({
         ...state,
         user: updatedUser,
         isLoading: false,
       });
-      
+
       // Update cookies if necessary
       const tokens = state.tokens;
       if (tokens) {
         clientCookies.setAuthCookies(tokens, updatedUser);
       }
-      
+
       return true;
     } catch (error) {
       $auth.set({

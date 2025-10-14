@@ -1,11 +1,11 @@
-import React from "react";
+import { AlertTriangle, CheckCircle, Info } from "lucide-react";
+import type React from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AlertTriangle, CheckCircle, Info } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface AnalysisFlag {

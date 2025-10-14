@@ -1,19 +1,29 @@
-import * as React from "react";
+import { useStore } from "@nanostores/react";
+import cloudStore from "@repo/shadcn-ui/lib/cloudstore";
+import { $auth } from "@repo/shadcn-ui/state/auth";
+import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  FileText,
+  HomeIcon,
+  InfoIcon,
+  Loader2,
+  LockIcon,
+  MessageSquare,
+  PlusIcon,
+  Shield,
+  Users,
+} from "lucide-react";
+import type * as React from "react";
 import { useEffect, useState } from "react";
 import {
-  MessageSquare,
-  Shield,
-  FileText,
-  PlusIcon,
-  LockIcon,
-  ArrowUpRight,
-  InfoIcon,
-  HomeIcon,
-  ArrowDown,
-  Users,
-  Loader2,
-} from "lucide-react";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Progress } from "@/components/ui/progress";
 import {
   Sidebar,
   SidebarContent,
@@ -23,25 +33,15 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Progress } from "@/components/ui/progress";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { showToast } from "@/lib/toast";
 import { Button } from "../../ui/button";
-import { $auth } from "@repo/shadcn-ui/state/auth";
-import { useStore } from "@nanostores/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
-import cloudStore from "@repo/shadcn-ui/lib/cloudstore";
-import { getDocumentsCollection } from "@repo/shadcn-ui/state/documents";
-import { showToast } from "@/lib/toast";
 
 const data = {
   user: {

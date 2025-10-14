@@ -1,4 +1,6 @@
-import React, { Component } from "react";
+import { AlertTriangle } from "lucide-react";
+import type React from "react";
+import { Component } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -7,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AlertTriangle } from "lucide-react";
 
 interface Props {
   children: React.ReactNode;

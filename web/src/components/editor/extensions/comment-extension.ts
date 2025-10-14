@@ -1,7 +1,7 @@
+import type { IComment } from "@shared-types";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import type { IComment } from "@shared-types";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {

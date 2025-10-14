@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
+import { Loader2 } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { isAuthInitialized } from "@/lib/auth-init";
+import { $auth } from "@/state/auth";
 
 interface AuthGuardProps {
   children: React.ReactNode;

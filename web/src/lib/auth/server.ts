@@ -1,5 +1,5 @@
-import type { IUser, IAuthTokens } from "@shared-types";
-import { serverCookies, getAuthFromRequest } from "./cookies";
+import type { IAuthTokens, IUser } from "@shared-types";
+import { getAuthFromRequest, serverCookies } from "./cookies";
 
 /**
  * Server-side authentication utilities for SSR, middleware, and API routes

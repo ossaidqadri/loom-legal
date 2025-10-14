@@ -31,13 +31,15 @@ interface Template {
   content: string;
   group: string;
   tags: string[];
+  isPublic: boolean;
+  createdAt: string;
 }
 
 interface TemplatePreviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   template: Template | null;
-  onUseTemplate: (template: Template) => void;
+  onUseTemplate: (template: Template) => Promise<void>;
   isLoading?: boolean;
 }
 

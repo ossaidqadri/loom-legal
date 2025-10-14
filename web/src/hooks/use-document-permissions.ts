@@ -1,7 +1,7 @@
-import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
 import type { Document } from "@shared-types";
+import { useMemo } from "react";
+import { $auth } from "@/state/auth";
 
 export type UserAccessLevel = "owner" | "editor" | "viewer" | "signer" | null;
 

@@ -1,7 +1,7 @@
 import { useStore } from "@nanostores/react";
 import { useEffect, useState } from "react";
-import { $auth } from "@/state/auth";
 import cloudStore from "@/lib/cloudstore";
+import { $auth } from "@/state/auth";
 import type { ChatConversation } from "./use-cloudstore";
 
 export function useChats() {

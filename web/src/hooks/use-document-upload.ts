@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { nanoid } from "nanoid";
+import { useCallback, useState } from "react";
 import { $auth } from "@/state/auth";
 import { useCloudStore } from "./use-cloudstore";
 
@@ -13,10 +13,7 @@ const ALLOWED_TYPES = [
 
 export interface DocumentUploadState {
   isUploading: boolean;
-  uploadingFiles: Map<
-    string,
-    { name: string; size: number; progress: number }
-  >;
+  uploadingFiles: Map<string, { name: string; size: number; progress: number }>;
   errors: Map<string, string>;
 }
 
@@ -49,10 +46,7 @@ export function useDocumentUpload() {
   }, []);
 
   const uploadSingleFile = useCallback(
-    async (
-      file: File,
-      folderId?: string,
-    ): Promise<DocumentUploadResult> => {
+    async (file: File, folderId?: string): Promise<DocumentUploadResult> => {
       if (!user) {
         return { success: false, error: "User not authenticated" };
       }
@@ -98,9 +92,7 @@ export function useDocumentUpload() {
         const convertResult = await convertResponse.json();
 
         if (!convertResult.success) {
-          throw new Error(
-            convertResult.error || "Document conversion failed",
-          );
+          throw new Error(convertResult.error || "Document conversion failed");
         }
 
         // Update progress

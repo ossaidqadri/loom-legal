@@ -1,15 +1,20 @@
 "use client";
-import { useState, useEffect } from "react";
 import { useStore } from "@nanostores/react";
+import { AlertTriangle, FileText, RotateCcw, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -17,23 +22,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { FileText, Settings, AlertTriangle, RotateCcw } from "lucide-react";
-import { pageSettingsState, editorActions } from "@/state/editor";
 import {
   getAvailablePageSizes,
-  getPageDimensions,
   getContentDimensions,
-  validatePageSettings,
+  getPageDimensions,
+  type Orientation,
   PAGE_PRESETS,
   type PageSettings,
   type PageSizeId,
-  type Orientation,
+  validatePageSettings,
 } from "@/lib/page-config";
+import { editorActions, pageSettingsState } from "@/state/editor";
 
 interface TempPageSettings extends PageSettings {
   // Add any temporary state we might need

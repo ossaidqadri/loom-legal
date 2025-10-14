@@ -1,5 +1,6 @@
 import * as cl from "cloudstore";
 import { $auth } from "@/state/auth";
+
 const { default: CloudStore, Adapters } = cl;
 let cloudStore: typeof CloudStore | null = null;
 console.log("cl: ", CloudStore);

@@ -1,31 +1,33 @@
-import React, { useState, useEffect, useRef } from "react";
+import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from "@nanostores/react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import type { Document } from "@shared-types";
 import {
-  MoreHorizontal,
-  Share,
-  Users,
-  Settings,
-  Download,
-  Copy,
-  Star,
-  StarOff,
-  FileText,
-  Printer,
   Bold,
-  Italic,
-  Underline as UnderlineIcon,
-  Strikethrough,
-  Quote,
-  Code,
-  List,
-  ListOrdered,
-  MoreVertical,
   Check,
   Clock,
+  Code,
+  Copy,
+  Download,
+  FileText,
+  Italic,
+  List,
+  ListOrdered,
   Lock,
+  MoreHorizontal,
+  MoreVertical,
+  Printer,
+  Quote,
+  Settings,
+  Share,
+  Star,
+  StarOff,
+  Strikethrough,
+  Underline as UnderlineIcon,
+  Users,
 } from "lucide-react";
+import { computed } from "nanostores";
+import React, { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +35,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Tooltip,
   TooltipContent,
@@ -40,24 +43,17 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import type { Document } from "@shared-types";
-import type { HocuspocusProvider } from "@hocuspocus/provider";
+import type { DocumentPermissions } from "@/hooks/use-document-permissions";
+import type { Orientation, PageSettings, PageSizeId } from "@/lib/page-config";
 import {
   editorActions,
   editorFormatState,
   editorInstance,
   pageSettingsState,
 } from "@/state/editor";
-import { computed } from "nanostores";
 import { PageSetup } from "./page-setup";
 import { PrintButton } from "./print-button";
 import { ShareDialog } from "./share-dialog";
-import {
-  type PageSettings,
-  type PageSizeId,
-  type Orientation,
-} from "@/lib/page-config";
-import type { DocumentPermissions } from "@/hooks/use-document-permissions";
 
 interface DocumentHeaderProps {
   document: Document;

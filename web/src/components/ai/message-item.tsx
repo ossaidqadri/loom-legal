@@ -1,5 +1,15 @@
 "use client";
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  RefreshCw,
+  SquareArrowUpLeft,
+} from "lucide-react";
 import { memo, useState } from "react";
+import { PiFile, PiFileImage, PiFilePdf, PiFileText } from "react-icons/pi";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/shadcn-io/ai/loader";
 import { Response } from "@/components/ui/shadcn-io/ai/response";
 import {
@@ -9,17 +19,7 @@ import {
   SourcesTrigger,
 } from "@/components/ui/shadcn-io/ai/source";
 import { cn } from "@/lib/utils";
-import {
-  AlertCircle,
-  Copy,
-  Check,
-  RefreshCw,
-  SquareArrowUpLeft,
-} from "lucide-react";
-import { PiFilePdf, PiFileImage, PiFileText, PiFile } from "react-icons/pi";
 import type { ChatMessage } from "@/state/ai-chat";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 
 interface MessageItemProps {
   message: ChatMessage;

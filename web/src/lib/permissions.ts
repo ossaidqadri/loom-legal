@@ -1,4 +1,4 @@
-import type { IFolderItem, IFileItem } from "@shared-types";
+import type { IFileItem, IFolderItem } from "@shared-types";
 
 // Mock current user - in a real app this would come from auth
 export const CURRENT_USER = "user-a";

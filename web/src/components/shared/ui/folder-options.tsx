@@ -1,4 +1,4 @@
-import { Share, Settings, Palette, Users, MoreVertical } from "lucide-react";
+import { MoreVertical, Palette, Settings, Share, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

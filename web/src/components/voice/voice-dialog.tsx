@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
 import { UpliftAIRoom } from "@upliftai/assistants-react";
+import { X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { VoiceInterface } from "./voice-interface";
 import { voiceTools } from "./voice-tools";
-import { X } from "lucide-react";
 
 interface VoiceDialogProps {
   open: boolean;

@@ -1,13 +1,13 @@
-import { useCallback, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { nanoid } from "nanoid";
-import { $auth } from "@/state/auth";
+import { useCallback, useState } from "react";
+import { API_CONFIG } from "@/lib/api-config";
 import {
   $uploadedFiles,
   aiChatActions,
   type UploadedFile,
 } from "@/state/ai-chat";
-import { API_CONFIG } from "@/lib/api-config";
+import { $auth } from "@/state/auth";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = [

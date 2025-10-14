@@ -1,8 +1,8 @@
+import { debounce } from "@repo/shadcn-ui/lib/utils";
+import type { Document } from "@shared-types";
+import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCloudStore } from "./use-cloudstore";
-import type { Editor } from "@tiptap/react";
-import type { Document } from "@shared-types";
-import { debounce } from "@repo/shadcn-ui/lib/utils";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 

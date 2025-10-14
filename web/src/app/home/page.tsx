@@ -143,9 +143,7 @@ export default function HomePage() {
   return (
     <ReactHome pathname="/home">
       <div
-        className={cn(
-          "px-4 sm:px-6 md:px-8 lg:px-12 pb-8 md:pb-12 relative",
-        )}
+        className={cn("px-4 sm:px-6 md:px-8 lg:px-12 pb-8 md:pb-12 relative")}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}

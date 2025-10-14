@@ -1,8 +1,8 @@
+import type { Document } from "@shared-types";
 import type { ToolConfig } from "@upliftai/assistants-react";
 import { nanoid } from "nanoid";
-import cloudStore from "@/lib/cloudstore";
-import type { Document } from "@shared-types";
 import { toast } from "sonner";
+import cloudStore from "@/lib/cloudstore";
 
 // Simple HTML template for FIR document
 const getFIRTemplate = (complainantName?: string, incidentType?: string) => {

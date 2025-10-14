@@ -8,8 +8,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  editorFormatState,
   editorActions,
+  editorFormatState,
   editorInstance,
 } from "@/state/editor";
 

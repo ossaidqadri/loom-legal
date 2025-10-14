@@ -1,9 +1,9 @@
-import { AppSidebar } from "@/components/home/navigation/app-sidebar";
-import { SiteHeader } from "@/components/ai/header";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { AIPanel } from "./navigation/ai-panel";
 import { useStore } from "@nanostores/react";
+import { SiteHeader } from "@/components/ai/header";
+import { AppSidebar } from "@/components/home/navigation/app-sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { $isRightSidebarOpen } from "@/state/ai-chat";
+import { AIPanel } from "./navigation/ai-panel";
 
 interface PageProps {
   children: React.ReactNode | React.ReactNode[];

@@ -1,9 +1,14 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useStore } from '@nanostores/react'
-import { auth, $auth } from '@/state/auth'
-import { Button } from '@/components/ui/button'
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useStore } from "@nanostores/react";
+import { Eye, EyeOff, Github, Loader2, Mail } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,22 +16,24 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Github, Mail, Loader2, Eye, EyeOff } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import * as React from 'react'
-import { z } from 'zod'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { $auth, auth } from "@/state/auth";
 
 export function SignupForm() {
-  const authState = useStore($auth)
-  const router = useRouter()
-  const [showPassword, setShowPassword] = React.useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
+  const authState = useStore($auth);
+  const router = useRouter();
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   const formSchema = z
     .object({
@@ -40,7 +47,7 @@ export function SignupForm() {
     .refine((data) => data.password === data.confirmPassword, {
       message: "Passwords do not match",
       path: ["confirmPassword"],
-    })
+    });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,18 +57,18 @@ export function SignupForm() {
       password: "",
       confirmPassword: "",
     },
-  })
+  });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    auth.handleOnboardFormChange("displayName", values.displayName)
-    auth.handleOnboardFormChange("email", values.email)
-    auth.handleOnboardFormChange("password", values.password)
-    auth.handleOnboardFormChange("confirmPassword", values.confirmPassword)
-    const success = await auth.signUp()
+    auth.handleOnboardFormChange("displayName", values.displayName);
+    auth.handleOnboardFormChange("email", values.email);
+    auth.handleOnboardFormChange("password", values.password);
+    auth.handleOnboardFormChange("confirmPassword", values.confirmPassword);
+    const success = await auth.signUp();
     if (success) {
-      router.push("/home")
+      router.push("/home");
     }
-  }
+  };
 
   return (
     <Card>
@@ -205,14 +212,14 @@ export function SignupForm() {
           </form>
         </Form>
         <p className="px-8 text-center text-sm text-muted-foreground">
-          By clicking continue, you agree to our{' '}
+          By clicking continue, you agree to our{" "}
           <Link
             href="/terms"
             className="underline underline-offset-4 hover:text-primary"
           >
             Terms of Service
-          </Link>{' '}
-          and{' '}
+          </Link>{" "}
+          and{" "}
           <Link
             href="/privacy"
             className="underline underline-offset-4 hover:text-primary"
@@ -235,5 +242,5 @@ export function SignupForm() {
         </p>
       </CardFooter>
     </Card>
-  )
+  );
 }

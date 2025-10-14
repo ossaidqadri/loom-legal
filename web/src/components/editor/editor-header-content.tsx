@@ -1,45 +1,45 @@
 "use client";
 
-import React, {
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import type { Document } from "@shared-types";
-import cloudStore from "@/lib/cloudstore";
-import { useDocumentPermissions } from "@/hooks/use-document-permissions";
-import { Button } from "@/components/ui/button";
 import {
-  MessagesSquare,
-  PenTool,
-  Share,
-  MoreVertical,
   Check,
   Clock,
   Lock,
+  MessagesSquare,
+  MoreVertical,
+  PenTool,
+  Share,
 } from "lucide-react";
-import { editorActions, editorUIState } from "@/state/editor";
-import { useComments } from "@/hooks/use-comments";
-import { cn } from "@/lib/utils";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ShareDialog } from "./share-dialog";
-import { PrintButton } from "./print-button";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useComments } from "@/hooks/use-comments";
+import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import cloudStore from "@/lib/cloudstore";
+import { cn } from "@/lib/utils";
+import { $auth } from "@/state/auth";
+import { editorActions, editorUIState } from "@/state/editor";
 import { EditableTitle } from "./editable-title";
+import { PrintButton } from "./print-button";
+import { ShareDialog } from "./share-dialog";
 
 interface EditorHeaderContentProps {
   documentId: string;

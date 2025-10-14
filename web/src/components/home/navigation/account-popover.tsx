@@ -1,40 +1,39 @@
-import { useState } from "react";
-import {
-  User,
-  Settings,
-  Bell,
-  LogOut,
-  HelpCircle,
-  CreditCard,
-  ChevronRight,
-  Shield,
-  Moon,
-  Sun,
-  Globe,
-  Database,
-} from "lucide-react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
-import { auth } from "@/state/auth";
-import { Button } from "@/components/ui/button";
+import { formatDistanceToNow } from "date-fns";
+import {
+  Bell,
+  ChevronRight,
+  CreditCard,
+  Database,
+  Globe,
+  HelpCircle,
+  LogOut,
+  Moon,
+  Settings,
+  Shield,
+  Sun,
+  User,
+} from "lucide-react";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { formatDistanceToNow } from "date-fns";
+import { Separator } from "@/components/ui/separator";
 import currentUser from "@/data/users/user.json";
+import { $auth, auth } from "@/state/auth";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 Bytes";
   const k = 1024;
   const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  return parseFloat((bytes / k ** i).toFixed(2)) + " " + sizes[i];
 }
 
 export function AccountPopover() {

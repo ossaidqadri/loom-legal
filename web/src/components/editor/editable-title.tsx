@@ -1,30 +1,31 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import {
-  Edit3,
-  Loader2,
-  FileText,
-  Sparkles,
-  Clock,
   Briefcase,
+  Clock,
+  Edit3,
   FileCheck,
+  FileText,
+  Loader2,
+  Sparkles,
 } from "lucide-react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
+import { useCloudStore } from "@/hooks/use-cloudstore";
 import { cn } from "@/lib/utils";
 
 interface EditableTitleProps {

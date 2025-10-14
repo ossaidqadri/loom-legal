@@ -1,5 +1,5 @@
-import { AppSidebar } from "@/components/home/navigation/app-sidebar";
 import { SiteHeader } from "@/components/home/header";
+import { AppSidebar } from "@/components/home/navigation/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 interface PageProps {

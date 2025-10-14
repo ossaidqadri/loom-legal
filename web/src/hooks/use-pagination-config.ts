@@ -1,15 +1,15 @@
-import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
-import { pageSettingsState } from "@/state/editor";
+import { useMemo } from "react";
 import {
   generatePaginationConfig,
+  inchesToPixels,
+  type Orientation,
   type PageSettings,
   type PageSizeId,
-  type Orientation,
   type PaginationPlusConfig,
   validatePageSettings,
-  inchesToPixels,
 } from "@/lib/page-config";
+import { pageSettingsState } from "@/state/editor";
 
 /**
  * Hook that converts page settings to PaginationPlus configuration
@@ -62,7 +62,7 @@ export function usePaginationConfig(): PaginationPlusConfig {
       typeof window !== "undefined"
     ) {
       const configKey = `${pageSettings.pageSize}-${pageSettings.orientation}-${config.pageHeight}-${config.marginLeft}-${config.marginRight}`;
-      // @ts-ignore
+      // @ts-expect-error
       if (
         !(window as any).__lastPaginationConfigKey ||
         (window as any).__lastPaginationConfigKey !== configKey
@@ -78,7 +78,7 @@ export function usePaginationConfig(): PaginationPlusConfig {
             left: config.marginLeft,
           },
         });
-        // @ts-ignore
+        // @ts-expect-error
         (window as any).__lastPaginationConfigKey = configKey;
       }
     }

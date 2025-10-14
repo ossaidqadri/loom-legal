@@ -1,14 +1,14 @@
-import * as React from "react";
 import { useStore } from "@nanostores/react";
 import {
   Command,
   File,
-  Folder,
   FileText,
-  Plus,
+  Folder,
   Image,
+  Plus,
   Search,
 } from "lucide-react";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,18 +16,18 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useSearchData } from "@/hooks/use-search-data";
+import { performSearch } from "@/lib/search";
+import { cn } from "@/lib/utils";
+import type { SearchResultType } from "@/state/search";
 import {
+  $currentPage,
   $searchOpen,
   $searchQuery,
   $searchResults,
-  $currentPage,
   searchActions,
 } from "@/state/search";
-import { performSearch } from "@/lib/search";
-import { useSearchData } from "@/hooks/use-search-data";
-import type { SearchResultType } from "@/state/search";
 
 interface SearchModalProps {
   placeholder?: string;

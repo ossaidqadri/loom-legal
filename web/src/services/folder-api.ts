@@ -1,8 +1,8 @@
 import {
   API_CONFIG,
+  type ApiResponse,
   DEFAULT_HEADERS,
   getAuthHeaders,
-  type ApiResponse,
 } from "../lib/api-config";
 
 // Folder API Service

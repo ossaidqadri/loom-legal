@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
+import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+import React from "react";
 import { $auth } from "@/state/auth";
-import { useStore } from "@nanostores/react";
 import { searchActions } from "@/state/search";
 
 // Lazy load heavy components

@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from "react";
+import type { HocuspocusProvider } from "@hocuspocus/provider";
+import { useStore } from "@nanostores/react";
+import { computed } from "nanostores";
+import React, { useEffect, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { HocuspocusProvider } from "@hocuspocus/provider";
-import { useStore } from "@nanostores/react";
+import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
-import { computed } from "nanostores";
-import { cn } from "@/lib/utils";
 
 interface CollaborationAvatarsProps {
   provider: HocuspocusProvider | null;

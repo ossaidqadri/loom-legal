@@ -1,4 +1,4 @@
-import type { IUser, IAuthTokens } from "@shared-types";
+import type { IAuthTokens, IUser } from "@shared-types";
 
 // Cookie names
 export const AUTH_COOKIES = {

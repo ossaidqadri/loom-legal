@@ -1,3 +1,6 @@
+import type { IAnalysis } from "@shared-types";
+import { formatDistanceToNow } from "date-fns";
+import { AlertTriangle, CheckCircle, History, Trash2 } from "lucide-react";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,9 +11,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { AlertTriangle, CheckCircle, History, Trash2 } from "lucide-react";
-import type { IAnalysis } from "@shared-types";
-import { formatDistanceToNow } from "date-fns";
 
 interface AnalysesHistoryProps {
   analyses: IAnalysis[];

@@ -1,17 +1,17 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { useStore } from "@nanostores/react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import { useStore } from "@nanostores/react";
+import { cn } from "@/lib/utils";
 import { $auth, auth } from "@/state/auth";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 export function LoginForm({
   className,
@@ -157,7 +157,10 @@ export function LoginForm({
               </div>
               <div className="text-center text-sm">
                 Don&apos;t have an account?{" "}
-                <Link href="/auth/onboard" className="underline underline-offset-4">
+                <Link
+                  href="/auth/onboard"
+                  className="underline underline-offset-4"
+                >
                   Sign up
                 </Link>
               </div>

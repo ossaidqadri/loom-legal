@@ -1,10 +1,10 @@
 import {
   API_CONFIG,
+  type ApiResponse,
   DEFAULT_HEADERS,
   getAuthHeaders,
-  type ApiResponse,
 } from "../lib/api-config";
-import type { LegalDocument, DocumentPage } from "../state/document";
+import type { DocumentPage, LegalDocument } from "../state/document";
 
 // Document API Service
 export class DocumentAPIService {

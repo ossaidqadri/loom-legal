@@ -1,8 +1,8 @@
 import Fuse from "fuse.js";
-import type { SearchResult, SearchResultType } from "@/state/search";
-import { generateFileUrl, generateFolderUrl } from "@/lib/slug-utils";
 import templatesData from "@/data/templates.json";
 import type { SearchableItem } from "@/hooks/use-search-data";
+import { generateFileUrl, generateFolderUrl } from "@/lib/slug-utils";
+import type { SearchResult, SearchResultType } from "@/state/search";
 
 // Import judgment data
 const judgmentsData = [

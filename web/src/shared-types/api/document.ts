@@ -2,8 +2,8 @@
  * Document API types - shared with document service
  */
 
-import type { IUser } from "../core/user";
 import type { ITimestamp } from "../core/file-system";
+import type { IUser } from "../core/user";
 
 export interface IDocumentPage {
   id: string;

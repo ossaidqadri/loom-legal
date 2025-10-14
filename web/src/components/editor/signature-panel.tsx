@@ -1,18 +1,18 @@
-import { useState, useRef } from "react";
-import SignatureCanvas from "react-signature-canvas";
-import { Button } from "../ui/button";
-import { RotateCcw, MousePointer, X, Download, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
-import type { Document } from "@shared-types";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
+import type { Document } from "@shared-types";
+import { Download, MousePointer, RotateCcw, Users, X } from "lucide-react";
+import { useRef, useState } from "react";
+import SignatureCanvas from "react-signature-canvas";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { $auth } from "@/state/auth";
+import { Button } from "../ui/button";
 
 interface SignaturePanelProps {
   isOpen: boolean;

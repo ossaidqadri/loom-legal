@@ -1,5 +1,5 @@
-import { getAuthHeader, auth } from "@/state/auth";
 import { API_CONFIG } from "@/lib/endpoints";
+import { auth, getAuthHeader } from "@/state/auth";
 
 export interface ApiResponse<T> {
   data: T;

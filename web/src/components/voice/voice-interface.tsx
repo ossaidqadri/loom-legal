@@ -1,13 +1,13 @@
 import {
+  AudioTrack,
+  useLocalParticipant,
+  useTracks,
   useUpliftAIRoom,
   useVoiceAssistant,
-  AudioTrack,
-  useTracks,
-  useLocalParticipant,
 } from "@upliftai/assistants-react";
 import { Track } from "livekit-client";
 import { Mic, MicOff, X } from "lucide-react";
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { VoiceOrb } from "./voice-orb";
 
 interface VoiceInterfaceProps {

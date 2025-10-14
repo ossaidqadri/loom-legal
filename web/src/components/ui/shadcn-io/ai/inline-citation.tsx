@@ -3,9 +3,9 @@
 import { Badge } from "@repo/shadcn-ui/components/ui/badge";
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
-  type CarouselApi,
 } from "@repo/shadcn-ui/components/ui/carousel";
 import {
   HoverCard,
@@ -16,12 +16,12 @@ import { cn } from "@repo/shadcn-ui/lib/utils";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import {
   type ComponentProps,
-  useCallback,
-  useEffect,
-  useState,
-  useRef,
   createContext,
+  useCallback,
   useContext,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
 
 // Context to share carousel API with child components

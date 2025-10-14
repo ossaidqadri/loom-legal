@@ -1,11 +1,11 @@
+import type { IFolderItem } from "@shared-types";
 import {
   PiFolder,
+  PiFolderLock,
   PiFolderOpen,
   PiFolderPlus,
-  PiFolderLock,
   PiFolderUser,
 } from "react-icons/pi";
-import type { IFolderItem } from "@shared-types";
 
 // Function to get appropriate icon based on folder properties
 export const getFolderIcon = (folder: IFolderItem) => {

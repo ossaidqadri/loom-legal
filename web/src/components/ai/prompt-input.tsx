@@ -1,7 +1,8 @@
 "use client";
 
-import { memo, useCallback } from "react";
 import { useStore } from "@nanostores/react";
+import { cn } from "@repo/shadcn-ui/lib/utils";
+import { memo, useCallback } from "react";
 import {
   PromptInput,
   PromptInputSubmit,
@@ -9,11 +10,10 @@ import {
 } from "@/components/ui/shadcn-io/ai/prompt-input";
 import {
   $inputValue,
-  $isTyping,
   $isStreaming,
+  $isTyping,
   aiChatActions,
 } from "@/state/ai-chat";
-import { cn } from "@repo/shadcn-ui/lib/utils";
 
 interface IsolatedPromptInputProps {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => Promise<void>;

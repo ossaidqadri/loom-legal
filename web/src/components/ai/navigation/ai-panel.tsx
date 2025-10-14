@@ -1,31 +1,31 @@
+import { useStore } from "@nanostores/react";
 import {
+  File,
+  Loader2,
   MessageSquare,
-  X,
   Search,
   Settings,
   Upload,
-  File,
-  Loader2,
+  X,
 } from "lucide-react";
-import {
-  SidebarMenuButton,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-} from "@/components/ui/sidebar";
+import { nanoid } from "nanoid";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useStore } from "@nanostores/react";
-import { $uploadedFiles, aiChatActions } from "@/state/ai-chat";
-import { useRef, useCallback, useState, useEffect } from "react";
-import { nanoid } from "nanoid";
-import { API_CONFIG } from "@/lib/api-config";
-import { useDebounce } from "@/hooks/use-debounce";
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
 import { useChats } from "@/hooks/use-chats";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useDebounce } from "@/hooks/use-debounce";
+import { API_CONFIG } from "@/lib/api-config";
+import { $uploadedFiles, aiChatActions } from "@/state/ai-chat";
 
 export interface AIPanelProps {
   isLoading?: boolean;

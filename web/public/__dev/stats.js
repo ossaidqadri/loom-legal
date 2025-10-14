@@ -1,6 +1,6 @@
-(function () {
+(() => {
   const script = document.createElement("script");
-  script.onload = function () {
+  script.onload = () => {
     const stats = new Stats();
     const panels = [0, 1, 2]; // 0: fps, 1: ms, 2: mbtion = 'relative';
     // stats.dom.style.float = 'left';

@@ -1,13 +1,16 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useStore } from "@nanostores/react";
+import type { Document } from "@shared-types";
+import { Check, Copy, Link, Loader2, Mail, Users, X } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -15,12 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Link, Users, Mail, Copy, Check, X, Loader2 } from "lucide-react";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import cloudStore from "@/lib/cloudstore";
-import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
-import type { Document } from "@shared-types";
 
 interface ShareDialogProps {
   open: boolean;

@@ -1,16 +1,16 @@
 "use client";
-import React from "react";
 import { useStore } from "@nanostores/react";
-import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
-import { editorInstance, pageSettingsState } from "@/state/editor";
+import React from "react";
+import { Button } from "@/components/ui/button";
 import {
   generatePageCSS,
   getPageDimensions,
+  type Orientation,
   type PageSettings,
   type PageSizeId,
-  type Orientation,
 } from "@/lib/page-config";
+import { editorInstance, pageSettingsState } from "@/state/editor";
 
 export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
   const editor = useStore(editorInstance);
@@ -45,7 +45,7 @@ export const PrintButton = React.forwardRef<HTMLButtonElement>((props, ref) => {
     const editorContent = editor.getHTML();
 
     // Extract page break positions from editor and preserve spacing
-    let cleanContent = editorContent
+    const cleanContent = editorContent
       // Replace pagination gaps with CSS page breaks
       .replace(
         /<div[^>]*class="[^"]*rm-pagination-gap[^"]*"[^>]*>[\s\S]*?<\/div>/g,

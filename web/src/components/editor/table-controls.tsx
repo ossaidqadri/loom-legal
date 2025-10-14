@@ -1,17 +1,16 @@
 "use client";
-import { useState } from "react";
 import { useStore } from "@nanostores/react";
-import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-} from "@/components/ui/dropdown-menu";
+  ChevronDown,
+  Grid3X3,
+  Minus,
+  Plus,
+  Settings,
+  Table as TableIcon,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,18 +18,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table as TableIcon,
-  Plus,
-  Minus,
-  Trash2,
-  Settings,
-  Grid3X3,
-  ChevronDown,
-} from "lucide-react";
-import { editorUIState, editorActions } from "@/state/editor";
+import { editorActions, editorUIState } from "@/state/editor";
 
 export function TableControls({ disabled = false }: { disabled?: boolean }) {
   const uiState = useStore(editorUIState);

@@ -1,13 +1,13 @@
 "use client";
 import { useStore } from "@nanostores/react";
-import { pageSettingsState } from "@/state/editor";
+import type { ReactNode } from "react";
 import {
   getPageDimensions,
+  type Orientation,
   type PageSettings,
   type PageSizeId,
-  type Orientation,
 } from "@/lib/page-config";
-import type { ReactNode } from "react";
+import { pageSettingsState } from "@/state/editor";
 
 interface PageWrapperProps {
   children: ReactNode;

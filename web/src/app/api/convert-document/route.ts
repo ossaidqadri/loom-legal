@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import * as mammoth from "mammoth";
+import { NextResponse } from "next/server";
 
 // Dynamic import for pdf-parse to avoid build issues
 const pdfParse = require("pdf-parse");
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     if (!file) {
       return NextResponse.json(
         { success: false, error: "No file provided" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -27,9 +27,10 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "Invalid file type. Only PDF and Word documents are supported.",
+          error:
+            "Invalid file type. Only PDF and Word documents are supported.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -80,11 +81,9 @@ export async function POST(request: Request) {
       {
         success: false,
         error:
-          error instanceof Error
-            ? error.message
-            : "Failed to convert document",
+          error instanceof Error ? error.message : "Failed to convert document",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -114,7 +113,11 @@ function htmlToTipTapJSON(html: string): any {
       const textContent = parseInlineContent(innerHtml);
       if (textContent.length > 0) {
         const level = tag === "h1" ? 1 : 2;
-        const node: any = { type: "heading", attrs: { level }, content: textContent };
+        const node: any = {
+          type: "heading",
+          attrs: { level },
+          content: textContent,
+        };
         if (textAlign) node.attrs.textAlign = textAlign;
         content.push(node);
       }
@@ -125,7 +128,10 @@ function htmlToTipTapJSON(html: string): any {
           const liContent = li.replace(/<\/?li[^>]*>/gi, "");
           const textContent = parseInlineContent(liContent);
           return textContent.length > 0
-            ? { type: "listItem", content: [{ type: "paragraph", content: textContent }] }
+            ? {
+                type: "listItem",
+                content: [{ type: "paragraph", content: textContent }],
+              }
             : null;
         })
         .filter(Boolean);
@@ -186,21 +192,31 @@ function extractTextAlign(attributes: string): string | null {
   if (!attributes) return null;
 
   // Check class attribute (mammoth output: class="center", class="right")
-  if (attributes.includes('class="center"') || attributes.includes("class='center'")) {
+  if (
+    attributes.includes('class="center"') ||
+    attributes.includes("class='center'")
+  ) {
     return "center";
   }
-  if (attributes.includes('class="right"') || attributes.includes("class='right'")) {
+  if (
+    attributes.includes('class="right"') ||
+    attributes.includes("class='right'")
+  ) {
     return "right";
   }
 
   // Check align attribute (HTML: align="center")
-  const alignMatch = attributes.match(/align=["']?(left|center|right|justify)["']?/i);
+  const alignMatch = attributes.match(
+    /align=["']?(left|center|right|justify)["']?/i,
+  );
   if (alignMatch) {
     return alignMatch[1].toLowerCase();
   }
 
   // Check style attribute (CSS: style="text-align: center")
-  const styleMatch = attributes.match(/text-align:\s*(left|center|right|justify)/i);
+  const styleMatch = attributes.match(
+    /text-align:\s*(left|center|right|justify)/i,
+  );
   if (styleMatch) {
     return styleMatch[1].toLowerCase();
   }

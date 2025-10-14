@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { nanoid } from "nanoid";
-import { $auth } from "@/state/auth";
 import { useStore } from "@nanostores/react";
+import { nanoid } from "nanoid";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { $auth } from "@/state/auth";
 
 export default function ChatPage() {
   const router = useRouter();

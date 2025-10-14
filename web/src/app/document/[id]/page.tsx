@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
-import { useStore } from "@nanostores/react";
-import { searchActions } from "@/state/search";
 import { editorUIState } from "@/state/editor";
+import { searchActions } from "@/state/search";
 
 // Lazy load heavy components
 const Editor = dynamic(() => import("@/components/editor/editor"), {

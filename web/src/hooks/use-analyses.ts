@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
-import { nanoid } from "nanoid";
-import cloudStore from "@/lib/cloudstore";
-import { $auth } from "@/state/auth";
 import { useStore } from "@nanostores/react";
 import type { IAnalysis, IAnalysisCreateInput } from "@shared-types";
+import { nanoid } from "nanoid";
+import { useCallback, useEffect, useState } from "react";
+import cloudStore from "@/lib/cloudstore";
+import { $auth } from "@/state/auth";
 
 export function useAnalyses(documentId: string) {
   const [analyses, setAnalyses] = useState<IAnalysis[]>([]);

@@ -1,5 +1,15 @@
 "use client";
 import { useStore } from "@nanostores/react";
+import {
+  ChevronDown,
+  Circle,
+  Diamond,
+  Indent,
+  List,
+  ListOrdered,
+  Outdent,
+  Square,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,18 +19,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  List,
-  ListOrdered,
-  ChevronDown,
-  Indent,
-  Outdent,
-  Circle,
-  Square,
-  Diamond,
-} from "lucide-react";
-import {
-  editorFormatState,
   editorActions,
+  editorFormatState,
   editorInstance,
 } from "@/state/editor";
 

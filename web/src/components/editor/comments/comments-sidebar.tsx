@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import type { IComment } from "@shared-types";
 import { MessagesSquare, X } from "lucide-react";
+import type React from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import type { IComment } from "@shared-types";
 
 interface CommentsSidebarProps {
   comments: IComment[];

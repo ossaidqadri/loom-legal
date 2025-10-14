@@ -1,12 +1,12 @@
-import { AUTH_ENDPOINTS } from "@/lib/endpoints";
 import type {
-  IAuthTokens,
-  IRegisterRequest,
   IApiError,
   IAuthResponse,
+  IAuthTokens,
   IBackendAuthResponse,
+  IRegisterRequest,
 } from "@shared-types";
 import { transformBackendUserToUser } from "@shared-types";
+import { AUTH_ENDPOINTS } from "@/lib/endpoints";
 
 // =============================================================================
 // TYPES
@@ -91,7 +91,7 @@ class HttpClient {
 
         // Only retry on network errors or server errors, and if we have retries left
         if (attempt < retries) {
-          const delay = Math.min(1000 * Math.pow(2, attempt), 5000); // Exponential backoff, max 5s
+          const delay = Math.min(1000 * 2 ** attempt, 5000); // Exponential backoff, max 5s
           await new Promise((resolve) => setTimeout(resolve, delay));
           continue;
         }

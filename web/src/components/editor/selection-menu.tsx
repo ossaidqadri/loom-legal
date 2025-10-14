@@ -1,11 +1,12 @@
-import React, { useEffect, useState, useRef } from "react";
 import {
+  Brain,
+  LibraryBig,
   MessagesSquare,
   Sparkles,
-  LibraryBig,
-  Brain,
   Telescope,
 } from "lucide-react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

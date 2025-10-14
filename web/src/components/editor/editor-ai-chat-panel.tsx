@@ -1,39 +1,39 @@
 "use client";
 import { useStore } from "@nanostores/react";
 import {
-  useState,
-  useCallback,
-  type FormEventHandler,
-  useRef,
-  useEffect,
-} from "react";
+  editorActions,
+  editorInstance,
+  editorUIState,
+} from "@repo/shadcn-ui/state/editor";
+import { MessageSquare, Minimize2, Send, Sparkles, X } from "lucide-react";
 import { nanoid } from "nanoid";
+import { computed } from "nanostores";
 import {
-  $messages,
+  type FormEventHandler,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { MessageItem } from "@/components/ai/message-item";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { AIAdapter } from "@/lib/ai/ai-adapter";
+import { API_CONFIG } from "@/lib/api-config";
+import { cn } from "@/lib/utils";
+import {
   $inputValue,
-  $isTyping,
   $isStreaming,
+  $isTyping,
+  $messages,
   $uploadedFiles,
   aiChatActions,
   type ChatMessage,
   type UploadedFile,
 } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
-import { MessageItem } from "@/components/ai/message-item";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Send, Sparkles, X, MessageSquare, Minimize2 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import {
-  editorActions,
-  editorUIState,
-  editorInstance,
-} from "@repo/shadcn-ui/state/editor";
-import { computed } from "nanostores";
-import { API_CONFIG } from "@/lib/api-config";
-import { AIAdapter } from "@/lib/ai/ai-adapter";
 
 const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
@@ -259,7 +259,7 @@ export function EditorAIChatPanel({
     const editor = editorInstance.get();
     if (editor) {
       // Convert markdown to HTML for proper formatting
-      let html = content
+      const html = content
         // Bold: **text** or __text__
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/__(.+?)__/g, "<strong>$1</strong>")

@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
-import { nanoid } from "nanoid";
-import cloudStore from "@/lib/cloudstore";
-import { $auth } from "@/state/auth";
 import { useStore } from "@nanostores/react";
 import type {
   IComment,
-  ICommentReply,
   ICommentCreateInput,
+  ICommentReply,
   ICommentReplyInput,
 } from "@shared-types";
+import { nanoid } from "nanoid";
+import { useCallback, useEffect, useState } from "react";
+import cloudStore from "@/lib/cloudstore";
+import { $auth } from "@/state/auth";
 
 export function useComments(documentId: string) {
   const [comments, setComments] = useState<IComment[]>([]);

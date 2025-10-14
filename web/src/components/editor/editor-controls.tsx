@@ -1,34 +1,27 @@
-import React from "react";
 import { useStore } from "@nanostores/react";
-import { Button } from "@/components/ui/button";
 import {
-  editorFormatState,
-  editorUIState,
-  editorActions,
-  canUndo,
-  canRedo,
-  editorInstance,
-} from "@/state/editor";
-import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
   Bold,
+  Code,
+  Copy,
+  FileText,
   Italic,
+  MoreHorizontal,
+  Printer,
+  Quote,
+  Redo,
+  ShipWheel,
+  Star,
   Strikethrough,
   Underline as UnderlineIcon,
-  Quote,
   Undo,
-  Redo,
-  Code,
-  MoreHorizontal,
-  FileText,
-  ShipWheel,
-  Printer,
-  Copy,
-  Star,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
 } from "lucide-react";
+import { computed } from "nanostores";
+import React from "react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,13 +30,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { TypographySelector } from "./typography-selector";
+import { showToast } from "@/lib/toast";
+import {
+  canRedo,
+  canUndo,
+  editorActions,
+  editorFormatState,
+  editorInstance,
+  editorUIState,
+} from "@/state/editor";
 import { FontSelector } from "./font-selector";
 import { FontSizeSelector } from "./font-size-selector";
-import { TableControls } from "./table-controls";
 import { ListControls } from "./list-controls";
-import { computed } from "nanostores";
-import { showToast } from "@/lib/toast";
+import { TableControls } from "./table-controls";
+import { TypographySelector } from "./typography-selector";
 
 const SummarizeButton = () => {
   const [isLoading, setIsLoading] = React.useState(false);

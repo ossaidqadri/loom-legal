@@ -3,83 +3,78 @@
  * Import from here to access all shared types
  */
 
-// Core types
+// API types
 export type {
-  IUser,
-  IUserProfile,
-  IBackendUser,
-  IMongoUser,
-  IBackendSubscription,
-  IUserPreferences,
-  IUserStats,
-  IUserOrganization,
-  IUserSubscription,
-  IUserPermissions,
-  ISharedWithItem,
-} from "./core/user";
-
+  IApiError,
+  IAuthResponse,
+  IAuthState,
+  IAuthTokens,
+  IBackendAuthResponse,
+  IBackendTokenRefreshRequest,
+  IEmailVerificationRequest,
+  ILoginCredentials,
+  IPasswordChangeRequest,
+  IPasswordResetRequest,
+  IRegisterRequest,
+  ISignUpData,
+  ITokenRefreshRequest,
+} from "./api/auth";
 export type {
-  ITimestamp,
-  IFolderMetadata,
-  IFolderPermissions,
-  IFolderItem,
-  IFilePreview,
-  IFileMetadata,
-  IFileSharing,
-  IFileItem,
-  ICollection,
-  IQuickAccessCollections,
-  IBreadcrumbItem,
-  SortField,
-  SortDirection,
-  ISortConfig,
-} from "./core/file-system";
-
-export type {
-  IComment,
-  ICommentReply,
-  ICommentSuggestion,
-  ICommentThread,
-  ICommentSelection,
-  ICommentCreateInput,
-  ICommentReplyInput,
-  ICommentUpdateInput,
-  ICommentEvent,
-} from "./core/comments";
-
+  IDocumentCollaborationEvent,
+  IDocumentCreateRequest,
+  IDocumentPage,
+  IDocumentShareRequest,
+  IDocumentUpdateRequest,
+  IDocumentVersion,
+  ILegalDocument,
+} from "./api/document";
 export type {
   IAnalysis,
   IAnalysisCreateInput,
-  IRedFlag,
   IGreenFlag,
+  IRedFlag,
 } from "./core/analysis";
-
-// API types
 export type {
-  IAuthTokens,
-  ILoginCredentials,
-  ISignUpData,
-  IAuthResponse,
-  IBackendAuthResponse,
-  IAuthState,
-  IPasswordResetRequest,
-  IPasswordChangeRequest,
-  IEmailVerificationRequest,
-  IRegisterRequest,
-  ITokenRefreshRequest,
-  IBackendTokenRefreshRequest,
-  IApiError,
-} from "./api/auth";
-
+  IComment,
+  ICommentCreateInput,
+  ICommentEvent,
+  ICommentReply,
+  ICommentReplyInput,
+  ICommentSelection,
+  ICommentSuggestion,
+  ICommentThread,
+  ICommentUpdateInput,
+} from "./core/comments";
 export type {
-  IDocumentPage,
-  ILegalDocument,
-  IDocumentCreateRequest,
-  IDocumentUpdateRequest,
-  IDocumentShareRequest,
-  IDocumentCollaborationEvent,
-  IDocumentVersion,
-} from "./api/document";
+  IBreadcrumbItem,
+  ICollection,
+  IFileItem,
+  IFileMetadata,
+  IFilePreview,
+  IFileSharing,
+  IFolderItem,
+  IFolderMetadata,
+  IFolderPermissions,
+  IQuickAccessCollections,
+  ISortConfig,
+  ITimestamp,
+  SortDirection,
+  SortField,
+} from "./core/file-system";
+// Core types
+export type {
+  IBackendSubscription,
+  IBackendUser,
+  IMongoUser,
+  ISharedWithItem,
+  IUser,
+  IUserOrganization,
+  IUserPermissions,
+  IUserPreferences,
+  IUserProfile,
+  IUserStats,
+  IUserSubscription,
+} from "./core/user";
 
 // CloudStore Document type
 export interface Document {
@@ -163,30 +158,30 @@ export interface DocumentCreateInput {
 
 // UI types
 export type {
-  IMenuAction,
-  ILoadingState,
+  IConfirmationDialog,
+  ICyclingTextState,
+  IDialogState,
   IErrorState,
+  ILanguage,
+  ILoadingState,
+  IMenuAction,
+  IModalState,
+  INotification,
   IPaginationConfig,
   ISearchConfig,
-  IModalState,
-  IConfirmationDialog,
-  INotification,
-  IToast,
-  SettingsSection,
-  ISettingsState,
-  IDialogState,
-  SearchResultType,
   ISearchResult,
   ISearchState,
-  ILanguage,
-  ICyclingTextState,
+  ISettingsState,
+  IToast,
+  SearchResultType,
+  SettingsSection,
 } from "./ui/common";
 
 // Utility functions
 export {
+  extractDateString,
+  extractObjectId,
+  transformBackendSubscription,
   transformBackendUserToUser,
   transformBackendUserToUserProfile,
-  transformBackendSubscription,
-  extractObjectId,
-  extractDateString,
 } from "./utils/transforms";

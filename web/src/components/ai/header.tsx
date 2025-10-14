@@ -1,23 +1,14 @@
 import { useStore } from "@nanostores/react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { NotificationsPopover } from "@/components/home/notifications-popover"; // TEMP DISABLED: Returns null, see component file
-import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { openSettingsDialog } from "@/state/settings-dialog";
-import { $auth, getUserInitials } from "@/state/auth";
-import { aiChatActions, $isRightSidebarOpen } from "@/state/ai-chat";
-import { Button } from "../ui/button";
 import {
+  ChevronDown,
+  Edit,
   PanelRightClose,
   PanelRightOpen,
-  ChevronDown,
   Star,
-  Edit,
   Trash2,
 } from "lucide-react";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useEffect, useState } from "react";
+import { NotificationsPopover } from "@/components/home/notifications-popover"; // TEMP DISABLED: Returns null, see component file
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +16,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
+import { $isRightSidebarOpen, aiChatActions } from "@/state/ai-chat";
+import { $auth, getUserInitials } from "@/state/auth";
+import { openSettingsDialog } from "@/state/settings-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Button } from "../ui/button";
 
 interface SiteHeaderProps {
   chatId?: string | number;

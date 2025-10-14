@@ -1,26 +1,27 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import type { Document } from "@shared-types";
-import cloudStore from "@/lib/cloudstore";
-import { useDocumentPermissions } from "@/hooks/use-document-permissions";
-import { EditableTitle } from "./editable-title";
-import { DocumentHeader } from "./document-header";
+import { Lock, MessagesSquare, PenTool } from "lucide-react";
+import dynamic from "next/dynamic";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { MessagesSquare, PenTool, Lock } from "lucide-react";
-import { editorActions, editorUIState } from "@/state/editor";
-import { useComments } from "@/hooks/use-comments";
-import { cn } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import dynamic from "next/dynamic";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useComments } from "@/hooks/use-comments";
+import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import cloudStore from "@/lib/cloudstore";
+import { cn } from "@/lib/utils";
+import { $auth } from "@/state/auth";
+import { editorActions, editorUIState } from "@/state/editor";
+import { DocumentHeader } from "./document-header";
+import { EditableTitle } from "./editable-title";
 
 const Editor = dynamic(() => import("./editor"), { ssr: false });
 

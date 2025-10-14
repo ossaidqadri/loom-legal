@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
-import { useRouter } from "next/navigation";
-import { $auth } from "@/state/auth";
 import { useStore } from "@nanostores/react";
+import { useRouter } from "next/navigation";
+import React from "react";
+import { $auth } from "@/state/auth";
 
 export default function SignPage({
   params,

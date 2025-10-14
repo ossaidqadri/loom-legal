@@ -1,5 +1,4 @@
-import React from "react";
-import { API_CONFIG } from "@/lib/api-config";
+import type React from "react";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -7,6 +6,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { API_CONFIG } from "@/lib/api-config";
 
 interface EnvironmentStatusProps {
   className?: string;

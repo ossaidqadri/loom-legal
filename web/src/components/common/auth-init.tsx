@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { initializeAuth, cleanupAuth } from "@/lib/auth-init";
+import { cleanupAuth, initializeAuth } from "@/lib/auth-init";
 
 /**
  * Component to initialize auth when the app starts

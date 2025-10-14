@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
-import cloudStore from "@/lib/cloudstore";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
 import type { Document } from "@shared-types";
+import { useCallback, useEffect, useState } from "react";
 import { API_CONFIG, getAuthHeaders } from "@/lib/api-config";
+import cloudStore from "@/lib/cloudstore";
+import { $auth } from "@/state/auth";
 
 interface UserData {
   id: string;
