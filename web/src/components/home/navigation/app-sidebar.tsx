@@ -80,6 +80,8 @@ const data = {
 };
 
 export function AppSidebar({
+  pathname,
+  folderId,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   pathname: string;
@@ -114,7 +116,7 @@ export function AppSidebar({
 
     setIsCreating(true);
     try {
-      const parentFolder = props.folderId || authState.user.id;
+      const parentFolder = folderId || authState.user.id;
       const docId = await createFolder({
         folderId: parentFolder,
         name: `Untitled Folder`,
@@ -144,8 +146,8 @@ export function AppSidebar({
     if (isChecking || !authState.user || authState.isLoading) return;
 
     // Just navigate to templates page - document will be created when template/blank is selected
-    const folderId = props.folderId || authState.user.id;
-    window.location.href = `/document/new/templates?folderId=${folderId}`;
+    const targetFolderId = folderId || authState.user.id;
+    window.location.href = `/document/new/templates?folderId=${targetFolderId}`;
   };
 
   return (
@@ -202,7 +204,7 @@ export function AppSidebar({
             tooltip={"Home"}
             asChild
             className={
-              props.pathname === "/home"
+              pathname === "/home"
                 ? "bg-accent text-accent-foreground"
                 : ""
             }
