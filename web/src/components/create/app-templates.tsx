@@ -1,65 +1,64 @@
-import React, { useState, useEffect } from "react";
-import {
-  PiFileText,
-  PiPlus,
-  PiSpinner,
-  PiUsers,
-  PiShareNetwork,
-  PiBookOpen,
-  PiCheckCircle,
-  PiShoppingCart,
-  PiScales,
-  PiBuilding,
-  PiUser,
-  PiBriefcase,
-  PiHouse,
-  PiShield,
-  PiPalette,
-  PiGlobe,
-  PiTruck,
-  PiHandshake,
-  PiFactory,
-  PiWrench,
-  PiCamera,
-  PiGraduationCap,
-  PiPencilLine,
-  PiCode,
-  PiPackage,
-  PiGift,
-  PiMegaphone,
-  PiGear,
-  PiTrendUp,
-  PiUsersThree,
-  PiReceipt,
-  PiCalendar,
-  PiFlask,
-  PiBuildings,
-  PiShieldCheck,
-  PiSeal,
-  PiCertificate,
-  PiStorefront,
-  PiStamp,
-  PiWarehouse,
-  PiCurrencyDollar,
-  PiClock,
-  PiProhibit,
-  PiWarning,
-  PiChartLineUp,
-  PiFilmSlate,
-  PiDesk,
-  PiNote,
-  PiAirplane,
-  PiGavel,
-  PiArticle,
-  PiLock,
-} from "react-icons/pi";
+import { useStore } from "@nanostores/react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  PiAirplane,
+  PiArticle,
+  PiBookOpen,
+  PiBriefcase,
+  PiBuilding,
+  PiBuildings,
+  PiCalendar,
+  PiCamera,
+  PiCertificate,
+  PiChartLineUp,
+  PiCheckCircle,
+  PiClock,
+  PiCode,
+  PiCurrencyDollar,
+  PiDesk,
+  PiFactory,
+  PiFileText,
+  PiFilmSlate,
+  PiFlask,
+  PiGavel,
+  PiGear,
+  PiGift,
+  PiGlobe,
+  PiGraduationCap,
+  PiHandshake,
+  PiHouse,
+  PiLock,
+  PiMegaphone,
+  PiNote,
+  PiPackage,
+  PiPalette,
+  PiPlus,
+  PiProhibit,
+  PiReceipt,
+  PiSeal,
+  PiShareNetwork,
+  PiShield,
+  PiShieldCheck,
+  PiShoppingCart,
+  PiSpinner,
+  PiStamp,
+  PiStorefront,
+  PiTruck,
+  PiUser,
+  PiUsers,
+  PiUsersThree,
+  PiWarehouse,
+  PiWarning,
+  PiWrench,
+} from "react-icons/pi";
+import { TemplatePreviewDialog } from "@/components/create/template-preview-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { $auth } from "@/state/auth";
-import { useStore } from "@nanostores/react";
 
 interface TemplateCardProps {
   id: string;
@@ -68,7 +67,6 @@ interface TemplateCardProps {
   category: string;
   tags: string[];
   onClick?: () => void;
-  isLoading?: boolean;
 }
 
 interface Template {
@@ -85,7 +83,7 @@ interface Template {
 // Map template categories to appropriate icons
 const getTemplateIcon = (category: string, title: string): IconType => {
   const categoryLower = category.toLowerCase();
-  const titleLower = title.toLowerCase();
+  const _titleLower = title.toLowerCase();
 
   // Specific category matches (most specific first)
   if (categoryLower.includes("assignment of shares")) return PiUsersThree;
@@ -283,7 +281,6 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   category,
   tags,
   onClick,
-  isLoading = false,
 }) => {
   const Icon = getTemplateIcon(category, title);
 
@@ -293,16 +290,11 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       style={{
         animation: "fade-in 0.25s ease-in-out",
       }}
-      onClick={isLoading ? undefined : onClick}
+      onClick={onClick}
     >
       <CardContent className="p-4">
-        {/* Template Preview */}
         <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-neutral-200 mb-3 flex items-center justify-center overflow-hidden">
-          {isLoading ? (
-            <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
-          ) : (
-            <Icon className="h-8 w-8 text-muted-foreground" />
-          )}
+          <Icon className="h-8 w-8 text-muted-foreground" />
         </div>
 
         {/* Title */}
@@ -351,6 +343,9 @@ export function Templates({ folderId }: TemplatesProps) {
   );
   const [templates, setTemplates] = useState<Template[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
+  const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isCreatingFromPreview, setIsCreatingFromPreview] = useState(false);
 
   // Fetch templates from API
   useEffect(() => {
@@ -376,11 +371,15 @@ export function Templates({ folderId }: TemplatesProps) {
     fetchTemplates();
   }, []);
 
-  const handleTemplateClick = async (template: Template) => {
-    setLoadingTemplateId(template.id);
+  const handleTemplateCardClick = (template: Template) => {
+    setPreviewTemplate(template);
+    setIsPreviewOpen(true);
+  };
+
+  const handleUseTemplate = async (template: Template) => {
+    setIsCreatingFromPreview(true);
 
     try {
-      // Always create a new document from template
       console.log(
         "[Templates] Creating document from template:",
         template.name,
@@ -397,20 +396,18 @@ export function Templates({ folderId }: TemplatesProps) {
 
       if (docId) {
         console.log("[Templates] Document created with ID:", docId);
-        // Wait for CloudStore to propagate
         await new Promise((resolve) => setTimeout(resolve, 500));
-        // Navigate to the new document
         window.location.href = `/document/${docId}`;
       } else {
         console.error("[Templates] Failed to create document from template");
+        setIsCreatingFromPreview(false);
       }
     } catch (error) {
       console.error(
         "[Templates] Error creating document from template:",
         error,
       );
-    } finally {
-      setLoadingTemplateId(null);
+      setIsCreatingFromPreview(false);
     }
   };
 
@@ -488,10 +485,16 @@ export function Templates({ folderId }: TemplatesProps) {
             description={template.description}
             category={template.group}
             tags={template.tags}
-            onClick={() => handleTemplateClick(template)}
-            isLoading={loadingTemplateId === template.id}
+            onClick={() => handleTemplateCardClick(template)}
           />
         ))}
+      <TemplatePreviewDialog
+        open={isPreviewOpen}
+        onOpenChange={setIsPreviewOpen}
+        template={previewTemplate}
+        onUseTemplate={handleUseTemplate}
+        isLoading={isCreatingFromPreview}
+      />
     </div>
   );
 }

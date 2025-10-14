@@ -59,7 +59,7 @@ function GeneralSettings() {
         <div className="space-y-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+              <div className="w-12 h-12 rounded-full bg-neutral-200 flex items-center justify-center overflow-hidden">
                 {settings.profilePicture ? (
                   <img
                     src={settings.profilePicture}
@@ -78,7 +78,7 @@ function GeneralSettings() {
                 <Label className="text-sm font-medium text-foreground">
                   Profile picture
                 </Label>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-foreground/60 mt-1">
                   JPG, GIF or PNG. 1MB max.
                 </p>
               </div>
@@ -86,6 +86,7 @@ function GeneralSettings() {
             <Button
               variant="outline"
               size="sm"
+              className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
               onClick={() => {
                 const input = document.createElement("input");
                 input.type = "file";
@@ -107,7 +108,7 @@ function GeneralSettings() {
         </div>
 
         {/* Name */}
-        <div className="space-y-2 py-3 border-b border-border">
+        <div className="space-y-2 py-3 border-b border-border/50">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">
@@ -122,6 +123,7 @@ function GeneralSettings() {
                     autoFocus
                   />
                   <Button
+                    variant="outline"
                     size="sm"
                     onClick={() => {
                       updateSettings({ name: editValue });
@@ -131,7 +133,7 @@ function GeneralSettings() {
                     Save
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setEditingField(null)}
                   >
@@ -139,7 +141,7 @@ function GeneralSettings() {
                   </Button>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-foreground/80 mt-1">
                   {settings.name}
                 </p>
               )}
@@ -148,6 +150,7 @@ function GeneralSettings() {
               <Button
                 variant="outline"
                 size="sm"
+                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   setEditingField("name");
                   setEditValue(settings.name);
@@ -160,7 +163,7 @@ function GeneralSettings() {
         </div>
 
         {/* Email */}
-        <div className="space-y-2 py-3 border-b border-border">
+        <div className="space-y-2 py-3 border-b border-border/50">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">
@@ -176,6 +179,7 @@ function GeneralSettings() {
                     autoFocus
                   />
                   <Button
+                    variant="outline"
                     size="sm"
                     onClick={() => {
                       updateSettings({ email: editValue });
@@ -185,7 +189,7 @@ function GeneralSettings() {
                     Save
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setEditingField(null)}
                   >
@@ -193,7 +197,7 @@ function GeneralSettings() {
                   </Button>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-foreground/80 mt-1">
                   {settings.email}
                 </p>
               )}
@@ -202,6 +206,7 @@ function GeneralSettings() {
               <Button
                 variant="outline"
                 size="sm"
+                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   setEditingField("email");
                   setEditValue(settings.email);
@@ -214,7 +219,7 @@ function GeneralSettings() {
         </div>
 
         {/* Phone */}
-        <div className="space-y-2 py-3 border-b border-border">
+        <div className="space-y-2 py-3 border-b border-border/50">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">
@@ -231,6 +236,7 @@ function GeneralSettings() {
                     autoFocus
                   />
                   <Button
+                    variant="outline"
                     size="sm"
                     onClick={() => {
                       updateSettings({ phoneNumber: editValue });
@@ -240,7 +246,7 @@ function GeneralSettings() {
                     Save
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setEditingField(null)}
                   >
@@ -248,7 +254,7 @@ function GeneralSettings() {
                   </Button>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-foreground/60 mt-1">
                   {settings.phoneNumber || "Not added"}
                 </p>
               )}
@@ -257,6 +263,7 @@ function GeneralSettings() {
               <Button
                 variant="outline"
                 size="sm"
+                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   setEditingField("phone");
                   setEditValue(settings.phoneNumber);
@@ -283,20 +290,20 @@ function SecuritySettings() {
     <div className="space-y-4 md:space-y-6 p-3 md:p-6">
       <div className="space-y-6">
         {/* Log out of this device */}
-        <div className="space-y-2 py-3 border-b border-border">
+        <div className="space-y-2 py-3 border-b border-border/50">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">
                 Log out of this device
               </Label>
               {confirmAction === "logout-device" && (
-                <div className="mt-3 p-3 bg-muted rounded-lg border">
-                  <p className="text-sm text-muted-foreground mb-3">
+                <div className="mt-3 p-3 bg-muted/50 rounded-lg border">
+                  <p className="text-sm text-foreground/80 mb-3">
                     Are you sure you want to log out of this device?
                   </p>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button
-                      variant="destructive"
+                      variant="outline"
                       size="sm"
                       onClick={async () => {
                         await auth.logout();
@@ -306,7 +313,7 @@ function SecuritySettings() {
                       Yes, log out
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={() => setConfirmAction(null)}
                     >
@@ -320,6 +327,7 @@ function SecuritySettings() {
               <Button
                 variant="outline"
                 size="sm"
+                className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   setConfirmAction("logout-device");
                 }}
@@ -337,21 +345,21 @@ function SecuritySettings() {
               <Label className="text-sm font-medium text-foreground">
                 Delete account
               </Label>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-foreground/60 mt-1">
                 Permanently delete your account and all associated data
               </p>
               {confirmAction === "delete-account" && (
-                <div className="mt-3 p-3 bg-destructive/10 rounded-lg border-2 border-destructive">
+                <div className="mt-3 p-3 bg-destructive/10 rounded-lg border border-destructive/20">
                   <div className="space-y-2">
-                    <p className="text-sm text-foreground font-medium">
+                    <p className="text-sm text-foreground/80 font-medium">
                       {" "}
                       This action cannot be undone
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-foreground/70">
                       This will permanently delete your account and all data.
                     </p>
                     <div className="pt-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label className="text-xs text-foreground/60">
                         Type "DELETE" to confirm:
                       </Label>
                       <Input
@@ -377,7 +385,7 @@ function SecuritySettings() {
                         Delete account
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         onClick={() => setConfirmAction(null)}
                       >
@@ -435,7 +443,7 @@ export function SettingsDialog() {
 
   return (
     <Dialog open={dialogState.isOpen} onOpenChange={closeSettingsDialog}>
-      <DialogContent className="w-full h-[70vh] md:h-[600px] md:max-w-[1200px] md:min-w-[900px] p-0 bg-background border shadow-2xl">
+      <DialogContent className="w-full max-w-[95vw] max-h-[70vh] h-[70vh] md:max-w-[1200px] md:w-auto md:min-w-[900px] md:h-[600px] md:max-h-[80vh] p-0 bg-background border border-border shadow-2xl">
         <VisuallyHidden>
           <DialogTitle>{activeSection?.label}</DialogTitle>
         </VisuallyHidden>
@@ -464,11 +472,11 @@ export function SettingsDialog() {
                           ? "secondary"
                           : "ghost"
                       }
-                      className="shrink-0 justify-center md:justify-start mb-1 h-10 w-12 md:w-full px-2 md:px-4"
+                      className="flex-shrink-0 justify-center md:justify-start mb-1 md:mb-1 h-10 w-12 md:w-full px-2 md:px-4"
                       onClick={() => setActiveSection(section.id)}
                     >
-                      <Icon className="h-4 w-4 md:mr-3 shrink-0" />
-                      <span className="hidden md:inline">
+                      <Icon className="h-4 w-4 md:mr-3 flex-shrink-0" />
+                      <span className="hidden md:inline ml-0 md:ml-0">
                         {section.label}
                       </span>
                     </Button>
@@ -485,7 +493,7 @@ export function SettingsDialog() {
                 {activeSection?.label}
               </h2>
             </div>
-            <div className="flex-1 overflow-y-auto px-2 md:px-0">
+            <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-300 hover:scrollbar-thumb-neutral-400 scrollbar-track-transparent px-2 md:px-0">
               <div className="min-h-full">{renderContent()}</div>
             </div>
           </div>
