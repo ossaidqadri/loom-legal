@@ -1,4 +1,11 @@
 import { useStore } from "@nanostores/react";
+import Color from "@tiptap/extension-color";
+import ListItem from "@tiptap/extension-list-item";
+import TextAlign from "@tiptap/extension-text-align";
+import { FontSize, TextStyle } from "@tiptap/extension-text-style";
+import Underline from "@tiptap/extension-underline";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import type React from "react";
 import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
@@ -53,6 +60,12 @@ import {
   PiWarning,
   PiWrench,
 } from "react-icons/pi";
+import {
+  TableCellPlus,
+  TableHeaderPlus,
+  TablePlus,
+  TableRowPlus,
+} from "tiptap-pagination-plus";
 import { TemplatePreviewDialog } from "@/components/create/template-preview-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,6 +79,7 @@ interface TemplateCardProps {
   description: string;
   category: string;
   tags: string[];
+  content: string;
   onClick?: () => void;
 }
 
@@ -280,9 +294,41 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   description,
   category,
   tags,
+  content,
   onClick,
 }) => {
-  const Icon = getTemplateIcon(category, title);
+  const previewEditor = useEditor(
+    {
+      immediatelyRender: false,
+      extensions: [
+        StarterKit.configure({
+          heading: false,
+        }),
+        Underline,
+        TextStyle,
+        FontSize,
+        Color,
+        ListItem,
+        TextAlign.configure({
+          types: ["heading", "paragraph"],
+          alignments: ["left", "center", "right", "justify"],
+          defaultAlignment: "left",
+        }),
+        TablePlus,
+        TableRowPlus,
+        TableCellPlus,
+        TableHeaderPlus,
+      ],
+      content: content || "",
+      editable: false,
+      editorProps: {
+        attributes: {
+          class: "text-xs leading-tight",
+        },
+      },
+    },
+    [content],
+  );
 
   return (
     <Card
@@ -293,21 +339,23 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       onClick={onClick}
     >
       <CardContent className="p-4">
-        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-neutral-200 mb-3 flex items-center justify-center overflow-hidden">
-          <Icon className="h-8 w-8 text-muted-foreground" />
+        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-white mb-3 overflow-hidden relative">
+          <div className="absolute inset-0 p-2 overflow-hidden pointer-events-none">
+            <EditorContent
+              editor={previewEditor}
+              className="text-[0.5rem] leading-tight line-clamp-[20] opacity-70"
+            />
+          </div>
         </div>
 
-        {/* Title */}
         <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
           {title}
         </h3>
 
-        {/* Description */}
         <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
           {description}
         </p>
 
-        {/* Category Badge */}
         <Badge
           variant="secondary"
           className="text-xs px-2 py-1 rounded-full truncate max-w-full block"
@@ -342,6 +390,7 @@ export function Templates({ folderId }: TemplatesProps) {
     null,
   );
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [displayedTemplates, setDisplayedTemplates] = useState<Template[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -358,6 +407,14 @@ export function Templates({ folderId }: TemplatesProps) {
         if (result.success) {
           console.log("[Templates] Loaded templates from API:", result.count);
           setTemplates(result.data);
+
+          // Show first 10 immediately
+          setDisplayedTemplates(result.data.slice(0, 10));
+
+          // Load remaining templates after a short delay
+          setTimeout(() => {
+            setDisplayedTemplates(result.data);
+          }, 100);
         } else {
           console.error("[Templates] Failed to fetch templates:", result.error);
         }
@@ -477,7 +534,7 @@ export function Templates({ folderId }: TemplatesProps) {
         </Card>
       )}
       {!isLoadingTemplates &&
-        templates.map((template) => (
+        displayedTemplates.map((template) => (
           <TemplateCard
             key={template.id}
             id={template.id}
@@ -485,6 +542,7 @@ export function Templates({ folderId }: TemplatesProps) {
             description={template.description}
             category={template.group}
             tags={template.tags}
+            content={template.content}
             onClick={() => handleTemplateCardClick(template)}
           />
         ))}
