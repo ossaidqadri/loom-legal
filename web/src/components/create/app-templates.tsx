@@ -425,6 +425,7 @@ export function Templates({ folderId }: TemplatesProps) {
     null,
   );
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [totalTemplates, setTotalTemplates] = useState(0);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -432,17 +433,26 @@ export function Templates({ folderId }: TemplatesProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const templatesPerPage = 8;
 
-  // Fetch templates from API
+  // Fetch templates from API with pagination
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
         setIsLoadingTemplates(true);
-        const response = await fetch("/api/templates");
+        const response = await fetch(
+          `/api/templates?page=${currentPage}&limit=${templatesPerPage}`,
+        );
         const result = await response.json();
 
         if (result.success) {
-          console.log("[Templates] Loaded templates from API:", result.count);
+          console.log(
+            `[Templates] Loaded page ${currentPage}:`,
+            result.count,
+            "templates (total:",
+            result.total,
+            ")",
+          );
           setTemplates(result.data);
+          setTotalTemplates(result.total);
         } else {
           console.error("[Templates] Failed to fetch templates:", result.error);
         }
@@ -454,7 +464,7 @@ export function Templates({ folderId }: TemplatesProps) {
     };
 
     fetchTemplates();
-  }, []);
+  }, [currentPage, templatesPerPage]);
 
   const handleTemplateCardClick = (template: Template) => {
     setPreviewTemplate(template);
@@ -523,14 +533,8 @@ export function Templates({ folderId }: TemplatesProps) {
     }
   };
 
-  // Pagination calculations
-  const totalPages = Math.ceil(templates.length / templatesPerPage);
-  const indexOfLastTemplate = currentPage * templatesPerPage;
-  const indexOfFirstTemplate = indexOfLastTemplate - templatesPerPage;
-  const currentTemplates = templates.slice(
-    indexOfFirstTemplate,
-    indexOfLastTemplate,
-  );
+  // Pagination calculations (server-side pagination)
+  const totalPages = Math.ceil(totalTemplates / templatesPerPage);
 
   const handlePageChange = (pageNumber: number) => {
     setCurrentPage(pageNumber);
@@ -591,7 +595,7 @@ export function Templates({ folderId }: TemplatesProps) {
           </Card>
         )}
         {!isLoadingTemplates &&
-          currentTemplates.map((template) => (
+          templates.map((template) => (
             <TemplateCard
               key={template.id}
               id={template.id}
@@ -606,7 +610,7 @@ export function Templates({ folderId }: TemplatesProps) {
       </div>
 
       {/* Pagination Controls */}
-      {!isLoadingTemplates && templates.length > templatesPerPage && (
+      {!isLoadingTemplates && totalTemplates > templatesPerPage && (
         <div className="flex items-center justify-center gap-2 mt-8">
           <Button
             variant="outline"
