@@ -18,6 +18,8 @@ import {
   PiBuildings,
   PiCalendar,
   PiCamera,
+  PiCaretLeft,
+  PiCaretRight,
   PiCertificate,
   PiChartLineUp,
   PiCheckCircle,
@@ -68,6 +70,7 @@ import {
 } from "tiptap-pagination-plus";
 import { TemplatePreviewDialog } from "@/components/create/template-preview-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
@@ -426,6 +429,8 @@ export function Templates({ folderId }: TemplatesProps) {
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isCreatingFromPreview, setIsCreatingFromPreview] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const templatesPerPage = 8;
 
   // Fetch templates from API
   useEffect(() => {
@@ -518,57 +523,156 @@ export function Templates({ folderId }: TemplatesProps) {
     }
   };
 
+  // Pagination calculations
+  const totalPages = Math.ceil(templates.length / templatesPerPage);
+  const indexOfLastTemplate = currentPage * templatesPerPage;
+  const indexOfFirstTemplate = indexOfLastTemplate - templatesPerPage;
+  const currentTemplates = templates.slice(
+    indexOfFirstTemplate,
+    indexOfLastTemplate,
+  );
+
+  const handlePageChange = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      handlePageChange(currentPage + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) {
+      handlePageChange(currentPage - 1);
+    }
+  };
+
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {isLoadingTemplates &&
-        [...new Array(8)].map((_, index) => (
-          <SkeletonCard key={`skeleton-${index}`} />
-        ))}
-      {!isLoadingTemplates && (
-        <Card
-          className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
-          style={{
-            animation: "fade-in 0.25s ease-in-out",
-          }}
-          onClick={
-            loadingTemplateId === "blank" ? undefined : handleBlankDocumentClick
-          }
-        >
-          <CardContent className="p-4">
-            {/* Template Preview */}
-            <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
-              {loadingTemplateId === "blank" ? (
-                <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
-              ) : (
-                <PiPlus className="h-8 w-8 text-muted-foreground" />
-              )}
-            </div>
+    <>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {isLoadingTemplates &&
+          [...new Array(8)].map((_, index) => (
+            <SkeletonCard key={`skeleton-${index}`} />
+          ))}
+        {!isLoadingTemplates && (
+          <Card
+            className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
+            style={{
+              animation: "fade-in 0.25s ease-in-out",
+            }}
+            onClick={
+              loadingTemplateId === "blank"
+                ? undefined
+                : handleBlankDocumentClick
+            }
+          >
+            <CardContent className="p-4">
+              {/* Template Preview */}
+              <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
+                {loadingTemplateId === "blank" ? (
+                  <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
+                ) : (
+                  <PiPlus className="h-8 w-8 text-muted-foreground" />
+                )}
+              </div>
 
-            {/* Title */}
-            <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
-              Blank
-            </h3>
+              {/* Title */}
+              <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+                Blank
+              </h3>
 
-            {/* Description */}
-            <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
-              Start fresh with a crisp new document
-            </p>
-          </CardContent>
-        </Card>
+              {/* Description */}
+              <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
+                Start fresh with a crisp new document
+              </p>
+            </CardContent>
+          </Card>
+        )}
+        {!isLoadingTemplates &&
+          currentTemplates.map((template) => (
+            <TemplateCard
+              key={template.id}
+              id={template.id}
+              title={template.name}
+              description={template.description}
+              category={template.group}
+              tags={template.tags}
+              content={template.content}
+              onClick={() => handleTemplateCardClick(template)}
+            />
+          ))}
+      </div>
+
+      {/* Pagination Controls */}
+      {!isLoadingTemplates && templates.length > templatesPerPage && (
+        <div className="flex items-center justify-center gap-2 mt-8">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+          >
+            <PiCaretLeft className="h-4 w-4" />
+            Previous
+          </Button>
+
+          <div className="flex items-center gap-1">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+              (pageNumber) => {
+                // Show first page, last page, current page, and pages around current
+                const showPage =
+                  pageNumber === 1 ||
+                  pageNumber === totalPages ||
+                  (pageNumber >= currentPage - 1 &&
+                    pageNumber <= currentPage + 1);
+
+                const showEllipsis =
+                  (pageNumber === currentPage - 2 && currentPage > 3) ||
+                  (pageNumber === currentPage + 2 &&
+                    currentPage < totalPages - 2);
+
+                if (showEllipsis) {
+                  return (
+                    <span
+                      key={pageNumber}
+                      className="px-2 text-muted-foreground"
+                    >
+                      ...
+                    </span>
+                  );
+                }
+
+                if (!showPage) return null;
+
+                return (
+                  <Button
+                    key={pageNumber}
+                    variant={currentPage === pageNumber ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => handlePageChange(pageNumber)}
+                    className="min-w-[40px]"
+                  >
+                    {pageNumber}
+                  </Button>
+                );
+              },
+            )}
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+          >
+            Next
+            <PiCaretRight className="h-4 w-4" />
+          </Button>
+        </div>
       )}
-      {!isLoadingTemplates &&
-        templates.map((template) => (
-          <TemplateCard
-            key={template.id}
-            id={template.id}
-            title={template.name}
-            description={template.description}
-            category={template.group}
-            tags={template.tags}
-            content={template.content}
-            onClick={() => handleTemplateCardClick(template)}
-          />
-        ))}
+
       <TemplatePreviewDialog
         open={isPreviewOpen}
         onOpenChange={setIsPreviewOpen}
@@ -576,6 +680,6 @@ export function Templates({ folderId }: TemplatesProps) {
         onUseTemplate={handleUseTemplate}
         isLoading={isCreatingFromPreview}
       />
-    </div>
+    </>
   );
 }
