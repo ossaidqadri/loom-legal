@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const group = searchParams.get("group");
     const search = searchParams.get("search");
+    const tag = searchParams.get("tag");
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
 
@@ -26,6 +27,11 @@ export async function GET(request: Request) {
     // Filter by group if provided
     if (group) {
       templates = templates.filter((t) => t.group === group);
+    }
+
+    // Filter by tag if provided
+    if (tag) {
+      templates = templates.filter((t) => t.tags.includes(tag));
     }
 
     // Search by name or description if provided
@@ -53,6 +59,13 @@ export async function GET(request: Request) {
       templates = templates.slice(0, parseInt(limit, 10));
     }
 
+    // Extract all unique tags for filtering UI
+    const allTags = Array.from(
+      new Set(
+        (templatesData as Template[]).flatMap((template) => template.tags),
+      ),
+    ).sort();
+
     return NextResponse.json({
       success: true,
       data: templates,
@@ -60,6 +73,7 @@ export async function GET(request: Request) {
       total: totalCount, // Total items available (after filtering, before pagination)
       page: page ? parseInt(page, 10) : 1,
       limit: limit ? parseInt(limit, 10) : totalCount,
+      allTags, // All available tags for filtering
     });
   } catch (error) {
     console.error("Error fetching templates:", error);

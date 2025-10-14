@@ -61,6 +61,7 @@ import {
   PiWarehouse,
   PiWarning,
   PiWrench,
+  PiX,
 } from "react-icons/pi";
 import {
   TableCellPlus,
@@ -72,6 +73,13 @@ import { TemplatePreviewDialog } from "@/components/create/template-preview-dial
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { $auth } from "@/state/auth";
@@ -426,6 +434,8 @@ export function Templates({ folderId }: TemplatesProps) {
   );
   const [templates, setTemplates] = useState<Template[]>([]);
   const [totalTemplates, setTotalTemplates] = useState(0);
+  const [allTags, setAllTags] = useState<string[]>([]);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -433,14 +443,21 @@ export function Templates({ folderId }: TemplatesProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const templatesPerPage = 8;
 
-  // Fetch templates from API with pagination
+  // Fetch templates from API with pagination and tag filtering
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
         setIsLoadingTemplates(true);
-        const response = await fetch(
-          `/api/templates?page=${currentPage}&limit=${templatesPerPage}`,
-        );
+        const params = new URLSearchParams({
+          page: currentPage.toString(),
+          limit: templatesPerPage.toString(),
+        });
+
+        if (selectedTag) {
+          params.append("tag", selectedTag);
+        }
+
+        const response = await fetch(`/api/templates?${params.toString()}`);
         const result = await response.json();
 
         if (result.success) {
@@ -449,10 +466,12 @@ export function Templates({ folderId }: TemplatesProps) {
             result.count,
             "templates (total:",
             result.total,
+            selectedTag ? `filtered by tag: ${selectedTag}` : "",
             ")",
           );
           setTemplates(result.data);
           setTotalTemplates(result.total);
+          setAllTags(result.allTags || []);
         } else {
           console.error("[Templates] Failed to fetch templates:", result.error);
         }
@@ -464,7 +483,7 @@ export function Templates({ folderId }: TemplatesProps) {
     };
 
     fetchTemplates();
-  }, [currentPage, templatesPerPage]);
+  }, [currentPage, templatesPerPage, selectedTag]);
 
   const handleTemplateCardClick = (template: Template) => {
     setPreviewTemplate(template);
@@ -553,8 +572,51 @@ export function Templates({ folderId }: TemplatesProps) {
     }
   };
 
+  const handleTagSelect = (tag: string | null) => {
+    setSelectedTag(tag);
+    setCurrentPage(1); // Reset to first page when changing filter
+  };
+
   return (
     <>
+      {/* Tag Filter Dropdown */}
+      {!isLoadingTemplates && allTags.length > 0 && (
+        <div className="mb-6 flex items-center gap-3">
+          <span className="text-sm font-medium text-muted-foreground">
+            Filter by tag:
+          </span>
+          <Select
+            value={selectedTag || "all"}
+            onValueChange={(value) =>
+              handleTagSelect(value === "all" ? null : value)
+            }
+          >
+            <SelectTrigger className="w-[280px]">
+              <SelectValue placeholder="All tags" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All tags</SelectItem>
+              {allTags.map((tag) => (
+                <SelectItem key={tag} value={tag}>
+                  {tag}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {selectedTag && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleTagSelect(null)}
+              className="h-8"
+            >
+              <PiX className="h-4 w-4 mr-1" />
+              Clear
+            </Button>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {isLoadingTemplates &&
           [...new Array(8)].map((_, index) => (
