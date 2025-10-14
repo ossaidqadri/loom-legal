@@ -109,13 +109,18 @@ export function useCloudStore() {
           currentPage: 1,
           wordCount: 0,
           owner: user.id,
-          ownerMetadata: {
-            displayName: user.displayName || null,
-            email: user.email || null,
-          },
           sharing: {
             isShared: false,
-            sharedWith: [],
+            sharedWith: [
+              {
+                userId: user.id,
+                email: user.email || "",
+                displayName: user.displayName || user.email || null,
+                access: "owner",
+                status: "active",
+                invitedAt: new Date().toISOString(),
+              },
+            ],
           },
           permissions: {
             canRead: true,

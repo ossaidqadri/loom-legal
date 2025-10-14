@@ -53,7 +53,7 @@ export interface IFileSharing {
   isShared: boolean;
   sharedWith: Array<{
     id: string;
-    access: "viewer" | "editor";
+    access: "viewer" | "editor" | "owner";
   }>;
 }
 

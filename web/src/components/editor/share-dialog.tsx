@@ -31,8 +31,8 @@ interface ShareDialogProps {
 interface SharedUser {
   email: string;
   userId?: string;
-  displayName?: string;
-  access: "viewer" | "editor" | "signer";
+  displayName?: string | null;
+  access: "viewer" | "editor" | "signer" | "owner";
   status: "active" | "pending";
   invitedAt: Date | string;
 }
@@ -190,6 +190,22 @@ export function ShareDialog({
 
     setIsSaving(true);
     try {
+      // Ensure owner is always in sharedWith array
+      const ownerEntry = {
+        userId: user.id,
+        email: user.email || "",
+        displayName: user.displayName || user.email || null,
+        access: "owner" as const,
+        status: "active" as const,
+        invitedAt: document.createdAt.toString(),
+      };
+
+      // Filter out any existing owner entry and add the fresh one
+      const sharedWithOwner = [
+        ownerEntry,
+        ...sharedUsers.filter((u) => u.email !== user.email),
+      ];
+
       // Create signature requests for active users with 'signer' access
       const signatureRequests = sharedUsers
         .filter((u) => u.access === "signer" && u.status === "active")
@@ -204,8 +220,8 @@ export function ShareDialog({
 
       const success = await updateDocument(document._id, {
         sharing: {
-          isShared: sharedUsers.length > 0,
-          sharedWith: sharedUsers,
+          isShared: sharedWithOwner.length > 1, // More than just owner
+          sharedWith: sharedWithOwner,
         },
         signatureRequests:
           signatureRequests.length > 0 ? signatureRequests : [],
@@ -282,8 +298,10 @@ export function ShareDialog({
               <Badge variant="secondary">Owner</Badge>
             </div>
 
-            {/* Shared users */}
-            {sharedUsers.map((sharedUser) => (
+            {/* Shared users (exclude owner) */}
+            {sharedUsers
+              .filter((u) => u.access !== "owner" && u.email !== user?.email)
+              .map((sharedUser) => (
               <div
                 key={sharedUser.email}
                 className="flex items-center justify-between py-2 border-t"

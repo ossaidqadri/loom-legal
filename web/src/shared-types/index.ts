@@ -89,17 +89,13 @@ export interface Document {
   currentPage: number;
   wordCount: number;
   owner: string;
-  ownerMetadata?: {
-    displayName: string | null;
-    email: string | null;
-  };
   sharing: {
     isShared: boolean;
     sharedWith: Array<{
       email: string;
       userId?: string;
-      displayName?: string;
-      access: "viewer" | "editor" | "signer";
+      displayName?: string | null;
+      access: "viewer" | "editor" | "signer" | "owner";
       status: "active" | "pending";
       invitedAt: Date | string;
     }>;
