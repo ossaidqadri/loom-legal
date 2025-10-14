@@ -2,15 +2,38 @@
 // API ENDPOINTS CONFIGURATION
 // =============================================================================
 
+// Helper to ensure secure WebSocket protocol
+function getSecureWebSocketURL(url: string | undefined): string {
+  if (!url) return "";
+
+  const isProduction = process.env.NEXT_PUBLIC_ENVIRONMENT === "production" ||
+                       process.env.NEXT_PUBLIC_ENVIRONMENT === "staging";
+  const isLocalhost = url.includes("localhost") || url.includes("127.0.0.1");
+
+  // In production, always use wss:// for non-localhost
+  if (isProduction && !isLocalhost && url.startsWith("ws://")) {
+    return url.replace("ws://", "wss://");
+  }
+
+  // In development, use wss:// for non-localhost
+  if (!isProduction && !isLocalhost && url.startsWith("ws://")) {
+    return url.replace("ws://", "wss://");
+  }
+
+  return url;
+}
+
 // Environment variables with fallbacks
 const BACKEND_BASE_URL =
   process.env.NEXT_PUBLIC_BACKEND_BASE_URL || "http://localhost:5000";
-const BACKEND_WEBSOCKET_URL =
-  process.env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL || "ws://localhost:1235";
+const BACKEND_WEBSOCKET_URL = getSecureWebSocketURL(
+  process.env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL || "ws://localhost:1235"
+);
 const AI_BASE_URL =
   process.env.NEXT_PUBLIC_AI_BASE_URL || "http://localhost:8000";
-const AI_WEBSOCKET_URL =
-  process.env.NEXT_PUBLIC_AI_WEBSOCKET_URL || "ws://localhost:8001";
+const AI_WEBSOCKET_URL = getSecureWebSocketURL(
+  process.env.NEXT_PUBLIC_AI_WEBSOCKET_URL || "ws://localhost:8001"
+);
 const AUTH_BASE_URL =
   process.env.NEXT_PUBLIC_AUTH_BASE_URL || "http://localhost:8081"; // Go auth service
 

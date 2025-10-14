@@ -38,7 +38,7 @@ export const env = {
   ),
   NEXT_PUBLIC_AI_WEBSOCKET_URL: getEnvVar(
     "NEXT_PUBLIC_AI_WEBSOCKET_URL",
-    "ws://lexa-ai-983624625569.europe-west1.run.app/ws/chat",
+    "wss://lexa-ai-983624625569.europe-west1.run.app/ws/chat",
   ),
   NEXT_PUBLIC_ENVIRONMENT: getEnvVar(
     "NEXT_PUBLIC_ENVIRONMENT",

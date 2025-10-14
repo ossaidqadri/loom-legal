@@ -1,5 +1,34 @@
 import { API_CONFIG } from "@/lib/api-config";
 
+// Security: Ensure WebSocket URL uses secure protocol in production
+function ensureSecureWebSocketURL(url: string): string {
+  if (!url) return url;
+
+  const isProduction = process.env.NEXT_PUBLIC_ENVIRONMENT === "production" ||
+                       process.env.NEXT_PUBLIC_ENVIRONMENT === "staging";
+  const isLocalhost = url.includes("localhost") || url.includes("127.0.0.1");
+
+  // In production, force wss:// for all non-localhost URLs
+  if (isProduction && !isLocalhost && url.startsWith("ws://")) {
+    console.warn(
+      "Security: Converting insecure ws:// to wss:// in production:",
+      url
+    );
+    return url.replace("ws://", "wss://");
+  }
+
+  // In development, allow ws:// only for localhost
+  if (!isProduction && !isLocalhost && url.startsWith("ws://")) {
+    console.warn(
+      "Security: Non-localhost WebSocket should use wss://:",
+      url
+    );
+    return url.replace("ws://", "wss://");
+  }
+
+  return url;
+}
+
 export interface IDocumentResponse {
   response: string;
   first_doc: {
@@ -155,7 +184,7 @@ export class AIAdapter {
     // }
 
     return new Promise<AIAdapter>((resolve, reject) => {
-      const wsUrl = `${API_CONFIG.AI.WEBSOCKET_URL}`; //?token=${encodeURIComponent(authToken)}
+      const wsUrl = ensureSecureWebSocketURL(`${API_CONFIG.AI.WEBSOCKET_URL}`); //?token=${encodeURIComponent(authToken)}
       this.transport = new WebSocket(wsUrl);
 
       this.transport.addEventListener("open", () => {
