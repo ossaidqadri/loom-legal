@@ -3,6 +3,7 @@ import type { Document } from "@shared-types";
 import { useCallback, useEffect, useState } from "react";
 import { $auth } from "@/state/auth";
 import { $documents } from "@/state/cloudstore-data";
+import { useSharedDocuments } from "./use-shared-documents";
 
 interface UserData {
   id: string;
@@ -18,13 +19,15 @@ interface UserData {
  * - No API calls: Owner info embedded in sharing.sharedWith array
  * - No loading states: Data is immediately available
  * - No fallbacks: Proper denormalization ensures consistency
+ * - Reads from BOTH owned and shared documents for complete user data
  */
 export function useUserNames() {
   const [userCache, setUserCache] = useState<Map<string, UserData>>(new Map());
   const { user: currentUser } = useStore($auth);
-  const documents = useStore($documents);
+  const ownedDocuments = useStore($documents);
+  const { documents: sharedDocuments } = useSharedDocuments();
 
-  // Build cache from document sharing metadata
+  // Build cache from ALL documents (owned + shared)
   useEffect(() => {
     const newCache = new Map<string, UserData>();
 
@@ -37,8 +40,10 @@ export function useUserNames() {
       });
     }
 
-    // Extract all users from document sharing metadata
-    documents.forEach((doc: Document) => {
+    // Process all documents (owned + shared)
+    const allDocuments = [...ownedDocuments, ...sharedDocuments];
+
+    allDocuments.forEach((doc: Document) => {
       // Process all users in sharedWith (including owner)
       doc.sharing?.sharedWith?.forEach((shared) => {
         if (shared.userId && !newCache.has(shared.userId)) {
@@ -69,7 +74,7 @@ export function useUserNames() {
     });
 
     setUserCache(newCache);
-  }, [documents, currentUser]);
+  }, [ownedDocuments, sharedDocuments, currentUser]);
 
   /**
    * Get user display name
