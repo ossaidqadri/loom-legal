@@ -499,12 +499,14 @@ export const ListView = React.memo(function ListView({
           bValue = getUserName(b.owner);
           break;
         case "location":
-          aValue = a.sharing?.isShared
-            ? "Shared with me"
-            : getLocationName(a.location);
-          bValue = b.sharing?.isShared
-            ? "Shared with me"
-            : getLocationName(b.location);
+          aValue =
+            a.sharing?.isShared && a.owner !== user?.id
+              ? "Shared with me"
+              : getLocationName(a.location);
+          bValue =
+            b.sharing?.isShared && b.owner !== user?.id
+              ? "Shared with me"
+              : getLocationName(b.location);
           break;
         default:
           return 0;
@@ -1036,7 +1038,7 @@ export const ListView = React.memo(function ListView({
               >
                 <Folder className="w-3 h-3" />
                 <span className="truncate">
-                  {item.sharing?.isShared
+                  {item.sharing?.isShared && item.owner !== user?.id
                     ? "Shared with me"
                     : getLocationName(item.location)}
                 </span>
@@ -1045,7 +1047,7 @@ export const ListView = React.memo(function ListView({
             <TooltipContent>
               <p>
                 Go to{" "}
-                {item.sharing?.isShared
+                {item.sharing?.isShared && item.owner !== user?.id
                   ? "Shared with me"
                   : getLocationName(item.location)}
               </p>
@@ -1209,7 +1211,7 @@ export const ListView = React.memo(function ListView({
                 >
                   <Folder className="w-3 h-3" />
                   <span className="truncate">
-                    {item.sharing?.isShared
+                    {item.sharing?.isShared && item.owner !== user?.id
                       ? "Shared with me"
                       : getLocationName(item.location)}
                   </span>
@@ -1218,7 +1220,7 @@ export const ListView = React.memo(function ListView({
               <TooltipContent>
                 <p>
                   Go to{" "}
-                  {item.sharing?.isShared
+                  {item.sharing?.isShared && item.owner !== user?.id
                     ? "Shared with me"
                     : getLocationName(item.location)}
                 </p>

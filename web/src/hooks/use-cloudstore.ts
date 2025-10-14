@@ -109,6 +109,10 @@ export function useCloudStore() {
           currentPage: 1,
           wordCount: 0,
           owner: user.id,
+          ownerMetadata: {
+            displayName: user.displayName || null,
+            email: user.email || null,
+          },
           sharing: {
             isShared: false,
             sharedWith: [],

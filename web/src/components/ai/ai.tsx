@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
+import { useRouter } from "next/navigation";
 import {
   type FormEventHandler,
   useCallback,
@@ -98,7 +99,8 @@ const _MessagesSkeleton = () => (
   </div>
 );
 
-const AI = ({ id: chatId }: { id: string | number }) => {
+const AI = ({ id: chatId }: { id: string | number | undefined }) => {
+  const router = useRouter();
   const messages = useStore($messages);
   const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
@@ -117,7 +119,17 @@ const AI = ({ id: chatId }: { id: string | number }) => {
   const [isLoadingChat, setIsLoadingChat] = useState(false);
   const [previousMessages, setPreviousMessages] = useState<any[]>([]);
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
+  const [actualChatId, setActualChatId] = useState<string | undefined>(
+    typeof chatId === "string" ? chatId : undefined,
+  );
   const { updateChat, getChat, createChat } = useCloudStore();
+
+  // Sync actualChatId with chatId prop changes
+  useEffect(() => {
+    if (typeof chatId === "string") {
+      setActualChatId(chatId);
+    }
+  }, [chatId]);
 
   // Initialize AI WebSocket connection and load chat data
   useEffect(() => {
@@ -138,6 +150,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         // Load chat data
         let newMessages: any[] = [];
 
+        // Only load/create chat if chatId exists
         if (chatId && typeof chatId === "string" && currentUser) {
           const chat = await getChat(chatId);
 
@@ -155,6 +168,9 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               }));
             }
           }
+        } else if (!chatId) {
+          // No chatId means this is a new chat - reset to empty state
+          newMessages = [];
         }
 
         // Update messages immediately - no delays
@@ -173,13 +189,16 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
         if (!mounted) return;
 
-        adapterInstance = new AIAdapter(userId, chatId);
-        await adapterInstance.connect();
+        // Only connect adapter if we have a chatId
+        if (chatId) {
+          adapterInstance = new AIAdapter(userId, chatId);
+          await adapterInstance.connect();
 
-        if (mounted) {
-          setAdapter(adapterInstance);
-        } else {
-          adapterInstance.disconnect();
+          if (mounted) {
+            setAdapter(adapterInstance);
+          } else {
+            adapterInstance.disconnect();
+          }
         }
       } catch (_error) {
         if (mounted) {
@@ -232,7 +251,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
         // Save updated messages to CloudStore when assistant response is complete
         const saveUpdatedMessages = async () => {
-          if (!chatId || typeof chatId !== "string") return;
+          if (!actualChatId || typeof actualChatId !== "string") return;
 
           try {
             const allMessages = $messages.get();
@@ -246,7 +265,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
                 : {}),
             }));
 
-            await updateChat(chatId, {
+            await updateChat(actualChatId, {
               messages: messagesToSave,
               lastMessageAt: new Date().toISOString(),
             });
@@ -271,12 +290,12 @@ const AI = ({ id: chatId }: { id: string | number }) => {
       adapter.removeEventListener("onstreamdelta", handleStreamDelta);
       adapter.removeEventListener("onmessage", handleMessage);
     };
-  }, [adapter, currentAssistantMessageId, chatId, updateChat]);
+  }, [adapter, currentAssistantMessageId, actualChatId, updateChat]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
     async (userMessage: string) => {
-      if (!chatId || typeof chatId !== "string") return;
+      if (!actualChatId || typeof actualChatId !== "string") return;
 
       try {
         // Extract first 3 words for title, limit preview
@@ -288,7 +307,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         const preview =
           userMessage.slice(0, 120) + (userMessage.length > 120 ? "..." : "");
 
-        await updateChat(chatId, {
+        await updateChat(actualChatId, {
           title,
           preview,
           lastMessageAt: new Date().toISOString(),
@@ -297,21 +316,46 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         // Silent fail
       }
     },
-    [chatId, updateChat],
+    [actualChatId, updateChat],
   );
 
   const sendMessage = useCallback(
     async (messageContent: string, skipUserMessage = false) => {
-      if (
-        !adapter ||
-        !API_CONFIG.FEATURES.AI_CHAT_ENABLED ||
-        isStreaming ||
-        isTyping
-      ) {
+      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) {
         return;
       }
 
       if (!messageContent.trim()) return;
+
+      // If no chatId exists, create one and redirect
+      let currentChatId = actualChatId;
+      if (!currentChatId) {
+        const newChatId = nanoid();
+        currentChatId = newChatId;
+        setActualChatId(newChatId);
+
+        try {
+          // Create the chat in CloudStore
+          await createChat(newChatId);
+
+          // Initialize adapter for the new chat
+          const userIdString = currentUser?.id || "anonymous";
+          const userId = hex2dec(hashString(userIdString));
+          const newAdapter = new AIAdapter(userId, newChatId);
+          await newAdapter.connect();
+          setAdapter(newAdapter);
+
+          // Redirect to the new chat URL
+          router.push(`/chat/${newChatId}`);
+        } catch (error) {
+          console.error("Failed to create new chat:", error);
+          return;
+        }
+      }
+
+      if (!adapter) {
+        return;
+      }
 
       // Get uploaded files to send with message
       const currentUploadedFiles = $uploadedFiles.get();
@@ -371,7 +415,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
 
       // Save messages to CloudStore
       const saveMessagesToChat = async () => {
-        if (!chatId || typeof chatId !== "string") return;
+        if (!currentChatId || typeof currentChatId !== "string") return;
 
         try {
           const allMessages = userMessage
@@ -387,7 +431,7 @@ const AI = ({ id: chatId }: { id: string | number }) => {
               : {}),
           }));
 
-          await updateChat(chatId, {
+          await updateChat(currentChatId, {
             messages: messagesToSave,
             lastMessageAt: new Date().toISOString(),
           });
@@ -422,7 +466,17 @@ const AI = ({ id: chatId }: { id: string | number }) => {
         setCurrentAssistantMessageId(null);
       }
     },
-    [isTyping, isStreaming, adapter, chatId, updateChatMetadata, updateChat],
+    [
+      isTyping,
+      isStreaming,
+      adapter,
+      actualChatId,
+      updateChatMetadata,
+      updateChat,
+      currentUser,
+      router,
+      createChat,
+    ],
   );
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(

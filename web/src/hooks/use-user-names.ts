@@ -21,67 +21,77 @@ export function useUserNames() {
 
     let watcher: any = null;
 
+    const processDocuments = (docs: Document[]) => {
+      const newCache = new Map<string, UserData>();
+
+      // Add current user to cache
+      if (currentUser) {
+        newCache.set(currentUser.id, {
+          id: currentUser.id,
+          displayName: currentUser.displayName,
+          email: currentUser.email,
+        });
+      }
+
+      // Extract user info from document sharing metadata
+      docs?.forEach((doc) => {
+        // Add owner with metadata if available
+        if (doc.owner && !newCache.has(doc.owner)) {
+          newCache.set(doc.owner, {
+            id: doc.owner,
+            displayName: doc.ownerMetadata?.displayName || null,
+            email: doc.ownerMetadata?.email || null,
+          });
+        }
+
+        // Add shared users (they have displayName and email)
+        doc.sharing?.sharedWith?.forEach((shared) => {
+          if (shared.userId && !newCache.has(shared.userId)) {
+            newCache.set(shared.userId, {
+              id: shared.userId,
+              displayName: shared.displayName || null,
+              email: shared.email,
+            });
+          }
+          // Also cache by email
+          if (shared.email && !newCache.has(shared.email)) {
+            newCache.set(shared.email, {
+              id: shared.userId || shared.email,
+              displayName: shared.displayName || null,
+              email: shared.email,
+            });
+          }
+        });
+      });
+
+      setUserCache(newCache);
+      console.log(
+        "[useUserNames] Cached",
+        newCache.size,
+        "users from documents",
+      );
+    };
+
     const startWatching = async () => {
       try {
-        // Watch documents to extract user info from sharing metadata
         const documentsCollection = cloudStore.collection("documents");
         const query = cloudStore.query.limit(1000);
 
+        // Fetch initial documents immediately to populate cache
+        const initialDocs = (await documentsCollection.get(
+          query,
+        )) as Document[];
+        processDocuments(initialDocs);
+
+        // Then watch for changes
         watcher = documentsCollection.watch(
           query,
           ({ collection: docs }: { collection: Document[] }) => {
-            const newCache = new Map<string, UserData>();
-
-            // Add current user to cache
-            if (currentUser) {
-              newCache.set(currentUser.id, {
-                id: currentUser.id,
-                displayName: currentUser.displayName,
-                email: currentUser.email,
-              });
-            }
-
-            // Extract user info from document sharing metadata
-            docs?.forEach((doc) => {
-              // Add owner (we only have ID, so use it as fallback)
-              if (doc.owner && !newCache.has(doc.owner)) {
-                newCache.set(doc.owner, {
-                  id: doc.owner,
-                  displayName: null,
-                  email: null,
-                });
-              }
-
-              // Add shared users (they have displayName and email)
-              doc.sharing?.sharedWith?.forEach((shared) => {
-                if (shared.userId && !newCache.has(shared.userId)) {
-                  newCache.set(shared.userId, {
-                    id: shared.userId,
-                    displayName: shared.displayName || null,
-                    email: shared.email,
-                  });
-                }
-                // Also cache by email
-                if (shared.email && !newCache.has(shared.email)) {
-                  newCache.set(shared.email, {
-                    id: shared.userId || shared.email,
-                    displayName: shared.displayName || null,
-                    email: shared.email,
-                  });
-                }
-              });
-            });
-
-            setUserCache(newCache);
-            console.log(
-              "[useUserNames] Cached",
-              newCache.size,
-              "users from documents",
-            );
+            processDocuments(docs);
           },
         );
       } catch (error) {
-        console.error("[useUserNames] Failed to watch documents:", error);
+        console.error("[useUserNames] Failed to load documents:", error);
       }
     };
 
@@ -94,7 +104,7 @@ export function useUserNames() {
     };
   }, [currentUser]);
 
-  // Fetch user from API
+  // Fetch user from API (silently fails if backend is not available)
   const fetchUserFromAPI = useCallback(
     async (userId: string) => {
       if (fetchingUsers.has(userId)) return; // Already fetching
@@ -134,8 +144,9 @@ export function useUserNames() {
             userData,
           );
         }
-      } catch (error) {
-        console.error("[useUserNames] Failed to fetch user from API:", error);
+      } catch (_error) {
+        // Silently fail - backend API may not be available
+        // This is expected behavior when using CloudStore without a backend
       } finally {
         setFetchingUsers((prev) => {
           const newSet = new Set(prev);

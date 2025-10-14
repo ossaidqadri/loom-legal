@@ -32,9 +32,13 @@ export interface DocumentMeta {
 export interface DocumentSharing {
   isShared: boolean;
   sharedWith: Array<{
-    userId: string;
-    access: 'viewer' | 'editor' | 'owner';
-    addedAt: Date;
+    userId?: string;
+    email: string;
+    displayName?: string;
+    access: 'viewer' | 'editor' | 'owner' | 'signer';
+    status: 'active' | 'pending';
+    invitedAt: Date | string;
+    addedAt?: Date;
   }>;
 }
 
@@ -52,6 +56,10 @@ export interface Document {
   currentPage: number;
   wordCount: number;
   owner: string; // User ID
+  ownerMetadata?: {
+    displayName: string | null;
+    email: string | null;
+  };
   sharing: DocumentSharing;
   permissions: DocumentPermissions;
   location: string; // Folder ID

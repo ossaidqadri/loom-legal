@@ -1,10 +1,26 @@
 "use client";
 
 import { useStore } from "@nanostores/react";
-import { nanoid } from "nanoid";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { $auth } from "@/state/auth";
+import { searchActions } from "@/state/search";
+
+// Lazy load heavy components
+const AI = dynamic(() => import("@/components/ai/ai"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+    </div>
+  ),
+});
+
+const ReactHome = dynamic(() => import("@/components/ai"), {
+  ssr: false,
+  loading: () => null,
+});
 
 export default function ChatPage() {
   const router = useRouter();
@@ -30,12 +46,23 @@ export default function ChatPage() {
     }
 
     if (authState.user) {
-      // Generate a new chat ID and redirect to it
-      const newChatId = nanoid();
-      router.push(`/chat/${newChatId}`);
+      // Set the current page context for search
+      searchActions.setCurrentPage("home");
     }
   }, [authState.user, authState.isLoading, router, isChecking]);
 
-  // Show loading while checking
-  return null;
+  if (isChecking || authState.isLoading || !authState.user) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  // Render chat interface without a chat ID - will be created on first message
+  return (
+    <ReactHome pathname="/chat" chatId={undefined}>
+      <AI id={undefined} />
+    </ReactHome>
+  );
 }
