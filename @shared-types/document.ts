@@ -40,6 +40,11 @@ export interface DocumentSharing {
     invitedAt: Date | string;
     addedAt?: Date;
   }>;
+  settings: {
+    allowEditorsShare: boolean;
+    editorsCanDownload: boolean;
+    viewersCanDownload: boolean;
+  };
 }
 
 export interface DocumentPermissions {

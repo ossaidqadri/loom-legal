@@ -219,6 +219,11 @@ export const voiceTools: ToolConfig[] = [
           sharing: {
             isShared: false,
             sharedWith: [],
+            settings: {
+              allowEditorsShare: true,
+              editorsCanDownload: true,
+              viewersCanDownload: true,
+            },
           },
           permissions: {
             canRead: true,

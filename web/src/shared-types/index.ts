@@ -99,6 +99,11 @@ export interface Document {
       status: "active" | "pending";
       invitedAt: Date | string;
     }>;
+    settings: {
+      allowEditorsShare: boolean;
+      editorsCanDownload: boolean;
+      viewersCanDownload: boolean;
+    };
   };
   permissions: {
     canRead: boolean;

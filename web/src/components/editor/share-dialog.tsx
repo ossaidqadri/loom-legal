@@ -380,7 +380,7 @@ export function ShareDialog({
     }
   }, [document, sharedUsers, updateDocument, onOpenChange, user, isOwner]);
 
-  const getInitials = (name?: string | null, email?: string) => {
+  const getInitials = (name?: string | null, email?: string | null) => {
     const displayName = name || email || "?";
     return displayName.charAt(0).toUpperCase();
   };

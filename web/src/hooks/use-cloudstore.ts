@@ -121,6 +121,11 @@ export function useCloudStore() {
                 invitedAt: new Date().toISOString(),
               },
             ],
+            settings: {
+              allowEditorsShare: true,
+              editorsCanDownload: true,
+              viewersCanDownload: true,
+            },
           },
           permissions: {
             canRead: true,
