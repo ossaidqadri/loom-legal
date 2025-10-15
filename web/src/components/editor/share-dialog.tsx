@@ -110,6 +110,11 @@ export function ShareDialog({
   const [showPeopleWithAccess, setShowPeopleWithAccess] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // Settings state
+  const [allowEditorsShare, setAllowEditorsShare] = useState(true);
+  const [editorsCanDownload, setEditorsCanDownload] = useState(true);
+  const [viewersCanDownload, setViewersCanDownload] = useState(true);
+
   const { updateDocument } = useCloudStore();
   const { user } = useStore($auth);
 
@@ -140,7 +145,7 @@ export function ShareDialog({
     }
   }, [document]);
 
-  // Search users
+  // Search users - improved to include already shared users
   const searchUsers = useCallback(async (query: string) => {
     if (!query.trim() || query.length < 2) {
       setSearchResults([]);
@@ -148,32 +153,56 @@ export function ShareDialog({
     }
 
     try {
-      if (!cloudStore) return;
-
-      const usersCollection = cloudStore.collection("users");
       const searchLower = query.toLowerCase();
+      const results: UserSearchResult[] = [];
 
-      // Search by email or display name
-      const emailQuery = cloudStore.query
-        .where("email", "CONTAINS", searchLower)
-        .limit(5);
-
-      const result = await usersCollection.get(emailQuery);
-
-      const users: UserSearchResult[] = (result?.collection || []).map(
-        (u: any) => ({
-          id: u.id || u._id,
+      // First, search in already shared users (local state)
+      const localMatches = sharedUsers
+        .filter((u) =>
+          u.email.toLowerCase().includes(searchLower) ||
+          u.displayName?.toLowerCase().includes(searchLower)
+        )
+        .map((u) => ({
+          id: u.userId || u.email,
           email: u.email,
-          displayName: u.displayName || u.name,
-        }),
-      );
+          displayName: u.displayName,
+        }));
 
-      setSearchResults(users);
+      results.push(...localMatches);
+
+      // Then search CloudStore if available
+      if (cloudStore) {
+        const usersCollection = cloudStore.collection("users");
+
+        const emailQuery = cloudStore.query
+          .where("email", "CONTAINS", searchLower)
+          .limit(10);
+
+        const result = await usersCollection.get(emailQuery);
+
+        const dbUsers: UserSearchResult[] = (result?.collection || []).map(
+          (u: any) => ({
+            id: u.id || u._id,
+            email: u.email,
+            displayName: u.displayName || u.name,
+          }),
+        );
+
+        // Merge and deduplicate by email
+        const uniqueEmails = new Set(results.map(r => r.email.toLowerCase()));
+        const newUsers = dbUsers.filter(
+          u => !uniqueEmails.has(u.email.toLowerCase())
+        );
+
+        results.push(...newUsers);
+      }
+
+      setSearchResults(results.slice(0, 5)); // Limit to 5 total results
     } catch (error) {
       console.error("User search failed:", error);
       setSearchResults([]);
     }
-  }, []);
+  }, [sharedUsers]);
 
   // Debounced search
   useEffect(() => {
@@ -327,6 +356,11 @@ export function ShareDialog({
         sharing: {
           isShared: sharedWithOwner.length > 1,
           sharedWith: sharedWithOwner,
+          settings: {
+            allowEditorsShare,
+            editorsCanDownload,
+            viewersCanDownload,
+          },
         },
         signatureRequests:
           signatureRequests.length > 0 ? signatureRequests : [],
@@ -792,7 +826,11 @@ export function ShareDialog({
             <div className="space-y-3">
               <h3 className="text-sm font-medium">Access</h3>
               <div className="flex items-start gap-3">
-                <Checkbox id="editors-share" defaultChecked />
+                <Checkbox
+                  id="editors-share"
+                  checked={allowEditorsShare}
+                  onCheckedChange={(checked) => setAllowEditorsShare(checked as boolean)}
+                />
                 <div className="flex-1">
                   <Label
                     htmlFor="editors-share"
@@ -813,7 +851,11 @@ export function ShareDialog({
                 People who can download, copy, and print
               </h3>
               <div className="flex items-center gap-3">
-                <Checkbox id="editors-download" defaultChecked />
+                <Checkbox
+                  id="editors-download"
+                  checked={editorsCanDownload}
+                  onCheckedChange={(checked) => setEditorsCanDownload(checked as boolean)}
+                />
                 <Label
                   htmlFor="editors-download"
                   className="text-sm cursor-pointer"
@@ -822,7 +864,11 @@ export function ShareDialog({
                 </Label>
               </div>
               <div className="flex items-center gap-3">
-                <Checkbox id="viewers-download" defaultChecked />
+                <Checkbox
+                  id="viewers-download"
+                  checked={viewersCanDownload}
+                  onCheckedChange={(checked) => setViewersCanDownload(checked as boolean)}
+                />
                 <Label
                   htmlFor="viewers-download"
                   className="text-sm cursor-pointer"
