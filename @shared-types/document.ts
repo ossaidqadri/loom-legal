@@ -34,7 +34,7 @@ export interface DocumentSharing {
   sharedWith: Array<{
     userId?: string;
     email: string;
-    displayName?: string;
+    displayName?: string | null;
     access: 'viewer' | 'editor' | 'owner' | 'signer';
     status: 'active' | 'pending';
     invitedAt: Date | string;
@@ -56,10 +56,6 @@ export interface Document {
   currentPage: number;
   wordCount: number;
   owner: string; // User ID
-  ownerMetadata?: {
-    displayName: string | null;
-    email: string | null;
-  };
   sharing: DocumentSharing;
   permissions: DocumentPermissions;
   location: string; // Folder ID
