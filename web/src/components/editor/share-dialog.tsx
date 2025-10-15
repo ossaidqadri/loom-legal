@@ -3,6 +3,7 @@
 import { useStore } from "@nanostores/react";
 import type { Document } from "@shared-types";
 import {
+  ArrowLeft,
   Check,
   ChevronDown,
   Copy,
@@ -424,7 +425,7 @@ export function ShareDialog({
             </div>
           </DialogHeader>
 
-          <div className="px-6 space-y-4">
+          <div className="px-6 space-y-4 max-h-[320px] overflow-y-auto">
             {/* Search input with autocomplete */}
             <Popover open={searchOpen} onOpenChange={setSearchOpen}>
               <PopoverTrigger asChild>
@@ -695,7 +696,7 @@ export function ShareDialog({
               }}
               className="w-fit px-2"
             >
-              <X className="h-4 w-4 mr-1" />
+              <ArrowLeft className="h-4 w-4 mr-1" />
               Back
             </Button>
             <DialogTitle className="text-xl">
@@ -814,7 +815,7 @@ export function ShareDialog({
               onClick={() => setViewState("main")}
               className="w-fit px-2"
             >
-              <X className="h-4 w-4 mr-1" />
+              <ArrowLeft className="h-4 w-4 mr-1" />
               Back
             </Button>
             <DialogTitle className="text-xl">
