@@ -191,6 +191,40 @@ export function ShareDialog({
     setViewState("send-invitation");
   };
 
+  // Handle Enter key to add user by email
+  const handleSearchKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const emailInput = searchQuery.trim();
+
+        // Email validation regex
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailInput) return;
+
+        // If there are search results, select the first one
+        if (searchResults.length > 0) {
+          selectUser(searchResults[0]);
+          return;
+        }
+
+        // If it's a valid email, create a manual entry
+        if (emailRegex.test(emailInput)) {
+          const manualUser: UserSearchResult = {
+            id: `manual-${Date.now()}`,
+            email: emailInput,
+            displayName: null,
+          };
+          selectUser(manualUser);
+        } else {
+          alert("Please enter a valid email address");
+        }
+      }
+    },
+    [searchQuery, searchResults, selectUser],
+  );
+
   const sendInvitation = useCallback(async () => {
     if (!selectedUser) return;
 
@@ -369,6 +403,7 @@ export function ShareDialog({
                       setSearchOpen(true);
                     }}
                     onFocus={() => setSearchOpen(true)}
+                    onKeyDown={handleSearchKeyDown}
                     className="w-full"
                   />
                 </div>
