@@ -45,6 +45,7 @@ export interface IFolderViewProps {
   openInNew?: boolean;
   isLoading?: boolean;
   onFolderOpen?: (folder: IFolderItem) => void;
+  onCreateFolder?: () => void | Promise<void>;
   generateFolderUrl?: (folderName: string) => string;
   enableContextMenu?: boolean;
   enableDropdownMenu?: boolean;
@@ -65,6 +66,7 @@ export function FoldersView({
   openInNew,
   isLoading,
   onFolderOpen,
+  onCreateFolder,
   generateFolderUrl = (name: string) => `/folder/${name}`,
   enableContextMenu = true,
   enableDropdownMenu = true,
@@ -85,7 +87,8 @@ export function FoldersView({
     folder?: IFolderItem;
   }>({ open: false });
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
-  const { updateFolder } = useCloudStore();
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false);
+  const { deleteFolder, updateFolder } = useCloudStore();
 
   const displayFolders = folders.slice(0, initialFolderCount);
   const hasMoreFolders = folders.length > initialFolderCount;
@@ -161,12 +164,7 @@ export function FoldersView({
             variant: "destructive" as const,
             separator: "before" as const,
             onClick: (folder: IFolderItem) => {
-              fetch(`/api/folders/${folder.id}`, { method: "DELETE" })
-                .then(() => {
-                  alert(`${folder.name} has been deleted`);
-                  window.location.reload();
-                })
-                .catch(() => alert("Failed to delete folder"));
+              setDeleteDialog({ open: true, folder });
             },
           },
         ]
@@ -202,10 +200,30 @@ export function FoldersView({
     }
   };
 
-  const handleDeleteConfirm = () => {
-    if (deleteDialog.folder && deleteDialog.action) {
-      deleteDialog.action.onClick(deleteDialog.folder);
-      setDeleteDialog({ open: false });
+  const handleDeleteConfirm = async () => {
+    if (!deleteDialog.folder) return;
+
+    const folder = deleteDialog.folder;
+    setIsProcessing((prev) => new Set(prev).add(folder.id));
+
+    try {
+      const success = await deleteFolder(folder.id);
+
+      if (success) {
+        console.log(`${folder.name} has been deleted`);
+        setDeleteDialog({ open: false });
+      } else {
+        alert(`Failed to delete ${folder.name}`);
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      alert(`Failed to delete ${folder.name}`);
+    } finally {
+      setIsProcessing((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(folder.id);
+        return newSet;
+      });
     }
   };
 
@@ -238,6 +256,19 @@ export function FoldersView({
   const handleMenuClick = (event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
+  };
+
+  const handleCreateFolder = async () => {
+    if (!onCreateFolder) return;
+
+    setIsCreatingFolder(true);
+    try {
+      await onCreateFolder();
+    } catch (error) {
+      console.error("Failed to create folder:", error);
+    } finally {
+      setIsCreatingFolder(false);
+    }
   };
 
   const renderMenuItems = (
@@ -387,7 +418,7 @@ export function FoldersView({
             <h2 className="text-lg font-semibold">{headlineText}</h2>
           </div>
         )}
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center border border-border rounded-lg bg-card">
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
           <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
             <FolderOpen className="w-12 h-12 text-muted-foreground" />
           </div>
@@ -397,9 +428,15 @@ export function FoldersView({
           <p className="text-sm text-muted-foreground max-w-sm mb-6">
             Create your first folder to organize your documents
           </p>
-          <Button asChild size="lg">
-            <a href="/folder/new">Create Folder</a>
-          </Button>
+          {onCreateFolder ? (
+            <Button size="lg" onClick={handleCreateFolder} disabled={isCreatingFolder}>
+              {isCreatingFolder ? "Creating..." : "Create Folder"}
+            </Button>
+          ) : (
+            <Button asChild size="lg">
+              <a href="/folder/new">Create Folder</a>
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -442,6 +479,11 @@ export function FoldersView({
           itemName={deleteDialog.folder?.name || ""}
           itemType="folder"
           onConfirm={handleDeleteConfirm}
+          isLoading={
+            deleteDialog.folder
+              ? isProcessing.has(deleteDialog.folder.id)
+              : false
+          }
         />
       )}
 
