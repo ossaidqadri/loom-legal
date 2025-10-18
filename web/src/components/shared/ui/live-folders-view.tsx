@@ -1,4 +1,6 @@
 import { useStore } from "@nanostores/react";
+import { useState } from "react";
+import { CreateFolderDialog } from "@/components/ui/confirmation-dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useFolders } from "@/hooks/use-folders";
 import { $auth } from "@/state/auth";
@@ -26,39 +28,63 @@ export function LiveFoldersView({
   const { folders, isLoading } = useFolders(parent, mode);
   const { createFolder } = useCloudStore();
   const { user } = useStore($auth);
+  const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreateFolder = async () => {
+  const handleCreateFolder = () => {
+    if (!user) return;
+    setShowCreateFolderDialog(true);
+  };
+
+  const handleCreateFolderConfirm = async (name: string, category: string) => {
     if (!user) return;
 
-    const parentFolder = parent || user.id;
-    const folderId = await createFolder({
-      folderId: parentFolder,
-      name: "Untitled Folder",
-    });
+    setIsCreating(true);
+    try {
+      const parentFolder = parent || user.id;
+      const folderId = await createFolder({
+        folderId: parentFolder,
+        name,
+        category,
+      });
 
-    if (folderId) {
-      // Navigate to the newly created folder
-      window.location.href = `/folder/${folderId}`;
+      if (folderId) {
+        setShowCreateFolderDialog(false);
+        // Navigate to the newly created folder
+        window.location.href = `/folder/${folderId}`;
+      }
+    } catch (error) {
+      console.error("Failed to create folder:", error);
+    } finally {
+      setIsCreating(false);
     }
   };
 
   return (
-    <FoldersView
-      headlineText={headlineText}
-      folders={folders}
-      onFolderOpen={(folder) => {
-        window.location.href = `/folder/${folder.id}`;
-      }}
-      onCreateFolder={handleCreateFolder}
-      showHeadline={showHeadline}
-      isLoading={isLoading}
-      enableContextMenu={true}
-      enableDropdownMenu={true}
-      enableRename={true}
-      enableShare={true}
-      enableCopy={false}
-      enableDownload={true}
-      enableDelete={true}
-    />
+    <>
+      <FoldersView
+        headlineText={headlineText}
+        folders={folders}
+        onFolderOpen={(folder) => {
+          window.location.href = `/folder/${folder.id}`;
+        }}
+        onCreateFolder={handleCreateFolder}
+        showHeadline={showHeadline}
+        isLoading={isLoading}
+        enableContextMenu={true}
+        enableDropdownMenu={true}
+        enableRename={true}
+        enableShare={true}
+        enableCopy={false}
+        enableDownload={true}
+        enableDelete={true}
+      />
+      <CreateFolderDialog
+        open={showCreateFolderDialog}
+        onOpenChange={setShowCreateFolderDialog}
+        onConfirm={handleCreateFolderConfirm}
+        isLoading={isCreating}
+      />
+    </>
   );
 }

@@ -27,7 +27,7 @@ export function useCloudStore() {
 
   const createFolder = useCallback(
     async (
-      input: { name?: string; folderId?: string } = {},
+      input: { name?: string; folderId?: string; category?: string } = {},
     ): Promise<string | null> => {
       if (!cloudStore || !user) {
         console.error("CloudStore not available or user not authenticated");
@@ -41,7 +41,7 @@ export function useCloudStore() {
           id: docId,
           name: input.name ?? "Untitiled Folder",
           tags: [],
-          category: "legal",
+          category: input.category ?? "legal",
           parents: [parentFolder],
           meta: {
             fileCount: 0,

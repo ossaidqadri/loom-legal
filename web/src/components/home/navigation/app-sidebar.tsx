@@ -34,6 +34,7 @@ import {
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { showToast } from "@/lib/toast";
 import { Button } from "../../ui/button";
+import { CreateFolderDialog } from "../../ui/confirmation-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,6 +92,7 @@ export function AppSidebar({
   const authState = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
+  const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
 
   // Give auth state time to initialize
   useEffect(() => {
@@ -101,7 +103,7 @@ export function AppSidebar({
     return () => clearTimeout(timeout);
   }, []);
 
-  const handleNewFolder = async (e?: React.MouseEvent) => {
+  const handleNewFolder = (e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
 
@@ -114,12 +116,19 @@ export function AppSidebar({
     )
       return;
 
+    setShowCreateFolderDialog(true);
+  };
+
+  const handleCreateFolderConfirm = async (name: string, category: string) => {
+    if (!authState.user) return;
+
     setIsCreating(true);
     try {
       const parentFolder = folderId || authState.user.id;
       const docId = await createFolder({
         folderId: parentFolder,
-        name: `Untitled Folder`,
+        name,
+        category,
       });
 
       if (!docId) {
@@ -127,6 +136,8 @@ export function AppSidebar({
           "Failed to create folder",
           "Please check your connection and try again",
         );
+      } else {
+        setShowCreateFolderDialog(false);
       }
     } catch (error) {
       console.error("Failed to create folder:", error);
@@ -306,6 +317,12 @@ export function AppSidebar({
       <SidebarFooter>
         <AccountStorage />
       </SidebarFooter>
+      <CreateFolderDialog
+        open={showCreateFolderDialog}
+        onOpenChange={setShowCreateFolderDialog}
+        onConfirm={handleCreateFolderConfirm}
+        isLoading={isCreating}
+      />
     </Sidebar>
   );
 }
