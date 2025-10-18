@@ -1444,7 +1444,7 @@ export const ListView = React.memo(function ListView({
           {isLoading ? (
             Array.from({ length: 5 }, (_, i) => <ItemRowSkeleton key={i} />)
           ) : sortedItems.length === 0 ? (
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableCell colSpan={enableBulkSelection ? 6 : 5} className="p-0">
                 <EmptyState />
               </TableCell>
