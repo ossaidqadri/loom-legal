@@ -74,8 +74,8 @@ export function FolderIcon({
 
   return (
     <IconComponent
-      style={{ color: folder.meta.color, ...style }}
       className={className}
+      style={style}
       {...props}
     />
   );

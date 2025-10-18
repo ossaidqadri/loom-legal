@@ -27,7 +27,7 @@ export function useCloudStore() {
 
   const createFolder = useCallback(
     async (
-      input: { name?: string; folderId?: string } = {},
+      input: { name?: string; folderId?: string; category?: string } = {},
     ): Promise<string | null> => {
       if (!cloudStore || !user) {
         console.error("CloudStore not available or user not authenticated");
@@ -41,7 +41,7 @@ export function useCloudStore() {
           id: docId,
           name: input.name ?? "Untitiled Folder",
           tags: [],
-          category: "legal",
+          category: input.category ?? "legal",
           parents: [parentFolder],
           meta: {
             fileCount: 0,
@@ -63,9 +63,17 @@ export function useCloudStore() {
 
         const folders = cloudStore.collection("folders");
         await folders.insert(newDocument);
+
+        // Verify the folder was inserted by querying it back
+        const verifyQuery = cloudStore.query.where("id", "EQUAL", docId);
+        const verifyResult = await folders.get(verifyQuery);
+
+        if (!verifyResult || verifyResult.length === 0) {
+          return null;
+        }
+
         return docId;
       } catch (error) {
-        console.error("Failed to create document:", error);
         return null;
       }
     },

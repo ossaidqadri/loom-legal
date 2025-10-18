@@ -46,14 +46,14 @@ export function OnboardForm({
     passwordsMatch;
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
+    <div className={cn("flex flex-col gap-2", className)} {...props}>
       <Card className="overflow-hidden">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8" onSubmit={handleSubmit}>
-            <div className="flex flex-col gap-6">
+          <form className="p-3 md:p-6" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-2 md:gap-3">
               <div className="flex flex-col items-center text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
-                <p className="text-balance text-muted-foreground">
+                <h1 className="text-xl md:text-2xl font-bold">Create your account</h1>
+                <p className="text-balance text-sm text-muted-foreground">
                   Enter your details below to create your account
                 </p>
               </div>
@@ -64,7 +64,7 @@ export function OnboardForm({
                 </div>
               )}
 
-              <div className="grid gap-2">
+              <div className="grid gap-1.5">
                 <Label htmlFor="displayName">Full Name</Label>
                 <Input
                   id="displayName"
@@ -77,7 +77,7 @@ export function OnboardForm({
                 />
               </div>
 
-              <div className="grid gap-2">
+              <div className="grid gap-1.5">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
@@ -90,8 +90,8 @@ export function OnboardForm({
                 />
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="grid gap-2">
+              <div className="grid gap-2 md:gap-4 md:grid-cols-2">
+                <div className="grid gap-1.5">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
                     <Input
@@ -118,7 +118,7 @@ export function OnboardForm({
                     </Button>
                   </div>
                 </div>
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                   <Label htmlFor="confirm-password">Confirm Password</Label>
                   <div className="relative">
                     <Input
@@ -175,7 +175,7 @@ export function OnboardForm({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-2 md:gap-3">
                 <Button variant="outline" className="w-full">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <path
