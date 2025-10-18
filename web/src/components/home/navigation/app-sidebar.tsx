@@ -138,9 +138,9 @@ export function AppSidebar({
         );
       } else {
         setShowCreateFolderDialog(false);
+        showToast.success("Folder created", `"${name}" has been created successfully`);
       }
     } catch (error) {
-      console.error("Failed to create folder:", error);
       showToast.error(
         "Failed to create folder",
         "An unexpected error occurred",

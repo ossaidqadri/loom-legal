@@ -63,9 +63,17 @@ export function useCloudStore() {
 
         const folders = cloudStore.collection("folders");
         await folders.insert(newDocument);
+
+        // Verify the folder was inserted by querying it back
+        const verifyQuery = cloudStore.query.where("id", "EQUAL", docId);
+        const verifyResult = await folders.get(verifyQuery);
+
+        if (!verifyResult || verifyResult.length === 0) {
+          return null;
+        }
+
         return docId;
       } catch (error) {
-        console.error("Failed to create document:", error);
         return null;
       }
     },

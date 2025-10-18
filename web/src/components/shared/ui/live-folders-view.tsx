@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CreateFolderDialog } from "@/components/ui/confirmation-dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useFolders } from "@/hooks/use-folders";
+import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
 import { FoldersView } from "./folders-view";
 
@@ -50,11 +51,14 @@ export function LiveFoldersView({
 
       if (folderId) {
         setShowCreateFolderDialog(false);
+        showToast.success("Folder created", `"${name}" has been created successfully`);
         // Navigate to the newly created folder
         window.location.href = `/folder/${folderId}`;
+      } else {
+        showToast.error("Failed to create folder", "Please check your connection and try again");
       }
     } catch (error) {
-      console.error("Failed to create folder:", error);
+      showToast.error("Failed to create folder", "An unexpected error occurred");
     } finally {
       setIsCreating(false);
     }

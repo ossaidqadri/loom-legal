@@ -7,10 +7,11 @@ import {
   EllipsisVertical,
   ExternalLink,
   FolderOpen,
+  Plus as PlusIcon,
   Share,
   Trash,
 } from "lucide-react";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { PiInfo } from "react-icons/pi";
 import {
   Collapsible,
@@ -106,6 +107,13 @@ export function FoldersView({
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isOpen, setIsOpen] = useState(folders.length > 0);
   const { deleteFolder, updateFolder, duplicateFolder } = useCloudStore();
+
+  // Auto-open when folders first load (only when going from 0 to >0)
+  useEffect(() => {
+    if (folders.length > 0 && !isOpen) {
+      setIsOpen(true);
+    }
+  }, [folders.length]);
 
   const displayFolders = folders.slice(0, initialFolderCount);
   const hasMoreFolders = folders.length > initialFolderCount;
@@ -387,11 +395,11 @@ export function FoldersView({
         className={`group cursor-pointer ${isFolderProcessing ? "opacity-50 pointer-events-none" : ""}`}
         onClick={(e) => handleFolderOpen(folder, e)}
       >
-        <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border space-between bg-card dark:bg-card w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-muted dark:group-hover:bg-muted">
+        <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border space-between w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-muted dark:group-hover:bg-muted">
           <div className="mr-4">
             <FolderIcon
               folder={folder}
-              className="w-6 h-6"
+              className="w-6 h-6 text-primary"
               aria-hidden="true"
             />
           </div>
@@ -439,9 +447,9 @@ export function FoldersView({
   };
 
   const FolderSkeleton = () => (
-    <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border bg-card dark:bg-card w-full rounded-md">
+    <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border w-full rounded-md">
       <div className="mr-4">
-        <Skeleton className="w-6 h-6 rounded" />
+        <Skeleton className="w-6 h-6 rounded bg-primary/20" />
       </div>
       <div className="w-full relative overflow-hidden">
         <Skeleton className="h-4 w-20 mb-1 rounded" />
@@ -556,7 +564,7 @@ export function FoldersView({
   const hasDestructiveActions = enableDelete;
 
   const content = (
-    <div>
+    <div className="mt-4">
       {/* Show display folders */}
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
         {displayFolders.map(renderFolderItem)}
@@ -568,21 +576,35 @@ export function FoldersView({
     return (
       <Fragment>
         <div>
-          {/* Header with title and view more button */}
+          {/* Header with title and action buttons */}
           <div className="flex items-center justify-between mb-4">
             {showHeadline && (
               <h2 className="text-lg font-semibold">{headlineText}</h2>
             )}
-            {showViewMoreButton && hasMoreFolders && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
-                onClick={() => (window.location.href = "/vault")}
-              >
-                View More
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              {onCreateFolder && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                  onClick={handleCreateFolder}
+                  disabled={isCreatingFolder}
+                >
+                  <PlusIcon className="w-4 h-4 mr-1" />
+                  New Folder
+                </Button>
+              )}
+              {showViewMoreButton && hasMoreFolders && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                  onClick={() => (window.location.href = "/vault")}
+                >
+                  View More
+                </Button>
+              )}
+            </div>
           </div>
 
           {content}
@@ -633,16 +655,30 @@ export function FoldersView({
               />
             </CollapsibleTrigger>
           </div>
-          {showViewMoreButton && hasMoreFolders && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
-              onClick={() => (window.location.href = "/vault")}
-            >
-              View More
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {onCreateFolder && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                onClick={handleCreateFolder}
+                disabled={isCreatingFolder}
+              >
+                <PlusIcon className="w-4 h-4 mr-1" />
+                New Folder
+              </Button>
+            )}
+            {showViewMoreButton && hasMoreFolders && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                onClick={() => (window.location.href = "/vault")}
+              >
+                View More
+              </Button>
+            )}
+          </div>
         </div>
       )}
       <CollapsibleContent>{content}</CollapsibleContent>
