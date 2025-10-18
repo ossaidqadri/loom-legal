@@ -909,7 +909,7 @@ export const ListView = React.memo(function ListView({
 
   const EmptyState = () => {
     const getEmptyStateContent = () => {
-      const folderId = parent || "root";
+      const folderId = parent || user?.id;
       if (mode === "recent-files") {
         return {
           icon: FileText,
