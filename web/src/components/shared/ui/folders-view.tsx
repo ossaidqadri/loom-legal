@@ -1,4 +1,4 @@
-import type { IFolderItem, IMenuAction } from "@shared-types";
+import type { Document, IFolderItem, IMenuAction } from "@shared-types";
 import {
   ChevronDown,
   Copy,
@@ -12,6 +12,7 @@ import {
   Trash,
 } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { ShareDialog } from "@/components/editor/share-dialog";
 import { PiInfo } from "react-icons/pi";
 import {
   Collapsible,
@@ -38,6 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import cloudStore from "@/lib/cloudstore";
 import { FolderIcon } from "@/lib/folder-icons";
 import { Button } from "../../ui/button";
 
@@ -103,10 +105,14 @@ export function FoldersView({
     open: boolean;
     folder?: IFolderItem;
   }>({ open: false });
+  const [shareDialog, setShareDialog] = useState<{
+    open: boolean;
+    document?: Document;
+  }>({ open: false });
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isOpen, setIsOpen] = useState(folders.length > 0);
-  const { deleteFolder, updateFolder, duplicateFolder } = useCloudStore();
+  const { deleteFolder, updateFolder, duplicateFolder} = useCloudStore();
 
   // Auto-open when folders first load (only when going from 0 to >0)
   useEffect(() => {
@@ -175,18 +181,77 @@ export function FoldersView({
             id: "share",
             label: "Share",
             icon: Share,
-            onClick: (folder: IFolderItem) => {
-              if (typeof navigator !== "undefined" && navigator.clipboard) {
-                navigator.clipboard
-                  .writeText(
-                    `${window.location.origin}/folder/${folder.id}/share`,
-                  )
-                  .then(() =>
-                    alert(`Share link for ${folder.name} copied to clipboard!`),
-                  )
-                  .catch(() => alert("Failed to copy share link"));
-              } else {
-                alert("Clipboard not supported");
+            onClick: async (folder: IFolderItem) => {
+              setIsProcessing((prev) => new Set(prev).add(folder.id));
+              try {
+                const foldersCollection = cloudStore.collection("folders");
+                const query = cloudStore.query
+                  .where("id", "EQUAL", folder.id)
+                  .limit(1);
+                const result = await foldersCollection.get(query);
+
+                if (result && result.length > 0) {
+                  // Transform folder to document-like structure for ShareDialog
+                  const folderAsDoc: Document = {
+                    _id: result[0].id,
+                    title: result[0].name,
+                    owner: result[0].permissions.owner,
+                    sharing: {
+                      isShared: result[0].permissions.sharedWith && result[0].permissions.sharedWith.length > 0,
+                      sharedWith: (result[0].permissions.sharedWith || []).map((user: any) => ({
+                        userId: user.userId,
+                        email: user.email || '',
+                        displayName: user.displayName,
+                        access: user.access,
+                        status: 'active',
+                        invitedAt: user.addedAt,
+                      })),
+                      settings: {
+                        allowEditorsShare: true,
+                        editorsCanDownload: true,
+                        viewersCanDownload: true,
+                      },
+                    },
+                    permissions: {
+                      canRead: result[0].permissions.canRead,
+                      canWrite: result[0].permissions.canWrite,
+                      canDelete: result[0].permissions.canDelete,
+                      canShare: true,
+                    },
+                    location: result[0].parents[0] || '',
+                    parents: result[0].parents,
+                    tags: result[0].tags,
+                    pages: [],
+                    currentPage: 0,
+                    wordCount: 0,
+                    meta: {
+                      type: { mime: 'folder', extension: 'folder' },
+                      size: 0,
+                    },
+                    pageSettings: {
+                      pageSize: 'Letter',
+                      orientation: 'portrait',
+                      marginTop: 72,
+                      marginBottom: 72,
+                      marginLeft: 72,
+                      marginRight: 72,
+                    },
+                    createdAt: result[0].timestamp.createdAt,
+                    updatedAt: result[0].timestamp.updatedAt,
+                    lastSaved: result[0].timestamp.updatedAt,
+                  };
+                  setShareDialog({ open: true, document: folderAsDoc });
+                } else {
+                  alert("Failed to load folder");
+                }
+              } catch (error) {
+                alert("Failed to load folder");
+              } finally {
+                setIsProcessing((prev) => {
+                  const newSet = new Set(prev);
+                  newSet.delete(folder.id);
+                  return newSet;
+                });
               }
             },
           },
@@ -639,6 +704,14 @@ export function FoldersView({
             }
           />
         )}
+
+        {enableShare && shareDialog.document && (
+          <ShareDialog
+            open={shareDialog.open}
+            onOpenChange={(open) => setShareDialog({ open })}
+            document={shareDialog.document}
+          />
+        )}
       </Fragment>
     );
   }
@@ -710,6 +783,14 @@ export function FoldersView({
               ? isProcessing.has(renameDialog.folder.id)
               : false
           }
+        />
+      )}
+
+      {enableShare && shareDialog.document && (
+        <ShareDialog
+          open={shareDialog.open}
+          onOpenChange={(open) => setShareDialog({ open })}
+          document={shareDialog.document}
         />
       )}
     </Collapsible>
