@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { $auth } from "@/state/auth";
 import { $folders, $foldersLoading } from "@/state/cloudstore-data";
 import { useFolderFileCounts } from "./use-folder-file-counts";
@@ -8,8 +8,21 @@ import { useFolderFileCounts } from "./use-folder-file-counts";
 export function useSharedFolders() {
   const { user } = useStore($auth);
   const rawFolders = useStore($folders);
-  const isLoading = useStore($foldersLoading);
+  const actualIsLoading = useStore($foldersLoading);
   const { getFileCount } = useFolderFileCounts();
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Ensure minimum loading time for skeleton visibility
+  useEffect(() => {
+    if (!actualIsLoading) {
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+      }, 300);
+      return () => clearTimeout(timer);
+    } else {
+      setIsLoading(true);
+    }
+  }, [actualIsLoading]);
 
   // Memoized folders with updated file counts
   const folders = useMemo(() => {

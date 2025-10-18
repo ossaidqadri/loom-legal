@@ -122,6 +122,7 @@ export interface IListViewProps {
   items: IListItem[];
   isLoading?: boolean;
   mode?: "recent-files" | "folder-contents" | "shared-with-me";
+  parent?: string; // parent folder ID for context
   enableContextMenu?: boolean;
   enableDropdownMenu?: boolean;
   collapsible?: boolean;
@@ -161,6 +162,7 @@ export const ListView = React.memo(function ListView({
   items,
   isLoading,
   mode = "folder-contents",
+  parent,
   enableContextMenu = true,
   enableDropdownMenu = true,
   collapsible = true,
@@ -907,13 +909,14 @@ export const ListView = React.memo(function ListView({
 
   const EmptyState = () => {
     const getEmptyStateContent = () => {
+      const folderId = parent || user?.id;
       if (mode === "recent-files") {
         return {
           icon: FileText,
           title: "No recent files",
           description: "Create your first document to get started",
           action: "Create Document",
-          actionLink: "/document/new",
+          actionLink: `/document/new/templates?folderId=${folderId}`,
         };
       } else {
         return {
@@ -921,7 +924,7 @@ export const ListView = React.memo(function ListView({
           title: "This folder is empty",
           description: "Create your first document to get started",
           action: "Create Document",
-          actionLink: "/document/new",
+          actionLink: `/document/new/templates?folderId=${folderId}`,
         };
       }
     };
@@ -949,164 +952,6 @@ export const ListView = React.memo(function ListView({
       </div>
     );
   };
-
-  // Memoized individual row component for maximum performance
-  const _TableRowItem = React.memo(({ item }: { item: IListItem }) => {
-    const isItemProcessing = isProcessing.has(item.id);
-    const itemElement = (
-      <TableRow
-        className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? "opacity-50 pointer-events-none" : ""}`}
-      >
-        <TableCell
-          className="p-0 sm:p-2 md:p-4 rounded-l-md"
-          onClick={() => handleItemClick(item)}
-        >
-          <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
-            <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
-              {item.itemType === "folder" ? (
-                <FolderIcon
-                  folder={item as unknown as IFolderItem}
-                  className="w-6 h-6"
-                />
-              ) : (
-                (() => {
-                  const IconComponent = getFileIcon(item.name);
-                  return (
-                    <IconComponent className="w-6 h-6 text-muted-foreground" />
-                  );
-                })()
-              )}
-            </div>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-foreground truncate">
-                  {item.name}
-                </span>
-                {item.sharing?.isShared && (
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                )}
-              </div>
-              <div className="sm:hidden text-sm text-muted-foreground mt-1">
-                {item.itemType === "folder"
-                  ? `${item.category} • ${item.meta?.fileCount || 0} Files`
-                  : `You edited • ${formatDistanceToNow(new Date(item.timestamp.createdAt), { addSuffix: true })}`}
-              </div>
-            </div>
-          </div>
-        </TableCell>
-
-        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
-          {item.itemType === "folder"
-            ? `${item.category} • ${item.meta?.fileCount || 0} Files`
-            : `You edited • ${formatDistanceToNow(new Date(item.timestamp.createdAt), { addSuffix: true })}`}
-        </TableCell>
-
-        <TableCell className="hidden md:table-cell p-2 md:p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Tooltip>
-              <TooltipTrigger>
-                <Avatar className="bg-primary/60 text-white border text-center items-center flex justify-center">
-                  {getUserInitials(item.owner)}
-                </Avatar>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{getUserName(item.owner)}</p>
-              </TooltipContent>
-            </Tooltip>
-            <span className="truncate">{getUserName(item.owner)}</span>
-          </div>
-        </TableCell>
-
-        <TableCell className="hidden lg:table-cell p-2 md:p-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant={"ghost"}
-                size={"sm"}
-                className="flex items-center transition-colors rounded-full cursor-pointer"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  // Navigate to the actual folder location
-                  if (item.location && item.location !== "root") {
-                    window.location.href = `/folder/${item.location}`;
-                  } else {
-                    // If no location or root, go to vault
-                    window.location.href = "/vault";
-                  }
-                }}
-              >
-                <Folder className="w-3 h-3" />
-                <span className="truncate">
-                  {item.sharing?.isShared && item.owner !== user?.id
-                    ? "Shared with me"
-                    : getLocationName(item.location)}
-                </span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>
-                Go to{" "}
-                {item.sharing?.isShared && item.owner !== user?.id
-                  ? "Shared with me"
-                  : getLocationName(item.location)}
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TableCell>
-
-        <TableCell className="text-center rounded-r-md p-2 md:p-4">
-          {isMobile ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="p-1 h-auto aspect-square text-muted-foreground group-hover:text-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity rounded-full"
-              onClick={(e) => handleDotsClick(item, e)}
-              aria-label={`More actions for ${item.name}`}
-            >
-              <MoreVertical className="w-4 h-4" />
-            </Button>
-          ) : (
-            enableDropdownMenu && (
-              <DropdownMenu
-                open={openDropdowns.has(item.id)}
-                onOpenChange={(open) => toggleDropdown(item.id, open)}
-              >
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="p-1 aspect-square h-auto text-muted-foreground group-hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    aria-label={`More actions for ${item.name}`}
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {renderMenuItems(item, false)}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
-          )}
-        </TableCell>
-      </TableRow>
-    );
-
-    if (enableContextMenu) {
-      return (
-        <ContextMenu key={item.id}>
-          <ContextMenuTrigger asChild>{itemElement}</ContextMenuTrigger>
-          <ContextMenuContent>{renderMenuItems(item, true)}</ContextMenuContent>
-        </ContextMenu>
-      );
-    }
-
-    return itemElement;
-  });
 
   const renderItem = useCallback(
     (item: IListItem) => {
@@ -1441,7 +1286,7 @@ export const ListView = React.memo(function ListView({
           {isLoading ? (
             Array.from({ length: 5 }, (_, i) => <ItemRowSkeleton key={i} />)
           ) : sortedItems.length === 0 ? (
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableCell colSpan={enableBulkSelection ? 6 : 5} className="p-0">
                 <EmptyState />
               </TableCell>

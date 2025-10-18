@@ -13,6 +13,6 @@ GEMINI.md
 GEMINI.md
 # Package dist files
 packages/*/dist/
-
+.idea
 # Ignore packages folder
 packages/
