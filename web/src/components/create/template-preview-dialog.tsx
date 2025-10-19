@@ -7,6 +7,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { PiSpinner } from "react-icons/pi";
 import {
+  PaginationPlus,
   TableCellPlus,
   TableHeaderPlus,
   TablePlus,
@@ -71,6 +72,25 @@ export function TemplatePreviewDialog({
         TableRowPlus,
         TableCellPlus,
         TableHeaderPlus,
+        PaginationPlus.configure({
+          pageWidth: 816, // Letter width (8.5" × 96dpi)
+          pageHeight: 1056, // Letter height (11" × 96dpi) - matching the editor's DPI
+          pageGap: 20,
+          pageGapBorderSize: 1,
+          pageBreakBackground: "var(--color-neutral-200)",
+          pageHeaderHeight: 0,
+          pageFooterHeight: 0,
+          footerRight: "",
+          footerLeft: "",
+          headerRight: "",
+          headerLeft: "",
+          marginTop: 96, // 1" margins (1" × 96dpi)
+          marginBottom: 96,
+          marginLeft: 96,
+          marginRight: 96,
+          contentMarginTop: 0,
+          contentMarginBottom: 0,
+        }),
       ],
       content: template?.content || "",
       editable: false,
@@ -113,8 +133,11 @@ export function TemplatePreviewDialog({
         </DialogHeader>
 
         <ScrollArea className="flex-1 overflow-y-auto">
-          <div className="px-6 py-6">
-            <EditorContent editor={previewEditor} />
+          <div className="p-6 min-h-full flex items-start justify-center">
+            <EditorContent 
+              editor={previewEditor} 
+              className="tiptap-pagination-container"
+            />
           </div>
         </ScrollArea>
 
