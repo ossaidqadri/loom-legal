@@ -85,15 +85,15 @@ export default component$(() => {
   });
 
   return (
-    <div class="page-container">
+    <div className="page-container">
       <Header />
-      <main class="flex-grow">
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="content-section">
-            <h1 class="section-title">Privacy Policy</h1>
-            <p class="last-updated">Last updated: October 20, 2025</p>
+      <main className="flex-grow">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="content-section">
+            <h1 className="section-title">Privacy Policy</h1>
+            <p className="last-updated">Last updated: October 20, 2025</p>
             
-            <div class="content-block">
+            <div className="content-block">
               <p>
                 At Lexa, accessible from https://lexa-ui.vercel.app/, one of our main priorities 
                 is the privacy of our visitors. This Privacy Policy document contains types of 
@@ -106,7 +106,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>General Data Protection Regulation (GDPR)</h3>
               <p>We are a Data Controller of your information.</p>
               
@@ -126,7 +126,7 @@ export default component$(() => {
               </ul>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Retention of Your Personal Data</h3>
               <p>
                 The Company will retain Your Personal Data only for as long as is necessary for 
@@ -144,7 +144,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Transfer of Your Personal Data</h3>
               <p>
                 Your information, including Personal Data, is processed at the Company's operating 
@@ -168,7 +168,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Delete Your Personal Data</h3>
               <p>
                 You have the right to delete or request that We assist in deleting the Personal 
@@ -193,7 +193,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Disclosure of Your Personal Data</h3>
               <h4>Business Transactions</h4>
               <p>
@@ -223,7 +223,7 @@ export default component$(() => {
               </ul>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Security of Your Personal Data</h3>
               <p>
                 The security of Your Personal Data is important to Us, but remember that no method 
@@ -233,7 +233,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Children's Privacy</h3>
               <p>
                 Our Service does not address anyone under the age of 13. We do not knowingly 
@@ -251,7 +251,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Links to Other Websites</h3>
               <p>
                 Our Service may contain links to other websites that are not operated by Us. If 
@@ -265,7 +265,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Changes to this Privacy Policy</h3>
               <p>
                 We may update Our Privacy Policy from time to time. We will notify You of any 
@@ -284,7 +284,7 @@ export default component$(() => {
               </p>
             </div>
 
-            <div class="content-block">
+            <div className="content-block">
               <h3>Contact Us</h3>
               <p>
                 If you have any questions about this Privacy Policy, You can contact us:

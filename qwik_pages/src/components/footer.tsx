@@ -45,33 +45,33 @@ export const Footer = component$<FooterProps>(({
   `);
   
   return (
-    <footer class="footer-gradient border-t border-neutral-200/20 py-12 mt-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="footer-gradient border-t border-neutral-200/20 py-12 mt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo and description */}
-          <div class="col-span-1 md:col-span-1">
-            <div class="flex items-center">
+          <div className="col-span-1 md:col-span-1">
+            <div className="flex items-center">
               <img 
                 src={logo.src} 
                 alt={logo.alt} 
-                class="h-8 w-auto" 
+                className="h-8 w-auto" 
               />
-              <span class="ml-2 text-xl font-bold">{logo.alt}</span>
+              <span className="ml-2 text-xl font-bold">{logo.alt}</span>
             </div>
-            <p class="mt-4 text-sm text-neutral-600">
+            <p className="mt-4 text-sm text-neutral-600">
               {description}
             </p>
           </div>
 
           {/* Product links */}
           <div>
-            <h3 class="text-sm font-semibold text-neutral-900 uppercase tracking-wider">Product</h3>
-            <ul class="mt-4 space-y-2">
+            <h3 className="text-sm font-semibold text-neutral-900 uppercase tracking-wider">Product</h3>
+            <ul className="mt-4 space-y-2">
               {links.slice(0, 4).map((link, index) => (
                 <li key={index}>
                   <a 
                     href={link.url} 
-                    class="text-base text-neutral-600 hover:text-neutral-900 transition-colors"
+                    className="text-base text-neutral-600 hover:text-neutral-900 transition-colors"
                   >
                     {link.title}
                   </a>
@@ -82,13 +82,13 @@ export const Footer = component$<FooterProps>(({
 
           {/* Company links */}
           <div>
-            <h3 class="text-sm font-semibold text-neutral-900 uppercase tracking-wider">Company</h3>
-            <ul class="mt-4 space-y-2">
+            <h3 className="text-sm font-semibold text-neutral-900 uppercase tracking-wider">Company</h3>
+            <ul className="mt-4 space-y-2">
               {links.slice(4).map((link, index) => (
                 <li key={index}>
                   <a 
                     href={link.url} 
-                    class="text-base text-neutral-600 hover:text-neutral-900 transition-colors"
+                    className="text-base text-neutral-600 hover:text-neutral-900 transition-colors"
                   >
                     {link.title}
                   </a>
@@ -99,16 +99,16 @@ export const Footer = component$<FooterProps>(({
 
           {/* Social links */}
           <div>
-            <h3 class="text-sm font-semibold text-neutral-900 uppercase tracking-wider">Connect</h3>
-            <div class="mt-4 flex space-x-6">
+            <h3 className="text-sm font-semibold text-neutral-900 uppercase tracking-wider">Connect</h3>
+            <div className="mt-4 flex space-x-6">
               {socialLinks.map((social, index) => (
                 <a 
                   key={index}
                   href={social.url} 
-                  class="text-neutral-600 hover:text-neutral-900 transition-colors"
+                  className="text-neutral-600 hover:text-neutral-900 transition-colors"
                   aria-label={social.name}
                 >
-                  <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path fill-rule="evenodd" d={social.icon} clip-rule="evenodd" />
                   </svg>
                 </a>
@@ -118,13 +118,13 @@ export const Footer = component$<FooterProps>(({
         </div>
 
         {/* Copyright */}
-        <div class="mt-12 pt-8 border-t border-neutral-200/20 flex flex-col md:flex-row justify-between items-center">
-          <p class="text-base text-neutral-600">
+        <div className="mt-12 pt-8 border-t border-neutral-200/20 flex flex-col md:flex-row justify-between items-center">
+          <p className="text-base text-neutral-600">
             {copyrightText}
           </p>
-          <div class="mt-4 md:mt-0">
-            <a href="/privacy" class="text-base text-neutral-600 hover:text-neutral-900 mx-4 transition-colors">Privacy Policy</a>
-            <a href="/terms" class="text-base text-neutral-600 hover:text-neutral-900 mx-4 transition-colors">Terms of Service</a>
+          <div className="mt-4 md:mt-0">
+            <a href="/privacy" className="text-base text-neutral-600 hover:text-neutral-900 mx-4 transition-colors">Privacy Policy</a>
+            <a href="/terms" className="text-base text-neutral-600 hover:text-neutral-900 mx-4 transition-colors">Terms of Service</a>
           </div>
         </div>
       </div>

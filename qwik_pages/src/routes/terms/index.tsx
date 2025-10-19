@@ -91,7 +91,7 @@ export default component$(() => {
   });
 
   return (
-    <div class="page-container">
+    <div className="page-container">
       <Header />
 <main className="flex-grow">
   <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

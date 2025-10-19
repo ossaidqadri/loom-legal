@@ -290,27 +290,27 @@ export const Header = component$<HeaderProps>(({
   });
 
   return (
-    <header class="navbar sticky left-0 top-0 z-[110] flex w-full flex-col backdrop-blur-xl transition-all duration-300" id="main-header">
-      <div class="flex h-12 bg-transparent">
-        <div class="flex justify-between items-center w-full px-4 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
+    <header className="navbar sticky left-0 top-0 z-[110] flex w-full flex-col backdrop-blur-xl transition-all duration-300" id="main-header">
+      <div className="flex h-12 bg-transparent">
+        <div className="flex justify-between items-center w-full px-4 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
           {/* Logo */}
-          <a href="/home" class="flex items-center md:justify-self-start pr-2" id="header-logo">
+          <a href="/home" className="flex items-center md:justify-self-start pr-2" id="header-logo">
             <img 
               src={logo.src} 
               alt={logo.alt} 
-              class="h-6 w-auto sm:h-8" 
+              className="h-6 w-auto sm:h-8" 
               id="logo-image"
             />
-            <span class="hidden text-lg sm:text-xl font-bold transition-colors" id="logo-text">{logo.alt}</span>
+            <span className="hidden text-lg sm:text-xl font-bold transition-colors" id="logo-text">{logo.alt}</span>
           </a>
           
           {/* Desktop Navigation */}
-          <nav class="hidden md:flex items-center space-x-8" id="desktop-nav">
+          <nav className="hidden md:flex items-center space-x-8" id="desktop-nav">
             {navigation.map((item, index) => (
               <a 
                 key={index}
                 href={item.url}
-                class={`text-sm font-medium transition-colors nav-item ${location.url.pathname === item.url ? 'font-bold' : ''}`}
+                className={`text-sm font-medium transition-colors nav-item ${location.url.pathname === item.url ? 'font-bold' : ''}`}
               >
                 {item.title}
               </a>
@@ -318,18 +318,18 @@ export const Header = component$<HeaderProps>(({
           </nav>
           
           {/* CTA and Mobile Menu */}
-          <div class="flex items-center gap-3 md:justify-self-end">
+          <div className="flex items-center gap-3 md:justify-self-end">
             {showCTA && (
               <>
                 <a 
                   href="/auth/login"
-                  class="hidden sm:inline-flex px-4 py-2 text-sm font-medium transition-colors"
+                  className="hidden sm:inline-flex px-4 py-2 text-sm font-medium transition-colors"
                 >
                   Log In
                 </a>
                 <a 
                   href="/auth/login"
-                  class="cta-btn hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg transition-all"
+                  className="cta-btn hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg transition-all"
                   id="cta-button"
                 >
                   Get Started Today
@@ -339,14 +339,14 @@ export const Header = component$<HeaderProps>(({
             
             {/* Mobile Menu Button */}
             <button 
-              class="md:hidden p-2 ml-2 transition-colors"
+              className="md:hidden p-2 ml-2 transition-colors"
               id="mobile-menu-button"
               aria-label="Toggle menu"
               onClick$={() => {
                 mobileMenuOpen.value = !mobileMenuOpen.value;
               }}
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
             </button>
@@ -355,13 +355,13 @@ export const Header = component$<HeaderProps>(({
       </div>
       
       {/* Mobile Navigation */}
-      <div class={`md:hidden border-t transition-all ${mobileMenuOpen.value ? '' : 'hidden'}`} id="mobile-menu">
-        <div class="container mx-auto px-6 py-4 space-y-3">
+      <div className={`md:hidden border-t transition-all ${mobileMenuOpen.value ? '' : 'hidden'}`} id="mobile-menu">
+        <div className="container mx-auto px-6 py-4 space-y-3">
           {navigation.map((item, index) => (
             <a 
               key={index}
               href={item.url}
-              class="block text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors mobile-nav-item"
+              className="block text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors mobile-nav-item"
             >
               {item.title}
             </a>
@@ -370,13 +370,13 @@ export const Header = component$<HeaderProps>(({
             <>
               <a 
                 href="/auth/login"
-                class="block w-full px-4 py-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors text-center mt-4 border border-neutral-300 rounded-lg"
+                className="block w-full px-4 py-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors text-center mt-4 border border-neutral-300 rounded-lg"
               >
                 Log In
               </a>
               <a 
                 href="/auth/login"
-                class="block w-full px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors text-center mt-2"
+                className="block w-full px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors text-center mt-2"
               >
                 Get Started Today
               </a>
