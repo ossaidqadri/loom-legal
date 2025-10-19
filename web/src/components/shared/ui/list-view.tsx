@@ -980,7 +980,7 @@ export const ListView = React.memo(function ListView({
             onClick={() => handleItemClick(item)}
           >
             <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
-              <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+              <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-primary">
                 {item.itemType === "folder" ? (
                   <FolderIcon
                     folder={item as unknown as IFolderItem}
@@ -990,7 +990,9 @@ export const ListView = React.memo(function ListView({
                   (() => {
                     const IconComponent = getFileIcon(item.name);
                     return (
-                      <IconComponent className="w-6 h-6 text-muted-foreground" />
+                      <IconComponent
+                        className="w-6 h-6"
+                      />
                     );
                   })()
                 )}
@@ -1001,7 +1003,7 @@ export const ListView = React.memo(function ListView({
                     {item.name}
                   </span>
                   {item.sharing?.isShared && (
-                    <Users className="w-4 h-4 text-muted-foreground" />
+                    <Users className="w-4 h-4 text-primary" />
                   )}
                 </div>
                 <div className="sm:hidden text-sm text-muted-foreground mt-1">
@@ -1054,7 +1056,7 @@ export const ListView = React.memo(function ListView({
                     }
                   }}
                 >
-                  <Folder className="w-3 h-3" />
+                  <Folder className="w-3 h-3 text-primary" />
                   <span className="truncate">
                     {item.sharing?.isShared && item.owner !== user?.id
                       ? "Shared with me"
