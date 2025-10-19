@@ -73,7 +73,6 @@ export function TemplatePreviewDialog({
         TableCellPlus,
         TableHeaderPlus,
         PaginationPlus.configure({
-          pageWidth: 816, // Letter width (8.5" × 96dpi)
           pageHeight: 1056, // Letter height (11" × 96dpi) - matching the editor's DPI
           pageGap: 20,
           pageGapBorderSize: 1,
