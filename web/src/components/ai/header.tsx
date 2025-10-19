@@ -7,6 +7,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { NotificationsPopover } from "@/components/home/notifications-popover"; // TEMP DISABLED: Returns null, see component file
 import {
   DropdownMenu,
@@ -42,6 +43,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
   const [chatTitle, setChatTitle] = useState<string>("New Chat");
   const [isRenaming, setIsRenaming] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
+  const router = useRouter();
 
   // Load and watch chat title for real-time updates
   useEffect(() => {
@@ -121,7 +123,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
     ) {
       try {
         await deleteChat(chatId);
-        window.location.href = "/chat";
+        router.push("/chat");
       } catch (_error) {
         alert("Failed to delete chat");
       }

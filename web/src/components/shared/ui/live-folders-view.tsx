@@ -1,5 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CreateFolderDialog } from "@/components/ui/confirmation-dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useFolders } from "@/hooks/use-folders";
@@ -31,6 +32,7 @@ export function LiveFoldersView({
   const { user } = useStore($auth);
   const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const router = useRouter();
 
   const handleCreateFolder = () => {
     if (!user) return;
@@ -53,7 +55,7 @@ export function LiveFoldersView({
         setShowCreateFolderDialog(false);
         showToast.success("Folder created", `"${name}" has been created successfully`);
         // Navigate to the newly created folder
-        window.location.href = `/folder/${folderId}`;
+        router.push(`/folder/${folderId}`);
       } else {
         showToast.error("Failed to create folder", "Please check your connection and try again");
       }
@@ -70,7 +72,7 @@ export function LiveFoldersView({
         headlineText={headlineText}
         folders={folders}
         onFolderOpen={(folder) => {
-          window.location.href = `/folder/${folder.id}`;
+          router.push(`/folder/${folder.id}`);
         }}
         onCreateFolder={handleCreateFolder}
         showHeadline={showHeadline}

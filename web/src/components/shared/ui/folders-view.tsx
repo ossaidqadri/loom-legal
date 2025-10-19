@@ -12,6 +12,7 @@ import {
   Trash,
 } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ShareDialog } from "@/components/editor/share-dialog";
 import { PiInfo } from "react-icons/pi";
 import {
@@ -113,6 +114,7 @@ export function FoldersView({
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isOpen, setIsOpen] = useState(folders.length > 0);
   const { deleteFolder, updateFolder, duplicateFolder} = useCloudStore();
+  const router = useRouter();
 
   // Auto-open when folders first load (only when going from 0 to >0)
   useEffect(() => {
@@ -664,7 +666,7 @@ export function FoldersView({
                   variant="ghost"
                   size="sm"
                   className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
-                  onClick={() => (window.location.href = "/vault")}
+                  onClick={() => router.push("/vault")}
                 >
                   View More
                 </Button>
@@ -746,7 +748,7 @@ export function FoldersView({
                 variant="ghost"
                 size="sm"
                 className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
-                onClick={() => (window.location.href = "/vault")}
+                onClick={() => router.push("/vault")}
               >
                 View More
               </Button>

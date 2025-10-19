@@ -12,6 +12,7 @@ import {
   Share,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -50,6 +51,7 @@ export function EditorHeaderContent({
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
   const editorUI = useStore(editorUIState);
   const isCommentsSidebarOpen = editorUI.isCommentsSidebarOpen;
@@ -128,12 +130,12 @@ export function EditorHeaderContent({
     try {
       const newId = await duplicateDocument(documentData._id);
       if (newId) {
-        window.location.href = `/document/${newId}`;
+        router.push(`/document/${newId}`);
       }
     } catch (error) {
       console.error("Failed to copy document:", error);
     }
-  }, [documentData, duplicateDocument]);
+  }, [documentData, duplicateDocument, router]);
 
   // Listen for copy and print events from toolbar
   useEffect(() => {

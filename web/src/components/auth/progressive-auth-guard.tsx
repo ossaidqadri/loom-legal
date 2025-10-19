@@ -1,5 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { isAuthInitialized } from "@/lib/auth-init";
 import { $auth } from "@/state/auth";
 
@@ -23,6 +24,7 @@ export function ProgressiveAuthGuard({
   const { isAuthenticated, isLoading: authLoading } = useStore($auth);
   const [isInitialized, setIsInitialized] = useState(false);
   const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const checkInit = () => {
@@ -57,11 +59,11 @@ export function ProgressiveAuthGuard({
       const currentPath = window.location.pathname + window.location.search;
       const loginUrl = new URL(redirectTo, window.location.origin);
       loginUrl.searchParams.set("redirect", currentPath);
-      window.location.href = loginUrl.toString();
+      router.push(loginUrl.toString());
     }
 
     if (!requireAuth && isAuthenticated && !authLoading) {
-      window.location.href = "/home";
+      router.push("/home");
     }
   }, [
     requireAuth,
@@ -70,6 +72,7 @@ export function ProgressiveAuthGuard({
     isInitialized,
     hasCheckedAuth,
     redirectTo,
+    router,
   ]);
 
   // Show content immediately if configured to do so

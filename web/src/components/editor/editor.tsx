@@ -23,6 +23,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
 import {
   PaginationPlus,
@@ -109,6 +110,7 @@ const DocumentEditor = ({
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isLoadingDocument, setIsLoadingDocument] = useState(true);
   const [documentError, setDocumentError] = useState<string | null>(null);
+  const router = useRouter();
 
   // Comments state
   const isCommentsSidebarOpen = useStore(
@@ -264,7 +266,7 @@ const DocumentEditor = ({
                   documentId,
                 );
                 setTimeout(() => {
-                  window.location.href = "/home";
+                  router.push("/home");
                 }, 2000);
                 return;
               }
