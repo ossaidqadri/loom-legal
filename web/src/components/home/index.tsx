@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/home/header";
 import { AppSidebar } from "@/components/home/navigation/app-sidebar";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 interface PageProps {
@@ -36,15 +37,15 @@ export default function HomePage({
       }
     >
       <AppSidebar pathname={pathname} {...props} variant="inset" />
-      <SidebarInset className="overflow-hidden border">
+      <SidebarInset className="overflow-hidden">
         <SiteHeader
           hideSearch={hideSearch}
           isEditorPage={isEditorPage}
           editorHeaderContent={editorHeaderContent}
         />
-        <div className="w-full h-[calc(100vh-var(--header-height))] overflow-y-auto scrollbar-hide">
+        <ScrollArea className="w-full h-[calc(100vh-var(--header-height))]">
           {children}
-        </div>
+        </ScrollArea>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -11,6 +11,7 @@ GEMINI.md
 .astro
 /.txt/
 GEMINI.md
+qwen.md
 # Package dist files
 packages/*/dist/
 .idea

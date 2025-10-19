@@ -394,3 +394,83 @@ export function CreateFolderDialog({
     </Dialog>
   );
 }
+
+export function ChangeCategoryDialog({
+  open,
+  onOpenChange,
+  onConfirm,
+  currentCategory,
+  isLoading = false,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: (category: string) => void;
+  currentCategory?: string;
+  isLoading?: boolean;
+}) {
+  const [category, setCategory] = React.useState(currentCategory || "legal");
+
+  React.useEffect(() => {
+    if (open && currentCategory) {
+      setCategory(currentCategory);
+    }
+  }, [open, currentCategory]);
+
+  const handleConfirm = () => {
+    onConfirm(category);
+  };
+
+  const handleCancel = () => {
+    setCategory(currentCategory || "legal");
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleCancel}>
+      <DialogContent className="bg-background">
+        <DialogHeader>
+          <DialogTitle>Change Folder Category</DialogTitle>
+          <DialogDescription>
+            Select a new category for this folder
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <label
+              htmlFor="folder-category"
+              className="text-sm font-medium text-foreground"
+            >
+              Category
+            </label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger
+                id="folder-category"
+                className="w-full"
+                disabled={isLoading}
+              >
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {FOLDER_CATEGORIES.map((cat) => (
+                  <SelectItem key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={handleCancel} disabled={isLoading}>
+            Cancel
+          </Button>
+          <Button onClick={handleConfirm} disabled={isLoading}>
+            {isLoading ? "Updating..." : "Update Category"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
