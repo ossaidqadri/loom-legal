@@ -186,7 +186,7 @@ export function AppSidebar({
             >
               {" "}
               <div className="relative z-10 flex items-center gap-2 font-medium">
-                <PlusIcon className="w-4 h-4" />
+                <PlusIcon className="w-4 h-4 text-primary" />
                 New Document
               </div>
             </Button>
@@ -196,7 +196,7 @@ export function AppSidebar({
                   variant="ghost"
                   className={"border rounded-l-none border-l-0 px-2"}
                 >
-                  <ArrowDown />
+                  <ArrowDown className="text-primary" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -222,7 +222,7 @@ export function AppSidebar({
           >
             <a href={"/home"} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <HomeIcon className="w-4 h-4" />
+                <HomeIcon className="w-4 h-4 text-primary" />
                 <span>Home</span>
               </div>
             </a>
@@ -247,7 +247,7 @@ export function AppSidebar({
                       className="w-full justify-start"
                     >
                       <a href={item.url}>
-                        <item.icon className="w-4 h-4" />
+                        <item.icon className="w-4 h-4 text-primary" />
                         <span>{item.title}</span>
                       </a>
                     </SidebarMenuButton>
@@ -281,7 +281,7 @@ export function AppSidebar({
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
               <a href={"item.url"}>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4 text-primary" />
                 <span>Lexa Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
                 {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
@@ -289,7 +289,7 @@ export function AppSidebar({
             </SidebarMenuButton>
             <SidebarMenuButton asChild className="w-full justify-start">
               <a href="/about">
-                <InfoIcon className="w-4 h-4" />
+                <InfoIcon className="w-4 h-4 text-primary" />
                 <span>About Lexa Pro</span>
               </a>
             </SidebarMenuButton>
@@ -306,7 +306,7 @@ export function AppSidebar({
                 className="w-full justify-start"
               >
                 <a href={item.url}>
-                  <item.icon className="w-4 h-4" />
+                  <item.icon className="w-4 h-4 text-primary" />
                   <span>{item.title}</span>
                 </a>
               </SidebarMenuButton>

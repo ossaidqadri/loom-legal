@@ -1,8 +1,9 @@
 import type { Document } from "@shared-types";
-import { MoreVertical, Palette, Settings, Share, Users } from "lucide-react";
+import { MoreVertical, Palette, Share, Users } from "lucide-react";
 import { useState } from "react";
 import { ShareDialog } from "@/components/editor/share-dialog";
 import { Button } from "@/components/ui/button";
+import { ChangeCategoryDialog } from "@/components/ui/confirmation-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,18 +11,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useCloudStore } from "@/hooks/use-cloudstore";
 import cloudStore from "@/lib/cloudstore";
+import { showToast } from "@/lib/toast";
 
 interface FolderOptionsProps {
   folderId?: string;
 }
 
 export function FolderOptions({ folderId }: FolderOptionsProps) {
+  const { updateFolder } = useCloudStore();
   const [shareDialog, setShareDialog] = useState<{
     open: boolean;
     document?: Document;
   }>({ open: false });
+  const [categoryDialog, setCategoryDialog] = useState<{
+    open: boolean;
+    currentCategory?: string;
+  }>({ open: false });
   const [isLoading, setIsLoading] = useState(false);
+  const [isCategoryLoading, setIsCategoryLoading] = useState(false);
 
   const handleShare = async () => {
     if (!folderId) return;
@@ -96,19 +105,50 @@ export function FolderOptions({ folderId }: FolderOptionsProps) {
     }
   };
 
-  const handleChangeCategory = () => {
-    // TODO: Implement category change modal
-    alert("Category change coming soon!");
+  const handleChangeCategory = async () => {
+    if (!folderId) return;
+
+    try {
+      const foldersCollection = cloudStore.collection("folders");
+      const query = cloudStore.query.where("id", "EQUAL", folderId).limit(1);
+      const result = await foldersCollection.get(query);
+
+      if (result && result.length > 0) {
+        setCategoryDialog({
+          open: true,
+          currentCategory: result[0].category || "legal",
+        });
+      } else {
+        showToast.error("Failed to load folder", "Could not retrieve folder information");
+      }
+    } catch (error) {
+      showToast.error("Failed to load folder", "An error occurred while loading folder data");
+    }
+  };
+
+  const handleCategoryConfirm = async (newCategory: string) => {
+    if (!folderId) return;
+
+    setIsCategoryLoading(true);
+    try {
+      const success = await updateFolder(folderId, { category: newCategory });
+
+      if (success) {
+        showToast.success("Category updated", "Folder category has been updated successfully");
+        setCategoryDialog({ open: false });
+      } else {
+        showToast.error("Failed to update category", "Please try again");
+      }
+    } catch (error) {
+      showToast.error("Failed to update category", "An error occurred");
+    } finally {
+      setIsCategoryLoading(false);
+    }
   };
 
   const handleManageSharing = async () => {
     // Same as handleShare - opens the share dialog
     await handleShare();
-  };
-
-  const handleFolderSettings = () => {
-    // TODO: Implement folder settings modal
-    alert("Folder settings coming soon!");
   };
 
   return (
@@ -140,11 +180,6 @@ export function FolderOptions({ folderId }: FolderOptionsProps) {
             <Palette className="mr-2 h-4 w-4" />
             Change category
           </DropdownMenuItem>
-
-          <DropdownMenuItem onClick={handleFolderSettings}>
-            <Settings className="mr-2 h-4 w-4" />
-            Folder settings
-          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {shareDialog.document && (
@@ -154,6 +189,13 @@ export function FolderOptions({ folderId }: FolderOptionsProps) {
           document={shareDialog.document}
         />
       )}
+      <ChangeCategoryDialog
+        open={categoryDialog.open}
+        onOpenChange={(open) => setCategoryDialog({ ...categoryDialog, open })}
+        onConfirm={handleCategoryConfirm}
+        currentCategory={categoryDialog.currentCategory}
+        isLoading={isCategoryLoading}
+      />
     </>
   );
 }
