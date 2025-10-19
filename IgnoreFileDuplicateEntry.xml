@@ -1,0 +1,14 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/.gitignore</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/.gitignore" />
+  <problem_class id="IgnoreFileDuplicateEntry" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Ignore file duplicates</problem_class>
+  <description>&lt;code&gt;GEMINI.md&lt;/code&gt; pattern is defined more than once #loc</description>
+  <highlighted_element>GEMINI.md</highlighted_element>
+  <language>IgnoreLang</language>
+  <offset>0</offset>
+  <length>9</length>
+</problem>
+</problems>

@@ -7,11 +7,10 @@ export function Banner() {
   const ref = useRef<HTMLDivElement | null>(null);
 
   const handleClose = () => {
-    let expires = "";
     const days = 15;
     const date = new Date();
     date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
-    expires = `; expires=${date.toUTCString()}`;
+    const expires = `; expires=${date.toUTCString()}`;
     document.cookie = `lx.popups.0152.cl=${1 || ""}${expires}; path=/`;
     ref?.current?.classList?.add("hidden");
   };

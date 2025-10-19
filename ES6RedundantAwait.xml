@@ -1,0 +1,26 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ui/shadcn-io/code-block/index.tsx</file>
+  <line>590</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ui/shadcn-io/code-block/index.tsx" />
+  <problem_class id="ES6RedundantAwait" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Redundant 'await' expression</problem_class>
+  <description>Redundant 'await' for a non-promise type</description>
+  <highlighted_element>await codeToHtml(children, { lang: language, themes: { light: themes...</highlighted_element>
+  <language>TypeScript JSX</language>
+  <offset>21</offset>
+  <length>162</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ui/shadcn-io/code-block/server.tsx</file>
+  <line>30</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ui/shadcn-io/code-block/server.tsx" />
+  <problem_class id="ES6RedundantAwait" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Redundant 'await' expression</problem_class>
+  <description>Redundant 'await' for a non-promise type</description>
+  <highlighted_element>await codeToHtml(children as string, { lang: language ?? &quot;typescript&quot;, themes: theme...</highlighted_element>
+  <language>TypeScript JSX</language>
+  <offset>6</offset>
+  <length>668</length>
+</problem>
+</problems>

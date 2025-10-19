@@ -238,9 +238,6 @@ export function EditorWithHeader({
       {/* Document Header (Share, Role, Options) */}
       <DocumentHeader
         document={documentData}
-        provider={null}
-        currentUser={currentUser}
-        onTitleChange={handleTitleChange}
         permissions={permissions}
         isDocumentLocked={isDocumentLocked}
       />

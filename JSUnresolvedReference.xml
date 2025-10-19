@@ -1,0 +1,602 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Missing import statement</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>17</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable env #loc</description>
+  <highlighted_element>env</highlighted_element>
+  <language>JavaScript</language>
+  <offset>25</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable VERCEL #loc</description>
+  <highlighted_element>VERCEL</highlighted_element>
+  <language>JavaScript</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Missing import statement</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>47</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable env #loc</description>
+  <highlighted_element>env</highlighted_element>
+  <language>JavaScript</language>
+  <offset>55</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable VERCEL_ENV #loc</description>
+  <highlighted_element>VERCEL_ENV</highlighted_element>
+  <language>JavaScript</language>
+  <offset>59</offset>
+  <length>10</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Missing import statement</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>14</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable env #loc</description>
+  <highlighted_element>env</highlighted_element>
+  <language>JavaScript</language>
+  <offset>22</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable GOOGLE_CLOUD_PROJECT #loc</description>
+  <highlighted_element>GOOGLE_CLOUD_PROJECT</highlighted_element>
+  <language>JavaScript</language>
+  <offset>26</offset>
+  <length>20</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Missing import statement</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>50</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable env #loc</description>
+  <highlighted_element>env</highlighted_element>
+  <language>JavaScript</language>
+  <offset>58</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/astro.config.mjs" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable GCP_PROJECT #loc</description>
+  <highlighted_element>GCP_PROJECT</highlighted_element>
+  <language>JavaScript</language>
+  <offset>62</offset>
+  <length>11</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/styles/tailwind-config.js</file>
+  <line>56</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/styles/tailwind-config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;values&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>values</highlighted_element>
+  <language>JavaScript</language>
+  <offset>72</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/styles/tailwind-config.js</file>
+  <line>56</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/styles/tailwind-config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;flat&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>flat</highlighted_element>
+  <language>JavaScript</language>
+  <offset>118</offset>
+  <length>4</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>4</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved type Stats #loc&lt;/html&gt;</description>
+  <highlighted_element>Stats</highlighted_element>
+  <language>JavaScript</language>
+  <offset>26</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>7</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable dom #loc</description>
+  <highlighted_element>dom</highlighted_element>
+  <language>JavaScript</language>
+  <offset>14</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>8</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable dom #loc</description>
+  <highlighted_element>dom</highlighted_element>
+  <language>JavaScript</language>
+  <offset>14</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>10</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable dom #loc</description>
+  <highlighted_element>dom</highlighted_element>
+  <language>JavaScript</language>
+  <offset>14</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>11</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable dom #loc</description>
+  <highlighted_element>dom</highlighted_element>
+  <language>JavaScript</language>
+  <offset>14</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>12</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable dom #loc</description>
+  <highlighted_element>dom</highlighted_element>
+  <language>JavaScript</language>
+  <offset>34</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js</file>
+  <line>15</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable dom #loc</description>
+  <highlighted_element>dom</highlighted_element>
+  <language>JavaScript</language>
+  <offset>40</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/styles/tailwind-config.js</file>
+  <line>56</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/styles/tailwind-config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;values&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>values</highlighted_element>
+  <language>JavaScript</language>
+  <offset>72</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/styles/tailwind-config.js</file>
+  <line>56</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/styles/tailwind-config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;flat&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>flat</highlighted_element>
+  <language>JavaScript</language>
+  <offset>118</offset>
+  <length>4</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/eslint.config.js</file>
+  <line>2</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/eslint.config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;require&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>require</highlighted_element>
+  <language>JavaScript</language>
+  <offset>25</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/eslint.config.js</file>
+  <line>3</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/eslint.config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;require&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>require</highlighted_element>
+  <language>JavaScript</language>
+  <offset>19</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/eslint.config.js</file>
+  <line>5</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/eslint.config.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable or type module #loc</description>
+  <highlighted_element>module</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>9</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;require&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>require</highlighted_element>
+  <language>JavaScript</language>
+  <offset>11</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>10</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;require&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>require</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>11</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;require&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>require</highlighted_element>
+  <language>JavaScript</language>
+  <offset>17</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable or type process #loc</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;cwd&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>cwd</highlighted_element>
+  <language>JavaScript</language>
+  <offset>21</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>43</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;createInterface&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>createInterface</highlighted_element>
+  <language>JavaScript</language>
+  <offset>20</offset>
+  <length>15</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>44</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable or type process #loc</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>9</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>44</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable stdin #loc</description>
+  <highlighted_element>stdin</highlighted_element>
+  <language>JavaScript</language>
+  <offset>17</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>45</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable or type process #loc</description>
+  <highlighted_element>process</highlighted_element>
+  <language>JavaScript</language>
+  <offset>10</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>45</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable stdout #loc</description>
+  <highlighted_element>stdout</highlighted_element>
+  <language>JavaScript</language>
+  <offset>18</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>52</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable promises #loc</description>
+  <highlighted_element>promises</highlighted_element>
+  <language>JavaScript</language>
+  <offset>15</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>52</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;mkdir&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>mkdir</highlighted_element>
+  <language>JavaScript</language>
+  <offset>24</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>59</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;existsSync&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>existsSync</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>10</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>62</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable promises #loc</description>
+  <highlighted_element>promises</highlighted_element>
+  <language>JavaScript</language>
+  <offset>19</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>62</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;rename&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>rename</highlighted_element>
+  <language>JavaScript</language>
+  <offset>28</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>65</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable promises #loc</description>
+  <highlighted_element>promises</highlighted_element>
+  <language>JavaScript</language>
+  <offset>19</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>65</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;rm&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>rm</highlighted_element>
+  <language>JavaScript</language>
+  <offset>28</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>75</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable promises #loc</description>
+  <highlighted_element>promises</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>75</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;mkdir&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>mkdir</highlighted_element>
+  <language>JavaScript</language>
+  <offset>22</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>80</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable promises #loc</description>
+  <highlighted_element>promises</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>80</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;writeFile&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>writeFile</highlighted_element>
+  <language>JavaScript</language>
+  <offset>22</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Unresolved variable promises #loc</description>
+  <highlighted_element>promises</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>&lt;html&gt;Unresolved function or method &lt;code&gt;&lt;span style=&quot;&quot;&gt;writeFile&lt;/span&gt;&lt;span style=&quot;color:#a6b2c0;&quot;&gt;()&lt;/span&gt;&lt;/code&gt; #loc&lt;/html&gt;</description>
+  <highlighted_element>writeFile</highlighted_element>
+  <language>JavaScript</language>
+  <offset>22</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/public/__dev/stats.js</file>
+  <line>4</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/public/__dev/stats.js" />
+  <problem_class id="JSUnresolvedReference" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Unresolved reference</problem_class>
+  <description>Missing import statement</description>
+  <highlighted_element>Stats</highlighted_element>
+  <language>JavaScript</language>
+  <offset>22</offset>
+  <length>5</length>
+</problem>
+</problems>

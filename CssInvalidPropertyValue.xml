@@ -1,0 +1,134 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/landing/hero.astro</file>
+  <line>104</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (auto | grayscale)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/landing/hero.astro</file>
+  <line>104</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (initial | inherit | unset | revert | revert-layer)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/landing/hero.astro</file>
+  <line>104</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (auto | grayscale)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/landing/hero.astro</file>
+  <line>104</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (initial | inherit | unset | revert | revert-layer)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/components/landing/companies.astro</file>
+  <line>559</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/components/landing/companies.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (auto | optimizeSpeed | optimizeQuality)</description>
+  <highlighted_element>-webkit-optimize-contrast</highlighted_element>
+  <language>PostCSS</language>
+  <offset>21</offset>
+  <length>25</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/components/landing/companies.astro</file>
+  <line>559</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/components/landing/companies.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (auto | smooth | high-quality | crisp-edges | pixelated | -moz-crisp-edges | -o-crisp-edges | -webkit-crisp-edges)</description>
+  <highlighted_element>-webkit-optimize-contrast</highlighted_element>
+  <language>PostCSS</language>
+  <offset>21</offset>
+  <length>25</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/components/landing/companies.astro</file>
+  <line>559</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/components/landing/companies.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (initial | inherit | unset | revert | revert-layer)</description>
+  <highlighted_element>-webkit-optimize-contrast</highlighted_element>
+  <language>PostCSS</language>
+  <offset>21</offset>
+  <length>25</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/components/landing/hero.astro</file>
+  <line>105</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (auto | grayscale)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/components/landing/hero.astro</file>
+  <line>105</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (initial | inherit | unset | revert | revert-layer)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/landing/hero.astro</file>
+  <line>102</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (auto | grayscale)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/landing/hero.astro</file>
+  <line>102</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/landing/hero.astro" />
+  <problem_class id="CssInvalidPropertyValue" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Invalid property value</problem_class>
+  <description>Mismatched property value (initial | inherit | unset | revert | revert-layer)</description>
+  <highlighted_element>neutralscale</highlighted_element>
+  <language>CSS</language>
+  <offset>39</offset>
+  <length>12</length>
+</problem>
+</problems>

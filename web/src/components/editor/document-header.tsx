@@ -45,18 +45,12 @@ import { ShareDialog } from "./share-dialog";
 
 interface DocumentHeaderProps {
   document: Document;
-  provider: HocuspocusProvider | null;
-  currentUser?: any;
-  onTitleChange?: (newTitle: string) => void;
   permissions?: DocumentPermissions;
   isDocumentLocked?: boolean;
 }
 
 export function DocumentHeader({
   document,
-  provider,
-  currentUser,
-  onTitleChange,
   permissions,
   isDocumentLocked = false,
 }: DocumentHeaderProps) {

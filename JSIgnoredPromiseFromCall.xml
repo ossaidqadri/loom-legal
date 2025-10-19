@@ -1,0 +1,806 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/ai/ai.tsx</file>
+  <line>174</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initializeAdapter is ignored</description>
+  <highlighted_element>initializeAdapter</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/ai/ai.tsx</file>
+  <line>234</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from saveUpdatedMessages is ignored</description>
+  <highlighted_element>saveUpdatedMessages</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/ai/ai.tsx</file>
+  <line>448</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/ai/navigation/ai-panel.tsx</file>
+  <line>137</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/ai/navigation/ai-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editable-title.tsx</file>
+  <line>375</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editable-title.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSave is ignored</description>
+  <highlighted_element>handleSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>10</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor-ai-chat-panel.tsx</file>
+  <line>102</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor-ai-chat-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initializeAdapter is ignored</description>
+  <highlighted_element>initializeAdapter</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor-ai-chat-panel.tsx</file>
+  <line>307</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor-ai-chat-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSubmit is ignored</description>
+  <highlighted_element>handleSubmit</highlighted_element>
+  <language>JavaScript</language>
+  <offset>18</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor.tsx</file>
+  <line>171</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initProvider is ignored</description>
+  <highlighted_element>initProvider</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor.tsx</file>
+  <line>231</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from loadDocument is ignored</description>
+  <highlighted_element>loadDocument</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor.tsx</file>
+  <line>627</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from forceSave is ignored</description>
+  <highlighted_element>forceSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/editor/signer.tsx</file>
+  <line>101</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/editor/signer.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initProvider is ignored</description>
+  <highlighted_element>initProvider</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/components/ui/shadcn-io/code-block/index.tsx</file>
+  <line>607</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/components/ui/shadcn-io/code-block/index.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from loadHighlightedCode is ignored</description>
+  <highlighted_element>loadHighlightedCode</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/hooks/use-cloudstore-saver.ts</file>
+  <line>160</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/hooks/use-cloudstore-saver.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from forceSave is ignored</description>
+  <highlighted_element>forceSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/hooks/use-folder-breadcrumbs.ts</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/hooks/use-folder-breadcrumbs.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx</file>
+  <line>176</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initializeAdapter is ignored</description>
+  <highlighted_element>initializeAdapter</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx</file>
+  <line>237</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from saveUpdatedMessages is ignored</description>
+  <highlighted_element>saveUpdatedMessages</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx</file>
+  <line>406</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from sendMessage is ignored</description>
+  <highlighted_element>sendMessage</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>11</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx</file>
+  <line>545</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx</file>
+  <line>552</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/header.tsx</file>
+  <line>64</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/header.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from loadChatTitle is ignored</description>
+  <highlighted_element>loadChatTitle</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/header.tsx</file>
+  <line>138</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/header.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSaveRename is ignored</description>
+  <highlighted_element>handleSaveRename</highlighted_element>
+  <language>JavaScript</language>
+  <offset>41</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ai/navigation/ai-panel.tsx</file>
+  <line>182</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ai/navigation/ai-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editable-title.tsx</file>
+  <line>377</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editable-title.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSave is ignored</description>
+  <highlighted_element>handleSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>10</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor-ai-chat-panel.tsx</file>
+  <line>102</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor-ai-chat-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initializeAdapter is ignored</description>
+  <highlighted_element>initializeAdapter</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor-ai-chat-panel.tsx</file>
+  <line>347</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor-ai-chat-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSubmit is ignored</description>
+  <highlighted_element>handleSubmit</highlighted_element>
+  <language>JavaScript</language>
+  <offset>18</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx</file>
+  <line>179</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initProvider is ignored</description>
+  <highlighted_element>initProvider</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx</file>
+  <line>250</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx</file>
+  <line>905</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from forceSave is ignored</description>
+  <highlighted_element>forceSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx</file>
+  <line>1245</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSignatureDragEnd is ignored</description>
+  <highlighted_element>handleSignatureDragEnd</highlighted_element>
+  <language>JavaScript</language>
+  <offset>28</offset>
+  <length>22</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx</file>
+  <line>1293</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleRemoveSignature is ignored</description>
+  <highlighted_element>handleRemoveSignature</highlighted_element>
+  <language>JavaScript</language>
+  <offset>44</offset>
+  <length>21</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/editor/signer.tsx</file>
+  <line>97</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/editor/signer.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initProvider is ignored</description>
+  <highlighted_element>initProvider</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/ui/shadcn-io/code-block/index.tsx</file>
+  <line>607</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/ui/shadcn-io/code-block/index.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from loadHighlightedCode is ignored</description>
+  <highlighted_element>loadHighlightedCode</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/voice/voice-dialog.tsx</file>
+  <line>82</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/voice/voice-dialog.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from connectToAssistant is ignored</description>
+  <highlighted_element>connectToAssistant</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>18</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/components/voice/voice-interface.tsx</file>
+  <line>54</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/components/voice/voice-interface.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from close is ignored</description>
+  <highlighted_element>close</highlighted_element>
+  <language>JavaScript</language>
+  <offset>19</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-cloudstore-saver.ts</file>
+  <line>160</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-cloudstore-saver.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from forceSave is ignored</description>
+  <highlighted_element>forceSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-folder-breadcrumbs.ts</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-folder-breadcrumbs.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-user-names.ts</file>
+  <line>81</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-user-names.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-user-names.ts</file>
+  <line>155</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/hooks/use-user-names.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from fetchUserFromAPI is ignored</description>
+  <highlighted_element>fetchUserFromAPI</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/ai.tsx</file>
+  <line>212</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initializeAdapter is ignored</description>
+  <highlighted_element>initializeAdapter</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/ai.tsx</file>
+  <line>277</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from saveUpdatedMessages is ignored</description>
+  <highlighted_element>saveUpdatedMessages</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/ai.tsx</file>
+  <line>504</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from sendMessage is ignored</description>
+  <highlighted_element>sendMessage</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>11</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/ai.tsx</file>
+  <line>659</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/ai.tsx</file>
+  <line>669</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/ai.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/header.tsx</file>
+  <line>69</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/header.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from loadChatTitle is ignored</description>
+  <highlighted_element>loadChatTitle</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/header.tsx</file>
+  <line>147</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/header.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSaveRename is ignored</description>
+  <highlighted_element>handleSaveRename</highlighted_element>
+  <language>JavaScript</language>
+  <offset>41</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ai/navigation/ai-panel.tsx</file>
+  <line>197</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ai/navigation/ai-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleFileUpload is ignored</description>
+  <highlighted_element>handleFileUpload</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/create/app-templates.tsx</file>
+  <line>487</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/create/app-templates.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from fetchTemplates is ignored</description>
+  <highlighted_element>fetchTemplates</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>14</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/create/template-preview-dialog.tsx</file>
+  <line>90</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/create/template-preview-dialog.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from onUseTemplate is ignored</description>
+  <highlighted_element>onUseTemplate</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editable-title.tsx</file>
+  <line>369</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editable-title.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSave is ignored</description>
+  <highlighted_element>handleSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>10</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor-ai-chat-panel.tsx</file>
+  <line>116</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor-ai-chat-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initializeAdapter is ignored</description>
+  <highlighted_element>initializeAdapter</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor-ai-chat-panel.tsx</file>
+  <line>385</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor-ai-chat-panel.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSubmit is ignored</description>
+  <highlighted_element>handleSubmit</highlighted_element>
+  <language>JavaScript</language>
+  <offset>18</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor-header-content.tsx</file>
+  <line>89</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor-header-content.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor-header-content.tsx</file>
+  <line>143</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor-header-content.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleCopy is ignored</description>
+  <highlighted_element>handleCopy</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>10</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor-with-header.tsx</file>
+  <line>95</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor-with-header.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor.tsx</file>
+  <line>215</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initProvider is ignored</description>
+  <highlighted_element>initProvider</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor.tsx</file>
+  <line>304</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor.tsx</file>
+  <line>1145</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from forceSave is ignored</description>
+  <highlighted_element>forceSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor.tsx</file>
+  <line>1402</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleSignatureDragEnd is ignored</description>
+  <highlighted_element>handleSignatureDragEnd</highlighted_element>
+  <language>JavaScript</language>
+  <offset>14</offset>
+  <length>22</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/editor.tsx</file>
+  <line>1458</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/editor.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from handleRemoveSignature is ignored</description>
+  <highlighted_element>handleRemoveSignature</highlighted_element>
+  <language>JavaScript</language>
+  <offset>22</offset>
+  <length>21</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/share-dialog.tsx</file>
+  <line>211</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/share-dialog.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from searchUsers is ignored</description>
+  <highlighted_element>searchUsers</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>11</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/editor/signer.tsx</file>
+  <line>104</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/editor/signer.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from initProvider is ignored</description>
+  <highlighted_element>initProvider</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>12</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/ui/shadcn-io/code-block/index.tsx</file>
+  <line>609</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/ui/shadcn-io/code-block/index.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from loadHighlightedCode is ignored</description>
+  <highlighted_element>loadHighlightedCode</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/voice/voice-dialog.tsx</file>
+  <line>97</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/voice/voice-dialog.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from connectToAssistant is ignored</description>
+  <highlighted_element>connectToAssistant</highlighted_element>
+  <language>JavaScript</language>
+  <offset>6</offset>
+  <length>18</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/components/voice/voice-interface.tsx</file>
+  <line>72</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/components/voice/voice-interface.tsx" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from close is ignored</description>
+  <highlighted_element>close</highlighted_element>
+  <language>JavaScript</language>
+  <offset>19</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/hooks/use-cloudstore-saver.ts</file>
+  <line>173</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/hooks/use-cloudstore-saver.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from forceSave is ignored</description>
+  <highlighted_element>forceSave</highlighted_element>
+  <language>JavaScript</language>
+  <offset>8</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/hooks/use-folder-breadcrumbs.ts</file>
+  <line>93</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/hooks/use-folder-breadcrumbs.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from startWatching is ignored</description>
+  <highlighted_element>startWatching</highlighted_element>
+  <language>JavaScript</language>
+  <offset>4</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/state/settings-dialog.ts</file>
+  <line>97</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/state/settings-dialog.ts" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from updateProfile is ignored</description>
+  <highlighted_element>updateProfile</highlighted_element>
+  <language>JavaScript</language>
+  <offset>9</offset>
+  <length>13</length>
+</problem>
+</problems>

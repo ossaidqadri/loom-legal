@@ -1,0 +1,74 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/styles/global.css</file>
+  <line>355</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/styles/global.css" />
+  <problem_class id="CssRedundantUnit" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Redundant measure unit</problem_class>
+  <description>Unit of measure &lt;code&gt;%&lt;/code&gt; is redundant #loc</description>
+  <highlighted_element>%</highlighted_element>
+  <language>CSS</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/styles/global.css</file>
+  <line>361</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/styles/global.css" />
+  <problem_class id="CssRedundantUnit" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Redundant measure unit</problem_class>
+  <description>Unit of measure &lt;code&gt;%&lt;/code&gt; is redundant #loc</description>
+  <highlighted_element>%</highlighted_element>
+  <language>CSS</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/styles/global.css</file>
+  <line>381</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/styles/global.css" />
+  <problem_class id="CssRedundantUnit" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Redundant measure unit</problem_class>
+  <description>Unit of measure &lt;code&gt;%&lt;/code&gt; is redundant #loc</description>
+  <highlighted_element>%</highlighted_element>
+  <language>CSS</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/styles/global.css</file>
+  <line>387</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/styles/global.css" />
+  <problem_class id="CssRedundantUnit" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Redundant measure unit</problem_class>
+  <description>Unit of measure &lt;code&gt;%&lt;/code&gt; is redundant #loc</description>
+  <highlighted_element>%</highlighted_element>
+  <language>CSS</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/styles/global.css</file>
+  <line>381</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/styles/global.css" />
+  <problem_class id="CssRedundantUnit" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Redundant measure unit</problem_class>
+  <description>Unit of measure &lt;code&gt;%&lt;/code&gt; is redundant #loc</description>
+  <highlighted_element>%</highlighted_element>
+  <language>CSS</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/styles/global.css</file>
+  <line>387</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/styles/global.css" />
+  <problem_class id="CssRedundantUnit" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Redundant measure unit</problem_class>
+  <description>Unit of measure &lt;code&gt;%&lt;/code&gt; is redundant #loc</description>
+  <highlighted_element>%</highlighted_element>
+  <language>CSS</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+</problems>

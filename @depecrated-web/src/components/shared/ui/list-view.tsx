@@ -218,7 +218,7 @@ export const ListView = React.memo(function ListView({
       id: 'showDetails',
       label: (item) => item?.itemType === 'folder' ? 'Show folder details' : 'Show details',
       icon: PiInfo,
-      onClick: (item: IListItem) => {
+      onClick: () => {
       }
     }] : []),
     ...(enableRename ? [{

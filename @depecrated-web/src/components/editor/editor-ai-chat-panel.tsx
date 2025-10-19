@@ -275,7 +275,7 @@ export function EditorAIChatPanel({ chatId = 'editor-chat' }: EditorAIChatPanelP
       <div className="flex items-center justify-between p-4 border-b">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full flex items-center justify-center">
-            <img src={aiButtonBackground.src} className='flex-1 group-hover:scale-110' loading="lazy" />
+            <img src={aiButtonBackground.src} className='flex-1 group-hover:scale-110' loading="lazy" alt="AI Assistant" />
             <Sparkles className="h-4 w-4 text-white absolute" />
           </div>
           <div>

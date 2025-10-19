@@ -1,0 +1,302 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts</file>
+  <line>36</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter fn described in JSDoc does not appear in function signature</description>
+  <highlighted_element>fn</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts</file>
+  <line>37</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter start described in JSDoc does not appear in function signature</description>
+  <highlighted_element>start</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter _ described in JSDoc does not appear in function signature</description>
+  <highlighted_element>_</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter f is not described in JSDoc</description>
+  <highlighted_element>f: { (x: any): boolean; (arg0: number): number; }</highlighted_element>
+  <language>TypeScript</language>
+  <offset>28</offset>
+  <length>49</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter b is not described in JSDoc</description>
+  <highlighted_element>b=1</highlighted_element>
+  <language>TypeScript</language>
+  <offset>78</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter d is not described in JSDoc</description>
+  <highlighted_element>d=(e: number,g: number,c: number)=&gt;g&lt;e?-1:0&lt;f(c=e+g&gt;&gt;&gt;1)?c==e||0&gt;=f(c-1)?c:d(e,c-1):d(c+1,g)</highlighted_element>
+  <language>TypeScript</language>
+  <offset>82</offset>
+  <length>92</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts</file>
+  <line>36</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter fn described in JSDoc does not appear in function signature</description>
+  <highlighted_element>fn</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts</file>
+  <line>37</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter start described in JSDoc does not appear in function signature</description>
+  <highlighted_element>start</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter _ described in JSDoc does not appear in function signature</description>
+  <highlighted_element>_</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter f is not described in JSDoc</description>
+  <highlighted_element>f: { (x: any): boolean; (arg0: number): number; }</highlighted_element>
+  <language>TypeScript</language>
+  <offset>28</offset>
+  <length>49</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter b is not described in JSDoc</description>
+  <highlighted_element>b=1</highlighted_element>
+  <language>TypeScript</language>
+  <offset>78</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter d is not described in JSDoc</description>
+  <highlighted_element>d=(e: number,g: number,c: number)=&gt;g&lt;e?-1:0&lt;f(c=e+g&gt;&gt;&gt;1)?c==e||0&gt;=f(c-1)?c:d(e,c-1):d(c+1,g)</highlighted_element>
+  <language>TypeScript</language>
+  <offset>82</offset>
+  <length>92</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/lib/utils.ts</file>
+  <line>36</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter fn described in JSDoc does not appear in function signature</description>
+  <highlighted_element>fn</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/lib/utils.ts</file>
+  <line>37</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter start described in JSDoc does not appear in function signature</description>
+  <highlighted_element>start</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/lib/utils.ts</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter _ described in JSDoc does not appear in function signature</description>
+  <highlighted_element>_</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter f is not described in JSDoc</description>
+  <highlighted_element>f: { (x: any): boolean; (arg0: number): number; }</highlighted_element>
+  <language>TypeScript</language>
+  <offset>28</offset>
+  <length>49</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter b is not described in JSDoc</description>
+  <highlighted_element>b=1</highlighted_element>
+  <language>TypeScript</language>
+  <offset>78</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter d is not described in JSDoc</description>
+  <highlighted_element>d=(e: number,g: number,c: number)=&gt;g&lt;e?-1:0&lt;f(c=e+g&gt;&gt;&gt;1)?c==e||0&gt;=f(c-1)?c:d(e,c-1):d(c+1,g)</highlighted_element>
+  <language>TypeScript</language>
+  <offset>82</offset>
+  <length>92</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/search.ts</file>
+  <line>302</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/search.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter navigate is not described in JSDoc</description>
+  <highlighted_element>navigate?: (path: string) =&gt; void</highlighted_element>
+  <language>TypeScript</language>
+  <offset>2</offset>
+  <length>33</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/utils.ts</file>
+  <line>39</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter fn described in JSDoc does not appear in function signature</description>
+  <highlighted_element>fn</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/utils.ts</file>
+  <line>40</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter start described in JSDoc does not appear in function signature</description>
+  <highlighted_element>start</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/utils.ts</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter _ described in JSDoc does not appear in function signature</description>
+  <highlighted_element>_</highlighted_element>
+  <language>TypeScript</language>
+  <offset>21</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/utils.ts</file>
+  <line>45</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter f is not described in JSDoc</description>
+  <highlighted_element>f: (x: number) =&gt; boolean</highlighted_element>
+  <language>TypeScript</language>
+  <offset>2</offset>
+  <length>25</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/utils.ts</file>
+  <line>46</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter b is not described in JSDoc</description>
+  <highlighted_element>b: number = 1</highlighted_element>
+  <language>TypeScript</language>
+  <offset>2</offset>
+  <length>13</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/lib/utils.ts</file>
+  <line>47</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/lib/utils.ts" />
+  <problem_class id="JSCommentMatchesSignature" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched JSDoc and function signature</problem_class>
+  <description>Parameter d is not described in JSDoc</description>
+  <highlighted_element>d?: (e: number, g: number, c?: number) =&gt; number</highlighted_element>
+  <language>TypeScript</language>
+  <offset>2</offset>
+  <length>48</length>
+</problem>
+</problems>

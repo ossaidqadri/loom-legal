@@ -254,7 +254,6 @@ function GeneralSettings() {
 }
 
 function SecuritySettings() {
-  const _settings = useStore($settingsState);
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = React.useState("");
 

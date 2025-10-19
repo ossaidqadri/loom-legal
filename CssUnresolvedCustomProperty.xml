@@ -1,0 +1,26 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/app/globals.css</file>
+  <line>109</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/app/globals.css" />
+  <problem_class id="CssUnresolvedCustomProperty" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Unresolved custom property</problem_class>
+  <description>Cannot resolve &lt;code&gt;--font-geist-sans&lt;/code&gt; custom property #loc</description>
+  <highlighted_element>--font-geist-sans</highlighted_element>
+  <language>CSS</language>
+  <offset>19</offset>
+  <length>17</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/app/globals.css</file>
+  <line>110</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/app/globals.css" />
+  <problem_class id="CssUnresolvedCustomProperty" severity="ERROR" attribute_key="ERRORS_ATTRIBUTES">Unresolved custom property</problem_class>
+  <description>Cannot resolve &lt;code&gt;--font-geist-mono&lt;/code&gt; custom property #loc</description>
+  <highlighted_element>--font-geist-mono</highlighted_element>
+  <language>CSS</language>
+  <offset>19</offset>
+  <length>17</length>
+</problem>
+</problems>

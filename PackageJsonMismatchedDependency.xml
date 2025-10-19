@@ -1,0 +1,1994 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>13</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@hocuspocus/server&quot; package is not installed</description>
+  <highlighted_element>^3.2.3</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>14</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;lib0&quot; package is not installed</description>
+  <highlighted_element>^0.2.85</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>15</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;ws&quot; package is not installed</description>
+  <highlighted_element>^8.14.2</highlighted_element>
+  <language>JSON</language>
+  <offset>11</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>16</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;y-protocols&quot; package is not installed</description>
+  <highlighted_element>^1.0.6</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>17</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;yjs&quot; package is not installed</description>
+  <highlighted_element>^13.6.8</highlighted_element>
+  <language>JSON</language>
+  <offset>12</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>20</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;pm2&quot; package is not installed</description>
+  <highlighted_element>^5.3.0</highlighted_element>
+  <language>JSON</language>
+  <offset>12</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated/yjs-host/package.json</file>
+  <line>21</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated/yjs-host/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tsx&quot; package is not installed</description>
+  <highlighted_element>^4.20.5</highlighted_element>
+  <language>JSON</language>
+  <offset>12</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>23</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@astrojs/check&quot; package is not installed</description>
+  <highlighted_element>^0.9.4</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>24</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@astrojs/node&quot; package is not installed</description>
+  <highlighted_element>^9.4.3</highlighted_element>
+  <language>JSON</language>
+  <offset>22</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>25</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@astrojs/react&quot; package is not installed</description>
+  <highlighted_element>^4.3.0</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>26</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@astrojs/vercel&quot; package is not installed</description>
+  <highlighted_element>^8.2.7</highlighted_element>
+  <language>JSON</language>
+  <offset>24</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>27</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@dnd-kit/core&quot; package is not installed</description>
+  <highlighted_element>^6.3.1</highlighted_element>
+  <language>JSON</language>
+  <offset>22</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>28</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@dnd-kit/modifiers&quot; package is not installed</description>
+  <highlighted_element>^9.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>29</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@dnd-kit/sortable&quot; package is not installed</description>
+  <highlighted_element>^10.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>26</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>30</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@dnd-kit/utilities&quot; package is not installed</description>
+  <highlighted_element>^3.2.2</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>31</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@hocuspocus/provider&quot; package is not installed</description>
+  <highlighted_element>^3.2.3</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>32</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@icons-pack/react-simple-icons&quot; package is not installed</description>
+  <highlighted_element>^13.7.0</highlighted_element>
+  <language>JSON</language>
+  <offset>39</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>33</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@livekit/components-react&quot; package is not installed</description>
+  <highlighted_element>^2.9.15</highlighted_element>
+  <language>JSON</language>
+  <offset>34</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>34</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@mdx-js/mdx&quot; package is not installed</description>
+  <highlighted_element>^3.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>35</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@mdx-js/react&quot; package is not installed</description>
+  <highlighted_element>^3.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>22</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>36</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@nanostores/react&quot; package is not installed</description>
+  <highlighted_element>^1.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>26</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>37</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@paper-design/shaders-react&quot; package is not installed</description>
+  <highlighted_element>^0.0.46</highlighted_element>
+  <language>JSON</language>
+  <offset>36</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-accordion&quot; package is not installed</description>
+  <highlighted_element>^1.2.11</highlighted_element>
+  <language>JSON</language>
+  <offset>34</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>39</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-alert-dialog&quot; package is not installed</description>
+  <highlighted_element>^1.1.15</highlighted_element>
+  <language>JSON</language>
+  <offset>37</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>40</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-avatar&quot; package is not installed</description>
+  <highlighted_element>^1.1.10</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>41</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-checkbox&quot; package is not installed</description>
+  <highlighted_element>^1.3.2</highlighted_element>
+  <language>JSON</language>
+  <offset>33</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>42</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-collapsible&quot; package is not installed</description>
+  <highlighted_element>^1.1.11</highlighted_element>
+  <language>JSON</language>
+  <offset>36</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>43</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-context-menu&quot; package is not installed</description>
+  <highlighted_element>^2.2.16</highlighted_element>
+  <language>JSON</language>
+  <offset>37</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>44</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-dialog&quot; package is not installed</description>
+  <highlighted_element>^1.1.14</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>45</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-dropdown-menu&quot; package is not installed</description>
+  <highlighted_element>^2.1.15</highlighted_element>
+  <language>JSON</language>
+  <offset>38</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>46</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-hover-card&quot; package is not installed</description>
+  <highlighted_element>^1.1.15</highlighted_element>
+  <language>JSON</language>
+  <offset>35</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>47</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-label&quot; package is not installed</description>
+  <highlighted_element>^2.1.7</highlighted_element>
+  <language>JSON</language>
+  <offset>30</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>48</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-popover&quot; package is not installed</description>
+  <highlighted_element>^1.1.14</highlighted_element>
+  <language>JSON</language>
+  <offset>32</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>49</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-progress&quot; package is not installed</description>
+  <highlighted_element>^1.1.7</highlighted_element>
+  <language>JSON</language>
+  <offset>33</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>50</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-radio-group&quot; package is not installed</description>
+  <highlighted_element>^1.3.8</highlighted_element>
+  <language>JSON</language>
+  <offset>36</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>51</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-scroll-area&quot; package is not installed</description>
+  <highlighted_element>^1.2.9</highlighted_element>
+  <language>JSON</language>
+  <offset>36</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>52</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-select&quot; package is not installed</description>
+  <highlighted_element>^2.2.6</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>53</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-separator&quot; package is not installed</description>
+  <highlighted_element>^1.1.7</highlighted_element>
+  <language>JSON</language>
+  <offset>34</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>54</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-slot&quot; package is not installed</description>
+  <highlighted_element>^1.2.3</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>55</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-switch&quot; package is not installed</description>
+  <highlighted_element>^1.2.6</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>56</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-tabs&quot; package is not installed</description>
+  <highlighted_element>^1.1.12</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>57</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-toggle&quot; package is not installed</description>
+  <highlighted_element>^1.1.9</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>58</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-toggle-group&quot; package is not installed</description>
+  <highlighted_element>^1.1.10</highlighted_element>
+  <language>JSON</language>
+  <offset>37</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>59</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-tooltip&quot; package is not installed</description>
+  <highlighted_element>^1.2.7</highlighted_element>
+  <language>JSON</language>
+  <offset>32</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>60</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-use-controllable-state&quot; package is not installed</description>
+  <highlighted_element>^1.2.2</highlighted_element>
+  <language>JSON</language>
+  <offset>47</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>61</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@shikijs/transformers&quot; package is not installed</description>
+  <highlighted_element>^3.9.2</highlighted_element>
+  <language>JSON</language>
+  <offset>30</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>62</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@studio-freight/lenis&quot; package is not installed</description>
+  <highlighted_element>^1.0.42</highlighted_element>
+  <language>JSON</language>
+  <offset>30</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>63</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tailwindcss/vite&quot; package is not installed</description>
+  <highlighted_element>^4.1.11</highlighted_element>
+  <language>JSON</language>
+  <offset>26</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>64</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tanstack/react-table&quot; package is not installed</description>
+  <highlighted_element>^8.21.3</highlighted_element>
+  <language>JSON</language>
+  <offset>30</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>65</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/core&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>66</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/extension-collaboration&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>40</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>67</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/extension-color&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>32</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>68</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/extension-placeholder&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>38</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>69</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/extension-text-style&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>37</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>70</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/extension-underline&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>36</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>71</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/react&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>22</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>72</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tiptap/starter-kit&quot; package is not installed</description>
+  <highlighted_element>^3.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>28</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>73</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@upliftai/assistants-react&quot; package is not installed</description>
+  <highlighted_element>^0.0.3</highlighted_element>
+  <language>JSON</language>
+  <offset>35</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>74</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;ai&quot; package is not installed</description>
+  <highlighted_element>^5.0.25</highlighted_element>
+  <language>JSON</language>
+  <offset>11</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>75</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;astro&quot; package is not installed</description>
+  <highlighted_element>^5.13.3</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>76</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;autoprefixer&quot; package is not installed</description>
+  <highlighted_element>^10.4.21</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>77</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;class-variance-authority&quot; package is not installed</description>
+  <highlighted_element>^0.7.1</highlighted_element>
+  <language>JSON</language>
+  <offset>33</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>78</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;cloudstore&quot; package is not installed</description>
+  <highlighted_element>https://github.com/Kabeers-Network/cloudstore-release/releases/download/default-client/cloudstore-1....</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>107</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>79</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;clsx&quot; package is not installed</description>
+  <highlighted_element>^2.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>80</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;date-fns&quot; package is not installed</description>
+  <highlighted_element>^4.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>17</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>81</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;embla-carousel-react&quot; package is not installed</description>
+  <highlighted_element>^8.6.0</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>82</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;fuse.js&quot; package is not installed</description>
+  <highlighted_element>^7.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>16</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>83</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;gsap&quot; package is not installed</description>
+  <highlighted_element>^3.13.0</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>84</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;harden-react-markdown&quot; package is not installed</description>
+  <highlighted_element>^1.0.5</highlighted_element>
+  <language>JSON</language>
+  <offset>30</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;idb-keyval&quot; package is not installed</description>
+  <highlighted_element>^6.2.2</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>86</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;katex&quot; package is not installed</description>
+  <highlighted_element>^0.16.22</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>87</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;livekit-client&quot; package is not installed</description>
+  <highlighted_element>^2.15.8</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>88</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;lucide-react&quot; package is not installed</description>
+  <highlighted_element>^0.542.0</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>89</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;motion&quot; package is not installed</description>
+  <highlighted_element>^12.23.12</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>90</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;nanostores&quot; package is not installed</description>
+  <highlighted_element>^1.0.1</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>91</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;next-themes&quot; package is not installed</description>
+  <highlighted_element>^0.4.6</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>92</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;ogl&quot; package is not installed</description>
+  <highlighted_element>^1.0.11</highlighted_element>
+  <language>JSON</language>
+  <offset>12</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>93</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;postcss-obfuscator&quot; package is not installed</description>
+  <highlighted_element>^1.6.1</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>94</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react&quot; package is not installed</description>
+  <highlighted_element>^19.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>95</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-dom&quot; package is not installed</description>
+  <highlighted_element>^19.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>18</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>96</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-fast-marquee&quot; package is not installed</description>
+  <highlighted_element>^1.6.5</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>97</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-icons&quot; package is not installed</description>
+  <highlighted_element>^5.5.0</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>98</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-markdown&quot; package is not installed</description>
+  <highlighted_element>^10.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>99</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-signature-canvas&quot; package is not installed</description>
+  <highlighted_element>^1.1.0-alpha.2</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>14</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>100</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-syntax-highlighter&quot; package is not installed</description>
+  <highlighted_element>^15.6.6</highlighted_element>
+  <language>JSON</language>
+  <offset>33</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>101</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;recharts&quot; package is not installed</description>
+  <highlighted_element>^3.1.2</highlighted_element>
+  <language>JSON</language>
+  <offset>17</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>102</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;rehype-katex&quot; package is not installed</description>
+  <highlighted_element>^7.0.1</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>103</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;rehype-raw&quot; package is not installed</description>
+  <highlighted_element>^7.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>104</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;remark-gfm&quot; package is not installed</description>
+  <highlighted_element>^4.0.1</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>105</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;remark-math&quot; package is not installed</description>
+  <highlighted_element>^6.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>106</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;shiki&quot; package is not installed</description>
+  <highlighted_element>^3.11.0</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>107</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;slate&quot; package is not installed</description>
+  <highlighted_element>^0.118.0</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>108</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;slate-react&quot; package is not installed</description>
+  <highlighted_element>^0.117.4</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>109</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;sonner&quot; package is not installed</description>
+  <highlighted_element>^2.0.7</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>110</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tailwind-merge&quot; package is not installed</description>
+  <highlighted_element>^3.3.1</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>111</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tailwindcss&quot; package is not installed</description>
+  <highlighted_element>^4.1.11</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>112</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tiptap-collaboration-caret-plus&quot; package is not installed</description>
+  <highlighted_element>https://github.com/otherdev-git/releases/releases/download/tiptap-collaboration-caret-plus/tiptap-co...</highlighted_element>
+  <language>JSON</language>
+  <offset>40</offset>
+  <length>132</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>113</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tiptap-pagination-plus&quot; package is not installed</description>
+  <highlighted_element>https://github.com/otherdev-git/releases/releases/download/tiptap-pagination-plus/tiptap-pagination-...</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>114</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>114</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;typescript&quot; package is not installed</description>
+  <highlighted_element>^5.9.2</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>115</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;use-stick-to-bottom&quot; package is not installed</description>
+  <highlighted_element>^1.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>28</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>116</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;uuid&quot; package is not installed</description>
+  <highlighted_element>^13.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>117</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;vaul&quot; package is not installed</description>
+  <highlighted_element>^1.1.2</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>118</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;y-protocols&quot; package is not installed</description>
+  <highlighted_element>^1.0.6</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>119</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;y-websocket&quot; package is not installed</description>
+  <highlighted_element>^3.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>120</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;yjs&quot; package is not installed</description>
+  <highlighted_element>^13.6.27</highlighted_element>
+  <language>JSON</language>
+  <offset>12</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>121</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;zod&quot; package is not installed</description>
+  <highlighted_element>^4.1.5</highlighted_element>
+  <language>JSON</language>
+  <offset>12</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>124</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@testing-library/jest-dom&quot; package is not installed</description>
+  <highlighted_element>^6.6.3</highlighted_element>
+  <language>JSON</language>
+  <offset>34</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>125</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@testing-library/react&quot; package is not installed</description>
+  <highlighted_element>^16.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>31</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>126</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@types/react-syntax-highlighter&quot; package is not installed</description>
+  <highlighted_element>^15.5.13</highlighted_element>
+  <language>JSON</language>
+  <offset>40</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>127</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@types/uuid&quot; package is not installed</description>
+  <highlighted_element>^10.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>128</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@types/ws&quot; package is not installed</description>
+  <highlighted_element>^8.18.1</highlighted_element>
+  <language>JSON</language>
+  <offset>18</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>129</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@vitejs/plugin-react&quot; package is not installed</description>
+  <highlighted_element>^4.3.4</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>130</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@vitest/coverage-v8&quot; package is not installed</description>
+  <highlighted_element>^2.1.8</highlighted_element>
+  <language>JSON</language>
+  <offset>28</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>131</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;jsdom&quot; package is not installed</description>
+  <highlighted_element>^26.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>132</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tw-animate-css&quot; package is not installed</description>
+  <highlighted_element>^1.3.6</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>133</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;vitest&quot; package is not installed</description>
+  <highlighted_element>^2.1.8</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/package.json</file>
+  <line>134</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;ws&quot; package is not installed</description>
+  <highlighted_element>^8.18.3</highlighted_element>
+  <language>JSON</language>
+  <offset>11</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>14</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@expo/vector-icons&quot; package is not installed</description>
+  <highlighted_element>^14.1.0</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>15</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@react-navigation/bottom-tabs&quot; package is not installed</description>
+  <highlighted_element>^7.3.10</highlighted_element>
+  <language>JSON</language>
+  <offset>38</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>16</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@react-navigation/elements&quot; package is not installed</description>
+  <highlighted_element>^2.3.8</highlighted_element>
+  <language>JSON</language>
+  <offset>35</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>17</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@react-navigation/native&quot; package is not installed</description>
+  <highlighted_element>^7.1.6</highlighted_element>
+  <language>JSON</language>
+  <offset>33</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>18</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo&quot; package is not installed</description>
+  <highlighted_element>~53.0.22</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>19</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-blur&quot; package is not installed</description>
+  <highlighted_element>~14.1.5</highlighted_element>
+  <language>JSON</language>
+  <offset>18</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>20</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-constants&quot; package is not installed</description>
+  <highlighted_element>~17.1.7</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>21</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-font&quot; package is not installed</description>
+  <highlighted_element>~13.3.2</highlighted_element>
+  <language>JSON</language>
+  <offset>18</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>22</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-haptics&quot; package is not installed</description>
+  <highlighted_element>~14.1.4</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>23</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-image&quot; package is not installed</description>
+  <highlighted_element>~2.4.0</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>24</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-linking&quot; package is not installed</description>
+  <highlighted_element>~7.1.7</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>25</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-router&quot; package is not installed</description>
+  <highlighted_element>~5.1.5</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>26</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-splash-screen&quot; package is not installed</description>
+  <highlighted_element>~0.30.10</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>27</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-status-bar&quot; package is not installed</description>
+  <highlighted_element>~2.2.3</highlighted_element>
+  <language>JSON</language>
+  <offset>24</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>28</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-symbols&quot; package is not installed</description>
+  <highlighted_element>~0.4.5</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>29</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-system-ui&quot; package is not installed</description>
+  <highlighted_element>~5.0.11</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>30</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;expo-web-browser&quot; package is not installed</description>
+  <highlighted_element>~14.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>25</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>31</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react&quot; package is not installed</description>
+  <highlighted_element>19.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>32</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-dom&quot; package is not installed</description>
+  <highlighted_element>19.0.0</highlighted_element>
+  <language>JSON</language>
+  <offset>18</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>33</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native&quot; package is not installed</description>
+  <highlighted_element>0.79.6</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>34</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native-gesture-handler&quot; package is not installed</description>
+  <highlighted_element>~2.24.0</highlighted_element>
+  <language>JSON</language>
+  <offset>37</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>35</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native-reanimated&quot; package is not installed</description>
+  <highlighted_element>~3.17.4</highlighted_element>
+  <language>JSON</language>
+  <offset>32</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>36</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native-safe-area-context&quot; package is not installed</description>
+  <highlighted_element>5.4.0</highlighted_element>
+  <language>JSON</language>
+  <offset>39</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>37</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native-screens&quot; package is not installed</description>
+  <highlighted_element>~4.11.1</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native-web&quot; package is not installed</description>
+  <highlighted_element>~0.20.0</highlighted_element>
+  <language>JSON</language>
+  <offset>25</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>39</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-native-webview&quot; package is not installed</description>
+  <highlighted_element>13.13.5</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>42</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@babel/core&quot; package is not installed</description>
+  <highlighted_element>^7.25.2</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>43</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@types/react&quot; package is not installed</description>
+  <highlighted_element>~19.0.10</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>44</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;typescript&quot; package is not installed</description>
+  <highlighted_element>~5.8.3</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>45</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;eslint&quot; package is not installed</description>
+  <highlighted_element>^9.25.0</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/package.json</file>
+  <line>46</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;eslint-config-expo&quot; package is not installed</description>
+  <highlighted_element>~9.2.0</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/holster/package.json</file>
+  <line>6</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/holster/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@types/bun&quot; package is not installed</description>
+  <highlighted_element>latest</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>14</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@astrojs/react&quot; package is not installed</description>
+  <highlighted_element>^4.3.1</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>15</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-accordion&quot; package is not installed</description>
+  <highlighted_element>^1.2.12</highlighted_element>
+  <language>JSON</language>
+  <offset>34</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>16</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@radix-ui/react-slot&quot; package is not installed</description>
+  <highlighted_element>^1.2.3</highlighted_element>
+  <language>JSON</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>17</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;@tailwindcss/vite&quot; package is not installed</description>
+  <highlighted_element>^4.1.13</highlighted_element>
+  <language>JSON</language>
+  <offset>26</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>18</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;astro&quot; package is not installed</description>
+  <highlighted_element>^5.13.10</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>19</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;class-variance-authority&quot; package is not installed</description>
+  <highlighted_element>^0.7.1</highlighted_element>
+  <language>JSON</language>
+  <offset>33</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>20</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;clsx&quot; package is not installed</description>
+  <highlighted_element>^2.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>21</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;gsap&quot; package is not installed</description>
+  <highlighted_element>^3.13.0</highlighted_element>
+  <language>JSON</language>
+  <offset>13</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>22</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;lucide-react&quot; package is not installed</description>
+  <highlighted_element>^0.542.0</highlighted_element>
+  <language>JSON</language>
+  <offset>21</offset>
+  <length>8</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>23</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;motion&quot; package is not installed</description>
+  <highlighted_element>^12.23.19</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>9</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>24</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;nanostores&quot; package is not installed</description>
+  <highlighted_element>^1.0.1</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>25</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react&quot; package is not installed</description>
+  <highlighted_element>^19.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>14</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>26</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-dom&quot; package is not installed</description>
+  <highlighted_element>^19.1.1</highlighted_element>
+  <language>JSON</language>
+  <offset>18</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>27</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;react-fast-marquee&quot; package is not installed</description>
+  <highlighted_element>^1.6.5</highlighted_element>
+  <language>JSON</language>
+  <offset>27</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>28</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tailwind-merge&quot; package is not installed</description>
+  <highlighted_element>^3.3.1</highlighted_element>
+  <language>JSON</language>
+  <offset>23</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>29</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;tailwindcss&quot; package is not installed</description>
+  <highlighted_element>^4.1.13</highlighted_element>
+  <language>JSON</language>
+  <offset>20</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/landing/package.json</file>
+  <line>30</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/landing/package.json" />
+  <problem_class id="PackageJsonMismatchedDependency" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Mismatched dependencies in package.json</problem_class>
+  <description>The &quot;typescript&quot; package is not installed</description>
+  <highlighted_element>^5.9.2</highlighted_element>
+  <language>JSON</language>
+  <offset>19</offset>
+  <length>6</length>
+</problem>
+</problems>

@@ -38,8 +38,8 @@ export async function POST(request: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    let htmlContent = "";
-    let plainText = "";
+    let htmlContent: string;
+    let plainText: string;
 
     // Convert based on file type
     if (file.type === "application/pdf") {

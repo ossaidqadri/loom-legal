@@ -1,0 +1,266 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/app/(tabs)/_layout.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/app/(tabs)/_layout.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/app/(tabs)/explore.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/app/(tabs)/explore.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/app/(tabs)/index.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/app/(tabs)/index.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/app/+not-found.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/app/+not-found.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/app/_layout.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/app/_layout.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/Collapsible.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/Collapsible.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ExternalLink.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ExternalLink.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/HapticTab.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/HapticTab.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/HelloWave.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/HelloWave.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ParallaxScrollView.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ParallaxScrollView.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ThemedText.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ThemedText.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ThemedView.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ThemedView.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ui/IconSymbol.ios.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ui/IconSymbol.ios.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ui/IconSymbol.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ui/IconSymbol.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>// Fallback for using MaterialIcons on Android and web.</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>55</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ui/TabBarBackground.ios.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ui/TabBarBackground.ios.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/components/ui/TabBarBackground.tsx</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/components/ui/TabBarBackground.tsx" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>// This is a shim for web and Android where the tab bar is generally opaque.</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>76</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/constants/Colors.ts</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/constants/Colors.ts" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>/**</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/eslint.config.js</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/eslint.config.js" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>// https://docs.expo.dev/guides/using-eslint/</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>45</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/hooks/useColorScheme.ts</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/hooks/useColorScheme.ts" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>export</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/hooks/useColorScheme.web.ts</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/hooks/useColorScheme.web.ts" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>import</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/hooks/useThemeColor.ts</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/hooks/useThemeColor.ts" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>/**</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/ask-client/scripts/reset-project.js</file>
+  <line>1</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ask-client/scripts/reset-project.js" />
+  <problem_class id="Eslint" severity="ERROR" attribute_key="WRONG_REFERENCES_ATTRIBUTES">ESLint</problem_class>
+  <description>ESLint: Install the 'eslint' package</description>
+  <highlighted_element>#!/usr/bin/env node</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>19</length>
+</problem>
+</problems>

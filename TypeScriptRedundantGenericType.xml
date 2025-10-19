@@ -1,0 +1,146 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>74</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts</file>
+  <line>62</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>109</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>59</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts</file>
+  <line>105</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/out/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>117</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts</file>
+  <line>38</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>74</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts</file>
+  <line>62</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>109</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts</file>
+  <line>85</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>59</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts</file>
+  <line>105</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/@depecrated-web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>117</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/services/folder-api.ts</file>
+  <line>53</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>24</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/services/folder-api.ts</file>
+  <line>84</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>24</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/services/folder-api.ts</file>
+  <line>111</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>59</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/web/src/services/folder-api.ts</file>
+  <line>139</line>
+  <module>lexa-ui</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/web/src/services/folder-api.ts" />
+  <problem_class id="TypeScriptRedundantGenericType" severity="WEAK WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">Redundant type arguments</problem_class>
+  <description>Explicit type argument any can be removed</description>
+  <highlighted_element>&lt;any&gt;</highlighted_element>
+  <language>TypeScript</language>
+  <offset>24</offset>
+  <length>5</length>
+</problem>
+</problems>
