@@ -866,8 +866,8 @@ export const ListView = React.memo(function ListView({
   );
 
   const ItemRowSkeleton = () => (
-    <TableRow className="group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors">
-      <TableCell className="p-0 sm:p-2 md:p-4 rounded-l-md">
+    <TableRow className="group h-14 border-b border-border/40 hover:bg-neutral-100 transition-colors duration-150">
+      <TableCell className="p-0 sm:p-3 md:p-5 rounded-l-md">
         <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
           <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
             <Skeleton className="h-6 w-6 rounded" />
@@ -883,25 +883,25 @@ export const ListView = React.memo(function ListView({
         </div>
       </TableCell>
 
-      <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
+      <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-3 md:p-5">
         <Skeleton className="h-3 w-28 rounded" />
       </TableCell>
 
-      <TableCell className="hidden md:table-cell p-2 md:p-4">
+      <TableCell className="hidden md:table-cell p-3 md:p-5">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Skeleton className="h-6 w-6 rounded-full" />
           <Skeleton className="h-3 w-6 rounded" />
         </div>
       </TableCell>
 
-      <TableCell className="hidden lg:table-cell p-2 md:p-4">
+      <TableCell className="hidden lg:table-cell p-3 md:p-5">
         <div className="flex items-center transition-colors rounded-full">
           <Skeleton className="h-3 w-3 rounded-full mr-1" />
           <Skeleton className="h-3 w-16 rounded" />
         </div>
       </TableCell>
 
-      <TableCell className="text-center rounded-r-md p-2 md:p-4">
+      <TableCell className="text-center rounded-r-md p-3 md:p-5">
         <Skeleton className="h-4 w-4 rounded mx-auto" />
       </TableCell>
     </TableRow>
@@ -960,7 +960,7 @@ export const ListView = React.memo(function ListView({
       const itemElement = (
         <TableRow
           key={item.id}
-          className={`group border-t-border-neutral-400 hover:bg-neutral-200 transition-colors cursor-pointer ${isItemProcessing ? "opacity-50 pointer-events-none" : ""} ${isSelected ? "bg-blue-50" : ""}`}
+          className={`group h-14 border-b border-border/40 hover:bg-neutral-100 transition-all duration-200 cursor-pointer ${isItemProcessing ? "opacity-50 pointer-events-none" : ""} ${isSelected ? "bg-primary/5 dark:bg-primary/10 border-l-4 border-l-primary" : "border-l-4 border-l-transparent"}`}
         >
           {enableBulkSelection && (
             <TableCell
@@ -971,12 +971,12 @@ export const ListView = React.memo(function ListView({
                 checked={isSelected}
                 onCheckedChange={() => toggleItemSelection(item.id)}
                 aria-label={`Select ${item.name}`}
-                className="border-2 border-neutral-400 bg-white"
+                className="border-2 border-neutral-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
               />
             </TableCell>
           )}
           <TableCell
-            className="p-0 sm:p-2 md:p-4 rounded-l-md"
+            className="p-0 sm:p-3 md:p-5 rounded-l-md"
             onClick={() => handleItemClick(item)}
           >
             <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
@@ -1013,13 +1013,13 @@ export const ListView = React.memo(function ListView({
             </div>
           </TableCell>
 
-          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-2 md:p-4">
+          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-3 md:p-5">
             {item.itemType === "folder"
               ? `${item.category} • ${item.meta?.fileCount || 0} Files`
               : `You edited • ${(item as any).formattedDate}`}
           </TableCell>
 
-          <TableCell className="hidden md:table-cell p-2 md:p-4">
+          <TableCell className="hidden md:table-cell p-3 md:p-5">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Tooltip>
                 <TooltipTrigger>
@@ -1035,7 +1035,7 @@ export const ListView = React.memo(function ListView({
             </div>
           </TableCell>
 
-          <TableCell className="hidden lg:table-cell p-2 md:p-4">
+          <TableCell className="hidden lg:table-cell p-3 md:p-5">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -1073,7 +1073,7 @@ export const ListView = React.memo(function ListView({
             </Tooltip>
           </TableCell>
 
-          <TableCell className="text-center rounded-r-md p-2 md:p-4">
+          <TableCell className="text-center rounded-r-md p-3 md:p-5">
             {isMobile ? (
               <Button
                 variant="ghost"
@@ -1148,21 +1148,22 @@ export const ListView = React.memo(function ListView({
 
   // Bulk action toolbar
   const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
-    <div className="sticky top-0 z-20 bg-background border-b border-border px-4 py-3 flex items-center justify-between shadow-sm">
+    <div className="sticky top-0 z-20 bg-card dark:bg-card border-b-2 border-border px-4 py-3 flex items-center justify-between shadow-lg animate-in slide-in-from-top duration-200">
       <div className="flex items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8"
+          className="h-8 w-8 hover:bg-accent"
           onClick={clearSelection}
+          aria-label="Clear selection"
         >
           <X className="h-4 w-4" />
         </Button>
-        <span className="text-sm font-medium">
+        <span className="text-base font-semibold text-primary">
           {selectedItems.size} item{selectedItems.size > 1 ? "s" : ""} selected
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         {enableShare && (
           <Button
             variant="outline"
@@ -1205,7 +1206,7 @@ export const ListView = React.memo(function ListView({
       {bulkActionToolbar}
       <Table>
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow className="hover:bg-transparent border-b border-border/60">
             {enableBulkSelection && (
               <TableHead className="w-12 p-2 md:p-4">
                 <Checkbox
@@ -1213,13 +1214,17 @@ export const ListView = React.memo(function ListView({
                     selectedItems.size === sortedItems.length &&
                     sortedItems.length > 0
                   }
+                  indeterminate={
+                    selectedItems.size > 0 &&
+                    selectedItems.size < sortedItems.length
+                  }
                   onCheckedChange={toggleSelectAll}
                   aria-label="Select all"
-                  className="border-2 border-neutral-400 bg-white"
+                  className="border-2 border-neutral-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:border-primary"
                 />
               </TableHead>
             )}
-            <TableHead className="text-muted-foreground font-medium p-2 md:p-4">
+            <TableHead className="text-muted-foreground font-medium p-3 md:p-5">
               {enableSorting ? (
                 <Button
                   variant="ghost"
@@ -1234,7 +1239,7 @@ export const ListView = React.memo(function ListView({
                 "Name"
               )}
             </TableHead>
-            <TableHead className="text-muted-foreground font-medium hidden sm:table-cell p-2 md:p-4">
+            <TableHead className="text-muted-foreground font-medium hidden sm:table-cell p-3 md:p-5">
               {enableSorting ? (
                 <Button
                   variant="ghost"
@@ -1249,7 +1254,7 @@ export const ListView = React.memo(function ListView({
                 "Details"
               )}
             </TableHead>
-            <TableHead className="text-muted-foreground font-medium hidden md:table-cell p-2 md:p-4">
+            <TableHead className="text-muted-foreground font-medium hidden md:table-cell p-3 md:p-5">
               {enableSorting ? (
                 <Button
                   variant="ghost"
@@ -1264,7 +1269,7 @@ export const ListView = React.memo(function ListView({
                 "Owner"
               )}
             </TableHead>
-            <TableHead className="text-muted-foreground font-medium hidden lg:table-cell p-2 md:p-4">
+            <TableHead className="text-muted-foreground font-medium hidden lg:table-cell p-3 md:p-5">
               {enableSorting ? (
                 <Button
                   variant="ghost"
@@ -1279,7 +1284,7 @@ export const ListView = React.memo(function ListView({
                 "Location"
               )}
             </TableHead>
-            <TableHead className="w-12 p-2 md:p-4"></TableHead>
+            <TableHead className="w-12 p-3 md:p-5"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
