@@ -91,11 +91,7 @@ export function ConfirmationDialog({
           <AlertDialogAction
             onClick={handleConfirm}
             disabled={isLoading}
-            className={
-              variant === "destructive"
-                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                : undefined
-            }
+            variant={variant}
           >
             {isLoading ? "Loading..." : confirmText}
           </AlertDialogAction>

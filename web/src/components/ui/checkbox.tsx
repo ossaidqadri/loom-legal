@@ -4,11 +4,15 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+interface CheckboxProps extends React.ComponentProps<typeof CheckboxPrimitive.Root> {
+  indeterminate?: boolean;
+}
+
 function Checkbox({
   className,
   indeterminate,
   ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+}: CheckboxProps) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"

@@ -330,36 +330,34 @@ function SecuritySettings() {
                     <p className="text-xs text-foreground/70">
                       This will permanently delete your account and all data.
                     </p>
-                    <div className="pt-1">
-                      <Label className="text-xs text-foreground/60">
-                        Type "DELETE" to confirm:
-                      </Label>
-                      <Input
-                        placeholder="Type DELETE to confirm"
-                        className="text-sm mt-1 h-8"
-                        value={deleteConfirmText}
-                        onChange={(e) => setDeleteConfirmText(e.target.value)}
-                      />
-                    </div>
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex items-center gap-2 pt-2">
                       <Button
                         id="delete-confirm-btn"
                         variant="destructive"
                         size="sm"
-                        disabled={deleteConfirmText !== "DELETE"}
-                        onClick={() => {
-                          alert(
-                            "Account deletion initiated. You will receive an email confirmation.",
-                          );
-                          closeSettingsDialog();
+                        onClick={async () => {
+                          try {
+                            // Simulate account deletion process
+                            alert(
+                              "Account deletion initiated. You will receive an email confirmation.",
+                            );
+                            await auth.logout();
+                            closeSettingsDialog();
+                          } catch (error) {
+                            console.error("Error deleting account:", error);
+                            alert("Failed to delete account. Please try again.");
+                          }
                         }}
                       >
-                        Delete account
+                        Confirm Delete
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setConfirmAction(null)}
+                        onClick={() => {
+                          setConfirmAction(null);
+                          setDeleteConfirmText("");
+                        }}
                       >
                         Cancel
                       </Button>
