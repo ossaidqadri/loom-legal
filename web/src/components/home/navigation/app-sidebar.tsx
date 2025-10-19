@@ -282,7 +282,7 @@ export function AppSidebar({
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href={"item.url"}>
+              <a href="/home#pricing">
                 <ArrowUpRight className="w-4 h-4 text-primary" />
                 <span>Lexa Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
