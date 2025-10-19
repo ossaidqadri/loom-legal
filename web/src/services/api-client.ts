@@ -14,9 +14,11 @@ export interface ApiError {
 
 export class ApiClient {
   private baseUrl: string;
+  private onUnauthorized?: () => void;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl: string, onUnauthorized?: () => void) {
     this.baseUrl = baseUrl;
+    this.onUnauthorized = onUnauthorized;
   }
 
   private async request<T>(
@@ -73,7 +75,9 @@ export class ApiClient {
             return retryData;
           } else {
             // Refresh failed, redirect to login (auth already cleared in refreshToken)
-            if (typeof window !== "undefined") {
+            if (this.onUnauthorized) {
+              this.onUnauthorized();
+            } else if (typeof window !== "undefined") {
               window.location.href = "/auth/login";
             }
           }

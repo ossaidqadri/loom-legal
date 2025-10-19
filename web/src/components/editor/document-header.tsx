@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { computed } from "nanostores";
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -63,6 +64,7 @@ export function DocumentHeader({
   const _editor = useStore(editorInstance);
   const pageSettings = useStore(pageSettingsState);
   const { updateDocument, duplicateDocument } = useCloudStore();
+  const router = useRouter();
 
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
@@ -96,7 +98,7 @@ export function DocumentHeader({
       const newId = await duplicateDocument(document._id);
       if (newId) {
         // Open copied document in same tab
-        window.location.href = `/document/${newId}`;
+        router.push(`/document/${newId}`);
       }
     } catch (error) {
       console.error("Failed to copy document:", error);

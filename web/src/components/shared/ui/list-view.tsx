@@ -33,6 +33,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import { PiFilePdf, PiFileText, PiInfo } from "react-icons/pi";
 import { ShareDialog } from "@/components/editor/share-dialog";
 import { Button } from "@/components/ui/button";
@@ -201,6 +202,7 @@ export const ListView = React.memo(function ListView({
   }>({ open: false });
   // Optimized dropdown state management
   const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set());
+  const router = useRouter();
 
   const toggleDropdown = useCallback((itemId: string, open: boolean) => {
     setOpenDropdowns((prev) => {
@@ -258,9 +260,9 @@ export const ListView = React.memo(function ListView({
               icon: ExternalLink,
               onClick: (item: IListItem) => {
                 if (item.itemType === "folder") {
-                  window.location.href = `/folder/${item.id}`;
+                  router.push(`/folder/${item.id}`);
                 } else {
-                  window.location.href = `/document/${item.id}`;
+                  router.push(`/document/${item.id}`);
                 }
               },
             },
@@ -274,9 +276,9 @@ export const ListView = React.memo(function ListView({
               icon: ExternalLink,
               onClick: (item: IListItem) => {
                 if (item.itemType === "folder") {
-                  window.location.href = `/folder/${item.id}`;
+                  router.push(`/folder/${item.id}`);
                 } else {
-                  window.location.href = `/document/${item.id}`;
+                  router.push(`/document/${item.id}`);
                 }
               },
             },
@@ -711,11 +713,11 @@ export const ListView = React.memo(function ListView({
 
   const handleItemClick = useCallback((item: IListItem) => {
     if (item.itemType === "folder") {
-      window.location.href = `/folder/${item.id}`;
+      router.push(`/folder/${item.id}`);
     } else {
-      window.location.href = `/document/${item.id}`;
+      router.push(`/document/${item.id}`);
     }
-  }, []);
+  }, [router]);
 
   // Bulk selection handlers
   const toggleItemSelection = useCallback((itemId: string) => {
@@ -1049,10 +1051,10 @@ export const ListView = React.memo(function ListView({
                     e.stopPropagation();
                     // Navigate to the actual folder location
                     if (item.location && item.location !== "root") {
-                      window.location.href = `/folder/${item.location}`;
+                      router.push(`/folder/${item.location}`);
                     } else {
                       // If no location or root, go to vault
-                      window.location.href = "/vault";
+                      router.push("/vault");
                     }
                   }}
                 >

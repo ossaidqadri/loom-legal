@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ export function AccountPopover() {
   const [open, setOpen] = useState(false);
   const { user } = useStore($auth);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const router = useRouter();
 
   // Use auth store user data if available, fallback to static data
   const userData = user || currentUser;
@@ -259,7 +261,7 @@ export function AccountPopover() {
             onClick={async () => {
               setOpen(false);
               await auth.logout();
-              window.location.href = "/auth/login";
+              router.push("/auth/login");
             }}
           >
             <LogOut className="h-4 w-4 mr-2" />

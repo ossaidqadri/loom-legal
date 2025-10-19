@@ -2,6 +2,7 @@ import { useStore } from "@nanostores/react";
 import { File, MessageSquare, Search, Upload, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useChats } from "@/hooks/use-chats";
@@ -56,6 +57,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   const [filteredChats, setFilteredChats] = useState<any[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   // Use real chat data from CloudStore
   const { chats, isLoading, hasChats } = useChats();
@@ -230,9 +232,9 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
     const newChatId = await createChat();
     if (newChatId) {
       // Use proper navigation instead of hard reload
-      window.location.href = `/chat/${newChatId}`;
+      router.push(`/chat/${newChatId}`);
     }
-  }, [createChat]);
+  }, [createChat, router]);
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -264,7 +266,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
       } else if (e.key === "Enter") {
         e.preventDefault();
         if (filteredChats[selectedIndex]) {
-          window.location.href = `/chat/${filteredChats[selectedIndex].id}`;
+          router.push(`/chat/${filteredChats[selectedIndex].id}`);
         }
       } else if (e.key === "Escape") {
         e.preventDefault();
@@ -276,7 +278,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [filteredChats, selectedIndex, chats]);
+  }, [filteredChats, selectedIndex, chats, router]);
 
   // Reset selected index when filtered chats change
   useEffect(() => {

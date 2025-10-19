@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type * as React from "react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Accordion,
   AccordionContent,
@@ -93,6 +94,7 @@ export function AppSidebar({
   const [isCreating, setIsCreating] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
   const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
+  const router = useRouter();
 
   // Give auth state time to initialize
   useEffect(() => {
@@ -158,7 +160,7 @@ export function AppSidebar({
 
     // Just navigate to templates page - document will be created when template/blank is selected
     const targetFolderId = folderId || authState.user.id;
-    window.location.href = `/document/new/templates?folderId=${targetFolderId}`;
+    router.push(`/document/new/templates?folderId=${targetFolderId}`);
   };
 
   return (

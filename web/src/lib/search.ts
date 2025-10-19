@@ -299,6 +299,7 @@ export const performSearch = (
   query: string,
   currentPage: string = "home",
   userItems: SearchableItem[] = [],
+  navigate?: (path: string) => void,
 ): SearchResult[] => {
   const searchableItems = getSearchableItems(currentPage, userItems);
   const fuse = new Fuse(searchableItems, fuseOptions);
@@ -321,7 +322,11 @@ export const performSearch = (
     category: result.item.category,
     onClick: () => {
       if (result.item.path) {
-        window.location.href = result.item.path;
+        if (navigate) {
+          navigate(result.item.path);
+        } else {
+          window.location.href = result.item.path;
+        }
       }
     },
   }));
