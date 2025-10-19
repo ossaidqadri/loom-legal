@@ -38,7 +38,7 @@ export function Banner() {
           size="icon"
           aria-label="Close welcome banner"
         >
-          <XIcon className="h-5 w-5" />
+          <XIcon className="h-5 w-5 text-primary" />
         </Button>
       </div>
       <div className="absolute z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0">
