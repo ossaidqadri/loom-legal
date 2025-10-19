@@ -1217,6 +1217,8 @@ export const ListView = React.memo(function ListView({
                   indeterminate={
                     selectedItems.size > 0 &&
                     selectedItems.size < sortedItems.length
+                      ? true
+                      : undefined
                   }
                   onCheckedChange={toggleSelectAll}
                   aria-label="Select all"
