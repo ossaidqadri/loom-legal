@@ -1,19 +1,8 @@
-import { XIcon } from "lucide-react";
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { GradientText } from "@/components/ui/shadcn-io/gradient-text";
 
 export function Banner() {
   const ref = useRef<HTMLDivElement | null>(null);
-
-  const handleClose = () => {
-    const days = 15;
-    const date = new Date();
-    date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
-    const expires = `; expires=${date.toUTCString()}`;
-    document.cookie = `lx.popups.0152.cl=${1 || ""}${expires}; path=/`;
-    ref?.current?.classList?.add("hidden");
-  };
 
   return (
     <div
@@ -29,17 +18,6 @@ export function Banner() {
       <figure className="pointer-events-none absolute left-[5%] top-[20%] z-10 aspect-square w-[200px] rounded-full bg-cyan-400/40 dark:bg-cyan-400/25 blur-[100px]" />
       <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-10 aspect-square w-[180px] rounded-full bg-teal-400/35 dark:bg-teal-400/20 blur-[80px]" />
 
-      <div className="absolute z-20 top-2 right-2">
-        <Button
-          onClick={handleClose}
-          variant="ghost"
-          className="rounded-full cursor-pointer min-h-[44px] min-w-[44px] text-foreground hover:text-foreground hover:bg-accent"
-          size="icon"
-          aria-label="Close welcome banner"
-        >
-          <XIcon className="h-5 w-5 text-primary" />
-        </Button>
-      </div>
       <div className="absolute z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0">
         <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-medium">
           <GradientText

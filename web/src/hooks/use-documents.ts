@@ -155,7 +155,29 @@ export function useDocuments(
       tags: folder.tags || [],
     }));
 
-    return [...folderItems, ...documentItems];
+    // Combine and deduplicate items by ID
+    const allItems = [...folderItems, ...documentItems];
+    const uniqueItemsMap = new Map<string, IListItem>();
+    
+    allItems.forEach(item => {
+      if (!uniqueItemsMap.has(item.id)) {
+        uniqueItemsMap.set(item.id, item);
+      } else {
+        // If duplicate found, keep the item with the most recent updatedAt timestamp
+        const existingItem = uniqueItemsMap.get(item.id)!;
+        const existingTime = new Date(existingItem.timestamp.updatedAt).getTime();
+        const newItemTime = new Date(item.timestamp.updatedAt).getTime();
+        
+        if (newItemTime > existingTime) {
+          uniqueItemsMap.set(item.id, item);
+          console.warn(`Found duplicate item with ID ${item.id}, keeping the more recent version`);
+        } else {
+          console.warn(`Found duplicate item with ID ${item.id}, keeping the existing version`);
+        }
+      }
+    });
+    
+    return Array.from(uniqueItemsMap.values());
   }, [documentsData, mode, parent, user, getFoldersByParent, sharedDocuments]);
 
   return {

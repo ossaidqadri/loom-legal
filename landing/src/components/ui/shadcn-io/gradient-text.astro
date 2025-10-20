@@ -1,0 +1,22 @@
+---
+export interface Props {
+  text: string;
+  gradient?: string;
+  className?: string;
+}
+
+const { 
+  text = "Gradient Text", 
+  gradient = "linear-gradient(90deg, #1e293b 0%, #334155 30%, #475569 50%, #334155 70%, #1e293b 100%)",
+  className = "animate-gradient"
+} = Astro.props;
+---
+
+<span 
+  class={`inline-block bg-clip-text text-transparent bg-gradient-to-r ${className}`}
+  style={{ 
+    backgroundImage: gradient 
+  }}
+>
+  {text}
+</span>

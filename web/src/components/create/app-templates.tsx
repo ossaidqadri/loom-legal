@@ -445,6 +445,20 @@ export function Templates({ folderId }: TemplatesProps) {
   const templatesPerPage = 8;
   const router = useRouter();
 
+  // DEBUG: Track component lifecycle
+  useEffect(() => {
+    const mountId = Math.random().toString(36).substr(2, 9);
+    console.log(`[Templates] Component MOUNTED - ID: ${mountId}`);
+    return () => {
+      console.log(`[Templates] Component UNMOUNTED - ID: ${mountId}`);
+    };
+  }, []);
+
+  // DEBUG: Track createDocument function changes
+  useEffect(() => {
+    console.log(`[Templates] createDocument function reference CHANGED`);
+  }, [createDocument]);
+
   // Fetch templates from API with pagination and tag filtering
   useEffect(() => {
     const fetchTemplates = async () => {
