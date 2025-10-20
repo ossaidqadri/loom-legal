@@ -341,31 +341,40 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           // Create the chat in CloudStore
           await createChat(newChatId);
 
-          // Initialize adapter for the new chat if we don't have one yet
-          if (!adapter) {
-            const userIdString = currentUser?.id || "anonymous";
-            const userId = hex2dec(hashString(userIdString));
-            const newAdapter = new AIAdapter(userId, newChatId);
-            await newAdapter.connect();
-            setAdapter(newAdapter);
-          }
+          // Initialize adapter for the new chat
+          const userIdString = currentUser?.id || "anonymous";
+          const userId = hex2dec(hashString(userIdString));
+          const newAdapter = new AIAdapter(userId, newChatId);
+          await newAdapter.connect();
+          setAdapter(newAdapter);
+          
+          // Wait briefly to ensure the adapter is fully connected
+          await new Promise(resolve => setTimeout(resolve, 150));
         } catch (error) {
           console.error("Failed to create new chat:", error);
           return;
         }
       }
 
-      // We need to ensure the adapter is connected to the correct chat
-      // If we just created the chat but don't have an adapter or have the wrong one
-      if (!adapter) {
+      // Wait for adapter to be available (or create it if needed)
+      // We'll use the adapter that was either already available or just created
+      let effectiveAdapter = adapter;
+      
+      // If we still don't have an adapter, try creating one (fallback)
+      if (!effectiveAdapter && currentChatId) {
         const userIdString = currentUser?.id || "anonymous";
         const userId = hex2dec(hashString(userIdString));
         const newAdapter = new AIAdapter(userId, currentChatId);
         await newAdapter.connect();
         setAdapter(newAdapter);
+        effectiveAdapter = newAdapter;
+        
+        // Wait briefly to ensure the adapter is fully connected
+        await new Promise(resolve => setTimeout(resolve, 150));
       }
 
-      if (!adapter) {
+      if (!effectiveAdapter) {
+        console.error("No adapter available after setup");
         return;
       }
 
@@ -419,45 +428,15 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       setCurrentAssistantMessageId(assistantMessageId);
 
       // Update chat metadata if this is the first message or we want to update the preview
-      const currentMessages = $messages.get();
-      if (currentMessages.length <= 2) {
+      if (isChatJustCreated || $messages.get().length <= 2) {
         // First exchange
         updateChatMetadata(messageContent);
       }
 
-      // Save messages to CloudStore
-      const saveMessagesToChat = async () => {
-        if (!currentChatId || typeof currentChatId !== "string") return;
-
-        try {
-          const allMessages = userMessage
-            ? [...currentMessages, userMessage, assistantMessage]
-            : [...currentMessages, assistantMessage];
-          const messagesToSave = allMessages.map((msg) => ({
-            id: msg.id,
-            content: msg.content,
-            role: msg.role,
-            timestamp: msg.timestamp.toISOString(),
-            ...(msg.attachments && msg.attachments.length > 0
-              ? { attachments: msg.attachments }
-              : {}),
-          }));
-
-          await updateChat(currentChatId, {
-            messages: messagesToSave,
-            lastMessageAt: new Date().toISOString(),
-          });
-        } catch (_error) {
-          // Silent fail
-        }
-      };
-
-      saveMessagesToChat();
-
-      // Send the message BEFORE redirecting to ensure it's processed
+      // Send the message BEFORE saving to CloudStore to avoid duplication
       try {
         // Send message with file IDs if any files are uploaded
-        await adapter.message({
+        await effectiveAdapter.message({
           id: assistantMessageId,
           content: messageContent,
           fileIds: fileIds.length > 0 ? fileIds : undefined,
@@ -478,6 +457,30 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         aiChatActions.setIsStreaming(false);
         setCurrentAssistantMessageId(null);
         return; // Exit if message sending failed
+      }
+
+      // Save messages to CloudStore - the messages are already in the global state
+      if (currentChatId) {
+        try {
+          const allMessages = $messages.get(); // Get current messages from state
+          const messagesToSave = allMessages.map((msg) => ({
+            id: msg.id,
+            content: msg.content,
+            role: msg.role,
+            timestamp: msg.timestamp.toISOString(),
+            ...(msg.attachments && msg.attachments.length > 0
+              ? { attachments: msg.attachments }
+              : {}),
+          }));
+
+          await updateChat(currentChatId, {
+            messages: messagesToSave,
+            lastMessageAt: new Date().toISOString(),
+          });
+        } catch (_error) {
+          // Silent fail
+          console.error("Failed to save messages to CloudStore:", _error);
+        }
       }
 
       // If this is the first message and we just created the chat, redirect now
