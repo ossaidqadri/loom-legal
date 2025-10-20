@@ -133,7 +133,7 @@ bun run build:extension-pagination  # Build pagination extension
 ```
 
 ### State Management
-The application uses Nanostores for global state management:
+The application uses nanostores for global state management:
 
 ```typescript
 // Example: Document state
