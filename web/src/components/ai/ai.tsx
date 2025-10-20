@@ -327,30 +327,42 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
       if (!messageContent.trim()) return;
 
-      // If no chatId exists, create one and redirect
+      // If no chatId exists, create one
       let currentChatId = actualChatId;
+      let isChatJustCreated = false;
+
       if (!currentChatId) {
         const newChatId = nanoid();
         currentChatId = newChatId;
         setActualChatId(newChatId);
+        isChatJustCreated = true;
 
         try {
           // Create the chat in CloudStore
           await createChat(newChatId);
 
-          // Initialize adapter for the new chat
-          const userIdString = currentUser?.id || "anonymous";
-          const userId = hex2dec(hashString(userIdString));
-          const newAdapter = new AIAdapter(userId, newChatId);
-          await newAdapter.connect();
-          setAdapter(newAdapter);
-
-          // Redirect to the new chat URL
-          router.push(`/chat/${newChatId}`);
+          // Initialize adapter for the new chat if we don't have one yet
+          if (!adapter) {
+            const userIdString = currentUser?.id || "anonymous";
+            const userId = hex2dec(hashString(userIdString));
+            const newAdapter = new AIAdapter(userId, newChatId);
+            await newAdapter.connect();
+            setAdapter(newAdapter);
+          }
         } catch (error) {
           console.error("Failed to create new chat:", error);
           return;
         }
+      }
+
+      // We need to ensure the adapter is connected to the correct chat
+      // If we just created the chat but don't have an adapter or have the wrong one
+      if (!adapter) {
+        const userIdString = currentUser?.id || "anonymous";
+        const userId = hex2dec(hashString(userIdString));
+        const newAdapter = new AIAdapter(userId, currentChatId);
+        await newAdapter.connect();
+        setAdapter(newAdapter);
       }
 
       if (!adapter) {
@@ -442,6 +454,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
       saveMessagesToChat();
 
+      // Send the message BEFORE redirecting to ensure it's processed
       try {
         // Send message with file IDs if any files are uploaded
         await adapter.message({
@@ -464,6 +477,13 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         aiChatActions.setIsTyping(false);
         aiChatActions.setIsStreaming(false);
         setCurrentAssistantMessageId(null);
+        return; // Exit if message sending failed
+      }
+
+      // If this is the first message and we just created the chat, redirect now
+      if (isChatJustCreated) {
+        // Redirect after the message has been sent
+        router.push(`/chat/${currentChatId}`);
       }
     },
     [
