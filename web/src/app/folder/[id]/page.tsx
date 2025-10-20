@@ -3,8 +3,10 @@
 import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
+import cloudStore from "@/lib/cloudstore";
+import type { Document } from "@shared-types";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -65,6 +67,28 @@ export default function FolderPage({
       setFolderId(id);
     });
   }, [params, authState.user, router]);
+
+  // Update page title when folder data is available
+  useEffect(() => {
+    if (!folderId || !cloudStore) return;
+
+    // Set up a watcher for the folder
+    const documentsCollection = cloudStore.collection("documents");
+    const query = cloudStore.query.where("_id", "EQUAL", folderId);
+
+    const unwatch = documentsCollection.watch(query, ({ collection }) => {
+      const folder = collection[0] as Document | undefined;
+      if (folder) {
+        document.title = `${folder.name || 'Folder'} | Lexa`;
+      }
+    });
+
+    return () => {
+      if (unwatch && typeof unwatch.stop === "function") {
+        unwatch.stop();
+      }
+    };
+  }, [folderId]);
 
   // Show loading while auth is initializing
   if (!authState.isInitialized || !authState.user || !folderId) {

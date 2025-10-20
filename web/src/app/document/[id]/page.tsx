@@ -7,6 +7,9 @@ import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
 import { searchActions } from "@/state/search";
+import { useCloudStore } from "@/hooks/use-cloudstore";
+import cloudStore from "@/lib/cloudstore";
+import type { Document } from "@shared-types";
 
 // Lazy load heavy components
 const Editor = dynamic(() => import("@/components/editor/editor"), {
@@ -38,6 +41,7 @@ export default function DocumentPage({
 }) {
   const router = useRouter();
   const authState = useStore($auth);
+  const { getDocument } = useCloudStore();
   const [documentId, setDocumentId] = React.useState<string | null>(null);
   const [isChecking, setIsChecking] = React.useState(true);
 
@@ -53,6 +57,28 @@ export default function DocumentPage({
 
     return () => clearTimeout(timeout);
   }, []);
+
+  // Update page title when document data is available
+  useEffect(() => {
+    if (!documentId || !cloudStore) return;
+
+    // Set up a watcher for the document
+    const documentsCollection = cloudStore.collection("documents");
+    const query = cloudStore.query.where("_id", "EQUAL", documentId);
+
+    const unwatch = documentsCollection.watch(query, ({ collection }) => {
+      const doc = collection[0] as Document | undefined;
+      if (doc) {
+        document.title = `${doc.title} | Lexa Document Editor`;
+      }
+    });
+
+    return () => {
+      if (unwatch && typeof unwatch.stop === "function") {
+        unwatch.stop();
+      }
+    };
+  }, [documentId]);
 
   useEffect(() => {
     // Don't redirect while still checking

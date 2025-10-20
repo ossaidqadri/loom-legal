@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
+
+export const metadata: Metadata = {
+  title: 'Login | Lexa',
+  description: 'Sign in to your Lexa account to access legal document management tools',
+};
 
 export default function LoginPage() {
   return (

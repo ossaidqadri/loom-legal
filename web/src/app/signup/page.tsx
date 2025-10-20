@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import { SignupForm } from "@/components/auth/signup-form";
+
+export const metadata: Metadata = {
+  title: 'Sign Up | Lexa',
+  description: 'Create your Lexa account to start managing legal documents efficiently',
+};
 
 export default function SignupPage() {
   return (
