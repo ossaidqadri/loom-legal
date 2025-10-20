@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,8 +24,10 @@ import {
 } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import currentUser from "@/data/users/user.json";
 import { $auth, auth } from "@/state/auth";
+import { $settingsState } from "@/state/settings-dialog";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 Bytes";
@@ -39,19 +40,12 @@ function formatBytes(bytes: number): string {
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
   const { user } = useStore($auth);
+  const settings = useStore($settingsState);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const router = useRouter();
 
   // Use auth store user data if available, fallback to static data
   const userData = user || currentUser;
-
-  // Helper to get photo/avatar consistently
-  const getPhoto = (): string | undefined => {
-    if ("photoURL" in userData && userData.photoURL) return userData.photoURL;
-    if ("avatar" in userData && userData.avatar)
-      return userData.avatar as string;
-    return undefined;
-  };
 
   // Helper to get display name consistently
   const getDisplayName = (): string => {
@@ -116,30 +110,14 @@ export function AccountPopover() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" className="p-0 h-auto rounded-full">
-          <Avatar className="w-8 h-8">
-            <AvatarImage src={getPhoto()} alt={getDisplayName()} />
-            <AvatarFallback>
-              {getDisplayName()
-                .split(" ")
-                .map((n: string) => n[0])
-                .join("")}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar user={user} seed={settings.avatarSeed} size={32} />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="end">
         <div className="p-4">
           {/* User Info Header */}
           <div className="flex items-center gap-3 mb-4">
-            <Avatar className="w-12 h-12">
-              <AvatarImage src={getPhoto()} alt={getDisplayName()} />
-              <AvatarFallback>
-                {getDisplayName()
-                  .split(" ")
-                  .map((n: string) => n[0])
-                  .join("")}
-              </AvatarFallback>
-            </Avatar>
+            <UserAvatar user={user} seed={settings.avatarSeed} size={48} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold truncate">{getDisplayName()}</h3>

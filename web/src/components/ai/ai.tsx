@@ -43,7 +43,7 @@ import {
   type ChatMessage,
   type UploadedFile,
 } from "@/state/ai-chat";
-import { $auth, getUserInitials } from "@/state/auth";
+import { $auth } from "@/state/auth";
 import { MessageItem } from "./message-item";
 
 const transformSources = (sources: string[] | undefined) => {
@@ -115,8 +115,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const isStreaming = useStore($isStreaming);
   const uploadedFiles = useStore($uploadedFiles);
   const { user: currentUser } = useStore($auth);
-  const userInitials = getUserInitials(currentUser) ?? undefined;
-  const userAvatarUrl = currentUser?.photoURL ?? undefined;
   const [adapter, setAdapter] = useState<AIAdapter | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<
@@ -744,12 +742,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
             // Show previous messages with fade while loading new chat
             <div className="opacity-30 transition-opacity duration-200">
               {previousMessages.map((message) => (
-                <MessageItem
-                  key={message.id}
-                  message={message}
-                  userAvatarUrl={userAvatarUrl}
-                  userInitials={userInitials}
-                />
+                <MessageItem key={message.id} message={message} />
               ))}
             </div>
           ) : messages.length > 0 ? (
@@ -759,8 +752,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                 <MessageItem
                   key={message.id}
                   message={message}
-                  userAvatarUrl={userAvatarUrl}
-                  userInitials={userInitials}
                   onRetry={
                     message.role === "assistant"
                       ? () => handleRetry(index)

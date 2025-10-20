@@ -1,16 +1,18 @@
 import { useStore } from "@nanostores/react";
-import { Settings, Shield } from "lucide-react";
+import { RefreshCw, Settings, Shield } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
-import { auth } from "@/state/auth";
+import { $auth, auth } from "@/state/auth";
 import {
   $settingsDialogState,
   $settingsState,
   closeSettingsDialog,
+  regenerateAvatar,
   type SettingsSection,
   setActiveSection,
   updateSettings,
@@ -23,61 +25,40 @@ const settingsSections = [
 
 function GeneralSettings() {
   const settings = useStore($settingsState);
+  const { user } = useStore($auth);
   const [editingField, setEditingField] = React.useState<string | null>(null);
   const [editValue, setEditValue] = React.useState("");
+  const [isHoveringAvatar, setIsHoveringAvatar] = React.useState(false);
 
   return (
     <div className="space-y-4 md:space-y-6 p-3 md:p-6">
       <div className="space-y-6">
-        {/* Profile Picture */}
+        {/* Profile Avatar */}
         <div className="space-y-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-neutral-200 flex items-center justify-center overflow-hidden">
-                {settings.profilePicture ? (
-                  <img
-                    src={settings.profilePicture}
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src="/avatars/avatar-3.png"
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                  />
+              <div
+                className="relative cursor-pointer"
+                onMouseEnter={() => setIsHoveringAvatar(true)}
+                onMouseLeave={() => setIsHoveringAvatar(false)}
+                onClick={regenerateAvatar}
+              >
+                <UserAvatar user={user} seed={settings.avatarSeed} size={48} />
+                {isHoveringAvatar && (
+                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center transition-all">
+                    <RefreshCw className="w-5 h-5 text-white" />
+                  </div>
                 )}
               </div>
               <div>
                 <Label className="text-sm font-medium text-foreground">
-                  Profile picture
+                  Profile avatar
                 </Label>
                 <p className="text-xs text-foreground/60 mt-1">
-                  JPG, GIF or PNG. 1MB max.
+                  Click to generate a new avatar
                 </p>
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-foreground border-border hover:bg-accent hover:text-accent-foreground"
-              onClick={() => {
-                const input = document.createElement("input");
-                input.type = "file";
-                input.accept = "image/*";
-                input.onchange = (e) => {
-                  const file = (e.target as HTMLInputElement).files?.[0];
-                  if (file) {
-                    // In a real app, you'd upload to a server and get back a URL
-                    const imageUrl = URL.createObjectURL(file);
-                    updateSettings({ profilePicture: imageUrl });
-                  }
-                };
-                input.click();
-              }}
-            >
-              Upload
-            </Button>
           </div>
         </div>
 

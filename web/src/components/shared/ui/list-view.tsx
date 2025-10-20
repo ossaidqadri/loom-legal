@@ -89,7 +89,8 @@ import { useUserNames } from "@/hooks/use-user-names";
 import cloudStore from "@/lib/cloudstore";
 import { FolderIcon } from "@/lib/folder-icons";
 import { $auth } from "@/state/auth";
-import { Avatar } from "../../ui/avatar";
+import { $settingsState } from "@/state/settings-dialog";
+import { UserAvatar } from "../../ui/user-avatar";
 
 export interface IListItem extends Omit<IFileItem, "meta"> {
   // Extend with folder-specific properties when it's a folder
@@ -181,7 +182,8 @@ export const ListView = React.memo(function ListView({
   enableBulkSelection = false,
 }: IListViewProps) {
   const { user } = useStore($auth);
-  const { getUserName, getUserInitials } = useUserNames();
+  const settings = useStore($settingsState);
+  const { getUserName } = useUserNames();
   const [isOpen, setIsOpen] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -1027,9 +1029,11 @@ export const ListView = React.memo(function ListView({
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Tooltip>
                 <TooltipTrigger>
-                  <Avatar className="bg-primary/60 text-white border text-center items-center flex justify-center">
-                    {getUserInitials(item.owner)}
-                  </Avatar>
+                  <UserAvatar
+                    user={{ id: item.owner }}
+                    seed={settings.avatarSeed}
+                    size={24}
+                  />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>{getUserName(item.owner)}</p>
@@ -1144,9 +1148,9 @@ export const ListView = React.memo(function ListView({
       handleItemClick,
       toggleItemSelection,
       getLocationName,
-      getUserInitials,
       getUserName,
       toggleDropdown,
+      settings.avatarSeed,
     ],
   );
 

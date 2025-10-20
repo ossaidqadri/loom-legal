@@ -4,12 +4,12 @@ import { AppSearch } from "@/components/home/navigation/app-search";
 import { NotificationsPopover } from "@/components/home/notifications-popover"; // TEMP DISABLED: Returns null, see component file
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { $auth, getUserInitials } from "@/state/auth";
+import { $auth } from "@/state/auth";
 import { $isSearching, $searchOpen } from "@/state/search";
-import { openSettingsDialog } from "@/state/settings-dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { $settingsState, openSettingsDialog } from "@/state/settings-dialog";
 
 interface SiteHeaderProps {
   hideSearch?: boolean;
@@ -24,8 +24,8 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const searchOpen = useStore($searchOpen);
   const isSearching = useStore($isSearching);
-  const currentUser = useStore(computed($auth, (state) => state.user));
-  const userInitials = getUserInitials(currentUser);
+  const { user: currentUser } = useStore($auth);
+  const settings = useStore($settingsState);
   const isMobile = useIsMobile();
 
   // Hide sidebar trigger on mobile when searching
@@ -76,13 +76,12 @@ export function SiteHeader({
                   onClick={() => openSettingsDialog()}
                   aria-label="Open user settings"
                 >
-                  <Avatar className="cursor-pointer bg-muted dark:bg-muted h-10 w-10">
-                    <AvatarImage
-                      src="/avatars/avatar-3.png"
-                      alt={`${currentUser?.displayName || "User"} avatar`}
-                    />
-                    <AvatarFallback>{userInitials || "U"}</AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    user={currentUser}
+                    seed={settings.avatarSeed}
+                    size={40}
+                    className="cursor-pointer"
+                  />
                 </Button>
               </div>
             </div>
@@ -95,13 +94,12 @@ export function SiteHeader({
                 onClick={() => openSettingsDialog()}
                 aria-label="Open user settings"
               >
-                <Avatar className="cursor-pointer bg-muted dark:bg-muted h-10 w-10">
-                  <AvatarImage
-                    src="/avatars/avatar-3.png"
-                    alt={`${currentUser?.displayName || "User"} avatar`}
-                  />
-                  <AvatarFallback>{userInitials || "U"}</AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  user={currentUser}
+                  seed={settings.avatarSeed}
+                  size={40}
+                  className="cursor-pointer"
+                />
               </Button>
             </div>
           </div>

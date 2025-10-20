@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@nanostores/react";
 import {
   AlertCircle,
   Check,
@@ -8,8 +9,8 @@ import {
 } from "lucide-react";
 import { memo, useState } from "react";
 import { PiFile, PiFileImage, PiFilePdf, PiFileText } from "react-icons/pi";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { Loader } from "@/components/ui/shadcn-io/ai/loader";
 import { Response } from "@/components/ui/shadcn-io/ai/response";
 import {
@@ -20,11 +21,11 @@ import {
 } from "@/components/ui/shadcn-io/ai/source";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/state/ai-chat";
+import { $auth } from "@/state/auth";
+import { $settingsState } from "@/state/settings-dialog";
 
 interface MessageItemProps {
   message: ChatMessage;
-  userAvatarUrl?: string;
-  userInitials?: string;
   onRetry?: () => void;
   onInsert?: (content: string) => void;
 }
@@ -51,7 +52,9 @@ const getFileIcon = (fileType: string) => {
 };
 
 export const MessageItem = memo<MessageItemProps>(
-  ({ message, userAvatarUrl, userInitials, onRetry, onInsert }) => {
+  ({ message, onRetry, onInsert }) => {
+    const { user } = useStore($auth);
+    const settings = useStore($settingsState);
     const [copied, setCopied] = useState(false);
     const [inserted, setInserted] = useState(false);
 
@@ -79,10 +82,7 @@ export const MessageItem = memo<MessageItemProps>(
         <div className="flex gap-4">
           {message.role === "user" && (
             <div className="flex-shrink-0">
-              <Avatar className="w-8 h-8 bg-neutral-200">
-                <AvatarImage src={userAvatarUrl || "/avatars/avatar-3.png"} />
-                <AvatarFallback>{userInitials || "U"}</AvatarFallback>
-              </Avatar>
+              <UserAvatar user={user} seed={settings.avatarSeed} size={32} />
             </div>
           )}
           <div className="flex-1 min-w-0">
@@ -221,9 +221,7 @@ export const MessageItem = memo<MessageItemProps>(
       prevProps.message.attachments?.length ===
         nextProps.message.attachments?.length &&
       JSON.stringify(prevProps.message.attachments) ===
-        JSON.stringify(nextProps.message.attachments) &&
-      prevProps.userAvatarUrl === nextProps.userAvatarUrl &&
-      prevProps.userInitials === nextProps.userInitials
+        JSON.stringify(nextProps.message.attachments)
     );
   },
 );

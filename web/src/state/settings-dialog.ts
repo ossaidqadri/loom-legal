@@ -20,7 +20,7 @@ export interface SettingsState {
   customInstructions: boolean;
   referenceSavedMemories: boolean;
   referenceChatHistory: boolean;
-  profilePicture: string;
+  avatarSeed: number;
   name: string;
   email: string;
   phoneNumber: string;
@@ -39,9 +39,7 @@ export const $settingsDialogState = atom<DialogState>({
 });
 
 // Base settings state with defaults
-const $baseSettingsState = atom<
-  Omit<SettingsState, "name" | "email" | "profilePicture">
->({
+const $baseSettingsState = atom<Omit<SettingsState, "name" | "email">>({
   theme: "system",
   accentColor: "blue",
   language: "auto-detect",
@@ -51,6 +49,7 @@ const $baseSettingsState = atom<
   customInstructions: true,
   referenceSavedMemories: true,
   referenceChatHistory: true,
+  avatarSeed: 0,
   phoneNumber: "",
   bio: "",
   multiFactorAuth: false,
@@ -64,7 +63,6 @@ export const $settingsState = computed(
       ...baseSettings,
       name: authState.user?.displayName || "User",
       email: authState.user?.email || "user@example.com",
-      profilePicture: authState.user?.photoURL || "",
     };
   },
 );
@@ -86,14 +84,22 @@ export const setActiveSection = (section: SettingsSection) => {
 };
 
 export const updateSettings = (updates: Partial<SettingsState>) => {
-  // Only update the base settings (excluding auth-derived fields like name, email, profilePicture)
-  const { name, email, profilePicture, ...baseUpdates } = updates;
+  // Only update the base settings (excluding auth-derived fields like name, email)
+  const { name, email, ...baseUpdates } = updates;
 
   if (Object.keys(baseUpdates).length > 0) {
     $baseSettingsState.set({ ...$baseSettingsState.get(), ...baseUpdates });
   }
 
-  if (name || email || profilePicture) {
-    auth.updateProfile({ displayName: name, email, photoURL: profilePicture });
+  if (name || email) {
+    auth.updateProfile({ displayName: name, email });
   }
+};
+
+export const regenerateAvatar = () => {
+  const currentSettings = $baseSettingsState.get();
+  $baseSettingsState.set({
+    ...currentSettings,
+    avatarSeed: currentSettings.avatarSeed + 1,
+  });
 };
