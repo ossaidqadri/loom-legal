@@ -76,8 +76,8 @@ export default function FolderPage({
     const documentsCollection = cloudStore.collection("documents");
     const query = cloudStore.query.where("_id", "EQUAL", folderId);
 
-    const unwatch = documentsCollection.watch(query, ({ collection }) => {
-      const folder = collection[0] as Document | undefined;
+    const unwatch = documentsCollection.watch(query, ({ collection }: { collection: any[] }) => {
+      const folder = collection[0] as any;
       if (folder) {
         document.title = `${folder.name || 'Folder'} | Lexa`;
       }

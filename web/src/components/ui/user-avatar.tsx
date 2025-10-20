@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 interface UserAvatarProps {
   user?: {
-    id?: string;
-    email?: string;
-  };
+    id?: string | null;
+    email?: string | null;
+  } | null;
   seed?: number;
   size?: number;
   className?: string;

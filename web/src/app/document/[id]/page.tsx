@@ -66,7 +66,7 @@ export default function DocumentPage({
     const documentsCollection = cloudStore.collection("documents");
     const query = cloudStore.query.where("_id", "EQUAL", documentId);
 
-    const unwatch = documentsCollection.watch(query, ({ collection }) => {
+    const unwatch = documentsCollection.watch(query, ({ collection }: { collection: any[] }) => {
       const doc = collection[0] as Document | undefined;
       if (doc) {
         document.title = `${doc.title} | Lexa Document Editor`;
