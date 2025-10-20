@@ -135,7 +135,7 @@ export const ReasoningTrigger = memo(
       >
         {children ?? (
           <>
-            <BrainIcon className="size-4" />
+            <BrainIcon className="size-4 text-primary" />
             {isStreaming || duration === 0 ? (
               <p>Thinking...</p>
             ) : (

@@ -151,7 +151,7 @@ const _SummarizeButton = () => {
       }}
       aria-label="Lexa AI"
     >
-      <ShipWheel className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+      <ShipWheel className={`h-4 w-4 text-primary ${isLoading ? "animate-spin" : ""}`} />
       <span>
         {isLoading
           ? "Summarizing..."
@@ -215,7 +215,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Bold"
             disabled={!canEdit}
           >
-            <Bold className="h-4 w-4" />
+            <Bold className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant={formatState.isItalic ? "default" : "ghost"}
@@ -225,7 +225,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Italic"
             disabled={!canEdit}
           >
-            <Italic className="h-4 w-4" />
+            <Italic className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant={formatState.isUnderline ? "default" : "ghost"}
@@ -235,7 +235,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Underline"
             disabled={!canEdit}
           >
-            <UnderlineIcon className="h-4 w-4" />
+            <UnderlineIcon className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant={formatState.isStrikethrough ? "default" : "ghost"}
@@ -245,7 +245,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Strikethrough"
             disabled={!canEdit}
           >
-            <Strikethrough className="h-4 w-4" />
+            <Strikethrough className="h-4 w-4 text-primary" />
           </Button>
         </div>
 
@@ -266,7 +266,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Align Left"
             disabled={!canEdit}
           >
-            <AlignLeft className="h-4 w-4" />
+            <AlignLeft className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant="ghost"
@@ -276,7 +276,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Align Center"
             disabled={!canEdit}
           >
-            <AlignCenter className="h-4 w-4" />
+            <AlignCenter className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant="ghost"
@@ -286,7 +286,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Align Right"
             disabled={!canEdit}
           >
-            <AlignRight className="h-4 w-4" />
+            <AlignRight className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant="ghost"
@@ -296,7 +296,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Justify"
             disabled={!canEdit}
           >
-            <AlignJustify className="h-4 w-4" />
+            <AlignJustify className="h-4 w-4 text-primary" />
           </Button>
         </div>
 
@@ -319,7 +319,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Blockquote"
             disabled={!canEdit}
           >
-            <Quote className="h-4 w-4" />
+            <Quote className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant={formatState.isCode ? "default" : "ghost"}
@@ -329,7 +329,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Code"
             disabled={!canEdit}
           >
-            <Code className="h-4 w-4" />
+            <Code className="h-4 w-4 text-primary" />
           </Button>
         </div>
 
@@ -347,7 +347,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             className="h-8 w-8 p-0"
             aria-label="Print / Download as PDF"
           >
-            <Printer className="h-4 w-4" />
+            <Printer className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant="ghost"
@@ -360,7 +360,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Make a copy"
             disabled={!canEdit}
           >
-            <Copy className="h-4 w-4" />
+            <Copy className="h-4 w-4 text-primary" />
           </Button>
           <Button
             variant="ghost"
@@ -372,7 +372,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             className="h-8 w-8 p-0"
             aria-label="Add to starred"
           >
-            <Star className="h-4 w-4" />
+            <Star className="h-4 w-4 text-primary" />
           </Button>
         </div>
       </div>

@@ -657,7 +657,7 @@ export function FoldersView({
                   onClick={handleCreateFolder}
                   disabled={isCreatingFolder}
                 >
-                  <PlusIcon className="w-4 h-4 mr-1" />
+                  <PlusIcon className="w-4 h-4 mr-1 text-primary" />
                   New Folder
                 </Button>
               )}
@@ -739,7 +739,7 @@ export function FoldersView({
                 onClick={handleCreateFolder}
                 disabled={isCreatingFolder}
               >
-                <PlusIcon className="w-4 h-4 mr-1" />
+                <PlusIcon className="w-4 h-4 mr-1 text-primary" />
                 New Folder
               </Button>
             )}
