@@ -73,10 +73,10 @@ export default function FolderPage({
     if (!folderId || !cloudStore) return;
 
     // Set up a watcher for the folder
-    const documentsCollection = cloudStore.collection("documents");
+    const foldersCollection = cloudStore.collection("folders");
     const query = cloudStore.query.where("_id", "EQUAL", folderId);
 
-    const unwatch = documentsCollection.watch(query, ({ collection }: { collection: any[] }) => {
+    const unwatch = foldersCollection.watch(query, ({ collection }: { collection: any[] }) => {
       const folder = collection[0] as any;
       if (folder) {
         document.title = `${folder.name || 'Folder'} | Lexa`;
