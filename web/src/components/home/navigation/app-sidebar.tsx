@@ -165,12 +165,12 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
-      <SidebarHeader className="p-0">
+      <SidebarHeader className="p-0 pt-2">
         <SidebarMenu className="p-0">
           <SidebarMenuItem className="px-2">
             <SidebarMenuButton asChild>
               <a href="/home" className="flex items-center gap-2">
-                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
+                <img src="/logo-black.svg" alt="Lexa" className="h-4 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

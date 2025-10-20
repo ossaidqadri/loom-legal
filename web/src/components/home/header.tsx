@@ -1,3 +1,5 @@
+'use client';
+
 import { useStore } from "@nanostores/react";
 import { computed } from "nanostores";
 import { AppSearch } from "@/components/home/navigation/app-search";
@@ -6,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useScroll } from "@/hooks/use-scroll";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { $isSearching, $searchOpen } from "@/state/search";
@@ -27,21 +30,25 @@ export function SiteHeader({
   const { user: currentUser } = useStore($auth);
   const settings = useStore($settingsState);
   const isMobile = useIsMobile();
+  const { isScrolled } = useScroll();
 
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile;
 
   return (
-    <header className="justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+    <header className={cn(
+      "justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
+      isScrolled && "bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 shadow-sm"
+    )}>
       <div
         className={cn(
-          "px-4 lg:px-4 py-3 flex w-full items-center gap-4",
+          "px-4-lg:px-4 py-3 flex w-full items-center -gap-4",
           shouldHideSidebarTrigger ? "px-2" : "",
         )}
       >
         {!shouldHideSidebarTrigger && (
           <SidebarTrigger
-            className={cn("transition-opacity duration-200", "opacity-100")}
+            className={cn("rounded-full transition-opacity duration-200", "opacity-100")}
           />
         )}
 

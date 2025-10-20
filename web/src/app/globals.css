@@ -3,83 +3,83 @@
 :root {
   /* Base colors */
   --background: 0 0% 100%;
-  --foreground: 0 0% 9%;
+  --foreground: 222 84% 4.9%;
 
   /* Card colors */
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 9%;
+  --card-foreground: 222 84% 4.9%;
 
   /* Popover colors */
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 9%;
+  --popover-foreground: 222 84% 4.9%;
 
-  /* Primary colors - Teal theme for Lexa brand */
-  --primary: 173 80% 40%;
-  --primary-foreground: 0 0% 100%;
+  /* Primary colors - Updated for sharper look */
+  --primary: 221 83% 53%;
+  --primary-foreground: 0 0% 98%;
 
   /* Secondary colors */
-  --secondary: 0 0% 96%;
-  --secondary-foreground: 0 0% 9%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
 
   /* Muted colors - for secondary text and backgrounds */
-  --muted: 0 0% 96%;
-  --muted-foreground: 0 0% 45%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 222 47% 44%;
 
   /* Accent colors */
-  --accent: 0 0% 96%;
-  --accent-foreground: 0 0% 9%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 222 47% 11%;
 
   /* Destructive colors */
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
 
   /* Border, input, ring colors */
-  --border: 0 0% 90%;
-  --input: 0 0% 90%;
-  --ring: 173 80% 40%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221 83% 53%;
 
-  /* Radius tokens */
-  --radius: 0.5rem;
+  /* Radius tokens - Sharp look (no rounding) */
+  --radius: 0px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     /* Base colors - dark mode */
-    --background: 0 0% 6%;
-    --foreground: 0 0% 93%;
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
 
     /* Card colors - dark mode */
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 93%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 20% 98%;
 
     /* Popover colors - dark mode */
-    --popover: 0 0% 10%;
-    --popover-foreground: 0 0% 93%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 20% 98%;
 
     /* Primary colors - dark mode */
-    --primary: 173 70% 45%;
-    --primary-foreground: 0 0% 9%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
 
     /* Secondary colors - dark mode */
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 93%;
+    --secondary: 217 32% 17%;
+    --secondary-foreground: 210 20% 98%;
 
     /* Muted colors - dark mode */
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 217 32% 17%;
+    --muted-foreground: 215 20% 65%;
 
     /* Accent colors - dark mode */
-    --accent: 0 0% 14%;
-    --accent-foreground: 0 0% 93%;
+    --accent: 217 32% 17%;
+    --accent-foreground: 210 20% 98%;
 
     /* Destructive colors - dark mode */
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 93%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 20% 98%;
 
     /* Border, input, ring colors - dark mode */
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 173 70% 45%;
+    --border: 217 32% 17%;
+    --input: 217 32% 17%;
+    --ring: 212 21% 84%;
   }
 }
 
@@ -119,4 +119,14 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Increase hitboxes for better UX */
+button,
+a,
+input,
+textarea,
+select {
+  min-height: 44px;
+  min-width: 44px;
 }

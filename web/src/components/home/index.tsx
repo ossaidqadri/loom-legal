@@ -31,22 +31,27 @@ export default function HomePage({
       defaultOpen={!isEditorPage}
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
+          "--sidebar-width": "calc(var(--spacing) * 78)",
           "--header-height": headerHeight,
         } as React.CSSProperties
       }
     >
-      <AppSidebar pathname={pathname} {...props} variant="inset" />
+      <AppSidebar pathname={pathname} {...props} variant="floating" />
       <SidebarInset className="overflow-hidden">
-        <SiteHeader
-          hideSearch={hideSearch}
-          isEditorPage={isEditorPage}
-          editorHeaderContent={editorHeaderContent}
-        />
-        <ScrollArea className="w-full h-[calc(100vh-var(--header-height))]">
-          {children}
-        </ScrollArea>
+        <div className="px-2 pr-4">
+          <SiteHeader
+            hideSearch={hideSearch}
+            isEditorPage={isEditorPage}
+            editorHeaderContent={editorHeaderContent}
+          />
+          <ScrollArea className="w-full rounded-2xl overflow-hidden pb-4 h-[calc(100vh-var(--header-height))]">
+            <div className="bg-neutral-200 rounded-2xl pb-4">
+              <div className="w-full h-2" />
+              <div>{children}</div>
+            </div>
+          </ScrollArea>
+        </div>
       </SidebarInset>
-    </SidebarProvider>
+    </SidebarProvider >
   );
 }

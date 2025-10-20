@@ -964,7 +964,7 @@ export const ListView = React.memo(function ListView({
       const itemElement = (
         <TableRow
           key={item.id}
-          className={`group h-14 border-b border-border/40 hover:bg-neutral-100 transition-all duration-200 cursor-pointer ${isItemProcessing ? "opacity-50 pointer-events-none" : ""} ${isSelected ? "bg-primary/5 dark:bg-primary/10 border-l-4 border-l-primary" : "border-l-4 border-l-transparent"}`}
+          className={`group h-10 border-b border-border/40 hover:bg-neutral-100 transition-all duration-200 cursor-pointer ${isItemProcessing ? "opacity-50 pointer-events-none" : ""} ${isSelected ? "bg-primary/5 dark:bg-primary/10 border-l-4 border-l-primary" : "border-l-4 border-l-transparent"}`}
         >
           {enableBulkSelection && (
             <TableCell
@@ -980,7 +980,7 @@ export const ListView = React.memo(function ListView({
             </TableCell>
           )}
           <TableCell
-            className="p-0 sm:p-3 md:p-5 rounded-l-md"
+            className="p-0 sm:p-3 md:p-3 rounded-l-md"
             onClick={() => handleItemClick(item)}
           >
             <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
@@ -1019,13 +1019,13 @@ export const ListView = React.memo(function ListView({
             </div>
           </TableCell>
 
-          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-3 md:p-5">
+          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-3 md:p-3">
             {item.itemType === "folder"
               ? `${item.category} • ${item.meta?.fileCount || 0} Files`
               : `You edited • ${(item as any).formattedDate}`}
           </TableCell>
 
-          <TableCell className="hidden md:table-cell p-3 md:p-5">
+          <TableCell className="hidden md:table-cell p-3 md:p-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Tooltip>
                 <TooltipTrigger>
@@ -1043,7 +1043,7 @@ export const ListView = React.memo(function ListView({
             </div>
           </TableCell>
 
-          <TableCell className="hidden lg:table-cell p-3 md:p-5">
+          <TableCell className="hidden lg:table-cell p-3 md:p-3">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -1081,7 +1081,7 @@ export const ListView = React.memo(function ListView({
             </Tooltip>
           </TableCell>
 
-          <TableCell className="text-center rounded-r-md p-3 md:p-5">
+          <TableCell className="text-center rounded-r-md p-3 md:p-3">
             {isMobile ? (
               <Button
                 variant="ghost"
@@ -1403,7 +1403,7 @@ export const ListView = React.memo(function ListView({
         {showHeadline && (
           <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
             <div className="flex-1">
-              <CollapsibleTrigger className="backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
+              <CollapsibleTrigger className="bg-background backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown
                   className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}

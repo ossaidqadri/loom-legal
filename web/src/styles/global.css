@@ -66,13 +66,13 @@
   --color-signer-foreground: var(--signer-foreground);
 }
 
-/* Color Palette */
 :root {
-  --radius: 0rem;
+  --radius: 0.1rem;
   /* 0.625rem; */
 
   /* Neutral 200 as background (light neutralish) */
-  --background: oklch(0.98 0.002 50);
+  /* oklch(0.98 0.002 50) */
+  --background: var(--color-neutral-100);
   /* Very light neutral background */
   --foreground: oklch(0.1 0.005 48);
   /* Very dark neutral/black text */
@@ -170,10 +170,6 @@
     opacity: 1;
   }
 }
-
-/* .tiptap-collaboration-caret__caret {
-  @apply caret-blink
-} */
 
 /* TipTap Editor Table Styles */
 .ProseMirror {
@@ -391,17 +387,17 @@
 @keyframes glow-fade {
   0% {
     opacity: 1;
-    box-shadow: 0 0 12px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
-    background: rgba(59, 130, 246, 0.15);
+    box-shadow: 0 0 12px rgba(200, 200, 200, 0.8), 0 0 20px rgba(200, 200, 200, 0.6), 0 0 30px rgba(200, 200, 200, 0.4);
+    background: rgba(200, 200, 200, 0.15);
   }
   50% {
-    box-shadow: 0 0 16px rgba(59, 130, 246, 0.6), 0 0 24px rgba(59, 130, 246, 0.4), 0 0 36px rgba(59, 130, 246, 0.3);
-    background: rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 16px rgba(200, 200, 200, 0.6), 0 0 24px rgba(200, 200, 200, 0.4), 0 0 36px rgba(200, 200, 200, 0.3);
+    background: rgba(200, 200, 200, 0.1);
   }
   100% {
     opacity: 0;
-    box-shadow: 0 0 4px rgba(59, 130, 246, 0.2);
-    background: rgba(59, 130, 246, 0.02);
+    box-shadow: 0 0 4px rgba(200, 200, 200, 0.2);
+    background: rgba(200, 200, 200, 0.02);
   }
 }
 
@@ -410,28 +406,26 @@
 }
 
 .summary-ready {
-  /* background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6) !important; */
   background-size: 400% 400%;
   animation: gradient-pulse 2s ease-in-out infinite;
   border: none;
-  /* border-radius: 50% !important; */
 }
 
 /* Comment Highlighting Styles */
 .comment-highlight {
-  @apply bg-yellow-100 border-b-2 border-yellow-400 cursor-pointer transition-colors;
+  @apply bg-yellow-400/20 border-b-2 border-yellow-400 cursor-pointer transition-colors;
 }
 
 .comment-highlight:hover {
-  @apply bg-yellow-200 border-yellow-500;
+  @apply bg-yellow-400/30 border-yellow-500;
 }
 
 .comment-highlighted {
-  @apply bg-blue-100 border-blue-500;
+  @apply bg-blue-400/20 border-blue-500;
 }
 
 .comment-highlight.comment-resolved {
-  @apply bg-green-50 border-green-300;
+  @apply bg-green-500/10 border-green-400;
 }
 
 /* Flag underlines - Grammarly style */

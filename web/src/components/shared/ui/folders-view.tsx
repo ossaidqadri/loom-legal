@@ -462,7 +462,7 @@ export function FoldersView({
         className={`group cursor-pointer ${isFolderProcessing ? "opacity-50 pointer-events-none" : ""}`}
         onClick={(e) => handleFolderOpen(folder, e)}
       >
-        <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border space-between w-full rounded-md group-hover:rounded-xl transition-all group-hover:bg-muted dark:group-hover:bg-muted">
+        <div className="flex items-center px-2 py-2 md:px-4 md:pr-1 md:p-2 border border-border space-between w-full rounded-md group-hover:rounded-2xl group-focus:rounded-2xl group-active:rounded-2xl transition-all group-hover:bg-muted dark:group-hover:bg-muted">
           <div className="mr-4">
             <FolderIcon
               folder={folder}
@@ -555,7 +555,7 @@ export function FoldersView({
         {showHeadline && (
           <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
             <div className="flex-1">
-              <CollapsibleTrigger className="backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
+              <CollapsibleTrigger className="bg-background backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown
                   className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
