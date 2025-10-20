@@ -559,7 +559,7 @@ export function FoldersView({
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown
                   className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                />
+                /> 
               </CollapsibleTrigger>
             </div>
             {showViewMoreButton && <Skeleton className="h-8 w-20 rounded-full" />}
