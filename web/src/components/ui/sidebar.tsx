@@ -276,7 +276,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeft className="text-primary" />
+      <PanelLeft className="text-primary w-5 h-5" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );

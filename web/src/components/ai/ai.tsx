@@ -51,6 +51,14 @@ const transformSources = (sources: string[] | undefined) => {
   return sources.map((source) => ({ title: source, url: `#${source}` }));
 };
 
+// Get time-based greeting
+const getTimeBasedGreeting = (): string => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+};
+
 // Simple hash with better distribution - still possible collisions but much lower
 const hashString = (str: string): string => {
   let hash1 = 5381;
@@ -731,7 +739,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
       {/* Messages Area - flex-1 to take remaining space, with proper scrolling */}
       <ScrollArea className="flex-1 h-0">
-        <div className="max-w-3xl mx-auto px-4 py-4 pb-32 min-h-full">
+        <div className={messages.length > 0 ? "max-w-3xl mx-auto px-4 py-4 pb-32 min-h-full" : "h-full"}>
           {isLoadingChat && previousMessages.length > 0 ? (
             // Show previous messages with fade while loading new chat
             <div className="opacity-30 transition-opacity duration-200">
@@ -763,44 +771,118 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
             </div>
           ) : (
             // Empty state - only shows when no messages
-            <div className="min-h-[60vh] flex items-center justify-center">
-              <div className="flex flex-col items-center gap-y-6">
-                <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-center mb-6">
-                  <h3 className="text-xl font-semibold mb-3 text-neutral-900">
-                    Ask Lexa
-                  </h3>
-                  <p className="text-neutral-600 text-sm max-w-md">
-                    Get expert legal guidance on contracts, compliance, and
-                    business law
-                  </p>
+            <div className="flex items-center justify-center min-h-[calc(100vh-8rem)]">
+              <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
+                <div className="text-center">
+                  <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
+                    {getTimeBasedGreeting()}, {currentUser?.displayName?.split(" ")[0] || "there"}
+                  </h1>
                 </div>
 
-                {/* Suggested Prompts */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
+                {/* Centered Prompt Input */}
+                <div className="w-full max-w-2xl">
+                  {/* Hidden file input */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    className="hidden"
+                    accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                    onChange={handleFileInputChange}
+                  />
+
+                  {/* Uploaded files display */}
+                  {uploadedFiles.length > 0 && (
+                    <div className="mb-2 flex flex-wrap gap-2">
+                      {uploadedFiles.map((file) => (
+                        <div
+                          key={file.id}
+                          className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg border border-border text-sm"
+                        >
+                          <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                          <span className="truncate max-w-[200px]">{file.name}</span>
+                          <span className="text-xs text-muted-foreground">
+                            ({(file.size / 1024).toFixed(1)} KB)
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => aiChatActions.removeUploadedFile(file.id)}
+                            className="h-5 w-5 rounded-full hover:bg-accent ml-1"
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <PromptInput
+                    onSubmit={handleSubmit}
+                    className="relative rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-200"
+                  >
+                    <PromptInputTextarea
+                      value={inputValue}
+                      onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                      placeholder="Message Lexa AI..."
+                      disabled={isTyping || isStreaming || isLoadingChat}
+                      className="min-h-[52px] resize-none pr-24 transition-colors duration-200"
+                    />
+                    <div className="absolute right-2 bottom-2 flex items-center gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setVoiceDialogOpen(true)}
+                        disabled={isTyping || isStreaming || isLoadingChat}
+                        className="h-8 w-8 rounded-full hover:bg-accent"
+                        title="Voice input"
+                      >
+                        <Mic className="w-4 h-4 text-primary" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={handleAttachmentClick}
+                        disabled={isTyping || isStreaming || isLoadingChat}
+                        className="h-8 w-8 rounded-full hover:bg-accent"
+                        title="Attach file"
+                      >
+                        <Paperclip className="w-4 h-4 text-primary" />
+                      </Button>
+                      <PromptInputSubmit
+                        className="rounded-full aspect-square hover:scale-105 transition-transform duration-150"
+                        disabled={
+                          !inputValue.trim() || isTyping || isStreaming || isLoadingChat
+                        }
+                        variant={"ghost"}
+                        status={isTyping || isStreaming ? "streaming" : "ready"}
+                        size="sm"
+                      />
+                    </div>
+                  </PromptInput>
+                </div>
+
+                {/* Suggested Prompts - Simplified buttons */}
+                <div className="flex flex-wrap items-center justify-center gap-2 w-full">
                   {[
                     {
-                      icon: File,
                       title: "Contract Review",
                       prompt:
                         "Help me review this employment contract and identify key terms",
                     },
                     {
-                      icon: Scale,
                       title: "Legal Compliance",
                       prompt:
                         "What are the compliance requirements for GDPR in my business?",
                     },
                     {
-                      icon: Building,
                       title: "Business Formation",
                       prompt:
                         "Guide me through incorporating a business in my state",
                     },
                     {
-                      icon: Shield,
                       title: "Risk Assessment",
                       prompt:
                         "Analyze potential legal risks in this business partnership",
@@ -811,21 +893,16 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                       onClick={() =>
                         aiChatActions.setInputValue(suggestion.prompt)
                       }
-                      className="p-4 text-left border border-neutral-200 rounded-lg hover:border-primary/50 hover:bg-neutral-50/50 transition-all duration-200 hover:shadow-sm group"
+                      className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-full hover:bg-accent hover:border-accent-foreground/20 active:bg-accent/80 transition-all duration-150"
                     >
-                      <div className="flex items-start gap-3">
-                        <suggestion.icon className="w-6 h-6 text-primary mt-0.5 font-medium" />
-                        <div>
-                          <h4 className="font-medium text-neutral-900 mb-1 group-hover:text-primary transition-colors">
-                            {suggestion.title}
-                          </h4>
-                          <p className="text-sm text-neutral-600 leading-relaxed">
-                            {suggestion.prompt}
-                          </p>
-                        </div>
-                      </div>
+                      {suggestion.title}
                     </button>
                   ))}
+                </div>
+
+                {/* Disclaimer text */}
+                <div className="text-xs text-muted-foreground text-center">
+                  Lexa AI can make mistakes. Check important info.
                 </div>
               </div>
             </div>
@@ -833,9 +910,10 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         </div>
       </ScrollArea>
 
-      {/* Fixed bottom input - flex-shrink-0 ensures it doesn't shrink */}
-      <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-        <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
+      {/* Fixed bottom input - flex-shrink-0 ensures it doesn't shrink - only show when there are messages */}
+      {messages.length > 0 && (
+        <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
+          <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
           {/* Hidden file input */}
           <input
             ref={fileInputRef}
@@ -922,6 +1000,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Voice Dialog */}
       <VoiceDialog
