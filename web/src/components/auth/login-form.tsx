@@ -40,7 +40,7 @@ export function LoginForm({
   return (
     <div className={cn("flex flex-col gap-4", className)} {...props}>
       <Card className="overflow-hidden">
-        <CardContent className="grid p-0 md:grid-cols-2">
+        <CardContent className="p-0">
           <form className="p-4 md:p-6" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-3 md:gap-4">
               <div className="flex flex-col items-center text-center">
@@ -166,16 +166,6 @@ export function LoginForm({
               </div>
             </div>
           </form>
-          <div className="relative hidden bg-muted md:block">
-            <Image
-              src="/media/document-collaboration-cropped.webp"
-              alt="Document collaboration interface"
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover dark:brightness-[0.2] dark:neutralscale"
-              priority
-            />
-          </div>
         </CardContent>
       </Card>
       <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">

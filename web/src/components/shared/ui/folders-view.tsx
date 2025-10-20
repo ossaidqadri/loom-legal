@@ -574,7 +574,7 @@ export function FoldersView({
     const emptyContent = (
       <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
         <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
-          <FolderOpen className="w-12 h-12 text-muted-foreground" />
+          <FolderOpen className="w-12 h-12 text-primary" />
         </div>
         <h3 className="text-lg font-semibold text-foreground mb-2">
           No folders yet
