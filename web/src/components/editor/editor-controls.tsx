@@ -8,12 +8,15 @@ import {
   Code,
   Copy,
   Italic,
+  MessageSquare,
   Printer,
   Quote,
+  Redo,
   ShipWheel,
   Star,
   Strikethrough,
   Underline as UnderlineIcon,
+  Undo,
 } from "lucide-react";
 import { computed } from "nanostores";
 import React from "react";
@@ -21,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { showToast } from "@/lib/toast";
 import {
+  canRedo,
+  canUndo,
   editorActions,
   editorFormatState,
   editorInstance,
@@ -151,7 +156,7 @@ const _SummarizeButton = () => {
       }}
       aria-label="Lexa AI"
     >
-      <ShipWheel className={`h-4 w-4 text-primary ${isLoading ? "animate-spin" : ""}`} />
+      <ShipWheel className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
       <span>
         {isLoading
           ? "Summarizing..."
@@ -162,16 +167,16 @@ const _SummarizeButton = () => {
     </Button>
   );
 };
-export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
+export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?: boolean; isStarred?: boolean }) {
   const formatState = useStore(editorFormatState);
-  // const canUndoAction = useStore(canUndo);
-  // const canRedoAction = useStore(canRedo);
+  const canUndoAction = useStore(canUndo);
+  const canRedoAction = useStore(canRedo);
 
   return (
     <ScrollArea className="w-full toolbar-scroll">
       <div className="flex items-center justify-center gap-2 w-full">
         {/* Undo/Redo */}
-        {/* <div className="flex items-center gap-0.5 flex-shrink-0">
+        <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button
               variant="ghost"
               size="sm"
@@ -192,7 +197,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             >
               <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Button>
-          </div> */}
+          </div>
 
         {/* <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0" /> */}
 
@@ -215,7 +220,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Bold"
             disabled={!canEdit}
           >
-            <Bold className="h-4 w-4 text-primary" />
+            <Bold className="h-4 w-4" />
           </Button>
           <Button
             variant={formatState.isItalic ? "default" : "ghost"}
@@ -225,7 +230,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Italic"
             disabled={!canEdit}
           >
-            <Italic className="h-4 w-4 text-primary" />
+            <Italic className="h-4 w-4" />
           </Button>
           <Button
             variant={formatState.isUnderline ? "default" : "ghost"}
@@ -235,7 +240,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Underline"
             disabled={!canEdit}
           >
-            <UnderlineIcon className="h-4 w-4 text-primary" />
+            <UnderlineIcon className="h-4 w-4" />
           </Button>
           <Button
             variant={formatState.isStrikethrough ? "default" : "ghost"}
@@ -245,7 +250,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Strikethrough"
             disabled={!canEdit}
           >
-            <Strikethrough className="h-4 w-4 text-primary" />
+            <Strikethrough className="h-4 w-4" />
           </Button>
         </div>
 
@@ -266,7 +271,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Align Left"
             disabled={!canEdit}
           >
-            <AlignLeft className="h-4 w-4 text-primary" />
+            <AlignLeft className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
@@ -276,7 +281,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Align Center"
             disabled={!canEdit}
           >
-            <AlignCenter className="h-4 w-4 text-primary" />
+            <AlignCenter className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
@@ -286,7 +291,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Align Right"
             disabled={!canEdit}
           >
-            <AlignRight className="h-4 w-4 text-primary" />
+            <AlignRight className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
@@ -296,7 +301,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Justify"
             disabled={!canEdit}
           >
-            <AlignJustify className="h-4 w-4 text-primary" />
+            <AlignJustify className="h-4 w-4" />
           </Button>
         </div>
 
@@ -319,7 +324,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Blockquote"
             disabled={!canEdit}
           >
-            <Quote className="h-4 w-4 text-primary" />
+            <Quote className="h-4 w-4" />
           </Button>
           <Button
             variant={formatState.isCode ? "default" : "ghost"}
@@ -329,7 +334,7 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Code"
             disabled={!canEdit}
           >
-            <Code className="h-4 w-4 text-primary" />
+            <Code className="h-4 w-4" />
           </Button>
         </div>
 
@@ -341,13 +346,24 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             variant="ghost"
             size="sm"
             onClick={() => {
+              editorActions.setCommentsSidebarOpen(!editorUIState.get().isCommentsSidebarOpen);
+            }}
+            className="h-8 w-8 p-0 md:hidden"
+            aria-label="Open comments"
+          >
+            <MessageSquare className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
               // Trigger print via custom event
               window.dispatchEvent(new CustomEvent("document-print-requested"));
             }}
             className="h-8 w-8 p-0"
             aria-label="Print / Download as PDF"
           >
-            <Printer className="h-4 w-4 text-primary" />
+            <Printer className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
@@ -360,19 +376,21 @@ export function EditorControls({ canEdit = true }: { canEdit?: boolean }) {
             aria-label="Make a copy"
             disabled={!canEdit}
           >
-            <Copy className="h-4 w-4 text-primary" />
+            <Copy className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => {
-              // TODO: Implement starred functionality
-              console.log("Add to starred");
+              // Trigger star event via custom event
+              window.dispatchEvent(new CustomEvent("document-star-requested"));
             }}
             className="h-8 w-8 p-0"
-            aria-label="Add to starred"
+            aria-label={isStarred ? "Remove from starred" : "Add to starred"}
           >
-            <Star className="h-4 w-4 text-primary" />
+            <Star color={isStarred ? "var(--color-yellow-500)" : undefined}
+              className={`h-4 w-4`}
+            />
           </Button>
         </div>
       </div>

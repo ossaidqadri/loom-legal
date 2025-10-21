@@ -1291,7 +1291,7 @@ const DocumentEditor = ({
 
   if (documentError || !documentData) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center flex-1 min-h-full">
         <p className="text-muted-foreground">
           {documentError || "Document not found"}
         </p>
@@ -1302,7 +1302,7 @@ const DocumentEditor = ({
   return (
     <Fragment>
       {/* Editor Toolbar - Original Layout (Formatting Only) */}
-      <div className="sticky top-0 z-[10] bg-background/10 backdrop-blur-sm shadow-sm">
+      <div className="sticky top-0 z-10 bg-neutral-200/80 backdrop-blur-sm shadow-sm">
         <div
           className={cn(
             "transition-all duration-300 ease-in-out",
@@ -1315,7 +1315,7 @@ const DocumentEditor = ({
                   : "mr-0",
           )}
         >
-          <div className="flex items-center w-full px-4 py-2 gap-2">
+          <div className="flex items-center w-full py-1 gap-2">
             <div className="flex-1 min-w-0">
               {permissions.canEdit && !isDocumentLocked && (
                 <Suspense
@@ -1341,7 +1341,7 @@ const DocumentEditor = ({
       <div
         ref={editorContainerRef}
         className={cn(
-          "flex-1 overflow-y-auto p-8 transition-all duration-300 relative",
+          "overflow-y-auto p-2 md:p-8 transition-all duration-300 relative",
           isAIPanelOpen && isCommentsSidebarOpen
             ? "mr-[640px]"
             : isAIPanelOpen
@@ -1468,7 +1468,7 @@ const DocumentEditor = ({
             );
           })}
 
-          <EditorContent editor={editor} className="w-full bg-white" />
+          <EditorContent editor={editor} className="w-full h-full bg-white" />
         </div>
       </div>
 

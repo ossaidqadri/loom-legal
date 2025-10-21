@@ -273,10 +273,10 @@ export function EditorHeaderContent({
           {/* Share Button */}
           {permissions?.canShare && (
             <Button
-              variant="default"
+              variant="ghost"
               size="sm"
               onClick={() => setShowShareDialog(true)}
-              className="h-8 px-3"
+              className="h-4 rounded-full px-3"
             >
               <Share className="w-3.5 h-3.5 mr-1.5" />
               Share

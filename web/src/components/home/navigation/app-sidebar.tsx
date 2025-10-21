@@ -241,16 +241,17 @@ export function AppSidebar({
                 Lexa Essentials
               </AccordionTrigger>
               <AccordionContent className="px-0 pb-2">
-                <div className="space-y-1">
+                <div>
                   {data.lexaEssentials.map((item) => (
                     <SidebarMenuButton
                       key={item.title}
                       asChild
-                      className="w-full justify-start"
                     >
-                      <a href={item.url}>
-                        <item.icon className="w-4 h-4 text-primary" />
-                        <span>{item.title}</span>
+                      <a href={item.url} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <item.icon className="w-4 h-4 text-primary" />
+                          <span>{item.title}</span>
+                        </div>
                       </a>
                     </SidebarMenuButton>
                   ))}

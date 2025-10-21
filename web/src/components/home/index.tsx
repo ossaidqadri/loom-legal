@@ -1,6 +1,5 @@
 import { SiteHeader } from "@/components/home/header";
 import { AppSidebar } from "@/components/home/navigation/app-sidebar";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 interface PageProps {
@@ -31,27 +30,22 @@ export default function HomePage({
       defaultOpen={!isEditorPage}
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 78)",
+          "--sidebar-width": "calc(var(--spacing) * 72)",
           "--header-height": headerHeight,
         } as React.CSSProperties
       }
     >
-      <AppSidebar pathname={pathname} {...props} variant="floating" />
-      <SidebarInset className="overflow-hidden">
-        <div className="px-2 pr-4">
-          <SiteHeader
-            hideSearch={hideSearch}
-            isEditorPage={isEditorPage}
-            editorHeaderContent={editorHeaderContent}
-          />
-          <ScrollArea className="w-full rounded-2xl overflow-hidden pb-4 h-[calc(100vh-var(--header-height))]">
-            <div className="bg-neutral-200 rounded-2xl pb-4">
-              <div className="w-full h-2" />
-              <div>{children}</div>
-            </div>
-          </ScrollArea>
+      <AppSidebar pathname={pathname} {...props} variant="inset" />
+      <SidebarInset className="overflow-hidden border">
+        <SiteHeader
+          hideSearch={hideSearch}
+          isEditorPage={isEditorPage}
+          editorHeaderContent={editorHeaderContent}
+        />
+        <div className="w-full h-[calc(100vh-var(--header-height))] overflow-y-auto scrollbar-hide">
+          {children}
         </div>
       </SidebarInset>
-    </SidebarProvider >
+    </SidebarProvider>
   );
 }

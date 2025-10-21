@@ -135,15 +135,10 @@ export default function DocumentPage({
       hideSearch={true}
       editorHeaderContent={<EditorHeaderContent documentId={documentId} />}
     >
-      <div
-        className="bg-neutral-200 h-full flex flex-col overflow-hidden relative"
-        id="editor-container"
-      >
-        <Editor
-          documentId={documentId}
-          hocusPocusHost="http://localhost:4321"
-        />
-      </div>
+      <Editor
+        documentId={documentId}
+        hocusPocusHost="http://localhost:4321"
+      />
     </ReactHome>
   );
 }
