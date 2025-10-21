@@ -5,25 +5,32 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive min-h-11 min-w-11",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 min-h-11 min-w-11 shadow-xs",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
         destructive:
-          "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500/50 dark:focus-visible:ring-red-500/50 dark:bg-red-700/80",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
+          "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground hover:shadow-[var(--shadow-1)]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-xs hover:shadow-[var(--shadow-1)]",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "hover:bg-accent hover:text-accent-foreground shadow-none hover:shadow-xs",
+        link: "text-primary underline-offset-4 hover:underline shadow-none",
+        // Material Design variants
+        raised: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[var(--shadow-2)] hover:shadow-[var(--shadow-3)] active:shadow-[var(--shadow-2)] active:translate-y-px",
+        elevated: "bg-card text-foreground border border-border shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
+        filled: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
+        tonal: "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-xs",
+        text: "shadow-none hover:bg-accent hover:text-accent-foreground",
+        outlined: "border border-input shadow-xs hover:bg-accent hover:text-accent-foreground",
       },
       size: {
         default: "h-11 px-4 py-2.5 has-[>svg]:px-3",
-        sm: "h-9 rounded-none gap-1.5 px-3 has-[>svg]:px-2.5",
-        lg: "h-12 rounded-none px-8 has-[>svg]:px-4",
+        sm: "h-9 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5 text-xs",
+        lg: "h-12 rounded-md px-8 has-[>svg]:px-4 text-base",
         icon: "size-11",
         "icon-sm": "size-9",
         "icon-lg": "size-12",

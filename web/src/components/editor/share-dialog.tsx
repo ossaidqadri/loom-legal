@@ -14,6 +14,8 @@ import {
   Mail,
   Settings,
   X,
+  XCircle,
+  XIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -120,7 +122,7 @@ export function ShareDialog({
   const { user } = useStore($auth);
 
   const isOwner = user && document.owner === user.id;
-  const shareableLink = `${window.location.origin}/document/${document._id}`;
+  const shareableLink = `${window.location.origin}/document/${document._id}?title=${btoa(document.title)}`;
 
   // Security check
   useEffect(() => {
@@ -183,7 +185,7 @@ export function ShareDialog({
 
         const dbUsers: UserSearchResult[] = (result?.collection || []).map(
           (u: any) => ({
-            id: u.id || u._id,
+            id: u._id || u._id,
             email: u.email,
             displayName: u.displayName || u.name,
           }),
@@ -389,7 +391,7 @@ export function ShareDialog({
   if (viewState === "main") {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[550px] p-0 bg-background">
+        <DialogContent showCloseButton={false} className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:max-w-[550px] sm:w-auto sm:h-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
             <div className="flex items-center justify-between">
               <DialogTitle className="text-xl">
@@ -421,18 +423,27 @@ export function ShareDialog({
                     <p>Settings</p>
                   </TooltipContent>
                 </Tooltip>
+                <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => onOpenChange(false)}
+                    >
+                      <XIcon className="h-4 w-4" />
+                    </Button>
+
               </div>
             </div>
           </DialogHeader>
 
-          <div className="px-6 space-y-4 max-h-[320px] overflow-y-auto">
+          <div className="px-6 pb-6 space-y-4 max-h-[calc(100vh-280px)] sm:max-h-[320px] overflow-y-auto">
             {/* Search input with autocomplete */}
             <Popover open={searchOpen} onOpenChange={setSearchOpen}>
               <PopoverTrigger asChild>
                 <div className="relative">
                   <Input
                     placeholder="Add people, groups, spaces, and calendar events"
-                    value={searchQuery}
+                    value={searchQuery} autoFocus={true}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setSearchOpen(true);
@@ -655,7 +666,7 @@ export function ShareDialog({
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-2 px-6 py-4 border-t mt-4">
+          <div className="flex justify-end gap-2 px-6 py-4 border-t">
             <Button onClick={handleDone} disabled={isSaving}>
               {isSaving ? (
                 <>
@@ -685,7 +696,7 @@ export function ShareDialog({
           onOpenChange(isOpen);
         }}
       >
-        <DialogContent className="sm:max-w-[550px] p-0 bg-background">
+        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:max-w-[550px] sm:w-auto sm:h-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
             <Button
               variant="ghost"
@@ -776,7 +787,7 @@ export function ShareDialog({
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-2 px-6 py-4 border-t mt-4">
+          <div className="flex justify-end gap-2 px-6 py-4 border-t">
             <Button variant="outline" onClick={copyLink}>
               <Link2 className="h-4 w-4 mr-2" />
               Copy link
@@ -807,7 +818,7 @@ export function ShareDialog({
           onOpenChange(isOpen);
         }}
       >
-        <DialogContent className="sm:max-w-[550px] p-0 bg-background">
+        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:max-w-[550px] sm:w-auto sm:h-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
             <Button
               variant="ghost"
@@ -823,7 +834,7 @@ export function ShareDialog({
             </DialogTitle>
           </DialogHeader>
 
-          <div className="px-6 space-y-6">
+          <div className="px-6 pb-6 space-y-6 max-h-[calc(100vh-280px)] sm:max-h-[360px] overflow-y-auto">
             <div className="space-y-3">
               <h3 className="text-sm font-medium">Access</h3>
               <div className="flex items-start gap-3">
@@ -881,7 +892,7 @@ export function ShareDialog({
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-2 px-6 py-4 border-t mt-6">
+          <div className="flex justify-end gap-2 px-6 py-4 border-t">
             <Button onClick={() => setViewState("main")}>Done</Button>
           </div>
         </DialogContent>

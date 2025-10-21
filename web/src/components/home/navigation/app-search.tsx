@@ -192,11 +192,11 @@ export function AppSearch({
         {children || (
           <Button
             onKeyUp={(e) => e.preventDefault()}
-            variant="secondary"
+            variant="ghost"
             tabIndex={-1}
             className={cn(
-              "relative h-7 w-full justify-start text-sm items-center px-3 text-sm text-muted-foreground hover:shadow-lg border bg-white hover:bg-neutral-50 ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-lg",
-              open ? "rounded-b-none border-b-0 shadow-xl" : "",
+              "relative h-7 w-full justify-start text-sm items-center px-3 text-sm text-muted-foreground border bg-background ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-lg",
+              open ? "rounded-b-none border-b-0 hover:shadow-sm hover:bg-neutral-100" : "",
               className,
             )}
             type="button"

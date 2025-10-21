@@ -810,16 +810,16 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
                   <PromptInput
                     onSubmit={handleSubmit}
-                    className="relative rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-200"
+                    className="relative border border-border flex justify-between shadow-sm hover:shadow-md transition-all duration-150"
                   >
                     <PromptInputTextarea
                       value={inputValue}
                       onChange={(e) => aiChatActions.setInputValue(e.target.value)}
                       placeholder="Message Lexa AI..."
                       disabled={isTyping || isStreaming || isLoadingChat}
-                      className="min-h-[52px] resize-none pr-24 transition-colors duration-200"
+                      className="resize-none text-left px-4 transition-colors duration-200"
                     />
-                    <div className="absolute right-2 bottom-2 flex items-center gap-1">
+                    <div className="flex items-center">
                       <Button
                         type="button"
                         variant="ghost"
@@ -943,16 +943,16 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
           <PromptInput
             onSubmit={handleSubmit}
-            className="relative rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-200"
+            className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
           >
             <PromptInputTextarea
               value={inputValue}
               onChange={(e) => aiChatActions.setInputValue(e.target.value)}
               placeholder="Message Lexa AI..."
               disabled={isTyping || isStreaming || isLoadingChat}
-              className="min-h-[52px] resize-none pr-24 transition-colors duration-200"
+              className="transition-colors duration-200"
             />
-            <div className="absolute right-2 bottom-2 flex items-center gap-1">
+            <div className="flex items-center">
               <Button
                 type="button"
                 variant="ghost"

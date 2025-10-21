@@ -35,7 +35,7 @@ export default function HomePage({
         } as React.CSSProperties
       }
     >
-      <AppSidebar pathname={pathname} {...props} variant="inset" />
+      <AppSidebar pathname={pathname} {...props} variant="floating" />
       <SidebarInset className="overflow-hidden border">
         <SiteHeader
           hideSearch={hideSearch}

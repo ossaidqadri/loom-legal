@@ -93,13 +93,11 @@ import { $settingsState } from "@/state/settings-dialog";
 import { UserAvatar } from "../../ui/user-avatar";
 
 export interface IListItem extends Omit<IFileItem, "meta"> {
-  // Extend with folder-specific properties when it's a folder
   category?: string;
   meta?: {
     fileCount?: number;
     color?: string;
     icon?: string;
-    // File meta properties
     showPreview?: boolean;
     preview?: any;
     type?: {
@@ -110,12 +108,10 @@ export interface IListItem extends Omit<IFileItem, "meta"> {
   itemType: "file" | "folder";
 }
 
-// File-specific menu action interface
 export interface IFileMenuAction extends IMenuAction {
   onClick: (item: IListItem) => void;
 }
 
-// Re-export shared types for convenience
 export type { SortDirection, SortField } from "@shared-types";
 
 export interface IListViewProps {
@@ -124,11 +120,10 @@ export interface IListViewProps {
   items: IListItem[];
   isLoading?: boolean;
   mode?: "recent-files" | "folder-contents" | "shared-with-me";
-  parent?: string; // parent folder ID for context
+  parent?: string;
   enableContextMenu?: boolean;
   enableDropdownMenu?: boolean;
   collapsible?: boolean;
-  // Action enablers
   enableOpen?: boolean;
   enableOpenNewTab?: boolean;
   enableDetails?: boolean;
@@ -137,11 +132,9 @@ export interface IListViewProps {
   enableCopy?: boolean;
   enableDownload?: boolean;
   enableDelete?: boolean;
-  // Sorting props
   enableSorting?: boolean;
   defaultSortField?: SortField;
   defaultSortDirection?: SortDirection;
-  // Bulk selection
   enableBulkSelection?: boolean;
 }
 
@@ -202,27 +195,19 @@ export const ListView = React.memo(function ListView({
     open: boolean;
     document?: Document;
   }>({ open: false });
-  // Optimized dropdown state management
   const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set());
   const router = useRouter();
-
   const toggleDropdown = useCallback((itemId: string, open: boolean) => {
     setOpenDropdowns((prev) => {
-      if (open && !prev.has(itemId)) {
-        const newSet = new Set(prev);
-        newSet.add(itemId);
-        return newSet;
-      } else if (!open && prev.has(itemId)) {
-        const newSet = new Set(prev);
-        newSet.delete(itemId);
-        return newSet;
-      }
-      return prev; // No change needed, return same reference
+      const newSet = new Set(prev);
+      if (open) newSet.add(itemId);
+      else newSet.delete(itemId);
+      return newSet;
     });
   }, []);
+
   const [sortField, setSortField] = useState<SortField>(defaultSortField);
-  const [sortDirection, setSortDirection] =
-    useState<SortDirection>(defaultSortDirection);
+  const [sortDirection, setSortDirection] = useState<SortDirection>(defaultSortDirection);
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const isMobile = useIsMobile();
@@ -236,1076 +221,415 @@ export const ListView = React.memo(function ListView({
     duplicateFolder,
   } = useCloudStore();
 
-  // Clear selection when items change (e.g., after deletion)
   useEffect(() => {
     if (selectedItems.size > 0) {
       const validIds = new Set(items.map((item) => item.id));
-      const hasInvalidSelection = Array.from(selectedItems).some(
-        (id) => !validIds.has(id),
-      );
-      if (hasInvalidSelection) {
-        setSelectedItems(
-          new Set(Array.from(selectedItems).filter((id) => validIds.has(id))),
-        );
-      }
+      setSelectedItems((prev) => {
+        const filtered = new Set([...prev].filter(id => validIds.has(id)));
+        return filtered.size === prev.size ? prev : filtered;
+      });
     }
-  }, [items, selectedItems]);
-
-  // Define menu actions internally - memoized to prevent recreation
-  const menuActions: IMenuAction[] = useMemo(
-    () => [
-      ...(enableOpen
-        ? [
-            {
-              id: "open",
-              label: "Open",
-              icon: ExternalLink,
-              onClick: (item: IListItem) => {
-                if (item.itemType === "folder") {
-                  router.push(`/folder/${item.id}`);
-                } else {
-                  router.push(`/document/${item.id}`);
-                }
-              },
-            },
-          ]
-        : []),
-      ...(enableOpenNewTab
-        ? [
-            {
-              id: "openInNewTab",
-              label: "Open in new tab",
-              icon: ExternalLink,
-              onClick: (item: IListItem) => {
-                if (item.itemType === "folder") {
-                  router.push(`/folder/${item.id}`);
-                } else {
-                  router.push(`/document/${item.id}`);
-                }
-              },
-            },
-          ]
-        : []),
-      ...(enableDetails
-        ? [
-            {
-              id: "showDetails",
-              label: (item: any) =>
-                item?.itemType === "folder"
-                  ? "Show folder details"
-                  : "Show details",
-              icon: PiInfo,
-              onClick: (_item: IListItem) => {},
-            },
-          ]
-        : []),
-      ...(enableRename
-        ? [
-            {
-              id: "rename",
-              label: "Rename",
-              icon: Edit,
-              separator: "before" as const,
-              onClick: (item: IListItem) => {
-                setRenameDialog({ open: true, item });
-              },
-            },
-          ]
-        : []),
-      ...(enableShare
-        ? [
-            {
-              id: "share",
-              label: "Share",
-              icon: Share,
-              onClick: async (item: IListItem) => {
-                if (item.itemType === "folder") {
-                  // For folders, use the old inline sharing behavior
-                  setIsProcessing((prev) => new Set(prev).add(item.id));
-                  try {
-                    const updates: any = {
-                      permissions: {
-                        ...item.permissions,
-                        sharedWith: [
-                          {
-                            userId: "public",
-                            access: "read",
-                          },
-                        ],
-                      },
-                    };
-
-                    const success = await updateFolder(item.id, updates);
-
-                    if (
-                      success &&
-                      typeof navigator !== "undefined" &&
-                      navigator.clipboard
-                    ) {
-                      const shareUrl = `${window.location.origin}/folder/${item.id}/share`;
-                      await navigator.clipboard.writeText(shareUrl);
-                      alert(`Share link for ${item.name} copied to clipboard!`);
-                    } else if (success) {
-                      alert(`${item.name} is now shared publicly`);
-                    } else {
-                      alert("Failed to share folder");
-                    }
-                  } catch (error) {
-                    console.error("Share error:", error);
-                    alert("Failed to share folder");
-                  } finally {
-                    setIsProcessing((prev) => {
-                      const newSet = new Set(prev);
-                      newSet.delete(item.id);
-                      return newSet;
-                    });
-                  }
-                } else {
-                  // For documents, open the ShareDialog
-                  setIsProcessing((prev) => new Set(prev).add(item.id));
-                  try {
-                    const documentsCollection =
-                      cloudStore.collection("documents");
-                    const query = cloudStore.query
-                      .where("_id", "EQUAL", item.id)
-                      .limit(1);
-                    const result = (await documentsCollection.get(
-                      query,
-                    )) as Document[];
-
-                    if (result && result.length > 0) {
-                      setShareDialog({ open: true, document: result[0] });
-                    } else {
-                      alert("Failed to load document");
-                    }
-                  } catch (error) {
-                    console.error("Failed to load document:", error);
-                    alert("Failed to load document");
-                  } finally {
-                    setIsProcessing((prev) => {
-                      const newSet = new Set(prev);
-                      newSet.delete(item.id);
-                      return newSet;
-                    });
-                  }
-                }
-              },
-            },
-          ]
-        : []),
-      ...(enableCopy
-        ? [
-            {
-              id: "copy",
-              label: "Make a copy",
-              icon: Copy,
-              onClick: async (item: IListItem) => {
-                setIsProcessing((prev) => new Set(prev).add(item.id));
-                try {
-                  const newId =
-                    item.itemType === "folder"
-                      ? await duplicateFolder(item.id)
-                      : await duplicateDocument(item.id);
-
-                  if (newId) {
-                    // Show success message
-                    console.log(`${item.itemType} copied successfully`);
-                  } else {
-                    alert(`Failed to copy ${item.name}`);
-                  }
-                } catch (error) {
-                  console.error("Copy error:", error);
-                  alert(`Failed to copy ${item.name}`);
-                } finally {
-                  setIsProcessing((prev) => {
-                    const newSet = new Set(prev);
-                    newSet.delete(item.id);
-                    return newSet;
-                  });
-                }
-              },
-            },
-          ]
-        : []),
-      ...(enableDownload
-        ? [
-            {
-              id: "download",
-              label: "Download",
-              icon: Download,
-              onClick: (item: IListItem) => {
-                const downloadUrl =
-                  item.itemType === "folder"
-                    ? `/api/folders/${item.id}/download`
-                    : `/api/files/${item.id}/download`;
-                window.open(downloadUrl, "_blank");
-              },
-            },
-          ]
-        : []),
-      ...(enableDelete
-        ? [
-            {
-              id: "delete",
-              label: "Delete",
-              icon: Trash,
-              variant: "destructive" as const,
-              separator: "before" as const,
-              onClick: (item: IListItem) => {
-                setDeleteDialog({ open: true, item });
-              },
-            },
-          ]
-        : []),
-    ],
-    [
-      enableOpen,
-      enableOpenNewTab,
-      enableDetails,
-      enableRename,
-      enableShare,
-      enableCopy,
-      enableDownload,
-      enableDelete,
-      updateFolder,
-      duplicateDocument,
-      duplicateFolder,
-    ],
-  );
-
-  // Pre-compute formatted dates for performance
-  const itemsWithFormattedDates = useMemo(() => {
-    return items.map((item) => ({
-      ...item,
-      formattedDate: formatDistanceToNow(new Date(item.timestamp.updatedAt), {
-        addSuffix: true,
-      }),
-    }));
   }, [items]);
 
-  // Sorting logic
-  const sortedItems = useMemo(() => {
-    if (!enableSorting) return itemsWithFormattedDates;
-
-    const sorted = [...itemsWithFormattedDates].sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
-
-      switch (sortField) {
-        case "name":
-          aValue = a.name.toLowerCase();
-          bValue = b.name.toLowerCase();
-          break;
-        case "modified":
-          aValue = new Date(a.timestamp.createdAt).getTime();
-          bValue = new Date(b.timestamp.createdAt).getTime();
-          break;
-        case "owner":
-          aValue = getUserName(a.owner);
-          bValue = getUserName(b.owner);
-          break;
-        case "location":
-          aValue =
-            a.sharing?.isShared && a.owner !== user?.id
-              ? "Shared with me"
-              : getLocationName(a.location);
-          bValue =
-            b.sharing?.isShared && b.owner !== user?.id
-              ? "Shared with me"
-              : getLocationName(b.location);
-          break;
-        default:
-          return 0;
+  const menuActions: IMenuAction[] = useMemo(() => [
+    ...(enableOpen ? [{ id: "open", label: "Open", icon: ExternalLink, onClick: (item: IListItem) => {
+      router.push(item.itemType === "folder" ? `/folder/${item.id}` : `/document/${item.id}`);
+    } }] : []),
+    ...(enableOpenNewTab ? [{ id: "openInNewTab", label: "Open in new tab", icon: ExternalLink, onClick: (item: IListItem) => {
+      window.open(item.itemType === "folder" ? `/folder/${item.id}` : `/document/${item.id}`, "_blank");
+    } }] : []),
+    ...(enableDetails ? [{ id: "showDetails", label: (item: any) => item?.itemType === "folder" ? "Show folder details" : "Show details", icon: PiInfo, onClick: () => {} }] : []),
+    ...(enableRename ? [{ id: "rename", label: "Rename", icon: Edit, separator: "before" as const, onClick: (item: IListItem) => setRenameDialog({ open: true, item }) }] : []),
+    ...(enableShare ? [{ id: "share", label: "Share", icon: Share, onClick: async (item: IListItem) => {
+      setIsProcessing(p => new Set(p).add(item.id));
+      try {
+        if (item.itemType === "folder") {
+          const success = await updateFolder(item.id, {
+            permissions: { ...item.permissions, sharedWith: [{ userId: "public", access: "read" }] }
+          });
+          if (success && navigator.clipboard) {
+            await navigator.clipboard.writeText(`${window.location.origin}/folder/${item.id}/share`);
+            alert(`Share link for ${item.name} copied!`);
+          }
+        } else {
+          const docs = cloudStore.collection("documents");
+          const res = await docs.get(cloudStore.query.where("_id", "EQUAL", item.id).limit(1)) as Document[];
+          if (res.length) setShareDialog({ open: true, document: res[0] });
+        }
+      } finally {
+        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
       }
-
-      // Handle string comparison
-      if (typeof aValue === "string" && typeof bValue === "string") {
-        const comparison = aValue.localeCompare(bValue);
-        return sortDirection === "asc" ? comparison : -comparison;
+    } }] : []),
+    ...(enableCopy ? [{ id: "copy", label: "Make a copy", icon: Copy, onClick: async (item: IListItem) => {
+      setIsProcessing(p => new Set(p).add(item.id));
+      try {
+        const newId = item.itemType === "folder" ? await duplicateFolder(item.id) : await duplicateDocument(item.id);
+        if (!newId) alert(`Failed to copy ${item.name}`);
+      } finally {
+        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
       }
-
-      // Handle numeric comparison
-      if (aValue < bValue) return sortDirection === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortDirection === "asc" ? 1 : -1;
-      return 0;
-    });
-
-    // Always prioritize folders first, then files
-    return sorted.sort((a, b) => {
-      if (a.itemType === "folder" && b.itemType === "file") return -1;
-      if (a.itemType === "file" && b.itemType === "folder") return 1;
-      return 0;
-    });
-  }, [
-    itemsWithFormattedDates,
-    sortField,
-    sortDirection,
-    enableSorting,
-    getLocationName,
-    getUserName,
+    } }] : []),
+    ...(enableDownload ? [{ id: "download", label: "Download", icon: Download, onClick: (item: IListItem) => {
+      const url = item.itemType === "folder" ? `/api/folders/${item.id}/download` : `/api/files/${item.id}/download`;
+      window.open(url, "_blank");
+    } }] : []),
+    ...(enableDelete ? [{ id: "delete", label: "Delete", icon: Trash, variant: "destructive" as const, separator: "before" as const, onClick: (item: IListItem) => setDeleteDialog({ open: true, item }) }] : []),
+  ], [
+    enableOpen, enableOpenNewTab, enableDetails, enableRename, enableShare,
+    enableCopy, enableDownload, enableDelete, updateFolder, duplicateDocument, duplicateFolder
   ]);
 
-  const handleSort = useCallback(
-    (field: SortField) => {
-      if (!enableSorting) return;
+  const itemsWithFormattedDates = useMemo(() =>
+    items.map(item => ({
+      ...item,
+      formattedDate: formatDistanceToNow(new Date(item.timestamp.updatedAt), { addSuffix: true }),
+    })), [items]);
 
-      if (sortField === field) {
-        setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-      } else {
-        setSortField(field);
-        setSortDirection("asc");
+  const sortedItems = useMemo(() => {
+    if (!enableSorting) return itemsWithFormattedDates;
+    const sorted = [...itemsWithFormattedDates].sort((a, b) => {
+      let aValue: any, bValue: any;
+      switch (sortField) {
+        case "name":
+          aValue = a.name.toLowerCase(); bValue = b.name.toLowerCase(); break;
+        case "modified":
+          aValue = new Date(a.timestamp.createdAt).getTime(); bValue = new Date(b.timestamp.createdAt).getTime(); break;
+        case "owner":
+          aValue = getUserName(a.owner); bValue = getUserName(b.owner); break;
+        case "location":
+          aValue = a.sharing?.isShared && a.owner !== user?.id ? "Shared with me" : getLocationName(a.location);
+          bValue = b.sharing?.isShared && b.owner !== user?.id ? "Shared with me" : getLocationName(b.location); break;
+        default: return 0;
       }
-    },
-    [enableSorting, sortField, sortDirection],
-  );
-
-  const getSortIcon = useCallback(
-    (field: SortField) => {
-      if (!enableSorting || sortField !== field) {
-        return <ArrowUpDown className="w-4 h-4 opacity-50" />;
+      if (typeof aValue === "string" && typeof bValue === "string") {
+        return sortDirection === "asc" ? aValue.localeCompare(bValue) : -aValue.localeCompare(bValue);
       }
-      return sortDirection === "asc" ? (
-        <ArrowUp className="w-4 h-4" />
-      ) : (
-        <ArrowDown className="w-4 h-4" />
-      );
-    },
-    [enableSorting, sortField, sortDirection],
-  );
+      return sortDirection === "asc" ? (aValue < bValue ? -1 : 1) : (aValue > bValue ? -1 : 1);
+    });
+    return sorted.sort((a, b) => (a.itemType === "folder" && b.itemType !== "folder") ? -1 : (b.itemType === "folder" && a.itemType !== "folder") ? 1 : 0);
+  }, [itemsWithFormattedDates, sortField, sortDirection, enableSorting, getLocationName, getUserName]);
 
-  const handleItemAction = useCallback(
-    (action: IMenuAction, item: IListItem, event?: React.MouseEvent) => {
-      event?.preventDefault();
-      event?.stopPropagation();
+  const handleSort = useCallback((field: SortField) => {
+    if (!enableSorting) return;
+    if (sortField === field) {
+      setSortDirection(prev => prev === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  }, [enableSorting, sortField]);
 
-      // Close mobile sheet if open
-      if (sheetOpen.open) {
-        setSheetOpen({ open: false });
-      }
+  const getSortIcon = useCallback((field: SortField) => {
+    if (!enableSorting || sortField !== field) return <ArrowUpDown className="h-4 w-4 opacity-50" />;
+    return sortDirection === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />;
+  }, [enableSorting, sortField, sortDirection]);
 
-      // Close dropdown for this item
-      setOpenDropdowns((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(item.id);
-        return newSet;
-      });
+  const handleItemAction = useCallback((action: IMenuAction, item: IListItem, event?: React.MouseEvent) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (sheetOpen.open) setSheetOpen({ open: false });
+    setOpenDropdowns(prev => { const n = new Set(prev); n.delete(item.id); return n; });
+    action.onClick(item);
+  }, [sheetOpen.open]);
 
-      // Execute the action
-      action.onClick(item);
-    },
-    [sheetOpen.open],
-  );
-
-  const handleDotsClick = useCallback(
-    (item: IListItem, event: React.MouseEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      if (isMobile) {
-        setSheetOpen({ open: true, item });
-      }
-    },
-    [isMobile],
-  );
+  const handleDotsClick = useCallback((item: IListItem, event: React.MouseEvent) => {
+    event.preventDefault(); event.stopPropagation();
+    if (isMobile) setSheetOpen({ open: true, item });
+  }, [isMobile]);
 
   const handleDeleteConfirm = useCallback(async () => {
     if (deleteDialog.isBulk) {
-      // Bulk delete
-      const selectedItemsList = sortedItems.filter((item) =>
-        selectedItems.has(item.id),
-      );
-      if (selectedItemsList.length === 0) return;
-
-      setIsProcessing((prev) => {
-        const newSet = new Set(prev);
-        selectedItemsList.forEach((item) => newSet.add(item.id));
-        return newSet;
-      });
-
+      const list = sortedItems.filter(i => selectedItems.has(i.id));
+      if (!list.length) return;
+      setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.add(i.id)); return n; });
       try {
-        const deletePromises = selectedItemsList.map((item) =>
-          item.itemType === "folder"
-            ? deleteFolder(item.id)
-            : deleteDocument(item.id),
-        );
-        await Promise.all(deletePromises);
+        await Promise.all(list.map(i => i.itemType === "folder" ? deleteFolder(i.id) : deleteDocument(i.id)));
         setSelectedItems(new Set());
         setDeleteDialog({ open: false });
-      } catch (error) {
-        console.error("Bulk delete error:", error);
-        alert("Some items failed to delete");
       } finally {
-        setIsProcessing((prev) => {
-          const newSet = new Set(prev);
-          selectedItemsList.forEach((item) => newSet.delete(item.id));
-          return newSet;
-        });
+        setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.delete(i.id)); return n; });
       }
-    } else {
-      // Single item delete
-      if (!deleteDialog.item) return;
-
+    } else if (deleteDialog.item) {
       const item = deleteDialog.item;
-      setIsProcessing((prev) => new Set(prev).add(item.id));
-
+      setIsProcessing(p => new Set(p).add(item.id));
       try {
-        const success =
-          item.itemType === "folder"
-            ? await deleteFolder(item.id)
-            : await deleteDocument(item.id);
-
-        if (success) {
-          console.log(`${item.name} has been deleted`);
-          setDeleteDialog({ open: false });
-        } else {
-          alert(`Failed to delete ${item.name}`);
-        }
-      } catch (error) {
-        console.error("Delete error:", error);
-        alert(`Failed to delete ${item.name}`);
+        const success = item.itemType === "folder" ? await deleteFolder(item.id) : await deleteDocument(item.id);
+        if (success) setDeleteDialog({ open: false });
       } finally {
-        setIsProcessing((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(item.id);
-          return newSet;
-        });
+        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
       }
     }
-  }, [deleteDialog, sortedItems, selectedItems, deleteFolder, deleteDocument]);
+  }, [deleteDialog, selectedItems, sortedItems, deleteFolder, deleteDocument]);
 
-  const handleRename = async (newName: string) => {
+  const handleRename = useCallback(async (newName: string) => {
     if (!renameDialog.item) return;
-
     const item = renameDialog.item;
-    setIsProcessing((prev) => new Set(prev).add(item.id));
-
+    setIsProcessing(p => new Set(p).add(item.id));
     try {
-      console.log(
-        "Renaming item:",
-        item.itemType,
-        "from",
-        item.name,
-        "to",
-        newName,
-      );
-
-      const success =
-        item.itemType === "folder"
-          ? await updateFolder(item.id, { name: newName })
-          : await updateDocument(item.id, { title: newName });
-
-      if (success) {
-        console.log("Rename successful");
-        setRenameDialog({ open: false });
-      } else {
-        console.error("Rename failed");
-        alert("Failed to rename item");
-      }
-    } catch (error) {
-      console.error("Rename error:", error);
-      alert("Failed to rename item");
+      const success = item.itemType === "folder"
+        ? await updateFolder(item.id, { name: newName })
+        : await updateDocument(item.id, { title: newName });
+      if (success) setRenameDialog({ open: false });
     } finally {
-      setIsProcessing((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(item.id);
-        return newSet;
-      });
+      setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
     }
-  };
+  }, [renameDialog.item, updateFolder, updateDocument]);
 
   const handleItemClick = useCallback((item: IListItem) => {
-    if (item.itemType === "folder") {
-      router.push(`/folder/${item.id}`);
-    } else {
-      router.push(`/document/${item.id}`);
-    }
+    router.push(item.itemType === "folder" ? `/folder/${item.id}` : `/document/${item.id}`);
   }, [router]);
 
-  // Bulk selection handlers
-  const toggleItemSelection = useCallback((itemId: string) => {
-    setSelectedItems((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(itemId)) {
-        newSet.delete(itemId);
-      } else {
-        newSet.add(itemId);
-      }
-      return newSet;
+  const toggleItemSelection = useCallback((id: string) => {
+    setSelectedItems(prev => {
+      const n = new Set(prev);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
     });
   }, []);
 
   const toggleSelectAll = useCallback(() => {
-    if (selectedItems.size === sortedItems.length) {
-      setSelectedItems(new Set());
-    } else {
-      setSelectedItems(new Set(sortedItems.map((item) => item.id)));
-    }
-  }, [selectedItems.size, sortedItems]);
+    setSelectedItems(prev => prev.size === sortedItems.length ? new Set() : new Set(sortedItems.map(i => i.id)));
+  }, [sortedItems]);
 
-  const clearSelection = useCallback(() => {
-    setSelectedItems(new Set());
-  }, []);
+  const clearSelection = useCallback(() => setSelectedItems(new Set()), []);
 
-  // Bulk action handlers
   const handleBulkDelete = useCallback(() => {
-    const selectedItemsList = sortedItems.filter((item) =>
-      selectedItems.has(item.id),
-    );
-    if (selectedItemsList.length === 0) return;
-
-    // Open dialog for bulk delete
-    setDeleteDialog({ open: true, isBulk: true });
+    const list = sortedItems.filter(i => selectedItems.has(i.id));
+    if (list.length) setDeleteDialog({ open: true, isBulk: true });
   }, [selectedItems, sortedItems]);
 
-  const handleBulkDownload = useCallback(async () => {
-    const selectedItemsList = sortedItems.filter((item) =>
-      selectedItems.has(item.id),
-    );
-    if (selectedItemsList.length === 0) return;
-
-    selectedItemsList.forEach((item) => {
-      const downloadUrl =
-        item.itemType === "folder"
-          ? `/api/folders/${item.id}/download`
-          : `/api/files/${item.id}/download`;
-      window.open(downloadUrl, "_blank");
-    });
+  const handleBulkDownload = useCallback(() => {
+    sortedItems
+      .filter(i => selectedItems.has(i.id))
+      .forEach(i => window.open(i.itemType === "folder" ? `/api/folders/${i.id}/download` : `/api/files/${i.id}/download`, "_blank"));
   }, [selectedItems, sortedItems]);
 
   const handleBulkShare = useCallback(async () => {
-    const selectedItemsList = sortedItems.filter((item) =>
-      selectedItems.has(item.id),
-    );
-    if (selectedItemsList.length === 0) return;
-
-    setIsProcessing((prev) => {
-      const newSet = new Set(prev);
-      selectedItemsList.forEach((item) => newSet.add(item.id));
-      return newSet;
-    });
-
+    const list = sortedItems.filter(i => selectedItems.has(i.id));
+    if (!list.length) return;
+    setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.add(i.id)); return n; });
     try {
-      const sharePromises = selectedItemsList.map((item) => {
-        const updates: any =
-          item.itemType === "folder"
-            ? {
-                permissions: {
-                  ...item.permissions,
-                  sharedWith: [
-                    {
-                      userId: "public",
-                      access: "read",
-                    },
-                  ],
-                },
-              }
-            : {
-                sharing: {
-                  isShared: true,
-                  sharedWith: [
-                    {
-                      userId: "public",
-                      access: "read",
-                    },
-                  ],
-                },
-              };
-
-        return item.itemType === "folder"
-          ? updateFolder(item.id, updates)
-          : updateDocument(item.id, updates);
-      });
-
-      await Promise.all(sharePromises);
-      alert(
-        `${selectedItemsList.length} item${selectedItemsList.length > 1 ? "s" : ""} shared successfully`,
-      );
+      await Promise.all(list.map(i => {
+        const updates = i.itemType === "folder"
+          ? { permissions: { ...i.permissions, sharedWith: [{ userId: "public", access: "read" }] } }
+          : { sharing: { isShared: true, sharedWith: [{ userId: "public", access: "read" }] } };
+        return i.itemType === "folder" ? updateFolder(i.id, updates) : updateDocument(i.id, updates);
+      }));
       setSelectedItems(new Set());
-    } catch (error) {
-      console.error("Bulk share error:", error);
-      alert("Some items failed to share");
     } finally {
-      setIsProcessing((prev) => {
-        const newSet = new Set(prev);
-        selectedItemsList.forEach((item) => newSet.delete(item.id));
-        return newSet;
-      });
+      setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.delete(i.id)); return n; });
     }
   }, [selectedItems, sortedItems, updateFolder, updateDocument]);
 
-  const renderMenuItems = useCallback(
-    (item: IListItem, isContextMenu: boolean = false) => {
-      const MenuItemComponent = isContextMenu
-        ? ContextMenuItem
-        : DropdownMenuItem;
-      const SeparatorComponent = isContextMenu
-        ? ContextMenuSeparator
-        : DropdownMenuSeparator;
-
-      return menuActions.map((action) => (
-        <Fragment key={action.id}>
-          {action.separator === "before" || action.separator === "both" ? (
-            <SeparatorComponent />
-          ) : null}
-          <MenuItemComponent
-            onClick={(e) => handleItemAction(action, item, e)}
-            className={
-              action.variant === "destructive"
-                ? "text-destructive focus:text-destructive"
-                : ""
-            }
-          >
-            <action.icon className="mr-2 h-4 w-4" />
-            {typeof action.label === "function"
-              ? action.label(item)
-              : action.label}
-          </MenuItemComponent>
-          {action.separator === "after" || action.separator === "both" ? (
-            <SeparatorComponent />
-          ) : null}
-        </Fragment>
-      ));
-    },
-    [menuActions, handleItemAction],
-  );
+  const renderMenuItems = useCallback((item: IListItem, isContextMenu: boolean) => {
+    const MenuItem = isContextMenu ? ContextMenuItem : DropdownMenuItem;
+    const Separator = isContextMenu ? ContextMenuSeparator : DropdownMenuSeparator;
+    return menuActions.map(action => (
+      <Fragment key={action.id}>
+        {(action.separator === "before" || action.separator === "both") && <Separator />}
+        <MenuItem
+          onClick={e => handleItemAction(action, item, e)}
+          className={action.variant === "destructive" ? "text-destructive focus:text-destructive" : ""}
+        >
+          <action.icon className="mr-2 h-4 w-4" />
+          {typeof action.label === "function" ? action.label(item) : action.label}
+        </MenuItem>
+        {(action.separator === "after" || action.separator === "both") && <Separator />}
+      </Fragment>
+    ));
+  }, [menuActions, handleItemAction]);
 
   const ItemRowSkeleton = () => (
-    <TableRow className="group h-14 border-b border-border/40 hover:bg-neutral-100 transition-colors duration-150">
-      <TableCell className="p-0 sm:p-3 md:p-5 rounded-l-md">
-        <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
-          <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
-            <Skeleton className="h-6 w-6 rounded" />
-          </div>
-          <div className="flex flex-col min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-4 w-32 rounded" />
-            </div>
-            <div className="sm:hidden mt-1">
-              <Skeleton className="h-3 w-24 rounded" />
-            </div>
-          </div>
-        </div>
-      </TableCell>
-
-      <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-3 md:p-5">
-        <Skeleton className="h-3 w-28 rounded" />
-      </TableCell>
-
-      <TableCell className="hidden md:table-cell p-3 md:p-5">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Skeleton className="h-6 w-6 rounded-full" />
-          <Skeleton className="h-3 w-6 rounded" />
-        </div>
-      </TableCell>
-
-      <TableCell className="hidden lg:table-cell p-3 md:p-5">
-        <div className="flex items-center transition-colors rounded-full">
-          <Skeleton className="h-3 w-3 rounded-full mr-1" />
-          <Skeleton className="h-3 w-16 rounded" />
-        </div>
-      </TableCell>
-
-      <TableCell className="text-center rounded-r-md p-3 md:p-5">
-        <Skeleton className="h-4 w-4 rounded mx-auto" />
-      </TableCell>
+    <TableRow>
+      {enableBulkSelection && <TableCell><Skeleton className="h-4 w-4 rounded" /></TableCell>}
+      <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
+      <TableCell className="hidden sm:table-cell"><Skeleton className="h-3 w-24 rounded" /></TableCell>
+      <TableCell className="hidden md:table-cell"><Skeleton className="h-6 w-16 rounded" /></TableCell>
+      <TableCell className="hidden lg:table-cell"><Skeleton className="h-3 w-20 rounded" /></TableCell>
+      <TableCell><Skeleton className="h-4 w-4 rounded mx-auto" /></TableCell>
     </TableRow>
   );
 
   const EmptyState = () => {
-    const getEmptyStateContent = () => {
-      const folderId = parent || user?.id;
-      if (mode === "recent-files") {
-        return {
-          icon: FileText,
-          title: "No recent files",
-          description: "Create your first document to get started",
-          action: "Create Document",
-          actionLink: `/document/new/templates?folderId=${folderId}`,
-        };
-      } else {
-        return {
-          icon: FileText,
-          title: "This folder is empty",
-          description: "Create your first document to get started",
-          action: "Create Document",
-          actionLink: `/document/new/templates?folderId=${folderId}`,
-        };
-      }
-    };
-
-    const {
-      icon: Icon,
-      title,
-      description,
-      action,
-      actionLink,
-    } = getEmptyStateContent();
-
+    const folderId = parent || user?.id;
+    const { icon: Icon, title, description, action, actionLink } = mode === "recent-files"
+      ? { icon: FileText, title: "No recent files", description: "Create your first document", action: "Create Document", actionLink: `/document/new/templates?folderId=${folderId}` }
+      : { icon: FileText, title: "This folder is empty", description: "Create your first document", action: "Create Document", actionLink: `/document/new/templates?folderId=${folderId}` };
     return (
-      <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-        <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
-          <Icon className="w-12 h-12 text-primary" />
-        </div>
-        <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
-        <p className="text-sm text-muted-foreground max-w-sm mb-6">
-          {description}
-        </p>
-        <Button asChild size="lg">
-          <a href={actionLink}>{action}</a>
-        </Button>
-      </div>
+      <TableRow>
+        <TableCell colSpan={enableBulkSelection ? 6 : 5} className="h-64">
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-4 p-3 rounded-full bg-muted">
+              <Icon className="h-8 w-8 text-primary" />
+            </div>
+            <h3 className="text-lg font-medium mb-1">{title}</h3>
+            <p className="text-sm text-muted-foreground mb-4 max-w-xs">{description}</p>
+            <Button asChild size="sm">
+              <a href={actionLink}>{action}</a>
+            </Button>
+          </div>
+        </TableCell>
+      </TableRow>
     );
   };
 
-  const renderItem = useCallback(
-    (item: IListItem) => {
-      const isItemProcessing = isProcessing.has(item.id);
-      const isSelected = selectedItems.has(item.id);
-      const itemElement = (
-        <TableRow
-          key={item.id}
-          className={`group h-10 border-b border-border/40 hover:bg-neutral-100 transition-all duration-200 cursor-pointer ${isItemProcessing ? "opacity-50 pointer-events-none" : ""} ${isSelected ? "bg-primary/5 dark:bg-primary/10 border-l-4 border-l-primary" : "border-l-4 border-l-transparent"}`}
-        >
-          {enableBulkSelection && (
-            <TableCell
-              className="w-12 p-2 md:p-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Checkbox
-                checked={isSelected}
-                onCheckedChange={() => toggleItemSelection(item.id)}
-                aria-label={`Select ${item.name}`}
-                className="border-2 border-neutral-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-              />
-            </TableCell>
-          )}
-          <TableCell
-            className="p-0 sm:p-3 md:p-3 rounded-l-md"
-            onClick={() => handleItemClick(item)}
-          >
-            <div className="flex items-center gap-3 min-w-0 p-2 sm:p-0">
-              <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-primary">
-                {item.itemType === "folder" ? (
-                  <FolderIcon
-                    folder={item as unknown as IFolderItem}
-                    className="w-6 h-6"
-                  />
-                ) : (
-                  (() => {
-                    const IconComponent = getFileIcon(item.name);
-                    return (
-                      <IconComponent
-                        className="w-6 h-6"
-                      />
-                    );
-                  })()
-                )}
-              </div>
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-foreground truncate">
-                    {item.name}
-                  </span>
-                  {item.sharing?.isShared && (
-                    <Users className="w-4 h-4 text-primary" />
-                  )}
-                </div>
-                <div className="sm:hidden text-sm text-muted-foreground mt-1">
-                  {item.itemType === "folder"
-                    ? `${item.category} • ${item.meta?.fileCount || 0} Files`
-                    : `You edited • ${(item as any).formattedDate}`}
-                </div>
-              </div>
-            </div>
+  const renderItem = useCallback((item: IListItem) => {
+    const _isProcessing = isProcessing.has(item.id);
+    const isSelected = selectedItems.has(item.id);
+    const row = (
+      <TableRow
+        className={`cursor-pointer ${isSelected ? "bg-primary/5 dark:bg-primary/10" : ""} ${_isProcessing ? "opacity-50 pointer-events-none" : ""}`}
+        
+        onClick={() => handleItemClick(item)}
+      >
+        {enableBulkSelection && (
+          <TableCell onClick={e => e.stopPropagation()}>
+            <Checkbox checked={isSelected} onCheckedChange={() => toggleItemSelection(item.id)} />
           </TableCell>
-
-          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground p-3 md:p-3">
-            {item.itemType === "folder"
-              ? `${item.category} • ${item.meta?.fileCount || 0} Files`
-              : `You edited • ${(item as any).formattedDate}`}
-          </TableCell>
-
-          <TableCell className="hidden md:table-cell p-3 md:p-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Tooltip>
-                <TooltipTrigger>
-                  <UserAvatar
-                    user={{ id: item.owner }}
-                    seed={settings.avatarSeed}
-                    size={24}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{getUserName(item.owner)}</p>
-                </TooltipContent>
-              </Tooltip>
-              <span className="truncate">{getUserName(item.owner)}</span>
-            </div>
-          </TableCell>
-
-          <TableCell className="hidden lg:table-cell p-3 md:p-3">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  size={"sm"}
-                  className="flex items-center transition-colors rounded-full cursor-pointer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    // Navigate to the actual folder location
-                    if (item.location && item.location !== "root") {
-                      router.push(`/folder/${item.location}`);
-                    } else {
-                      // If no location or root, go to vault
-                      router.push("/vault");
-                    }
-                  }}
-                >
-                  <Folder className="w-3 h-3 text-primary" />
-                  <span className="truncate">
-                    {item.sharing?.isShared && item.owner !== user?.id
-                      ? "Shared with me"
-                      : getLocationName(item.location)}
-                  </span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>
-                  Go to{" "}
-                  {item.sharing?.isShared && item.owner !== user?.id
-                    ? "Shared with me"
-                    : getLocationName(item.location)}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TableCell>
-
-          <TableCell className="text-center rounded-r-md p-3 md:p-3">
-            {isMobile ? (
+        )}
+        <TableCell className="font-medium">
+          <div className="flex items-center gap-2">
+            {item.itemType === "folder" ? (
+              <FolderIcon folder={item as unknown as IFolderItem} className="h-5 w-5" />
+            ) : (
+              React.createElement(getFileIcon(item.name), { className: "h-5 w-5" })
+            )}
+            <span className="truncate">{item.name}</span>
+            {item.sharing?.isShared && <Users className="h-4 w-4 text-primary" />}
+          </div>
+        </TableCell>
+        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
+          {item.itemType === "folder"
+            ? `${item.category} • ${item.meta?.fileCount || 0} Files`
+            : `You edited • ${(item as any).formattedDate}`}
+        </TableCell>
+        <TableCell className="hidden md:table-cell">
+          <div className="flex items-center gap-2">
+            <UserAvatar user={{ id: item.owner }} seed={settings.avatarSeed} size={24} />
+            <span className="text-sm text-muted-foreground truncate">{getUserName(item.owner)}</span>
+          </div>
+        </TableCell>
+        <TableCell className="hidden lg:table-cell">
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
-                className="p-1 h-auto aspect-square text-muted-foreground group-hover:text-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity rounded-full"
-                onClick={(e) => handleDotsClick(item, e)}
-                aria-label={`More actions for ${item.name}`}
+                size="sm"
+                className="h-auto p-0 hover:bg-transparent"
+                onClick={e => {
+                  e.stopPropagation();
+                  router.push(item.location && item.location !== "root" ? `/folder/${item.location}` : "/vault");
+                }}
               >
-                <MoreVertical className="w-4 h-4" />
+                <Folder className="h-3 w-3 text-primary mr-1" />
+                <span className="text-sm text-muted-foreground truncate">
+                  {item.sharing?.isShared && item.owner !== user?.id ? "Shared with me" : getLocationName(item.location)}
+                </span>
               </Button>
-            ) : (
-              enableDropdownMenu && (
-                <DropdownMenu
-                  open={openDropdowns.has(item.id)}
-                  onOpenChange={(open) => toggleDropdown(item.id, open)}
-                >
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="p-1 aspect-square h-auto text-muted-foreground group-hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      aria-label={`More actions for ${item.name}`}
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {renderMenuItems(item, false)}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )
-            )}
-          </TableCell>
-        </TableRow>
-      );
+            </TooltipTrigger>
+            <TooltipContent>
+              Go to {item.sharing?.isShared && item.owner !== user?.id ? "Shared with me" : getLocationName(item.location)}
+            </TooltipContent>
+          </Tooltip>
+        </TableCell>
+        <TableCell className="text-right">
+          {isMobile ? (
+            <Button variant="ghost" size="icon" onClick={e => handleDotsClick(item, e)}>
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          ) : enableDropdownMenu ? (
+            <DropdownMenu open={openDropdowns.has(item.id)} onOpenChange={open => toggleDropdown(item.id, open)}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={e => e.stopPropagation()}>
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {renderMenuItems(item, false)}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+        </TableCell>
+      </TableRow>
+    );
 
-      if (enableContextMenu) {
-        return (
-          <ContextMenu key={item.id}>
-            <ContextMenuTrigger asChild>{itemElement}</ContextMenuTrigger>
-            <ContextMenuContent>
-              {renderMenuItems(item, true)}
-            </ContextMenuContent>
-          </ContextMenu>
-        );
-      }
+    return enableContextMenu ? (
+      <ContextMenu key={item.id}>
+        <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
+        <ContextMenuContent>{renderMenuItems(item, true)}</ContextMenuContent>
+      </ContextMenu>
+    ) : row;
+  }, [
+    isProcessing, selectedItems, enableBulkSelection, enableDropdownMenu, enableContextMenu,
+    isMobile, openDropdowns, handleItemClick, toggleItemSelection, handleDotsClick,
+    toggleDropdown, renderMenuItems, settings.avatarSeed, getUserName, getLocationName
+  ]);
 
-      return itemElement;
-    },
-    [
-      isProcessing,
-      selectedItems,
-      openDropdowns,
-      isMobile,
-      enableBulkSelection,
-      enableDropdownMenu,
-      enableContextMenu,
-      renderMenuItems,
-      handleDotsClick,
-      handleItemClick,
-      toggleItemSelection,
-      getLocationName,
-      getUserName,
-      toggleDropdown,
-      settings.avatarSeed,
-    ],
-  );
-
-  // Bulk action toolbar
   const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
-    <div className="sticky top-0 z-20 bg-transparent border-b border-border/50 px-4 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 hover:bg-accent"
-          onClick={clearSelection}
-          aria-label="Clear selection"
-        >
-          <X className="h-4 w-4" />
-        </Button>
-        <span className="text-base font-semibold text-primary">
-          {selectedItems.size} item{selectedItems.size > 1 ? "s" : ""} selected
-        </span>
+    <div className="mb-4 flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={clearSelection}><X className="h-4 w-4" /></Button>
+        <span className="font-medium">{selectedItems.size} selected</span>
       </div>
-      <div className="flex items-center gap-3">
-        {enableShare && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleBulkShare}
-            disabled={selectedItems.size === 0}
-          >
-            <Share className="h-4 w-4 mr-2" />
-            Share
-          </Button>
-        )}
-        {enableDownload && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleBulkDownload}
-            disabled={selectedItems.size === 0}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Download
-          </Button>
-        )}
-        {enableDelete && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleBulkDelete}
-            disabled={selectedItems.size === 0}
-          >
-            <Trash className="h-4 w-4 mr-2" />
-            Delete
-          </Button>
-        )}
+      <div className="flex items-center gap-2">
+        {enableShare && <Button variant="outline" size="sm" onClick={handleBulkShare}><Share className="h-4 w-4 mr-1" /> Share</Button>}
+        {enableDownload && <Button variant="outline" size="sm" onClick={handleBulkDownload}><Download className="h-4 w-4 mr-1" /> Download</Button>}
+        {enableDelete && <Button variant="destructive" size="sm" onClick={handleBulkDelete}><Trash className="h-4 w-4 mr-1" /> Delete</Button>}
       </div>
     </div>
   );
 
-  const content = (
-    <div className=" rounded-lg overflow-hidden">
+  const table = (
+    <div className="rounded-md px-0">
       {bulkActionToolbar}
       <Table>
         <TableHeader>
-          <TableRow className="hover:bg-transparent border-b border-border/60">
+          <TableRow>
             {enableBulkSelection && (
-              <TableHead className="w-12 p-2 md:p-4">
+              <TableHead className="w-12">
                 <Checkbox
-                  checked={
-                    selectedItems.size === sortedItems.length &&
-                    sortedItems.length > 0
-                  }
-                  indeterminate={
-                    selectedItems.size > 0 &&
-                    selectedItems.size < sortedItems.length
-                      ? true
-                      : undefined
-                  }
+                  checked={selectedItems.size > 0 && selectedItems.size === sortedItems.length}
                   onCheckedChange={toggleSelectAll}
-                  aria-label="Select all"
-                  className="border-2 border-neutral-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:border-primary"
+                  indeterminate={selectedItems.size > 0 && selectedItems.size < sortedItems.length}
                 />
               </TableHead>
             )}
-            <TableHead className="text-muted-foreground font-medium p-3 md:p-5">
+            <TableHead>
               {enableSorting ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto font-medium text-muted-foreground hover:text-foreground"
-                  onClick={() => handleSort("name")}
-                >
-                  Name
-                  {getSortIcon("name")}
+                <Button variant="ghost" size="sm" onClick={() => handleSort("name")} className="gap-2">
+                  Name {getSortIcon("name")}
                 </Button>
-              ) : (
-                "Name"
-              )}
+              ) : "Name"}
             </TableHead>
-            <TableHead className="text-muted-foreground font-medium hidden sm:table-cell p-3 md:p-5">
+            <TableHead className="hidden sm:table-cell">
               {enableSorting ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto font-medium text-muted-foreground hover:text-foreground"
-                  onClick={() => handleSort("modified")}
-                >
-                  Details
-                  {getSortIcon("modified")}
+                <Button variant="ghost" size="sm" onClick={() => handleSort("modified")} className="gap-2">
+                  Details {getSortIcon("modified")}
                 </Button>
-              ) : (
-                "Details"
-              )}
+              ) : "Details"}
             </TableHead>
-            <TableHead className="text-muted-foreground font-medium hidden md:table-cell p-3 md:p-5">
+            <TableHead className="hidden md:table-cell">
               {enableSorting ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto font-medium text-muted-foreground hover:text-foreground"
-                  onClick={() => handleSort("owner")}
-                >
-                  Owner
-                  {getSortIcon("owner")}
+                <Button variant="ghost" size="sm" onClick={() => handleSort("owner")} className="gap-2">
+                  Owner {getSortIcon("owner")}
                 </Button>
-              ) : (
-                "Owner"
-              )}
+              ) : "Owner"}
             </TableHead>
-            <TableHead className="text-muted-foreground font-medium hidden lg:table-cell p-3 md:p-5">
+            <TableHead className="hidden lg:table-cell">
               {enableSorting ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto font-medium text-muted-foreground hover:text-foreground"
-                  onClick={() => handleSort("location")}
-                >
-                  Location
-                  {getSortIcon("location")}
+                <Button variant="ghost" size="sm" onClick={() => handleSort("location")} className="gap-2">
+                  Location {getSortIcon("location")}
                 </Button>
-              ) : (
-                "Location"
-              )}
+              ) : "Location"}
             </TableHead>
-            <TableHead className="w-12 p-3 md:p-5"></TableHead>
+            <TableHead className="w-12"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            Array.from({ length: 5 }, (_, i) => <ItemRowSkeleton key={i} />)
+            Array.from({ length: 5 }).map((_, i) => <ItemRowSkeleton key={i} />)
           ) : sortedItems.length === 0 ? (
-            <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={enableBulkSelection ? 6 : 5} className="p-0">
-                <EmptyState />
-              </TableCell>
-            </TableRow>
+            <EmptyState />
           ) : (
             sortedItems.map(renderItem)
           )}
@@ -1314,86 +638,68 @@ export const ListView = React.memo(function ListView({
     </div>
   );
 
+  const dialogs = (
+    <>
+      {enableDelete && (
+        <DeleteConfirmationDialog
+          open={deleteDialog.open}
+          onOpenChange={open => setDeleteDialog({ open })}
+          itemName={deleteDialog.item?.name || ""}
+          itemType={deleteDialog.item?.itemType || "file"}
+          onConfirm={handleDeleteConfirm}
+          isLoading={deleteDialog.isBulk
+            ? Array.from(selectedItems).some(id => isProcessing.has(id))
+            : deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false}
+          count={deleteDialog.isBulk ? selectedItems.size : undefined}
+        />
+      )}
+      {enableRename && (
+        <RenameDialog
+          open={renameDialog.open}
+          onOpenChange={open => setRenameDialog({ open })}
+          itemName={renameDialog.item?.name || ""}
+          itemType={renameDialog.item?.itemType || "file"}
+          onConfirm={handleRename}
+          isLoading={renameDialog.item ? isProcessing.has(renameDialog.item.id) : false}
+        />
+      )}
+      {enableShare && shareDialog.document && (
+        <ShareDialog
+          open={shareDialog.open}
+          onOpenChange={open => setShareDialog({ open })}
+          document={shareDialog.document}
+        />
+      )}
+      <Sheet open={sheetOpen.open} onOpenChange={open => setSheetOpen({ open })}>
+        <SheetContent side="bottom" className="h-auto rounded-t-lg">
+          <SheetHeader>
+            <SheetTitle>Actions for {sheetOpen.item?.name}</SheetTitle>
+          </SheetHeader>
+          <div className="grid gap-2 py-4">
+            {menuActions.map(action => (
+              <Button
+                key={action.id}
+                variant="ghost"
+                className={`justify-start ${action.variant === "destructive" ? "text-destructive" : ""}`}
+                onClick={e => sheetOpen.item && handleItemAction(action, sheetOpen.item, e)}
+              >
+                <action.icon className="mr-2 h-4 w-4" />
+                {typeof action.label === "function" ? action.label(sheetOpen.item!) : action.label}
+              </Button>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+
   if (!collapsible) {
     return (
-      <Fragment>
-        {showHeadline && (
-          <div className="flex items-center justify-between mb-0">
-            <h2 className="text-lg font-semibold mb-0">{headlineText}</h2>
-          </div>
-        )}
-        {content}
-
-        {enableDelete && (
-          <DeleteConfirmationDialog
-            open={deleteDialog.open}
-            onOpenChange={(open) => setDeleteDialog({ open })}
-            itemName={deleteDialog.item?.name || ""}
-            itemType={deleteDialog.item?.itemType || "file"}
-            onConfirm={handleDeleteConfirm}
-            isLoading={
-              deleteDialog.isBulk
-                ? Array.from(selectedItems).some((id) => isProcessing.has(id))
-                : deleteDialog.item
-                  ? isProcessing.has(deleteDialog.item.id)
-                  : false
-            }
-            count={deleteDialog.isBulk ? selectedItems.size : undefined}
-          />
-        )}
-
-        {enableRename && (
-          <RenameDialog
-            open={renameDialog.open}
-            onOpenChange={(open) => setRenameDialog({ open })}
-            itemName={renameDialog.item?.name || ""}
-            itemType={renameDialog.item?.itemType || "file"}
-            onConfirm={handleRename}
-            isLoading={
-              renameDialog.item ? isProcessing.has(renameDialog.item.id) : false
-            }
-          />
-        )}
-
-        {enableShare && shareDialog.document && (
-          <ShareDialog
-            open={shareDialog.open}
-            onOpenChange={(open) => setShareDialog({ open })}
-            document={shareDialog.document}
-          />
-        )}
-
-        <Sheet
-          open={sheetOpen.open}
-          onOpenChange={(open) => setSheetOpen({ open })}
-        >
-          <SheetContent side="bottom" className="h-auto rounded-t-lg">
-            <SheetHeader>
-              <SheetTitle className="text-left">
-                Actions for {sheetOpen.item?.name}
-              </SheetTitle>
-            </SheetHeader>
-            <div className="grid gap-2 py-4">
-              {menuActions.map((action) => (
-                <Button
-                  key={action.id}
-                  variant="ghost"
-                  className={`justify-start ${action.variant === "destructive" ? "text-destructive hover:text-destructive" : ""}`}
-                  onClick={(e) =>
-                    sheetOpen.item &&
-                    handleItemAction(action, sheetOpen.item, e)
-                  }
-                >
-                  <action.icon className="mr-2 h-4 w-4" />
-                  {typeof action.label === "function"
-                    ? action.label(sheetOpen.item!)
-                    : action.label}
-                </Button>
-              ))}
-            </div>
-          </SheetContent>
-        </Sheet>
-      </Fragment>
+      <TooltipProvider>
+        {showHeadline && <h2 className="text-lg font-semibold mb-4">{headlineText}</h2>}
+        {table}
+        {dialogs}
+      </TooltipProvider>
     );
   }
 
@@ -1401,88 +707,19 @@ export const ListView = React.memo(function ListView({
     <TooltipProvider>
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         {showHeadline && (
-          <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
-            <div className="flex-1">
-              <CollapsibleTrigger className="bg-background backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
+          <div className="mb-4">
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="gap-2 pl-0">
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
-                <ChevronDown
-                  className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                />
-              </CollapsibleTrigger>
-            </div>
+                <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+              </Button>
+            </CollapsibleTrigger>
           </div>
         )}
-        <CollapsibleContent>{content}</CollapsibleContent>
-
-        {enableDelete && (
-          <DeleteConfirmationDialog
-            open={deleteDialog.open}
-            onOpenChange={(open) => setDeleteDialog({ open })}
-            itemName={deleteDialog.item?.name || ""}
-            itemType={deleteDialog.item?.itemType || "file"}
-            onConfirm={handleDeleteConfirm}
-            isLoading={
-              deleteDialog.isBulk
-                ? Array.from(selectedItems).some((id) => isProcessing.has(id))
-                : deleteDialog.item
-                  ? isProcessing.has(deleteDialog.item.id)
-                  : false
-            }
-            count={deleteDialog.isBulk ? selectedItems.size : undefined}
-          />
-        )}
-
-        {enableRename && (
-          <RenameDialog
-            open={renameDialog.open}
-            onOpenChange={(open) => setRenameDialog({ open })}
-            itemName={renameDialog.item?.name || ""}
-            itemType={renameDialog.item?.itemType || "file"}
-            onConfirm={handleRename}
-            isLoading={
-              renameDialog.item ? isProcessing.has(renameDialog.item.id) : false
-            }
-          />
-        )}
-
-        {enableShare && shareDialog.document && (
-          <ShareDialog
-            open={shareDialog.open}
-            onOpenChange={(open) => setShareDialog({ open })}
-            document={shareDialog.document}
-          />
-        )}
-
-        <Sheet
-          open={sheetOpen.open}
-          onOpenChange={(open) => setSheetOpen({ open })}
-        >
-          <SheetContent side="bottom" className="h-auto">
-            <SheetHeader>
-              <SheetTitle className="text-left">
-                Actions for {sheetOpen.item?.name}
-              </SheetTitle>
-            </SheetHeader>
-            <div className="grid gap-2 py-4">
-              {menuActions.map((action) => (
-                <Button
-                  key={action.id}
-                  variant="ghost"
-                  className={`justify-start ${action.variant === "destructive" ? "text-destructive hover:text-destructive" : ""}`}
-                  onClick={(e) =>
-                    sheetOpen.item &&
-                    handleItemAction(action, sheetOpen.item, e)
-                  }
-                >
-                  <action.icon className="mr-2 h-4 w-4" />
-                  {typeof action.label === "function"
-                    ? action.label(sheetOpen.item!)
-                    : action.label}
-                </Button>
-              ))}
-            </div>
-          </SheetContent>
-        </Sheet>
+        <CollapsibleContent className="space-y-4">
+          {table}
+          {dialogs}
+        </CollapsibleContent>
       </Collapsible>
     </TooltipProvider>
   );

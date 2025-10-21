@@ -41,7 +41,7 @@ export default function DocumentPage({
 }) {
   const router = useRouter();
   const authState = useStore($auth);
-  const { getDocument } = useCloudStore();
+  // const { getDocument } = useCloudStore();
   const [documentId, setDocumentId] = React.useState<string | null>(null);
   const [isChecking, setIsChecking] = React.useState(true);
 
@@ -100,23 +100,23 @@ export default function DocumentPage({
     }
 
     // Listen for AI panel state changes and update header
-    const unsubscribe = editorUIState.subscribe((state) => {
-      const header = document.querySelector("header");
+    // const unsubscribe = editorUIState.subscribe((state) => {
+    //   const header = document.querySelector("header");
 
-      if (state.isAIPanelOpen) {
-        if (header) {
-          header.style.paddingRight = "320px";
-          header.style.transition = "padding-right 0.3s ease-in-out";
-        }
-      } else {
-        if (header) {
-          header.style.paddingRight = "0";
-        }
-      }
-    });
+    //   if (state.isAIPanelOpen) {
+    //     if (header) {
+    //       header.style.paddingRight = "320px";
+    //       header.style.transition = "padding-right 0.3s ease-in-out";
+    //     }
+    //   } else {
+    //     if (header) {
+    //       header.style.paddingRight = "0";
+    //     }
+    //   }
+    // });
 
     return () => {
-      unsubscribe();
+      // unsubscribe();
     };
   }, [authState.user, authState.isLoading, documentId, router, isChecking]);
 
