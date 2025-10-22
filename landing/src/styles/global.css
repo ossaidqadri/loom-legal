@@ -32,8 +32,14 @@
 :root {
   --radius: 1rem;
 
-  /* Neutral 200 as background (light neutralish) */
-  --background: var(--color-neutral-900);
+  /* Brand Colors */
+  --color-black: #000000;
+  --color-teal-dark: #0d9488;
+  --color-teal-medium: #5eead4;
+  --color-teal-light: #99f6e4;
+
+  /* Background using brand black */
+  --background: var(--color-black);
   --foreground: oklch(0.1 0.005 48);
 
   /* Cards & Popovers */
