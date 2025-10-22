@@ -311,17 +311,55 @@ const ParticleCard: React.FC<{
       );
     };
 
+    // Touch handlers for mobile tap-to-reveal
+    let touchTimeout: NodeJS.Timeout | null = null;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      // Add mobile-active class for pulse animation
+      element.classList.add('mobile-active');
+
+      // Trigger particles and glow
+      isHoveredRef.current = true;
+      animateParticles();
+
+      // Set glow at touch position
+      const touch = e.touches[0];
+      const rect = element.getBoundingClientRect();
+      const relativeX = ((touch.clientX - rect.left) / rect.width) * 100;
+      const relativeY = ((touch.clientY - rect.top) / rect.height) * 100;
+      element.style.setProperty('--glow-x', `${relativeX}%`);
+      element.style.setProperty('--glow-y', `${relativeY}%`);
+      element.style.setProperty('--glow-intensity', '1');
+
+      // Auto-hide after 2 seconds
+      touchTimeout = setTimeout(() => {
+        isHoveredRef.current = false;
+        clearAllParticles();
+        element.style.setProperty('--glow-intensity', '0');
+      }, 2000);
+    };
+
+    const handleTouchEnd = () => {
+      // Remove pulse animation class
+      setTimeout(() => element.classList.remove('mobile-active'), 300);
+    };
+
     element.addEventListener('mouseenter', handleMouseEnter);
     element.addEventListener('mouseleave', handleMouseLeave);
     element.addEventListener('mousemove', handleMouseMove);
     element.addEventListener('click', handleClick);
+    element.addEventListener('touchstart', handleTouchStart, { passive: true });
+    element.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     return () => {
       isHoveredRef.current = false;
+      if (touchTimeout) clearTimeout(touchTimeout);
       element.removeEventListener('mouseenter', handleMouseEnter);
       element.removeEventListener('mouseleave', handleMouseLeave);
       element.removeEventListener('mousemove', handleMouseMove);
       element.removeEventListener('click', handleClick);
+      element.removeEventListener('touchstart', handleTouchStart);
+      element.removeEventListener('touchend', handleTouchEnd);
       clearAllParticles();
     };
   }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor]);
@@ -518,7 +556,7 @@ const MagicBento: React.FC<BentoProps> = ({
 }) => {
   const gridRef = useRef<HTMLDivElement>(null);
   const isMobile = useMobileDetection();
-  const shouldDisableAnimations = disableAnimations || isMobile;
+  const shouldDisableAnimations = disableAnimations;
 
   return (
     <>
@@ -671,6 +709,25 @@ const MagicBento: React.FC<BentoProps> = ({
             .card-responsive .card:nth-child(4) {
               grid-column: span 2;
             }
+          }
+
+          /* Mobile tap-to-activate effects */
+          @media (max-width: 768px) {
+            .card-responsive .card {
+              cursor: pointer;
+              -webkit-tap-highlight-color: transparent;
+              transition: transform 0.2s ease-out;
+            }
+
+            .card-responsive .card.mobile-active {
+              animation: mobilePulse 0.3s ease-out;
+            }
+          }
+
+          @keyframes mobilePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
           }
         `}
       </style>
@@ -842,9 +899,37 @@ const MagicBento: React.FC<BentoProps> = ({
                     );
                   };
 
+                  // Touch handlers for mobile tap-to-reveal
+                  let touchTimeout: NodeJS.Timeout | null = null;
+
+                  const handleTouchStart = (e: TouchEvent) => {
+                    el.classList.add('mobile-active');
+
+                    // Set glow at touch position
+                    const touch = e.touches[0];
+                    const rect = el.getBoundingClientRect();
+                    const relativeX = ((touch.clientX - rect.left) / rect.width) * 100;
+                    const relativeY = ((touch.clientY - rect.top) / rect.height) * 100;
+                    el.style.setProperty('--glow-x', `${relativeX}%`);
+                    el.style.setProperty('--glow-y', `${relativeY}%`);
+                    el.style.setProperty('--glow-intensity', '1');
+
+                    // Auto-hide after 2 seconds
+                    if (touchTimeout) clearTimeout(touchTimeout);
+                    touchTimeout = setTimeout(() => {
+                      el.style.setProperty('--glow-intensity', '0');
+                    }, 2000);
+                  };
+
+                  const handleTouchEnd = () => {
+                    setTimeout(() => el.classList.remove('mobile-active'), 300);
+                  };
+
                   el.addEventListener('mousemove', handleMouseMove);
                   el.addEventListener('mouseleave', handleMouseLeave);
                   el.addEventListener('click', handleClick);
+                  el.addEventListener('touchstart', handleTouchStart, { passive: true });
+                  el.addEventListener('touchend', handleTouchEnd, { passive: true });
                 }}
               >
                 <div className="card__header flex justify-between gap-3 relative text-white">
