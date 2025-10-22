@@ -1,12 +1,17 @@
 ---
 import LiquidEther from '@/components/LiquidEther.jsx';
+import { Button } from '@/components/ui/button';
 
 export interface Props {
   height?: string;
+  title?: string;
+  subtitle?: string;
 }
 
 const {
-  height = "100vh"
+  height = "100vh",
+  title = "Draft, Share and Store your contracts in English",
+  subtitle = "Create, translate, sign, and manage contracts autonomously — powered by AI intelligence designed for SMEs and small law firms."
 } = Astro.props;
 ---
 
@@ -16,8 +21,53 @@ const {
   role="banner"
   aria-label="Hero section"
 >
-  <LiquidEther
-    client:load
-    style={{ width: '100%', height: '100%' }}
-  />
+  <!-- Background: LiquidEther fluid animation -->
+  <div class="absolute inset-0 z-0">
+    <LiquidEther
+      client:load
+      style={{ width: '100%', height: '100%' }}
+      autoDemo={false}
+      mouseForce={35}
+      cursorSize={180}
+    />
+  </div>
+
+  <!-- Content Overlay: pointer-events-none to allow mouse interaction with background -->
+  <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+    <div class="max-w-6xl px-6 sm:px-8 md:px-12">
+      <!-- Title -->
+      <h1 class="mb-6 text-center text-[clamp(2rem,5.5vw,4.5rem)] font-bold leading-[1.1] tracking-tight text-white pointer-events-auto">
+        {title}
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="mx-auto mb-10 max-w-3xl text-center text-[clamp(1rem,1.8vw,1.25rem)] leading-relaxed text-white/85 pointer-events-auto">
+        {subtitle}
+      </p>
+
+      <!-- CTA Buttons: pointer-events-auto to make them clickable -->
+      <div class="flex flex-col items-center justify-center gap-4 sm:flex-row pointer-events-auto">
+        <Button
+          asChild
+          size="lg"
+          className="min-w-[200px] rounded-full bg-white px-8 py-6 text-base font-semibold text-black shadow-2xl transition-all hover:scale-105 hover:bg-white hover:shadow-[0_0_40px_rgba(255,255,255,0.4)]"
+        >
+          <a href="/auth/login">
+            Get Started
+          </a>
+        </Button>
+
+        <Button
+          asChild
+          variant="outline"
+          size="lg"
+          className="min-w-[200px] rounded-full border-2 border-white/60 bg-white/25 px-8 py-6 text-base font-semibold text-white shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:border-white hover:bg-white/35 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+        >
+          <a href="#features">
+            Learn More
+          </a>
+        </Button>
+      </div>
+    </div>
+  </div>
 </section>
