@@ -31,25 +31,25 @@ const MOBILE_BREAKPOINT = 768;
 
 const cardData: BentoCardProps[] = [
   {
-    color: '#060010',
+    color: '#000000',
     title: 'Document Review',
     description: 'AI-powered legal analysis',
     label: 'Review'
   },
   {
-    color: '#060010',
+    color: '#000000',
     title: 'Contract Drafting',
     description: 'Automated clause generation',
     label: 'Drafting'
   },
   {
-    color: '#060010',
+    color: '#000000',
     title: 'Legal Research',
     description: 'Case law & precedents',
     label: 'Research'
   },
   {
-    color: '#060010',
+    color: '#000000',
     title: 'Compliance Check',
     description: 'Regulatory adherence',
     label: 'Compliance'
