@@ -539,15 +539,17 @@ const MagicBento: React.FC<BentoProps> = ({
           }
           
           .card-responsive {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, 1fr);
             width: 90%;
             margin: 0 auto;
             padding: 0.5rem;
+            gap: 0.5rem;
           }
-          
+
           @media (min-width: 600px) {
             .card-responsive {
               grid-template-columns: repeat(2, 1fr);
+              gap: 0.75rem;
             }
           }
           
@@ -635,12 +637,13 @@ const MagicBento: React.FC<BentoProps> = ({
           
           @media (max-width: 599px) {
             .card-responsive {
-              grid-template-columns: 1fr;
-              width: 90%;
+              grid-template-columns: repeat(2, 1fr);
+              width: 95%;
               margin: 0 auto;
               padding: 0.5rem;
+              gap: 0.5rem;
             }
-            
+
             .card-responsive .card {
               width: 100%;
               min-height: 180px;
