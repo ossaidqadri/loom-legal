@@ -544,6 +544,18 @@ const MagicBento: React.FC<BentoProps> = ({
             margin: 0 auto;
             padding: 0.5rem;
             gap: 0.5rem;
+            grid-auto-rows: minmax(180px, auto);
+          }
+
+          /* Mobile bento layout - varied sizes */
+          .card-responsive .card:nth-child(3) {
+            grid-column: span 2;
+            grid-row: span 1;
+          }
+
+          .card-responsive .card:nth-child(4) {
+            grid-column: span 2;
+            grid-row: span 1;
           }
 
           @media (min-width: 600px) {
@@ -551,26 +563,28 @@ const MagicBento: React.FC<BentoProps> = ({
               grid-template-columns: repeat(2, 1fr);
               gap: 0.75rem;
             }
-          }
-          
-          @media (min-width: 1024px) {
-            .card-responsive {
-              grid-template-columns: repeat(4, 1fr);
-            }
-            
+
+            /* Tablet bento layout */
             .card-responsive .card:nth-child(3) {
               grid-column: span 2;
               grid-row: span 2;
             }
-            
+          }
+
+          @media (min-width: 1024px) {
+            .card-responsive {
+              grid-template-columns: repeat(4, 1fr);
+            }
+
+            /* Desktop bento layout */
+            .card-responsive .card:nth-child(3) {
+              grid-column: span 2;
+              grid-row: span 2;
+            }
+
             .card-responsive .card:nth-child(4) {
               grid-column: 1 / span 2;
               grid-row: 2 / span 2;
-            }
-            
-            .card-responsive .card:nth-child(6) {
-              grid-column: 4;
-              grid-row: 3;
             }
           }
           
@@ -647,6 +661,15 @@ const MagicBento: React.FC<BentoProps> = ({
             .card-responsive .card {
               width: 100%;
               min-height: 180px;
+            }
+
+            /* Keep mobile bento layout */
+            .card-responsive .card:nth-child(3) {
+              grid-column: span 2;
+            }
+
+            .card-responsive .card:nth-child(4) {
+              grid-column: span 2;
             }
           }
         `}
