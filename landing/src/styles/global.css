@@ -30,10 +30,10 @@
 
 /* Color Palette */
 :root {
-  --radius: 0rem;
+  --radius: 1rem;
 
   /* Neutral 200 as background (light neutralish) */
-  --background: oklch(0.98 0.002 50);
+  --background: var(--color-neutral-900);
   --foreground: oklch(0.1 0.005 48);
 
   /* Cards & Popovers */
@@ -45,8 +45,8 @@
   --popover-foreground: oklch(0.15 0.005 48);
 
   /* Primary (used for buttons, links, active states) */
-  --primary: oklch(47.16% 0.073 211.70);
-  --primary-foreground: oklch(0.95 0.005 160);
+  --primary: var(--color-teal-400);
+  --primary-foreground: var(--color-teal-400);
 
   /* Secondary (subtle actions, toggles) */
   --secondary: oklch(0.92 0.008 160);

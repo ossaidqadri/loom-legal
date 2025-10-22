@@ -1,5 +1,6 @@
 ---
 import LiquidEther from '@/components/LiquidEther.jsx';
+import BlurText from '@/components/BlurText.jsx';
 import { Button } from '@/components/ui/button';
 
 export interface Props {
@@ -10,13 +11,13 @@ export interface Props {
 
 const {
   height = "100vh",
-  title = "Draft, Share and Store your contracts in English",
-  subtitle = "Create, translate, sign, and manage contracts autonomously — powered by AI intelligence designed for SMEs and small law firms."
+  title = "Simple Signing, Faster Drafting",
+  subtitle = "Create, sign, and manage contracts — powered by AI intelligence designed for SMEs and small law firms."
 } = Astro.props;
 ---
 
 <section
-  class="relative w-full overflow-hidden bg-black"
+  class="relative w-full overflow-hidden bg-black text-white"
   style={`height: ${height}`}
   role="banner"
   aria-label="Hero section"
@@ -24,33 +25,37 @@ const {
   <!-- Background: LiquidEther fluid animation -->
   <div class="absolute inset-0 z-0">
     <LiquidEther
-      client:load
+      client:load colors={['#0d9488', '#5eead4', '#99f6e4']}
       style={{ width: '100%', height: '100%' }}
-      autoDemo={false}
+      autoDemo={true}
       mouseForce={35}
       cursorSize={180}
     />
   </div>
 
   <!-- Content Overlay: pointer-events-none to allow mouse interaction with background -->
-  <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+  <div class="absolute inset-0 z-10 flex items-center justify-center md:pointer-events-none">
     <div class="max-w-6xl px-6 sm:px-8 md:px-12">
       <!-- Title -->
-      <h1 class="mb-6 text-center text-[clamp(2rem,5.5vw,4.5rem)] font-bold leading-[1.1] tracking-tight text-white pointer-events-auto">
-        {title}
+      <h1 class="">
+          <BlurText
+                  text=        {title}
+                  delay={150}
+                  animateBy="words"
+                  direction="top" client:load
+                  className="mb-6 text-center text-[clamp(2rem,5.5vw,4.5rem)] font-serif -font-bold leading-[1.1] tracking-tight  pointer-events-auto"
+          />
       </h1>
 
       <!-- Subtitle -->
-      <p class="mx-auto mb-10 max-w-3xl text-center text-[clamp(1rem,1.8vw,1.25rem)] leading-relaxed text-white/85 pointer-events-auto">
+      <p class="mx-auto mb-10 max-w-3xl text-center text-[clamp(1rem,1.8vw,1.25rem)] leading-relaxed pointer-events-auto">
         {subtitle}
       </p>
 
       <!-- CTA Buttons: pointer-events-auto to make them clickable -->
-      <div class="flex flex-col items-center justify-center gap-4 sm:flex-row pointer-events-auto">
+      <div class="flex items-center justify-center gap-4 pointer-events-auto">
         <Button
-          asChild
-          size="lg"
-          className="min-w-[200px] rounded-full bg-white px-8 py-6 text-base font-semibold text-black shadow-2xl transition-all hover:scale-105 hover:bg-white hover:shadow-[0_0_40px_rgba(255,255,255,0.4)]"
+          size="lg" variant="outline"
         >
           <a href="/auth/login">
             Get Started
@@ -58,10 +63,7 @@ const {
         </Button>
 
         <Button
-          asChild
-          variant="outline"
-          size="lg"
-          className="min-w-[200px] rounded-full border-2 border-white/60 bg-white/25 px-8 py-6 text-base font-semibold text-white shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:border-white hover:bg-white/35 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+          size="lg" variant="link"
         >
           <a href="#features">
             Learn More
