@@ -8,7 +8,7 @@ import BigFeature from "@/components/landing/big-feature.astro";
 import SideFeatures from "@/components/landing/side-features.astro";
 import TestimonialsGrid from "@/components/landing/testimonials-grid.astro";
 import FAQ from "@/components/landing/faq.astro";
-import AnimatedFeatureCards from "@/components/landing/animated-feature-cards.astro";
+import InfiniteFeatureScroll from "@/components/landing/infinite-feature-scroll";
 ---
 
 <LandingLayout title="Lexa">
@@ -24,8 +24,8 @@ import AnimatedFeatureCards from "@/components/landing/animated-feature-cards.as
   <!-- 6. Collaboration Section -->
   <BigFeature />
   
-  <!-- 6.5. Animated Feature Cards Section -->
-  <AnimatedFeatureCards />
+  <!-- 6.5. Infinite Feature Scroll Section -->
+  <InfiniteFeatureScroll client:load />
   
   <!-- 7. Productivity Section -->
   <SideFeatures />
