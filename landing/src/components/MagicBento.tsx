@@ -31,37 +31,37 @@ const MOBILE_BREAKPOINT = 768;
 
 const cardData: BentoCardProps[] = [
   {
-    color: '#000000',
+    color: 'oklch(24.78% 0.000 0)',
     title: 'Document Review',
     description: 'AI-powered legal analysis',
     label: 'Review'
   },
   {
-    color: '#000000',
+    color: 'oklch(24.78% 0.000 0)',
     title: 'Contract Drafting',
     description: 'Automated clause generation',
     label: 'Drafting'
   },
   {
-    color: '#000000',
+    color: 'oklch(24.78% 0.000 0)',
     title: 'Legal Research',
     description: 'Case law & precedents',
     label: 'Research'
   },
   {
-    color: '#000000',
+    color: 'oklch(24.78% 0.000 0)',
     title: 'Compliance Check',
     description: 'Regulatory adherence',
     label: 'Compliance'
   },
   {
-    color: '#000000',
+    color: 'oklch(24.78% 0.000 0)',
     title: 'Secure Vault',
     description: 'End-to-end encrypted backup',
     label: 'Security'
   },
   {
-    color: '#000000',
+    color: 'oklch(24.78% 0.000 0)',
     title: 'E-Signing',
     description: 'Multi-party signing workflows',
     label: 'Signing'
@@ -581,7 +581,7 @@ const MagicBento: React.FC<BentoProps> = ({
             --glow-radius: 200px;
             --glow-color: ${glowColor};
             --border-color: #392e4e;
-            --background-dark: #060010;
+            --background-dark: oklch(24.78% 0.000 0);
             --white: hsl(0, 0%, 100%);
             --purple-primary: rgba(132, 0, 255, 1);
             --purple-glow: rgba(132, 0, 255, 0.2);
