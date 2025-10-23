@@ -45,9 +45,9 @@
   --color-teal-medium: #5eead4;
   --color-teal-light: #99f6e4;
 
-  /* Background using brand black */
-  --background: var(--color-black);
-  --foreground: oklch(1 0 0);
+  /* Background using white */
+  --background: oklch(1 0 0);
+  --foreground: var(--color-black);
 
   /* Cards & Popovers */
   --card: oklch(1 0 0);
