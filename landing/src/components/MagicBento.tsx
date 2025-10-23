@@ -31,37 +31,37 @@ const MOBILE_BREAKPOINT = 768;
 
 const cardData: BentoCardProps[] = [
   {
-    color: 'oklch(24.78% 0.000 0)',
+    color: 'oklch(92% 0.002 48.72)',
     title: 'Document Review',
     description: 'AI-powered legal analysis',
     label: 'Review'
   },
   {
-    color: 'oklch(24.78% 0.000 0)',
+    color: 'oklch(92% 0.002 48.72)',
     title: 'Contract Drafting',
     description: 'Automated clause generation',
     label: 'Drafting'
   },
   {
-    color: 'oklch(24.78% 0.000 0)',
+    color: 'oklch(92% 0.002 48.72)',
     title: 'Legal Research',
     description: 'Case law & precedents',
     label: 'Research'
   },
   {
-    color: 'oklch(24.78% 0.000 0)',
+    color: 'oklch(92% 0.002 48.72)',
     title: 'Compliance Check',
     description: 'Regulatory adherence',
     label: 'Compliance'
   },
   {
-    color: 'oklch(24.78% 0.000 0)',
+    color: 'oklch(92% 0.002 48.72)',
     title: 'Secure Vault',
     description: 'End-to-end encrypted backup',
     label: 'Security'
   },
   {
-    color: 'oklch(24.78% 0.000 0)',
+    color: 'oklch(92% 0.002 48.72)',
     title: 'E-Signing',
     description: 'Multi-party signing workflows',
     label: 'Signing'
@@ -580,8 +580,8 @@ const MagicBento: React.FC<BentoProps> = ({
             --glow-intensity: 0;
             --glow-radius: 200px;
             --glow-color: ${glowColor};
-            --border-color: #392e4e;
-            --background-dark: oklch(24.78% 0.000 0);
+            --border-color: oklch(85% 0.003 48.72);
+            --background-light: oklch(92% 0.002 48.72);
             --white: hsl(0, 0%, 100%);
             --purple-primary: rgba(132, 0, 255, 1);
             --purple-glow: rgba(132, 0, 255, 0.2);
@@ -784,7 +784,7 @@ const MagicBento: React.FC<BentoProps> = ({
             }`;
 
             const cardStyle = {
-              backgroundColor: card.color || 'var(--background-dark)',
+              backgroundColor: card.color || 'var(--background-light)',
               borderColor: 'var(--border-color)',
               color: 'var(--white)',
               '--glow-x': '50%',
@@ -806,10 +806,10 @@ const MagicBento: React.FC<BentoProps> = ({
                   clickEffect={clickEffect}
                   enableMagnetism={enableMagnetism}
                 >
-                  <div className="card__header flex justify-between gap-3 relative text-white">
+                  <div className="card__header flex justify-between gap-3 relative text-foreground">
                     <span className="card__label text-base">{card.label}</span>
                   </div>
-                  <div className="card__content flex flex-col relative text-white">
+                  <div className="card__content flex flex-col relative text-foreground">
                     <h3 className={`card__title font-normal text-base m-0 mb-1 ${textAutoHide ? 'text-clamp-1' : ''}`}>
                       {card.title}
                     </h3>
@@ -966,10 +966,10 @@ const MagicBento: React.FC<BentoProps> = ({
                   el.addEventListener('touchend', handleTouchEnd, { passive: true });
                 }}
               >
-                <div className="card__header flex justify-between gap-3 relative text-white">
+                <div className="card__header flex justify-between gap-3 relative text-foreground">
                   <span className="card__label text-base">{card.label}</span>
                 </div>
-                <div className="card__content flex flex-col relative text-white">
+                <div className="card__content flex flex-col relative text-foreground">
                   <h3 className={`card__title font-normal text-base m-0 mb-1 ${textAutoHide ? 'text-clamp-1' : ''}`}>
                     {card.title}
                   </h3>

@@ -46,15 +46,15 @@
   --color-teal-light: #99f6e4;
 
   /* Background using white */
-  --background: oklch(96.70% 0.003 264.54);
+  --background: oklch(95.04% 0.003 48.72);
   --foreground: var(--color-black);
 
   /* Cards & Popovers */
-  --card: oklch(96.70% 0.003 264.54);
+  --card: oklch(95.04% 0.003 48.72);
   --card-foreground: oklch(0.1 0.005 48);
 
   /* Popovers (dropdowns, tooltips) */
-  --popover: oklch(96.70% 0.003 264.54);
+  --popover: oklch(95.04% 0.003 48.72);
   --popover-foreground: oklch(0.15 0.005 48);
 
   /* Primary (used for buttons, links, active states) */
