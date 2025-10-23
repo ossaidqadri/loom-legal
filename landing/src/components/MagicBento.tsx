@@ -530,7 +530,7 @@ const BentoCardGrid: React.FC<{
   gridRef?: React.RefObject<HTMLDivElement | null>;
 }> = ({ children, gridRef }) => (
   <div
-    className="bento-section grid gap-2 p-3 max-w-[54rem] select-none relative"
+    className="bento-section grid gap-2 p-2 max-w-[54rem] select-none relative"
     style={{ fontSize: 'clamp(1rem, 0.9rem + 0.5vw, 1.5rem)' }}
     ref={gridRef}
   >
@@ -592,9 +592,9 @@ const MagicBento: React.FC<BentoProps> = ({
             grid-template-columns: repeat(2, 1fr);
             width: 90%;
             margin: 0 auto;
-            padding: 0.5rem;
-            gap: 0.5rem;
-            grid-auto-rows: minmax(180px, auto);
+            padding: 0.25rem;
+            gap: 0.25rem;
+            grid-auto-rows: auto;
           }
 
           /* Mobile bento layout - varied sizes */
@@ -611,7 +611,7 @@ const MagicBento: React.FC<BentoProps> = ({
           @media (min-width: 600px) {
             .card-responsive {
               grid-template-columns: repeat(2, 1fr);
-              gap: 0.75rem;
+              gap: 0.5rem;
             }
 
             /* Tablet bento layout */
@@ -624,6 +624,8 @@ const MagicBento: React.FC<BentoProps> = ({
           @media (min-width: 1024px) {
             .card-responsive {
               grid-template-columns: repeat(4, 1fr);
+              grid-template-rows: repeat(3, 1fr);
+              gap: 0.5rem;
             }
 
             /* Desktop bento layout - 6 cards */
@@ -635,6 +637,11 @@ const MagicBento: React.FC<BentoProps> = ({
             .card-responsive .card:nth-child(4) {
               grid-column: 1 / span 2;
               grid-row: 2 / span 2;
+            }
+
+            .card-responsive .card:nth-child(5) {
+              grid-column: 3;
+              grid-row: 3;
             }
 
             .card-responsive .card:nth-child(6) {
@@ -709,8 +716,8 @@ const MagicBento: React.FC<BentoProps> = ({
               grid-template-columns: repeat(2, 1fr);
               width: 95%;
               margin: 0 auto;
-              padding: 0.5rem;
-              gap: 0.5rem;
+              padding: 0.25rem;
+              gap: 0.25rem;
             }
 
             .card-responsive .card {
@@ -766,7 +773,7 @@ const MagicBento: React.FC<BentoProps> = ({
       <BentoCardGrid gridRef={gridRef}>
         <div className="card-responsive grid gap-2">
           {cardData.map((card, index) => {
-            const baseClassName = `card flex flex-col justify-between relative aspect-[4/3] min-h-[200px] w-full max-w-full p-5 rounded-[20px] border border-solid font-light overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(0,0,0,0.15)] ${
+            const baseClassName = `card flex flex-col justify-between relative aspect-[4/3] min-h-[200px] w-full max-w-full p-3 rounded-[20px] border border-solid font-light overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(0,0,0,0.15)] ${
               enableBorderGlow ? 'card--border-glow' : ''
             }`;
 
