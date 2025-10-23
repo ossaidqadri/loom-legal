@@ -628,6 +628,12 @@ const MagicBento: React.FC<BentoProps> = ({
               gap: 0.5rem;
             }
 
+            /* Remove aspect ratio on desktop - let grid control height */
+            .card-responsive .card {
+              aspect-ratio: unset;
+              height: 100%;
+            }
+
             /* Desktop bento layout - 6 cards */
             .card-responsive .card:nth-child(3) {
               grid-column: span 2;
