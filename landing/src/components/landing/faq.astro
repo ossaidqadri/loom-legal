@@ -66,11 +66,11 @@ const alignmentClasses = {
         {heading.tag}
       </span>
     )}
-    <h4 class="text-3xl md:text-4xl font-medium text-white mb-4">
+    <h4 class="text-3xl md:text-4xl font-medium mb-4">
       {heading.title}
     </h4>
     {heading.subtitle && (
-      <p class="text-lg text-white max-w-2xl mx-auto">
+      <p class="text-lg max-w-2xl mx-auto">
         {heading.subtitle}
       </p>
     )}
@@ -80,10 +80,10 @@ const alignmentClasses = {
   <ul class="mx-auto flex w-full grid-cols-3 flex-col place-content-start items-start gap-8 self-stretch lg:grid lg:gap-14 lg:px-24">
     {questions.map((item) => (
       <li key={item.id} class="flex flex-col gap-1.5">
-        <p class="font-medium leading-relaxed tracking-tighter sm:text-lg text-white">
+        <p class="font-medium leading-relaxed tracking-tighter sm:text-lg">
           {item.question}
         </p>
-        <p class="text-sm leading-relaxed tracking-tight text-white sm:text-base">
+        <p class="text-sm leading-relaxed tracking-tight sm:text-base">
           {item.answer}
         </p>
       </li>
