@@ -53,6 +53,18 @@ const cardData: BentoCardProps[] = [
     title: 'Compliance Check',
     description: 'Regulatory adherence',
     label: 'Compliance'
+  },
+  {
+    color: '#000000',
+    title: 'Secure Vault',
+    description: 'End-to-end encrypted backup',
+    label: 'Security'
+  },
+  {
+    color: '#000000',
+    title: 'E-Signing',
+    description: 'Multi-party signing workflows',
+    label: 'Signing'
   }
 ];
 
@@ -614,7 +626,7 @@ const MagicBento: React.FC<BentoProps> = ({
               grid-template-columns: repeat(4, 1fr);
             }
 
-            /* Desktop bento layout */
+            /* Desktop bento layout - 6 cards */
             .card-responsive .card:nth-child(3) {
               grid-column: span 2;
               grid-row: span 2;
@@ -623,6 +635,11 @@ const MagicBento: React.FC<BentoProps> = ({
             .card-responsive .card:nth-child(4) {
               grid-column: 1 / span 2;
               grid-row: 2 / span 2;
+            }
+
+            .card-responsive .card:nth-child(6) {
+              grid-column: 4;
+              grid-row: 3;
             }
           }
           
@@ -701,12 +718,16 @@ const MagicBento: React.FC<BentoProps> = ({
               min-height: 180px;
             }
 
-            /* Keep mobile bento layout */
+            /* Mobile bento layout - 6 cards */
             .card-responsive .card:nth-child(3) {
               grid-column: span 2;
             }
 
             .card-responsive .card:nth-child(4) {
+              grid-column: span 2;
+            }
+
+            .card-responsive .card:nth-child(6) {
               grid-column: span 2;
             }
           }
