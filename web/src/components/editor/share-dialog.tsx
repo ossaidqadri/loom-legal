@@ -336,7 +336,7 @@ export function ShareDialog({
         displayName: user.displayName || user.email || null,
         access: "owner" as const,
         status: "active" as const,
-        invitedAt: document.createdAt.toString(),
+        invitedAt: document.createdAt?.toString(),
       };
 
       const sharedWithOwner = [
