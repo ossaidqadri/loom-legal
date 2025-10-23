@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Import Inter font locally */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+
 /* Define theme tokens for shadcn/ui */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -84,7 +91,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-family: 'Inter', sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
     overflow-x: hidden; /* Prevent horizontal scrolling globally */
   }
