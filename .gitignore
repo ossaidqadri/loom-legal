@@ -12,6 +12,7 @@ GEMINI.md
 /.txt/
 GEMINI.md
 qwen.md
+qwen.md
 # Package dist files
 packages/*/dist/
 .idea

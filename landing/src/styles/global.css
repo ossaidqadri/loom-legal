@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Import Inter font locally */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+
 /* Define theme tokens for shadcn/ui */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -30,23 +37,29 @@
 
 /* Color Palette */
 :root {
-  --radius: 0rem;
+  --radius: 1rem;
 
-  /* Neutral 200 as background (light neutralish) */
-  --background: oklch(0.98 0.002 50);
-  --foreground: oklch(0.1 0.005 48);
+  /* Brand Colors */
+  --color-black: #000000;
+  --color-teal-dark: #0d9488;
+  --color-teal-medium: #5eead4;
+  --color-teal-light: #99f6e4;
+
+  /* Background using white */
+  --background: oklch(95.04% 0.003 48.72);
+  --foreground: var(--color-black);
 
   /* Cards & Popovers */
-  --card: oklch(1 0 0);
+  --card: oklch(95.04% 0.003 48.72);
   --card-foreground: oklch(0.1 0.005 48);
 
   /* Popovers (dropdowns, tooltips) */
-  --popover: oklch(1 0 0);
+  --popover: oklch(95.04% 0.003 48.72);
   --popover-foreground: oklch(0.15 0.005 48);
 
   /* Primary (used for buttons, links, active states) */
-  --primary: oklch(47.16% 0.073 211.70);
-  --primary-foreground: oklch(0.95 0.005 160);
+  --primary: var(--color-teal-400);
+  --primary-foreground: var(--color-teal-400);
 
   /* Secondary (subtle actions, toggles) */
   --secondary: oklch(0.92 0.008 160);
@@ -78,6 +91,7 @@
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
     overflow-x: hidden; /* Prevent horizontal scrolling globally */
   }

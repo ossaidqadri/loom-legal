@@ -1,4 +1,5 @@
 ---
+import { Button } from '@/components/ui/button';
 export interface Props {
   logo?: {
     src: string;
@@ -17,16 +18,15 @@ const {
     alt: "Lexa"
   },
   navigation = [
-    { title: "Features", url: "#" },
-    { title: "Pricing", url: "#pricing" },
+    { title: "Features", url: "#features" },
     { title: "About", url: "#" },
-    { title: "Contact", url: "#newsletter" }
+    { title: "Blogs", url: "#newsletter" }
   ],
   showCTA = true
 } = Astro.props;
 ---
 
-<header class="navbar sticky left-0 top-0 z-[110] flex w-full flex-col backdrop-blur-xl transition-all duration-300" id="main-header">
+<header class="navbar fixed left-0 top-0 z-[110] flex w-full flex-col backdrop-blur-xl transition-all duration-300" id="main-header">
   <div class="flex h-12 bg-transparent">
     <div class="flex justify-between items-center w-full px-4 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
       <!-- Logo -->
@@ -57,19 +57,23 @@ const {
       <div class="flex items-center gap-3 md:justify-self-end">
         {showCTA && (
           <>
-            <a 
-              href="/auth/login"
+            <Button variant="ghost" class="px-1">
+                <a
+              href="https://lexa.deployments.otherdev.com/auth/login"
               class="hidden sm:inline-flex px-4 py-2 text-sm font-medium transition-colors"
             >
               Log In
             </a>
-            <a 
+            </Button>
+              <Button  class="px-1" variant="link">
+            <a
               href="/auth/login"
               class="cta-btn hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg transition-all"
               id="cta-button"
             >
-              Get Started Today
+              Join Waitlist
             </a>
+              </Button>
           </>
         )}
         
@@ -118,251 +122,168 @@ const {
   </div>
 </header>
 
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.addEventListener('DOMContentLoaded', function() {
-    const button = document.getElementById('mobile-menu-button');
-    const menu = document.getElementById('mobile-menu');
-    const navbar = document.getElementById('main-header');
-    const heroSection = document.querySelector('section');
-    const logo = document.getElementById('header-logo');
-    const logoImage = document.getElementById('logo-image');
-    const ctaButton = document.getElementById('cta-button');
-    const navItems = document.querySelectorAll('.nav-item');
-    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-
-    // Header Entrance Animation
-    const headerTimeline = gsap.timeline();
-    
-    // Set initial state
-    gsap.set(navbar, { y: -10, opacity: 0 });
-    gsap.set(navItems, { y: -10, opacity: 0 });
-    
-    // Header entrance animation
-    headerTimeline
-      .to(navbar, { 
-        y: 0, 
-        opacity: 1, 
-        duration: 0.6, 
-        ease: "power2.out" 
-      })
-      .to(navItems, { 
-        y: 0, 
-        opacity: 1, 
-        duration: 0.4, 
-        stagger: 0.05, 
-        ease: "power2.out" 
-      }, "-=0.3");
-
-    // Logo Micro-Interaction
-    if (logo && logoImage) {
-      logo.addEventListener('mouseenter', () => {
-        gsap.to(logoImage, { 
-          scale: 1.05, 
-          duration: 0.3, 
-          ease: "power2.out",
-          filter: "drop-shadow(0 0 8px rgba(13, 148, 136, 0.4))"
-        });
-      });
-
-      logo.addEventListener('mouseleave', () => {
-        gsap.to(logoImage, { 
-          scale: 1, 
-          duration: 0.3, 
-          ease: "power2.out",
-          filter: "drop-shadow(0 0 0px rgba(13, 148, 136, 0))"
-        });
-      });
-    }
-
-    // CTA Button Micro-Animation
-    if (ctaButton) {
-      ctaButton.addEventListener('mouseenter', () => {
-        gsap.to(ctaButton, { 
-          scale: 1.05, 
-          duration: 0.3, 
-          ease: "power2.out",
-          boxShadow: "0 8px 25px rgba(0, 0, 0, 0.15)"
-        });
-      });
-
-      ctaButton.addEventListener('mouseleave', () => {
-        gsap.to(ctaButton, { 
-          scale: 1, 
-          duration: 0.3, 
-          ease: "power2.out",
-          boxShadow: "0 0 0 rgba(0, 0, 0, 0)"
-        });
-      });
-    }
-
-    // Mobile Menu Animation
-    let mobileMenuOpen = false;
-    if (button && menu) {
-      button.addEventListener('click', () => {
-        if (!mobileMenuOpen) {
-          // Open menu
-          menu.classList.remove('hidden');
-          gsap.set(mobileNavItems, { y: -10, opacity: 0 });
-          gsap.to(mobileNavItems, { 
-            y: 0, 
-            opacity: 1, 
-            duration: 0.4, 
-            stagger: 0.05, 
-            ease: "power2.out" 
-          });
-          mobileMenuOpen = true;
-        } else {
-          // Close menu
-          gsap.to(mobileNavItems, { 
-            y: -10, 
-            opacity: 0, 
-            duration: 0.3, 
-            stagger: 0.02, 
-            ease: "power2.in",
-            onComplete: () => {
-              menu.classList.add('hidden');
-            }
-          });
-          mobileMenuOpen = false;
-        }
-      });
-    }
-
-    // Scroll-Aware Effects with GSAP ScrollTrigger
-    if (navbar && heroSection) {
-      ScrollTrigger.create({
-        trigger: heroSection,
-        start: "top 48px",
-        end: "bottom 48px",
-        onEnter: () => {
-          gsap.to(navbar, {
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
-            duration: 0.3,
-            ease: "power2.out"
-          });
-          navbar.classList.add('hero-mode');
-        },
-        onLeave: () => {
-          gsap.to(navbar, {
-            backgroundColor: "rgba(255, 255, 255, 0.25)",
-            duration: 0.3,
-            ease: "power2.out"
-          });
-          navbar.classList.remove('hero-mode');
-        },
-        onEnterBack: () => {
-          gsap.to(navbar, {
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
-            duration: 0.3,
-            ease: "power2.out"
-          });
-          navbar.classList.add('hero-mode');
-        },
-        onLeaveBack: () => {
-          gsap.to(navbar, {
-            backgroundColor: "rgba(255, 255, 255, 0.25)",
-            duration: 0.3,
-            ease: "power2.out"
-          });
-          navbar.classList.remove('hero-mode');
-        }
-      });
-    }
-  });
-</script>
+<!--<script>-->
+<!--  import { gsap } from 'gsap';-->
+<!--  import { ScrollTrigger } from 'gsap/ScrollTrigger';-->
+<!---->
+<!--  gsap.registerPlugin(ScrollTrigger);-->
+<!---->
+<!--  // document.addEventListener('DOMContentLoaded', function() {-->
+<!--  //   const button = document.getElementById('mobile-menu-button');-->
+<!--  //   const menu = document.getElementById('mobile-menu');-->
+<!--  //   const navbar = document.getElementById('main-header');-->
+<!--  //   const heroSection = document.querySelector('section');-->
+<!--  //   const logo = document.getElementById('header-logo');-->
+<!--  //   const logoImage = document.getElementById('logo-image');-->
+<!--  //   const ctaButton = document.getElementById('cta-button');-->
+<!--  //   const navItems = document.querySelectorAll('.nav-item');-->
+<!--  //   const mobileNavItems = document.querySelectorAll('.mobile-nav-item');-->
+<!--  //-->
+<!--  //   // Header Entrance Animation-->
+<!--  //   const headerTimeline = gsap.timeline();-->
+<!--  //-->
+<!--  //   // Set initial state-->
+<!--  //   gsap.set(navbar, { y: -10, opacity: 0 });-->
+<!--  //   gsap.set(navItems, { y: -10, opacity: 0 });-->
+<!--  //-->
+<!--  //   // Header entrance animation-->
+<!--  //   headerTimeline-->
+<!--  //     .to(navbar, {-->
+<!--  //       y: 0,-->
+<!--  //       opacity: 1,-->
+<!--  //       duration: 0.6,-->
+<!--  //       ease: "power2.out"-->
+<!--  //     })-->
+<!--  //     .to(navItems, {-->
+<!--  //       y: 0,-->
+<!--  //       opacity: 1,-->
+<!--  //       duration: 0.4,-->
+<!--  //       stagger: 0.05,-->
+<!--  //       ease: "power2.out"-->
+<!--  //     }, "-=0.3");-->
+<!--  //-->
+<!--  //   // Logo Micro-Interaction-->
+<!--  //   if (logo && logoImage) {-->
+<!--  //     logo.addEventListener('mouseenter', () => {-->
+<!--  //       gsap.to(logoImage, {-->
+<!--  //         scale: 1.05,-->
+<!--  //         duration: 0.3,-->
+<!--  //         ease: "power2.out",-->
+<!--  //         filter: "drop-shadow(0 0 8px rgba(13, 148, 136, 0.4))"-->
+<!--  //       });-->
+<!--  //     });-->
+<!--  //-->
+<!--  //     logo.addEventListener('mouseleave', () => {-->
+<!--  //       gsap.to(logoImage, {-->
+<!--  //         scale: 1,-->
+<!--  //         duration: 0.3,-->
+<!--  //         ease: "power2.out",-->
+<!--  //         filter: "drop-shadow(0 0 0px rgba(13, 148, 136, 0))"-->
+<!--  //       });-->
+<!--  //     });-->
+<!--  //   }-->
+<!--  //-->
+<!--  //   // // CTA Button Micro-Animation-->
+<!--  //   // if (ctaButton) {-->
+<!--  //   //   ctaButton.addEventListener('mouseenter', () => {-->
+<!--  //   //     gsap.to(ctaButton, {-->
+<!--  //   //       scale: 1.05,-->
+<!--  //   //       duration: 0.3,-->
+<!--  //   //       ease: "power2.out",-->
+<!--  //   //       boxShadow: "0 8px 25px rgba(0, 0, 0, 0.15)"-->
+<!--  //   //     });-->
+<!--  //   //   });-->
+<!--  //   //-->
+<!--  //   //   ctaButton.addEventListener('mouseleave', () => {-->
+<!--  //   //     gsap.to(ctaButton, {-->
+<!--  //   //       scale: 1,-->
+<!--  //   //       duration: 0.3,-->
+<!--  //   //       ease: "power2.out",-->
+<!--  //   //       boxShadow: "0 0 0 rgba(0, 0, 0, 0)"-->
+<!--  //   //     });-->
+<!--  //   //   });-->
+<!--  //   // }-->
+<!--  //-->
+<!--  //   // Mobile Menu Animation-->
+<!--  //   let mobileMenuOpen = false;-->
+<!--  //   if (button && menu) {-->
+<!--  //     button.addEventListener('click', () => {-->
+<!--  //       if (!mobileMenuOpen) {-->
+<!--  //         // Open menu-->
+<!--  //         menu.classList.remove('hidden');-->
+<!--  //         gsap.set(mobileNavItems, { y: -10, opacity: 0 });-->
+<!--  //         gsap.to(mobileNavItems, {-->
+<!--  //           y: 0,-->
+<!--  //           opacity: 1,-->
+<!--  //           duration: 0.4,-->
+<!--  //           stagger: 0.05,-->
+<!--  //           ease: "power2.out"-->
+<!--  //         });-->
+<!--  //         mobileMenuOpen = true;-->
+<!--  //       } else {-->
+<!--  //         // Close menu-->
+<!--  //         gsap.to(mobileNavItems, {-->
+<!--  //           y: -10,-->
+<!--  //           opacity: 0,-->
+<!--  //           duration: 0.3,-->
+<!--  //           stagger: 0.02,-->
+<!--  //           ease: "power2.in",-->
+<!--  //           onComplete: () => {-->
+<!--  //             menu.classList.add('hidden');-->
+<!--  //           }-->
+<!--  //         });-->
+<!--  //         mobileMenuOpen = false;-->
+<!--  //       }-->
+<!--  //     });-->
+<!--  //   }-->
+<!--  //-->
+<!--  //   // // Scroll-Aware Effects with GSAP ScrollTrigger-->
+<!--  //   // if (navbar && heroSection) {-->
+<!--  //   //   ScrollTrigger.create({-->
+<!--  //   //     trigger: heroSection,-->
+<!--  //   //     start: "top 48px",-->
+<!--  //   //     end: "bottom 48px",-->
+<!--  //   //     onEnter: () => {-->
+<!--  //   //       gsap.to(navbar, {-->
+<!--  //   //         backgroundColor: "rgba(255, 255, 255, 0.1)",-->
+<!--  //   //         duration: 0.3,-->
+<!--  //   //         ease: "power2.out"-->
+<!--  //   //       });-->
+<!--  //   //       navbar.classList.add('hero-mode');-->
+<!--  //   //     },-->
+<!--  //   //     onLeave: () => {-->
+<!--  //   //       gsap.to(navbar, {-->
+<!--  //   //         backgroundColor: "rgba(255, 255, 255, 0.25)",-->
+<!--  //   //         duration: 0.3,-->
+<!--  //   //         ease: "power2.out"-->
+<!--  //   //       });-->
+<!--  //   //       navbar.classList.remove('hero-mode');-->
+<!--  //   //     },-->
+<!--  //   //     onEnterBack: () => {-->
+<!--  //   //       gsap.to(navbar, {-->
+<!--  //   //         backgroundColor: "rgba(255, 255, 255, 0.1)",-->
+<!--  //   //         duration: 0.3,-->
+<!--  //   //         ease: "power2.out"-->
+<!--  //   //       });-->
+<!--  //   //       navbar.classList.add('hero-mode');-->
+<!--  //   //     },-->
+<!--  //   //     onLeaveBack: () => {-->
+<!--  //   //       gsap.to(navbar, {-->
+<!--  //   //         backgroundColor: "rgba(255, 255, 255, 0.25)",-->
+<!--  //   //         duration: 0.3,-->
+<!--  //   //         ease: "power2.out"-->
+<!--  //   //       });-->
+<!--  //   //       navbar.classList.remove('hero-mode');-->
+<!--  //   //     }-->
+<!--  //   //   });-->
+<!--  //   // }-->
+<!--  // });-->
+<!--  -->
+<!--</script>-->
 
 <style>
   :root {
     --header-height: 4rem;
   }
-  
-  /* Hardware acceleration for GSAP animations */
-  #main-header,
-  #header-logo,
-  #logo-image,
-  #cta-button,
-  .nav-item,
-  .mobile-nav-item {
-    will-change: transform, opacity;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-  }
-  
-  /* Default navbar styling - for white backgrounds with glass effect */
-  .navbar {
-    border-bottom: 1px solid rgba(115, 115, 115, 0.05);
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
-    box-shadow: 
-      0 8px 32px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.2);
-    border-top: 1px solid rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(20px) saturate(150%);
-  }
-  
-  .navbar a,
-  .navbar button,
-  .navbar span {
-    color: rgb(55, 65, 81);
-  }
-  
-  .navbar a:hover,
-  .navbar button:hover {
-    color: rgb(17, 24, 39);
-  }
-  
-  .navbar .cta-btn {
-    background-color: rgb(13, 148, 136);
-    color: white;
-  }
-  
-  .navbar .cta-btn:hover {
-    background-color: rgb(15, 118, 110);
-  }
-  
-  .navbar #mobile-menu {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
-    border-color: rgba(115, 115, 115, 0.05);
-    box-shadow: 
-      0 8px 32px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    border-top: 1px solid rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(20px) saturate(150%);
-  }
-  
-  /* Hero mode - white text on glass background */
-  .navbar.hero-mode {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
-    background-color: rgba(255, 255, 255, 0.1) !important;
-  }
-  
-  .navbar.hero-mode a,
-  .navbar.hero-mode button,
-  .navbar.hero-mode span {
-    color: rgba(255, 255, 255, 0.9) !important;
-  }
-  
-  .navbar.hero-mode a:hover,
-  .navbar.hero-mode button:hover {
-    color: white !important;
-  }
-  
-  .navbar.hero-mode .cta-btn {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-    color: white !important;
-  }
-  
-  .navbar.hero-mode .cta-btn:hover {
-    background-color: rgba(255, 255, 255, 0.3) !important;
-  }
-  
-  .navbar.hero-mode #mobile-menu {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-  }
+
 </style>

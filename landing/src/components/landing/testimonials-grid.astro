@@ -107,7 +107,7 @@ const generateGradient = (index: number) => {
 <section class="px-6 py-20 max-w-6xl mx-auto">
   <!-- Heading -->
   <div class={`mb-16 ${alignmentClasses[heading.align]}`}>
-    <h4 class="text-3xl sm:text-4xl font-medium text-neutral-900 mb-4">
+    <h4 class="text-3xl sm:text-4xl font-medium mb-4">
       {heading.title}
     </h4>
     {heading.subtitle && (
@@ -136,18 +136,18 @@ const generateGradient = (index: number) => {
       >
         <!-- Quote Section -->
         <div class="flex items-start border-b border-neutral-200 p-6 lg:p-8">
-          <blockquote class="text-pretty text-base font-light text-neutral-600 md:text-lg" cite={name}>
+          <blockquote class="text-pretty text-base font-light text-neutral-700 md:text-lg" cite={name}>
             "{quote}"
           </blockquote>
         </div>
-        
+
         <!-- Author Section -->
         <div class="flex items-center bg-neutral-50 px-6 py-4 lg:px-8 lg:py-5">
           <div class="flex flex-1 flex-col gap-0.5">
-            <h5 id={`testimonial-author-${id}`} class="text-xs font-medium text-neutral-500 md:text-sm">
+            <h5 id={`testimonial-author-${id}`} class="text-xs font-medium md:text-sm">
               {name}
             </h5>
-            <p class="text-pretty text-xs text-neutral-500 md:text-sm">
+            <p class="text-pretty text-xs text-neutral-600 md:text-sm">
               {role}, {company}
             </p>
           </div>
@@ -187,18 +187,18 @@ const generateGradient = (index: number) => {
       >
         <!-- Quote Section -->
         <div class="flex items-start border-b border-neutral-200 p-6 lg:p-8">
-          <blockquote class="text-pretty text-base font-light text-neutral-600 md:text-lg" cite={name}>
+          <blockquote class="text-pretty text-base font-light text-neutral-700 md:text-lg" cite={name}>
             "{quote}"
           </blockquote>
         </div>
-        
+
         <!-- Author Section -->
         <div class="flex items-center bg-neutral-50 px-6 py-4 lg:px-8 lg:py-5">
           <div class="flex flex-1 flex-col gap-0.5">
-            <h5 id={`testimonial-author-clone-${id}`} class="text-xs font-medium text-neutral-500 md:text-sm">
+            <h5 id={`testimonial-author-clone-${id}`} class="text-xs font-medium md:text-sm">
               {name}
             </h5>
-            <p class="text-pretty text-xs text-neutral-500 md:text-sm">
+            <p class="text-pretty text-xs text-neutral-600 md:text-sm">
               {role}, {company}
             </p>
           </div>
