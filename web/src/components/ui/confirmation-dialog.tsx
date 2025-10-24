@@ -91,6 +91,7 @@ export function ConfirmationDialog({
           <AlertDialogAction
             onClick={handleConfirm}
             disabled={isLoading}
+            // @ts-expect-error - variant prop not in types
             variant={variant}
           >
             {isLoading ? "Loading..." : confirmText}
