@@ -1,0 +1,65 @@
+---
+import { formatDate } from '@/lib/utils';
+
+export interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  slug: string;
+  tags?: string[];
+  authors?: string[];
+}
+
+const { title, description, date, slug, tags = [], authors = [] } = Astro.props;
+---
+
+<article class="group relative rounded-lg border border-border bg-card p-6 transition-all hover:shadow-lg hover:border-primary/50">
+  <a href={`/blog/${slug}`} class="block">
+    <div class="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+      <time datetime={date.toISOString()}>
+        {formatDate(date)}
+      </time>
+      {authors.length > 0 && (
+        <>
+          <span>•</span>
+          <span>{authors.join(', ')}</span>
+        </>
+      )}
+    </div>
+
+    <h2 class="mb-3 text-2xl font-semibold text-foreground group-hover:text-primary transition-colors">
+      {title}
+    </h2>
+
+    <p class="mb-4 text-base text-foreground/80 line-clamp-3">
+      {description}
+    </p>
+
+    {tags.length > 0 && (
+      <div class="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <span class="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+            {tag}
+          </span>
+        ))}
+      </div>
+    )}
+
+    <div class="mt-4 flex items-center text-sm font-medium text-primary group-hover:translate-x-1 transition-transform">
+      Read more
+      <svg
+        class="ml-1 h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 5l7 7-7 7"
+        />
+      </svg>
+    </div>
+  </a>
+</article>

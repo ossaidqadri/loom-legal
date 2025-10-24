@@ -1,5 +1,6 @@
 ---
 import { Button } from '@/components/ui/button';
+import WaitlistButton from '@/components/waitlist-button';
 export interface Props {
   logo?: {
     src: string;
@@ -12,15 +13,16 @@ export interface Props {
   showCTA?: boolean;
 }
 
-const { 
+const {
   logo = {
     src: "/logo-black.svg",
     alt: "Lexa"
   },
   navigation = [
+    { title: "Home", url: "/" },
     { title: "Features", url: "#features" },
     { title: "About", url: "#" },
-    { title: "Blogs", url: "#newsletter" }
+    { title: "Blog", url: "/blog" }
   ],
   showCTA = true
 } = Astro.props;
@@ -30,7 +32,7 @@ const {
   <div class="flex h-12 bg-transparent">
     <div class="flex justify-between items-center w-full px-4 md:grid md:grid-cols-[1fr_max-content_1fr] md:place-items-center">
       <!-- Logo -->
-      <a href="/home" class="flex items-center md:justify-self-start pr-2" id="header-logo">
+      <a href="/" class="flex items-center md:justify-self-start pr-2" id="header-logo">
         <img 
           src={logo.src} 
           alt={logo.alt} 
@@ -65,15 +67,13 @@ const {
               Log In
             </a>
             </Button>
-              <Button  class="px-1" variant="link">
-            <a
-              href="/auth/login"
-              class="cta-btn hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg transition-all"
-              id="cta-button"
-            >
-              Join Waitlist
-            </a>
-              </Button>
+            <div class="hidden sm:inline-flex">
+              <WaitlistButton client:load variant="link" className="px-1">
+                <span class="cta-btn px-4 py-2 text-sm font-medium rounded-lg transition-all">
+                  Join Waitlist
+                </span>
+              </WaitlistButton>
+            </div>
           </>
         )}
         
@@ -104,18 +104,17 @@ const {
       ))}
       {showCTA && (
         <>
-          <a 
+          <a
             href="/auth/login"
             class="block w-full px-4 py-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors text-center mt-4 border border-neutral-300 rounded-lg"
           >
             Log In
           </a>
-          <a 
-            href="/auth/login"
-            class="block w-full px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors text-center mt-2"
-          >
-            Get Started Today
-          </a>
+          <div class="mt-2 w-full">
+            <WaitlistButton client:load variant="default" className="w-full bg-teal-600 hover:bg-teal-700">
+              Join Waitlist
+            </WaitlistButton>
+          </div>
         </>
       )}
     </div>

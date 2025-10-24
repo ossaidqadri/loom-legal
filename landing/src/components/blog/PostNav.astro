@@ -1,0 +1,47 @@
+---
+export interface NavPost {
+  title: string;
+  slug: string;
+}
+
+export interface Props {
+  prev?: NavPost;
+  next?: NavPost;
+}
+
+const { prev, next } = Astro.props;
+---
+
+{(prev || next) && (
+  <nav class="mt-16 border-t border-border pt-8">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {prev && (
+        <a
+          href={`/blog/${prev.slug}`}
+          class="group flex flex-col rounded-lg border border-border p-4 transition-all hover:border-primary hover:shadow-md"
+        >
+          <span class="mb-2 text-sm font-medium text-muted-foreground">
+            ← Previous Post
+          </span>
+          <span class="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+            {prev.title}
+          </span>
+        </a>
+      )}
+
+      {next && (
+        <a
+          href={`/blog/${next.slug}`}
+          class="group flex flex-col rounded-lg border border-border p-4 transition-all hover:border-primary hover:shadow-md sm:text-right"
+        >
+          <span class="mb-2 text-sm font-medium text-muted-foreground">
+            Next Post →
+          </span>
+          <span class="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+            {next.title}
+          </span>
+        </a>
+      )}
+    </div>
+  </nav>
+)}

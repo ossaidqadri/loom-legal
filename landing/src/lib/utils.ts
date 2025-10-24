@@ -43,3 +43,16 @@ function findFirstPositive (f: { (x: any): boolean; (arg0: number): number; },b=
 }
 
 export const getDPI = () => findFirstPositive((x: any) => matchMedia(`(max-resolution: ${x}dpi)`).matches)
+
+/**
+ * Format a date to a readable string
+ * @param date - The date to format
+ * @returns Formatted date string (e.g., "Jan 15, 2025")
+ */
+export function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date)
+}

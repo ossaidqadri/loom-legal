@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import LandingLayout from '@/layouts/landing-layout.astro';
+import BlogCard from '@/components/blog/BlogCard.astro';
+import { SITE } from '@/consts';
+
+// Get all blog posts (excluding drafts)
+const allPosts = await getCollection('blog', ({ data }) => {
+  return data.draft !== true;
+});
+
+// Sort posts by date (newest first)
+const posts = allPosts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const title = `Blog | ${SITE.title}`;
+---
+
+<LandingLayout title={title}>
+  <div class="container mx-auto px-4 py-16 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-12 text-center">
+      <h1 class="mb-4 text-4xl sm:text-5xl font-bold text-foreground">
+        Blog
+      </h1>
+      <p class="mx-auto max-w-2xl text-lg text-foreground/80">
+        Insights, tutorials, and updates from the Lexa team
+      </p>
+    </div>
+
+    <!-- Blog Posts Grid -->
+    {posts.length > 0 ? (
+      <div class="mx-auto max-w-6xl grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <BlogCard
+            title={post.data.title}
+            description={post.data.description}
+            date={post.data.date}
+            slug={post.slug}
+            tags={post.data.tags}
+            authors={post.data.authors}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="mx-auto max-w-2xl text-center py-16">
+        <p class="text-lg text-muted-foreground">
+          No blog posts yet. Check back soon!
+        </p>
+      </div>
+    )}
+  </div>
+</LandingLayout>
