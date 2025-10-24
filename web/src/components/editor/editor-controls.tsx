@@ -174,7 +174,7 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
 
   return (
     <ScrollArea className="w-full toolbar-scroll">
-      <div className="flex items-center justify-center gap-2 w-full">
+      <div className="flex items-center pl-4 md:pl-0 justify-center gap-2 w-full">
         {/* Undo/Redo */}
         <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button

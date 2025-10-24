@@ -38,7 +38,8 @@ export function SiteHeader({
   return (
     <header className={cn(
       "px-2 justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
-      isScrolled && "bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 shadow-sm"
+      isScrolled && "bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 shadow-sm",
+      isEditorPage && "bg-sidebar"
     )}>
       <div
         className={cn(

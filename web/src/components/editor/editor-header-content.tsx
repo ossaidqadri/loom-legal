@@ -12,7 +12,6 @@ import {
   Share,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -28,6 +27,7 @@ import {
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import { showToast } from "@/lib/toast";
 import cloudStore from "@/lib/cloudstore";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
@@ -51,7 +51,6 @@ export function EditorHeaderContent({
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
-  const router = useRouter();
 
   const editorUI = useStore(editorUIState);
   const isCommentsSidebarOpen = editorUI.isCommentsSidebarOpen;
@@ -78,6 +77,8 @@ export function EditorHeaderContent({
             if (doc) {
               setDocumentData(doc);
               onDocumentLoad?.(doc);
+              // Update page title when document data loads/updates
+              document.title = `${doc.title} - Lexa `;
             }
           },
         );
@@ -127,17 +128,25 @@ export function EditorHeaderContent({
 
   const handleCopy = useCallback(async () => {
     if (!documentData) return;
+
     try {
+      showToast.info("Creating a copy...");
+
       const newId = await duplicateDocument(documentData._id);
       if (newId) {
-        router.push(`/document/${newId}`);
+        // Open the copy in a new tab/window, keep the original in current tab
+        window.open(`/document/${newId}`, '_blank');
+        showToast.success("Copy created successfully!");
+      } else {
+        showToast.error("Failed to create copy");
       }
     } catch (error) {
       console.error("Failed to copy document:", error);
+      showToast.error("Failed to create copy");
     }
-  }, [documentData, duplicateDocument, router]);
+  }, [documentData, duplicateDocument]);
 
-  // Listen for copy and print events from toolbar
+  // Listen for copy, print, and star events from toolbar
   useEffect(() => {
     const handleCopyEvent = () => {
       handleCopy();
@@ -145,13 +154,37 @@ export function EditorHeaderContent({
     const handlePrintEvent = () => {
       printButtonRef.current?.click();
     };
+    const handleStarEvent = async () => {
+      if (!documentData) return;
+
+      try {
+        // Toggle the starred status
+        const newStarredStatus = !documentData.isStarred;
+        const success = await updateDocument(documentData._id, {
+          isStarred: newStarredStatus,
+          updatedAt: new Date().toISOString()
+        });
+
+        if (success) {
+          showToast.success(newStarredStatus ? "Added to starred" : "Removed from starred");
+        } else {
+          showToast.error("Failed to update document");
+        }
+      } catch (error) {
+        console.error("Error updating starred status:", error);
+        showToast.error("Failed to update document");
+      }
+    };
+
     window.addEventListener("document-copy-requested", handleCopyEvent);
     window.addEventListener("document-print-requested", handlePrintEvent);
+    window.addEventListener("document-star-requested", handleStarEvent);
     return () => {
       window.removeEventListener("document-copy-requested", handleCopyEvent);
       window.removeEventListener("document-print-requested", handlePrintEvent);
+      window.removeEventListener("document-star-requested", handleStarEvent);
     };
-  }, [handleCopy]);
+  }, [handleCopy, documentData, updateDocument]);
 
   if (!documentData) {
     return (
@@ -175,10 +208,67 @@ export function EditorHeaderContent({
           onTemplateSelect={handleTemplateSelect}
           canRename={permissions.canRename && !isDocumentLocked}
         />
-      </div>
 
-      {/* Right: Save Status + Owner Label + Actions */}
-      <div className="flex items-center gap-3">
+      </div>
+      <div className="flex flex-col">
+        {/* Mobile: Owner tag and share button below input */}
+        <div className="md:hidden flex items-center gap-2">
+          {/* Owner Role as simple text tag */}
+          {permissions?.accessLevel && (
+            <span
+              className={cn(
+                "text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap",
+                permissions.accessLevel === "owner" && "bg-purple-100 text-purple-800",
+                permissions.accessLevel === "editor" && "bg-blue-100 text-blue-800",
+                permissions.accessLevel === "viewer" && "bg-gray-100 text-gray-800",
+                permissions.accessLevel === "signer" && "bg-signer/10 text-signer/80",
+              )}
+            >
+              {permissions.accessLevel === "owner" && "Owner"}
+              {permissions.accessLevel === "editor" && "Editor"}
+              {permissions.accessLevel === "viewer" && "Viewer"}
+              {permissions.accessLevel === "signer" && "Signer"}
+            </span>
+          )}
+
+          {/* Share as simple link button */}
+          {permissions?.canShare && (
+            <button
+              onClick={() => setShowShareDialog(true)}
+              className="text-xs text-primary hover:underline underline-offset-4 font-medium whitespace-nowrap"
+            >
+              Share
+            </button>
+          )}
+        </div>
+        {/* Mobile: Save status indicator below everything else */}
+        <div className="md:hidden">
+          {saveStatus && (
+            <div className="text-xs text-muted-foreground pl-2">
+              {saveStatus === "saved" && lastSaved && (
+                <span>
+                  Saved {lastSaved.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              )}
+              {saveStatus === "error" && (
+                <span className="text-destructive">Save failed</span>
+              )}
+              {saveStatus === "saving" && (
+                <span className="flex items-center gap-1">
+                  <div className="w-2 h-2 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                  Saving...
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+      </div>
+      {/* Right: Desktop Actions (hidden on mobile) */}
+      <div className="hidden md:flex items-center gap-3">
         {/* Save Status Indicator */}
         {saveStatus && (
           <div className="flex items-center gap-2 text-sm">
@@ -219,7 +309,7 @@ export function EditorHeaderContent({
           </div>
         )}
 
-        {/* Owner Label + Actions */}
+        {/* Desktop Actions */}
         <div className="flex items-center gap-2">
           {/* Owner Role Badge */}
           {permissions?.accessLevel && (
@@ -228,24 +318,24 @@ export function EditorHeaderContent({
                 <TooltipTrigger asChild>
                   <div
                     className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-help",
+                      "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border cursor-help bg-transparent h-8",
                       permissions.accessLevel === "owner" &&
-                        "bg-purple-100 text-purple-700 border-purple-200",
+                      "text-purple-300 border-purple-500/50",
                       permissions.accessLevel === "editor" &&
-                        "bg-blue-100 text-blue-700 border-blue-200",
+                      "text-blue-300 border-blue-500/50",
                       permissions.accessLevel === "viewer" &&
-                        "bg-gray-100 text-gray-700 border-gray-200",
+                      "text-gray-300 border-gray-500/50",
                       permissions.accessLevel === "signer" &&
-                        "bg-signer/10 text-signer border-signer/30",
+                      "text-signer/70 border-signer/50",
                     )}
                   >
                     <div
                       className={cn(
                         "w-1.5 h-1.5 rounded-full",
-                        permissions.accessLevel === "owner" && "bg-purple-500",
-                        permissions.accessLevel === "editor" && "bg-blue-500",
-                        permissions.accessLevel === "viewer" && "bg-gray-500",
-                        permissions.accessLevel === "signer" && "bg-signer",
+                        permissions.accessLevel === "owner" && "bg-purple-400",
+                        permissions.accessLevel === "editor" && "bg-blue-400",
+                        permissions.accessLevel === "viewer" && "bg-gray-400",
+                        permissions.accessLevel === "signer" && "bg-signer/70",
                       )}
                     />
                     {permissions.accessLevel === "owner" && "Owner"}
@@ -273,10 +363,10 @@ export function EditorHeaderContent({
           {/* Share Button */}
           {permissions?.canShare && (
             <Button
-              variant="ghost"
+              variant="default"
               size="sm"
               onClick={() => setShowShareDialog(true)}
-              className="h-4 rounded-full px-3"
+              className="h-8 min-h-8 px-3"
             >
               <Share className="w-3.5 h-3.5 mr-1.5" />
               Share
@@ -295,7 +385,7 @@ export function EditorHeaderContent({
               isCommentsSidebarOpen && "bg-accent",
             )}
           >
-            <MessagesSquare className="w-4 h-4 " />
+            <MessagesSquare className="w-4 h-4" />
             {comments.length > 0 && (
               <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                 {comments.length}
@@ -375,11 +465,11 @@ export function EditorHeaderContent({
                     {documentData.signatureRequests.every(
                       (req) => req.status === "signed",
                     ) && (
-                      <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
-                        <Lock className="h-3 w-3" />
-                        <span>Document Locked</span>
-                      </div>
-                    )}
+                        <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
+                          <Lock className="h-3 w-3" />
+                          <span>Document Locked</span>
+                        </div>
+                      )}
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>

@@ -71,17 +71,17 @@ const PAGINATION_CONFIG = {
   pageHeight: 842, // Letter height (11" × 96dpi)
   pageGap: 20,
   pageGapBorderSize: 1,
-  pageBreakBackground: "var(--color-neutral-200)",
+  pageBreakBackground: "var(--secondary)",
   pageHeaderHeight: 0,
   pageFooterHeight: 0,
   footerRight: "",
   footerLeft: "",
   headerRight: "",
   headerLeft: "",
-  marginTop: 72, // 1" margins (1" × 72pt)
-  marginBottom: 72,
-  marginLeft: 72,
-  marginRight: 72,
+  marginTop: 50, // 1" margins (1" × 72pt)
+  marginBottom: 50,
+  marginLeft: 50,
+  marginRight: 50,
   contentMarginTop: 0,
   contentMarginBottom: 0,
 };
@@ -1302,17 +1302,17 @@ const DocumentEditor = ({
   return (
     <Fragment>
       {/* Editor Toolbar - Original Layout (Formatting Only) */}
-      <div className="sticky top-0 z-10 bg-neutral-200/80 backdrop-blur-sm shadow-sm">
+      <div className="sticky top-0 z-10 bg-sidebar shadow-sm- border-b">
         <div
           className={cn(
             "transition-all duration-300 ease-in-out",
-            // isAIPanelOpen && isCommentsSidebarOpen
-            //   ? "mr-[640px]"
-            //   : isAIPanelOpen
-            //     ? "mr-80"
-            //     : isCommentsSidebarOpen
-            //       ? "mr-80"
-            //       : "mr-0",
+            isAIPanelOpen && isCommentsSidebarOpen
+              ? "mr-[640px]"
+              : isAIPanelOpen
+                ? "mr-80"
+                : isCommentsSidebarOpen
+                  ? "mr-80"
+                  : "mr-0",
           )}
         >
           <div className="flex items-center w-full py-1 gap-2">
@@ -1341,14 +1341,14 @@ const DocumentEditor = ({
       <div
         ref={editorContainerRef}
         className={cn(
-          "overflow-y-auto p-2 md:p-8 transition-all bg-neutral-200 duration-300 relative",
-          // isAIPanelOpen && isCommentsSidebarOpen
-          //   ? "mr-[640px]"
-          //   : isAIPanelOpen
-          //     ? "mr-80"
-          //     : isCommentsSidebarOpen
-          //       ? "mr-80"
-          //       : "mr-0",
+          "overflow-y-auto p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
+          isAIPanelOpen && isCommentsSidebarOpen
+            ? "mr-[640px]"
+            : isAIPanelOpen
+              ? "mr-80"
+              : isCommentsSidebarOpen
+                ? "mr-80"
+                : "mr-0",
           placementMode && "cursor-crosshair",
         )}
         onClick={handleDocumentClick}
@@ -1476,13 +1476,13 @@ const DocumentEditor = ({
       <div
         className={cn(
           "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
-          // isAIPanelOpen && isCommentsSidebarOpen
-          //   ? "mr-[640px]"
-          //   : isAIPanelOpen
-          //     ? "mr-80"
-          //     : isCommentsSidebarOpen
-          //       ? "mr-80"
-          //       : "mr-0",
+          isAIPanelOpen && isCommentsSidebarOpen
+            ? "mr-[640px]"
+            : isAIPanelOpen
+              ? "mr-80"
+              : isCommentsSidebarOpen
+                ? "mr-80"
+                : "mr-0",
         )}
       >
         <Suspense
@@ -1509,13 +1509,13 @@ const DocumentEditor = ({
             "rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105",
             "flex items-center gap-3 px-5 py-3 font-medium group",
             "border border-border",
-            // isAIPanelOpen && isCommentsSidebarOpen
-            //   ? "right-[656px]"
-            //   : isAIPanelOpen
-            //     ? "right-[336px]"
-            //     : isCommentsSidebarOpen
-            //       ? "right-[336px]"
-            //       : "right-6",
+            isAIPanelOpen && isCommentsSidebarOpen
+              ? "right-[656px]"
+              : isAIPanelOpen
+                ? "right-[336px]"
+                : isCommentsSidebarOpen
+                  ? "right-[336px]"
+                  : "right-6",
           )}
         >
           <PenTool className="w-5 h-5 group-hover:rotate-6 transition-transform" />

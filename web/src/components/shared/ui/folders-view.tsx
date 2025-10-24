@@ -113,7 +113,7 @@ export function FoldersView({
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isOpen, setIsOpen] = useState(folders.length > 0);
-  const { deleteFolder, updateFolder, duplicateFolder} = useCloudStore();
+  const { deleteFolder, updateFolder, duplicateFolder } = useCloudStore();
   const router = useRouter();
 
   // Auto-open when folders first load (only when going from 0 to >0)
@@ -130,190 +130,190 @@ export function FoldersView({
   const menuActions: IFolderMenuAction[] = [
     ...(enableOpen
       ? [
-          {
-            id: "open",
-            label: "Open",
-            icon: ExternalLink,
-            onClick: (folder: IFolderItem) => {
-              handleFolderOpen(folder);
-            },
+        {
+          id: "open",
+          label: "Open",
+          icon: ExternalLink,
+          onClick: (folder: IFolderItem) => {
+            handleFolderOpen(folder);
           },
-        ]
+        },
+      ]
       : []),
     ...(enableOpenNewTab
       ? [
-          {
-            id: "openInNewTab",
-            label: "Open in new tab",
-            icon: ExternalLink,
-            onClick: (folder: IFolderItem) => {
-              window.open(generateFolderUrl(folder.name), "_blank");
-            },
+        {
+          id: "openInNewTab",
+          label: "Open in new tab",
+          icon: ExternalLink,
+          onClick: (folder: IFolderItem) => {
+            window.open(generateFolderUrl(folder.name), "_blank");
           },
-        ]
+        },
+      ]
       : []),
     ...(enableDetails
       ? [
-          {
-            id: "showDetails",
-            label: "Show folder details",
-            icon: PiInfo,
-            onClick: (_folder: IFolderItem) => {
-              // TODO: Implement folder details
-            },
+        {
+          id: "showDetails",
+          label: "Show folder details",
+          icon: PiInfo,
+          onClick: (_folder: IFolderItem) => {
+            // TODO: Implement folder details
           },
-        ]
+        },
+      ]
       : []),
     ...(enableRename
       ? [
-          {
-            id: "rename",
-            label: "Rename",
-            icon: Edit,
-            separator: "before" as const,
-            onClick: (folder: IFolderItem) => {
-              setRenameDialog({ open: true, folder });
-            },
+        {
+          id: "rename",
+          label: "Rename",
+          icon: Edit,
+          separator: "before" as const,
+          onClick: (folder: IFolderItem) => {
+            setRenameDialog({ open: true, folder });
           },
-        ]
+        },
+      ]
       : []),
     ...(enableShare
       ? [
-          {
-            id: "share",
-            label: "Share",
-            icon: Share,
-            onClick: async (folder: IFolderItem) => {
-              setIsProcessing((prev) => new Set(prev).add(folder.id));
-              try {
-                const foldersCollection = cloudStore.collection("folders");
-                const query = cloudStore.query
-                  .where("id", "EQUAL", folder.id)
-                  .limit(1);
-                const result = await foldersCollection.get(query);
+        {
+          id: "share",
+          label: "Share",
+          icon: Share,
+          onClick: async (folder: IFolderItem) => {
+            setIsProcessing((prev) => new Set(prev).add(folder.id));
+            try {
+              const foldersCollection = cloudStore.collection("folders");
+              const query = cloudStore.query
+                .where("id", "EQUAL", folder.id)
+                .limit(1);
+              const result = await foldersCollection.get(query);
 
-                if (result && result.length > 0) {
-                  // Transform folder to document-like structure for ShareDialog
-                  const folderAsDoc: Document = {
-                    _id: result[0].id,
-                    title: result[0].name,
-                    owner: result[0].permissions.owner,
-                    sharing: {
-                      isShared: result[0].permissions.sharedWith && result[0].permissions.sharedWith.length > 0,
-                      sharedWith: (result[0].permissions.sharedWith || []).map((user: any) => ({
-                        userId: user.userId,
-                        email: user.email || '',
-                        displayName: user.displayName,
-                        access: user.access,
-                        status: 'active',
-                        invitedAt: user.addedAt,
-                      })),
-                      settings: {
-                        allowEditorsShare: true,
-                        editorsCanDownload: true,
-                        viewersCanDownload: true,
-                      },
+              if (result && result.length > 0) {
+                // Transform folder to document-like structure for ShareDialog
+                const folderAsDoc: Document = {
+                  _id: result[0].id,
+                  title: result[0].name,
+                  owner: result[0].permissions.owner,
+                  sharing: {
+                    isShared: result[0].permissions.sharedWith && result[0].permissions.sharedWith.length > 0,
+                    sharedWith: (result[0].permissions.sharedWith || []).map((user: any) => ({
+                      userId: user.userId,
+                      email: user.email || '',
+                      displayName: user.displayName,
+                      access: user.access,
+                      status: 'active',
+                      invitedAt: user.addedAt,
+                    })),
+                    settings: {
+                      allowEditorsShare: true,
+                      editorsCanDownload: true,
+                      viewersCanDownload: true,
                     },
-                    permissions: {
-                      canRead: result[0].permissions.canRead,
-                      canWrite: result[0].permissions.canWrite,
-                      canDelete: result[0].permissions.canDelete,
-                      canShare: true,
-                    },
-                    location: result[0].parents[0] || '',
-                    parents: result[0].parents,
-                    tags: result[0].tags,
-                    pages: [],
-                    currentPage: 0,
-                    wordCount: 0,
-                    meta: {
-                      type: { mime: 'folder', extension: 'folder' },
-                      size: 0,
-                    },
-                    pageSettings: {
-                      pageSize: 'Letter',
-                      orientation: 'portrait',
-                      marginTop: 72,
-                      marginBottom: 72,
-                      marginLeft: 72,
-                      marginRight: 72,
-                    },
-                    createdAt: result[0].timestamp.createdAt,
-                    updatedAt: result[0].timestamp.updatedAt,
-                    lastSaved: result[0].timestamp.updatedAt,
-                  };
-                  setShareDialog({ open: true, document: folderAsDoc });
-                } else {
-                  alert("Failed to load folder");
-                }
-              } catch (error) {
+                  },
+                  permissions: {
+                    canRead: result[0].permissions.canRead,
+                    canWrite: result[0].permissions.canWrite,
+                    canDelete: result[0].permissions.canDelete,
+                    canShare: true,
+                  },
+                  location: result[0].parents[0] || '',
+                  parents: result[0].parents,
+                  tags: result[0].tags,
+                  pages: [],
+                  currentPage: 0,
+                  wordCount: 0,
+                  meta: {
+                    type: { mime: 'folder', extension: 'folder' },
+                    size: 0,
+                  },
+                  pageSettings: {
+                    pageSize: 'Letter',
+                    orientation: 'portrait',
+                    marginTop: 72,
+                    marginBottom: 72,
+                    marginLeft: 72,
+                    marginRight: 72,
+                  },
+                  createdAt: result[0].timestamp.createdAt,
+                  updatedAt: result[0].timestamp.updatedAt,
+                  lastSaved: result[0].timestamp.updatedAt,
+                };
+                setShareDialog({ open: true, document: folderAsDoc });
+              } else {
                 alert("Failed to load folder");
-              } finally {
-                setIsProcessing((prev) => {
-                  const newSet = new Set(prev);
-                  newSet.delete(folder.id);
-                  return newSet;
-                });
               }
-            },
+            } catch (error) {
+              alert("Failed to load folder");
+            } finally {
+              setIsProcessing((prev) => {
+                const newSet = new Set(prev);
+                newSet.delete(folder.id);
+                return newSet;
+              });
+            }
           },
-        ]
+        },
+      ]
       : []),
     ...(enableCopy
       ? [
-          {
-            id: "copy",
-            label: "Make a copy",
-            icon: Copy,
-            onClick: async (folder: IFolderItem) => {
-              setIsProcessing((prev) => new Set(prev).add(folder.id));
-              try {
-                const newId = await duplicateFolder(folder.id);
+        {
+          id: "copy",
+          label: "Make a copy",
+          icon: Copy,
+          onClick: async (folder: IFolderItem) => {
+            setIsProcessing((prev) => new Set(prev).add(folder.id));
+            try {
+              const newId = await duplicateFolder(folder.id);
 
-                if (newId) {
-                  console.log("Folder copied successfully");
-                } else {
-                  alert(`Failed to copy ${folder.name}`);
-                }
-              } catch (error) {
-                console.error("Copy error:", error);
+              if (newId) {
+                console.log("Folder copied successfully");
+              } else {
                 alert(`Failed to copy ${folder.name}`);
-              } finally {
-                setIsProcessing((prev) => {
-                  const newSet = new Set(prev);
-                  newSet.delete(folder.id);
-                  return newSet;
-                });
               }
-            },
+            } catch (error) {
+              console.error("Copy error:", error);
+              alert(`Failed to copy ${folder.name}`);
+            } finally {
+              setIsProcessing((prev) => {
+                const newSet = new Set(prev);
+                newSet.delete(folder.id);
+                return newSet;
+              });
+            }
           },
-        ]
+        },
+      ]
       : []),
     ...(enableDownload
       ? [
-          {
-            id: "download",
-            label: "Download",
-            icon: Download,
-            onClick: (folder: IFolderItem) => {
-              window.open(`/api/folders/${folder.id}/download`, "_blank");
-            },
+        {
+          id: "download",
+          label: "Download",
+          icon: Download,
+          onClick: (folder: IFolderItem) => {
+            window.open(`/api/folders/${folder.id}/download`, "_blank");
           },
-        ]
+        },
+      ]
       : []),
     ...(enableDelete
       ? [
-          {
-            id: "delete",
-            label: "Delete",
-            icon: Trash,
-            variant: "destructive" as const,
-            separator: "before" as const,
-            onClick: (folder: IFolderItem) => {
-              setDeleteDialog({ open: true, folder });
-            },
+        {
+          id: "delete",
+          label: "Delete",
+          icon: Trash,
+          variant: "destructive" as const,
+          separator: "before" as const,
+          onClick: (folder: IFolderItem) => {
+            setDeleteDialog({ open: true, folder });
           },
-        ]
+        },
+      ]
       : []),
   ];
 
@@ -555,11 +555,11 @@ export function FoldersView({
         {showHeadline && (
           <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
             <div className="flex-1">
-              <CollapsibleTrigger className="bg-background backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
-                <h2 className="text-lg font-semibold">{headlineText}</h2>
-                <ChevronDown
-                  className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                /> 
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" className="gap-2 pl-0 backdrop-blur-sm -shadow-sm border">
+                  <h2 className="text-lg font-semibold">{headlineText}</h2>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                </Button>
               </CollapsibleTrigger>
             </div>
             {showViewMoreButton && <Skeleton className="h-8 w-20 rounded-full" />}
@@ -612,11 +612,11 @@ export function FoldersView({
         {showHeadline && (
           <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
             <div className="flex-1">
-              <CollapsibleTrigger className="backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
-                <h2 className="text-lg font-semibold">{headlineText}</h2>
-                <ChevronDown
-                  className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                />
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" className="backdrop-blur-sm gap-2 pl-0 border">
+                  <h2 className="text-lg font-semibold">{headlineText}</h2>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                </Button>
               </CollapsibleTrigger>
             </div>
           </div>
@@ -722,14 +722,12 @@ export function FoldersView({
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       {showHeadline && (
         <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
-          <div className="flex-1">
-            <CollapsibleTrigger className="backdrop-blur-sm flex items-center gap-2 text-left rounded-full border px-4 py-2 hover:bg-accent hover:text-accent-foreground w-fit">
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" className="gap-2 pl-0 backdrop-blur-sm -shadow-sm border">
               <h2 className="text-lg font-semibold">{headlineText}</h2>
-              <ChevronDown
-                className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-              />
-            </CollapsibleTrigger>
-          </div>
+              <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </Button>
+          </CollapsibleTrigger>
           <div className="flex items-center gap-2">
             {onCreateFolder && (
               <Button

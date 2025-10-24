@@ -4,34 +4,24 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-interface CheckboxProps extends React.ComponentProps<typeof CheckboxPrimitive.Root> {
-  indeterminate?: boolean;
-}
-
 function Checkbox({
   className,
-  indeterminate,
   ...props
-}: CheckboxProps) {
+}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer border-input bg-background data-[state=checked]:bg-primary data-[state=checked]:-foreground data-[state=checked]:border-primary focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 size-5 min-size-5 shrink-0 rounded-sm border shadow-xs transition-all duration-200 outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=indeterminate]:bg-primary data-[state=indeterminate]:-foreground data-[state=indeterminate]:border-primary",
+        "peer border-input dark:bg-input/30 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-5 shrink-0 rounded-[4px] border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
-      {...(indeterminate ? { indeterminate } : {})}
       {...props}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="flex items-center justify-center text-current transition-transform duration-200"
+        className="flex items-center justify-center text-current transition-none"
       >
-        {indeterminate ? (
-          <div className="size-3 bg-current rounded-sm" />
-        ) : (
-          <Check className="size-4" />
-        )}
+        <Check className="size-3.5" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

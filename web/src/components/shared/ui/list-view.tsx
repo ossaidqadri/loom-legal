@@ -440,7 +440,7 @@ export const ListView = React.memo(function ListView({
   }, [menuActions, handleItemAction]);
 
   const ItemRowSkeleton = () => (
-    <TableRow>
+    <TableRow className="h-16">
       {enableBulkSelection && <TableCell><Skeleton className="h-4 w-4 rounded" /></TableCell>}
       <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
       <TableCell className="hidden sm:table-cell"><Skeleton className="h-3 w-24 rounded" /></TableCell>
@@ -484,7 +484,7 @@ export const ListView = React.memo(function ListView({
       >
         {enableBulkSelection && (
           <TableCell onClick={e => e.stopPropagation()}>
-            <Checkbox checked={isSelected} onCheckedChange={() => toggleItemSelection(item.id)} />
+            <Checkbox checked={isSelected} className="border border-border" onCheckedChange={() => toggleItemSelection(item.id)} />
           </TableCell>
         )}
         <TableCell className="font-medium">
@@ -566,15 +566,15 @@ export const ListView = React.memo(function ListView({
   ]);
 
   const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
-    <div className="mb-4 flex items-center justify-between">
+    <div className="mb-4 flex items-center justify-between bg-secondary/20 pr-2 py-1 rounded-xl">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={clearSelection}><X className="h-4 w-4" /></Button>
+        <Button variant="link" size="icon" className="rounded-full" onClick={clearSelection}><X className="h-4 w-4" /></Button>
         <span className="font-medium">{selectedItems.size} selected</span>
       </div>
       <div className="flex items-center gap-2">
-        {enableShare && <Button variant="outline" size="sm" onClick={handleBulkShare}><Share className="h-4 w-4 mr-1" /> Share</Button>}
-        {enableDownload && <Button variant="outline" size="sm" onClick={handleBulkDownload}><Download className="h-4 w-4 mr-1" /> Download</Button>}
-        {enableDelete && <Button variant="destructive" size="sm" onClick={handleBulkDelete}><Trash className="h-4 w-4 mr-1" /> Delete</Button>}
+        {enableShare && <Button variant="outline" className="rounded-full" size="sm" onClick={handleBulkShare}><Share className="h-4 w-4 mr-1" /> Share</Button>}
+        {enableDownload && <Button variant="outline" size="sm" onClick={handleBulkDownload}><Download className="h-4 w-4" /> </Button>}
+        {enableDelete && <Button variant="destructive" className="rounded-full" size="sm" onClick={handleBulkDelete}><Trash className="h-4 w-4" /></Button>}
       </div>
     </div>
   );
@@ -589,7 +589,7 @@ export const ListView = React.memo(function ListView({
               <TableHead className="w-12">
                 <Checkbox
                   checked={selectedItems.size > 0 && selectedItems.size === sortedItems.length}
-                  onCheckedChange={toggleSelectAll}
+                  onCheckedChange={toggleSelectAll} className="border border-border"
                   indeterminate={selectedItems.size > 0 && selectedItems.size < sortedItems.length}
                 />
               </TableHead>
@@ -707,9 +707,9 @@ export const ListView = React.memo(function ListView({
     <TooltipProvider>
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         {showHeadline && (
-          <div className="mb-4">
+          <div className="mb-4 sticky top-0">
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" className="gap-2 pl-0">
+              <Button variant="ghost" className="backdrop-blur-sm -shadow-sm border gap-2 pl-0">
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
               </Button>

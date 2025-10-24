@@ -33,18 +33,18 @@ export function LoginForm({
 
   const handleInputChange =
     (field: keyof typeof authState.loginForm) =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      auth.handleLoginFormChange(field, e.target.value);
-    };
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+        auth.handleLoginFormChange(field, e.target.value);
+      };
 
   return (
-    <div className={cn("flex flex-col gap-4", className)} {...props}>
-      <Card className="overflow-hidden">
-        <CardContent className="p-0">
-          <form className="p-4 md:p-6" onSubmit={handleSubmit}>
+    <div className="flex-1">
+      <Card className="overflow-hidden border-none md:shadow-md-md:bg-card">
+        <CardContent className="p-0 bg-background">
+          <form className="md:p-4 md:p-6" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-3 md:gap-4">
-              <div className="flex flex-col items-center text-center">
-                <h1 className="text-2xl font-bold">Welcome back</h1>
+              <div className="text-center mb-8">
+                <h1 className="text-2xl font-medium">Welcome back</h1>
                 <p className="text-balance text-muted-foreground">
                   Login to your Lexa account
                 </p>
@@ -55,13 +55,13 @@ export function LoginForm({
                   {authState.error}
                 </div>
               )}
-
+ 
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
+                  placeholder="me@example.com" variant="outlined"
                   required
                   value={authState.loginForm.email}
                   onChange={handleInputChange("email")}
@@ -82,7 +82,7 @@ export function LoginForm({
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    required
+                    required placeholder="****"
                     value={authState.loginForm.password}
                     onChange={handleInputChange("password")}
                     disabled={authState.isLoading}
@@ -105,7 +105,7 @@ export function LoginForm({
               </div>
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full text-white"
                 disabled={
                   authState.isLoading ||
                   !authState.loginForm.email ||
