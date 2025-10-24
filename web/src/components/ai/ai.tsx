@@ -829,7 +829,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                         className="h-8 w-8 rounded-full hover:bg-accent"
                         title="Voice input"
                       >
-                        <Mic className="w-4 h-4 text-primary" />
+                        <Mic className="w-4 h-4 " />
                       </Button>
                       <Button
                         type="button"
@@ -840,7 +840,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                         className="h-8 w-8 rounded-full hover:bg-accent"
                         title="Attach file"
                       >
-                        <Paperclip className="w-4 h-4 text-primary" />
+                        <Paperclip className="w-4 h-4 " />
                       </Button>
                       <PromptInputSubmit
                         className="rounded-full aspect-square hover:scale-105 transition-transform duration-150"

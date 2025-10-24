@@ -300,7 +300,7 @@
 }
 
 .ProseMirror p a {
-  @apply text-primary underline cursor-pointer
+  @apply  underline cursor-pointer
 }
 
 .d-block {

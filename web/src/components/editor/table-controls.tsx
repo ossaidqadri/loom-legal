@@ -118,7 +118,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
             className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
             aria-label="Insert table"
           >
-            <TableIcon className="h-3.5 w-3.5 transition-transform duration-200 text-primary" />
+            <TableIcon className="h-3.5 w-3.5 transition-transform duration-200 " />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

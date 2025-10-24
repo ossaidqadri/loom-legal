@@ -277,7 +277,7 @@ const DocumentEditor = ({
               variant="destructive"
               className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity"
             >
-              <XIcon className="w-3 h-3 text-primary" />
+              <XIcon className="w-3 h-3 " />
             </Button>
           </div>
         ))}

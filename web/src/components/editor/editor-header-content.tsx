@@ -295,7 +295,7 @@ export function EditorHeaderContent({
               isCommentsSidebarOpen && "bg-accent",
             )}
           >
-            <MessagesSquare className="w-4 h-4 text-primary" />
+            <MessagesSquare className="w-4 h-4 " />
             {comments.length > 0 && (
               <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                 {comments.length}

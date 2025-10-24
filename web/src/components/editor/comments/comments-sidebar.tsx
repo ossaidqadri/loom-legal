@@ -49,7 +49,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-transparent flex items-center justify-center">
-            <MessagesSquare className="w-4 h-4 text-primary" />
+            <MessagesSquare className="w-4 h-4 " />
           </div>
           <div>
             <h3 className="text-sm font-semibold">Comments</h3>
@@ -64,7 +64,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
           onClick={onClose}
           className="h-8 w-8 p-0"
         >
-          <X className="w-4 h-4 text-primary" />
+          <X className="w-4 h-4 " />
         </Button>
       </div>
 
@@ -94,7 +94,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
           {filteredComments.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                <MessagesSquare className="w-8 h-8 text-primary" />
+                <MessagesSquare className="w-8 h-8 " />
               </div>
               <p className="text-sm font-medium text-foreground mb-1">
                 {showResolved ? "No resolved comments" : "No open comments"}
@@ -118,7 +118,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                 <div className="p-3">
                   {/* Author and timestamp */}
                   <div className="flex items-start gap-2 mb-2">
-                    <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium flex-shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-primary -foreground text-xs flex items-center justify-center font-medium flex-shrink-0">
                       {comment.author.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">

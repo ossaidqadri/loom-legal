@@ -55,7 +55,7 @@ export const ConversationScrollButton = ({
         variant="outline"
         {...props}
       >
-        <ArrowDownIcon className="size-4 text-primary" />
+        <ArrowDownIcon className="size-4 " />
       </Button>
     )
   );

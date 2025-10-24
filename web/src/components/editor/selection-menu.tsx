@@ -124,7 +124,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
             onClick={action.onClick}
             className={cn(
               "flex items-center gap-2 px-3 py-2 text-sm font-medium transition-all",
-              "text-muted-foreground hover:bg-muted hover:text-primary",
+              "text-muted-foreground hover:bg-muted hover:",
             )}
           >
             <action.icon className="w-4 h-4" />

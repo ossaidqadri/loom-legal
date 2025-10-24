@@ -66,7 +66,7 @@ export interface FolderIconProps {
 
 export function FolderIcon({
   folder,
-  className = "w-6 h-6 text-primary",
+  className = "w-6 h-6 ",
   style,
   ...props
 }: FolderIconProps) {

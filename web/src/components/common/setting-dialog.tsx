@@ -425,7 +425,7 @@ export function SettingsDialog() {
                       className="flex-shrink-0 justify-center md:justify-start mb-1 md:mb-1 h-10 w-12 md:w-full px-2 md:px-4"
                       onClick={() => setActiveSection(section.id)}
                     >
-                      <Icon className="h-4 w-4 md:mr-3 flex-shrink-0 text-primary" />
+                      <Icon className="h-4 w-4 md:mr-3 flex-shrink-0 " />
                       <span className="hidden md:inline ml-0 md:ml-0">
                         {section.label}
                       </span>

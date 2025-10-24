@@ -52,7 +52,7 @@ export function LoadingCard({
   return (
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-12">
-        <LoadingSpinner size="lg" className="text-primary mb-4" />
+        <LoadingSpinner size="lg" className=" mb-4" />
         <h3 className="text-lg font-semibold mb-2">{title}</h3>
         {description && (
           <p className="text-muted-foreground text-center max-w-md">

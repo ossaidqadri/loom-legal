@@ -23,8 +23,8 @@ export type ToolProps = {
 
 export const Tool = ({ status, title, description, children, className, ...props }: ToolProps) => {
   const icons = {
-    "input-streaming": <CircleIcon className="size-4 text-primary" />,
-    "input-available": <ClockIcon className="size-4 animate-pulse text-primary" />,
+    "input-streaming": <CircleIcon className="size-4 " />,
+    "input-available": <ClockIcon className="size-4 animate-pulse " />,
     "output-available": <CheckCircleIcon className="size-4 text-green-600" />,
     "output-error": <XCircleIcon className="size-4 text-red-600" />,
   } as const;

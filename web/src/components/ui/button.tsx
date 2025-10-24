@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
+        default: "bg-primary -foreground hover:bg-primary/90 shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
         outline:
@@ -18,11 +18,11 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-xs hover:shadow-[var(--shadow-1)]",
         ghost:
           "hover:bg-accent hover:text-accent-foreground shadow-none hover:shadow-xs",
-        link: "text-primary underline-offset-4 hover:underline shadow-none",
+        link: " underline-offset-4 hover:underline shadow-none",
         // Material Design variants
-        raised: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[var(--shadow-2)] hover:shadow-[var(--shadow-3)] active:shadow-[var(--shadow-2)] active:translate-y-px",
+        raised: "bg-primary -foreground hover:bg-primary/90 shadow-[var(--shadow-2)] hover:shadow-[var(--shadow-3)] active:shadow-[var(--shadow-2)] active:translate-y-px",
         elevated: "bg-card text-foreground border border-border shadow-[var(--shadow-1)] hover:shadow-[var(--shadow-2)] active:shadow-[var(--shadow-1)] active:translate-y-px",
-        filled: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
+        filled: "bg-primary -foreground hover:bg-primary/90 shadow-xs",
         tonal: "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-xs",
         text: "shadow-none hover:bg-accent hover:text-accent-foreground",
         outlined: "border border-input shadow-xs hover:bg-accent hover:text-accent-foreground",

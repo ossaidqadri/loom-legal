@@ -161,7 +161,7 @@ export default function HomePage() {
           >
             <div className="text-center px-4">
               <div className="w-20 h-20 mx-auto mb-4 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center shadow-lg border-2 border-primary/30">
-                <Upload className="w-10 h-10 text-primary" />
+                <Upload className="w-10 h-10 " />
               </div>
               <h3 className="text-xl font-semibold text-foreground mb-2">
                 Drop documents to upload

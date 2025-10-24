@@ -33,7 +33,7 @@ const ConversationSkeleton = () => (
 
 const EmptyConversations = ({ onCreateChat }: { onCreateChat: () => void }) => (
   <div className="text-center py-8 px-4">
-    <MessageSquare className="w-8 h-8 text-primary mx-auto mb-2" />
+    <MessageSquare className="w-8 h-8  mx-auto mb-2" />
     <p className="text-sm text-muted-foreground mb-1">No conversations yet</p>
     <p className="text-xs text-muted-foreground/75 mb-4">
       Start a new chat to see it here
@@ -44,7 +44,7 @@ const EmptyConversations = ({ onCreateChat }: { onCreateChat: () => void }) => (
       variant="outline"
       className="text-xs"
     >
-      <MessageSquare className="w-3 h-3 mr-2 text-primary" />
+      <MessageSquare className="w-3 h-3 mr-2 " />
       New Chat
     </Button>
   </div>
@@ -300,7 +300,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
       <div className="border-b bg-muted/30 py-2 px-2 rounded-tl-lg flex-shrink-0">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 " />
             <Input
               ref={searchInputRef}
               value={searchQuery}
@@ -317,7 +317,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
             aria-label="New Chat"
             onClick={handleCreateChat}
           >
-            <MessageSquare className="w-4 h-4 text-primary" />
+            <MessageSquare className="w-4 h-4 " />
           </Button>
         </div>
       </div>
@@ -337,7 +337,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
               <EmptyConversations onCreateChat={handleCreateChat} />
             ) : filteredChats.length === 0 && searchQuery ? (
               <div className="text-center py-8 px-4">
-                <MessageSquare className="w-8 h-8 text-primary mx-auto mb-2" />
+                <MessageSquare className="w-8 h-8  mx-auto mb-2" />
                 <p className="text-sm text-muted-foreground mb-1">
                   No conversations found
                 </p>
@@ -373,7 +373,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <MessageSquare className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" />
+                        <MessageSquare className="w-4 h-4 mt-0.5 flex-shrink-0 " />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate mb-1">
                             {chat.title}
@@ -426,7 +426,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
                 onChange={handleFileInputChange}
                 accept=".pdf,.doc,.docx,.txt,.md,.csv,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif"
               />
-              <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2 group-hover:text-primary transition-colors" />
+              <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2 group-hover: transition-colors" />
               <p className="text-sm font-medium text-foreground mb-0.5">
                 Drop files here
               </p>
@@ -457,7 +457,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
                       key={file.id}
                       className="flex items-center gap-3 p-2 rounded-lg bg-muted/30 hover:bg-muted/40 transition-colors border"
                     >
-                      <File className="w-4 h-4 text-primary flex-shrink-0" />
+                      <File className="w-4 h-4  flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate">
                           {file.name}

@@ -460,7 +460,7 @@ export const ListView = React.memo(function ListView({
         <TableCell colSpan={enableBulkSelection ? 6 : 5} className="h-64">
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="mb-4 p-3 rounded-full bg-muted">
-              <Icon className="h-8 w-8 text-primary" />
+              <Icon className="h-8 w-8 " />
             </div>
             <h3 className="text-lg font-medium mb-1">{title}</h3>
             <p className="text-sm text-muted-foreground mb-4 max-w-xs">{description}</p>
@@ -495,7 +495,7 @@ export const ListView = React.memo(function ListView({
               React.createElement(getFileIcon(item.name), { className: "h-5 w-5" })
             )}
             <span className="truncate">{item.name}</span>
-            {item.sharing?.isShared && <Users className="h-4 w-4 text-primary" />}
+            {item.sharing?.isShared && <Users className="h-4 w-4 " />}
           </div>
         </TableCell>
         <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
@@ -521,7 +521,7 @@ export const ListView = React.memo(function ListView({
                   router.push(item.location && item.location !== "root" ? `/folder/${item.location}` : "/vault");
                 }}
               >
-                <Folder className="h-3 w-3 text-primary mr-1" />
+                <Folder className="h-3 w-3  mr-1" />
                 <span className="text-sm text-muted-foreground truncate">
                   {item.sharing?.isShared && item.owner !== user?.id ? "Shared with me" : getLocationName(item.location)}
                 </span>

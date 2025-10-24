@@ -206,7 +206,7 @@ export function AppSearch({
               className="flex items-center w-full gap-2 text-muted-foreground"
               tabIndex={-1}
             >
-              <Search className="size-4 text-primary" aria-hidden="true" />
+              <Search className="size-4 " aria-hidden="true" />
               <Input
                 ref={inputRef}
                 value={query}
@@ -229,7 +229,7 @@ export function AppSearch({
             </span>
             <kbd
               className={cn(
-                "animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-primary sm:flex",
+                "animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium  sm:flex",
                 open ? "opacity-0" : "opacity-100",
               )}
             >

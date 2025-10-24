@@ -86,7 +86,7 @@ export function SettingsAppSidebar({
               }`}
             >
               <a href={item.url}>
-                <item.icon className="w-4 h-4 text-primary" />
+                <item.icon className="w-4 h-4 " />
                 <span>{item.title}</span>
               </a>
             </SidebarMenuButton>
@@ -123,7 +123,7 @@ export function SettingsAppSidebar({
             className="w-full justify-between text-[#727272] p-3 h-auto hover:bg-neutral-100"
           >
             <span className="text-[16px] font-medium">Upgrade Storage</span>
-            <Plus className="w-4 h-4 text-primary" />
+            <Plus className="w-4 h-4 " />
           </Button>
         </div>
       </SidebarContent>

@@ -51,7 +51,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         disabled={disabled}
         className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
           formatState.isBulletList
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "bg-primary -foreground shadow-sm"
             : "hover:bg-muted"
         }`}
         aria-label="Bullet list"
@@ -67,7 +67,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         disabled={disabled}
         className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
           formatState.isOrderedList
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "bg-primary -foreground shadow-sm"
             : "hover:bg-muted"
         }`}
         aria-label="Numbered list"

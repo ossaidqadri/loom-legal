@@ -288,9 +288,9 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
           }}
         >
           {isMicEnabled ? (
-            <Mic className="w-6 h-6 text-primary" />
+            <Mic className="w-6 h-6 " />
           ) : (
-            <MicOff className="w-6 h-6 text-primary" />
+            <MicOff className="w-6 h-6 " />
           )}
         </button>
 
@@ -321,7 +321,7 @@ export function VoiceInterface({ onDisconnect }: VoiceInterfaceProps) {
             e.currentTarget.style.transform = "scale(1)";
           }}
         >
-          <X className="w-6 h-6 text-primary" />
+          <X className="w-6 h-6 " />
         </button>
       </div>
     </div>

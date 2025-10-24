@@ -188,7 +188,7 @@ export function AppSidebar({
             >
               {" "}
               <div className="relative z-10 flex items-center gap-2 font-medium">
-                <PlusIcon className="w-4 h-4 text-primary" />
+                <PlusIcon className="w-4 h-4 " />
                 New Document
               </div>
             </Button>
@@ -198,7 +198,7 @@ export function AppSidebar({
                   variant="ghost"
                   className={"border rounded-l-none border-l-0 px-2"}
                 >
-                  <ArrowDown className="text-primary" />
+                  <ArrowDown className="" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -224,7 +224,7 @@ export function AppSidebar({
           >
             <a href={"/home"} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <HomeIcon className="w-4 h-4 text-primary" />
+                <HomeIcon className="w-4 h-4 " />
                 <span>Home</span>
               </div>
             </a>
@@ -249,7 +249,7 @@ export function AppSidebar({
                     >
                       <a href={item.url} className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <item.icon className="w-4 h-4 text-primary" />
+                          <item.icon className="w-4 h-4 " />
                           <span>{item.title}</span>
                         </div>
                       </a>
@@ -284,7 +284,7 @@ export function AppSidebar({
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
               <a href="/home#pricing">
-                <ArrowUpRight className="w-4 h-4 text-primary" />
+                <ArrowUpRight className="w-4 h-4 " />
                 <span>Lexa Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
                 {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
@@ -292,7 +292,7 @@ export function AppSidebar({
             </SidebarMenuButton>
             <SidebarMenuButton asChild className="w-full justify-start">
               <a href="/about">
-                <InfoIcon className="w-4 h-4 text-primary" />
+                <InfoIcon className="w-4 h-4 " />
                 <span>About Lexa Pro</span>
               </a>
             </SidebarMenuButton>
@@ -309,7 +309,7 @@ export function AppSidebar({
                 className="w-full justify-start"
               >
                 <a href={item.url}>
-                  <item.icon className="w-4 h-4 text-primary" />
+                  <item.icon className="w-4 h-4 " />
                   <span>{item.title}</span>
                 </a>
               </SidebarMenuButton>

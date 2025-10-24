@@ -466,7 +466,7 @@ export function FoldersView({
           <div className="mr-4">
             <FolderIcon
               folder={folder}
-              className="w-6 h-6 text-primary"
+              className="w-6 h-6 "
               aria-hidden="true"
             />
           </div>
@@ -574,7 +574,7 @@ export function FoldersView({
     const emptyContent = (
       <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
         <div className="mb-6 p-4 rounded-2xl bg-muted dark:bg-muted/50">
-          <FolderOpen className="w-12 h-12 text-primary" />
+          <FolderOpen className="w-12 h-12 " />
         </div>
         <h3 className="text-lg font-semibold text-foreground mb-2">
           No folders yet
@@ -653,11 +653,11 @@ export function FoldersView({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                  className=" font-medium hover:text-teal-700 transition-colors rounded-full"
                   onClick={handleCreateFolder}
                   disabled={isCreatingFolder}
                 >
-                  <PlusIcon className="w-4 h-4 mr-1 text-primary" />
+                  <PlusIcon className="w-4 h-4 mr-1 " />
                   New Folder
                 </Button>
               )}
@@ -665,7 +665,7 @@ export function FoldersView({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                  className=" font-medium hover:text-teal-700 transition-colors rounded-full"
                   onClick={() => router.push("/vault")}
                 >
                   View More
@@ -735,11 +735,11 @@ export function FoldersView({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                className=" font-medium hover:text-teal-700 transition-colors rounded-full"
                 onClick={handleCreateFolder}
                 disabled={isCreatingFolder}
               >
-                <PlusIcon className="w-4 h-4 mr-1 text-primary" />
+                <PlusIcon className="w-4 h-4 mr-1 " />
                 New Folder
               </Button>
             )}
@@ -747,7 +747,7 @@ export function FoldersView({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-primary font-medium hover:text-teal-700 transition-colors rounded-full"
+                className=" font-medium hover:text-teal-700 transition-colors rounded-full"
                 onClick={() => router.push("/vault")}
               >
                 View More

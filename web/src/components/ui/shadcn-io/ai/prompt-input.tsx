@@ -146,14 +146,14 @@ export const PromptInputSubmit = ({
   children,
   ...props
 }: PromptInputSubmitProps) => {
-  let Icon = <SendIcon className="size-4 text-primary" />;
+  let Icon = <SendIcon className="size-4 " />;
 
   if (status === "submitted") {
-    Icon = <Loader2Icon className="size-4 animate-spin text-primary" />;
+    Icon = <Loader2Icon className="size-4 animate-spin " />;
   } else if (status === "streaming") {
-    Icon = <SquareIcon className="size-4 text-primary" />;
+    Icon = <SquareIcon className="size-4 " />;
   } else if (status === "error") {
-    Icon = <XIcon className="size-4 text-primary" />;
+    Icon = <XIcon className="size-4 " />;
   }
 
   return (

@@ -205,9 +205,9 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
               className="h-8 w-8"
             >
               {isRightSidebarOpen ? (
-                <PanelRightClose className="h-4 w-4 text-primary" />
+                <PanelRightClose className="h-4 w-4 " />
               ) : (
-                <PanelRightOpen className="h-4 w-4 text-primary" />
+                <PanelRightOpen className="h-4 w-4 " />
               )}
             </Button>
             <NotificationsPopover />{" "}
@@ -228,9 +228,9 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
               className="h-8 w-8"
             >
               {isRightSidebarOpen ? (
-                <PanelRightClose className="h-4 w-4 text-primary" />
+                <PanelRightClose className="h-4 w-4 " />
               ) : (
-                <PanelRightOpen className="h-4 w-4 text-primary" />
+                <PanelRightOpen className="h-4 w-4 " />
               )}
             </Button>
             <NotificationsPopover />{" "}

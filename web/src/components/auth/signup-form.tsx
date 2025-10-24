@@ -214,14 +214,14 @@ export function SignupForm() {
           By clicking continue, you agree to our{" "}
           <Link
             href="/terms"
-            className="underline underline-offset-4 hover:text-primary"
+            className="underline underline-offset-4 hover:"
           >
             Terms of Service
           </Link>{" "}
           and{" "}
           <Link
             href="/privacy"
-            className="underline underline-offset-4 hover:text-primary"
+            className="underline underline-offset-4 hover:"
           >
             Privacy Policy
           </Link>
@@ -233,7 +233,7 @@ export function SignupForm() {
           Already have an account?{" "}
           <Link
             href="/auth/login"
-            className="underline underline-offset-4 hover:text-primary"
+            className="underline underline-offset-4 hover:"
           >
             Log in
           </Link>

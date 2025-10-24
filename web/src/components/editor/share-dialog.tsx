@@ -470,7 +470,7 @@ export function ShareDialog({
                             className="flex items-center gap-3 px-3 py-2"
                           >
                             <Avatar className="h-8 w-8">
-                              <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                              <AvatarFallback className="bg-primary -foreground text-sm">
                                 {getInitials(result.displayName, result.email)}
                               </AvatarFallback>
                             </Avatar>
@@ -720,7 +720,7 @@ export function ShareDialog({
             <div className="flex items-center gap-2 p-2 border rounded-md">
               <div className="flex items-center gap-2 flex-1 min-w-0 bg-muted rounded px-3 py-1.5">
                 <Avatar className="h-6 w-6">
-                  <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                  <AvatarFallback className="bg-primary -foreground text-xs">
                     {getInitials(selectedUser.displayName, selectedUser.email)}
                   </AvatarFallback>
                 </Avatar>
