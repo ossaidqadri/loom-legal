@@ -259,7 +259,7 @@ export function getSearchUrl(
 export const API_CONFIG = {
   // Request timeouts (in milliseconds)
   TIMEOUT: {
-    DEFAULT: 10000, // 10 seconds
+    DEFAULT: 1000, // 10 seconds
     UPLOAD: 300000, // 5 minutes
     DOWNLOAD: 60000, // 1 minute
     AI_CHAT: 30000, // 30 seconds

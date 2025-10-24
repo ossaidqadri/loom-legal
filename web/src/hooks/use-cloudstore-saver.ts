@@ -26,7 +26,7 @@ export function useCloudStoreSaver(
   options: CloudStoreSaverOptions = {},
 ): CloudStoreSaverReturn {
   const {
-    saveInterval = 10000, // 10 seconds
+    saveInterval = 1000, // 10 seconds
     retryAttempts = 3,
     retryDelay = 2000, // 2 seconds
   } = options;
