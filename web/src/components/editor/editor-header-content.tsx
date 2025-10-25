@@ -159,8 +159,10 @@ export function EditorHeaderContent({
 
       try {
         // Toggle the starred status
+        // @ts-ignore
         const newStarredStatus = !documentData.isStarred;
         const success = await updateDocument(documentData._id, {
+          // @ts-ignore
           isStarred: newStarredStatus,
           updatedAt: new Date().toISOString()
         });

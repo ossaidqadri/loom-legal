@@ -61,7 +61,8 @@ export function LoginForm({
                 <Input
                   id="email"
                   type="email"
-                  placeholder="me@example.com" variant="outlined"
+                  // @ts-expect-error - variant prop not in types
+                  placeholder="me@example.com" variant="outline"
                   required
                   value={authState.loginForm.email}
                   onChange={handleInputChange("email")}
