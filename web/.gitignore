@@ -10,6 +10,7 @@
 !.yarn/releases
 !.yarn/versions
 qwen.md
+pnpm-lock.yaml
 CLAUDE.md
 # testing`no mn
 /coverage

@@ -5,8 +5,10 @@
 CLAUDE.md
 CLAUDE.local.md
 *.claude
+QWEN.md
 DEPLOYMENT-CONFIG.md
 GEMINI.md
+pnpm-lock.yaml
 **node_modules/
 .astro
 /.txt/
