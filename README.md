@@ -4,7 +4,7 @@ A modern legal document collaboration platform built with Next.js 15, React 19, 
 
 ## Overview
  
-Lexa is a comprehensive legal document management system designed for law firms and legal departments. The platform provides real-time collaborative editing, secure e-signature workflows, and comprehensive document organization tools.
+Lexa is  comprehensive legal document management system designed for law firms and legal departments. The platform provides real-time collaborative editing, secure e-signature workflows, and comprehensive document organization tools.
 
 ## Tech Stack
 
