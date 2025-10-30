@@ -8,11 +8,12 @@
     "node": ">=18"
   },
   "scripts": {
-    "dev": "next dev --turbopack --port 4321",
+    "dev": "bun run build:dependencies && next dev --turbopack --port 4321",
     "build:caret": "cd ../packages/tiptap-collaboration-caret-plus && pnpm install && bun run build",
     "build:pagination": "cd ../packages/tiptap-pagination-plus && pnpm install && bun run build",
     "build:extension-pagination": "cd ../packages/tiptap-extension-pagination && pnpm install && bun run build",
-    "build": "pnpm install && next build",
+    "build": "bun run build:dependencies && next build",
+    "build:dependencies": "pnpm install",
     "start": "next start",
     "preview": "next start",
     "lint": "biome check",
