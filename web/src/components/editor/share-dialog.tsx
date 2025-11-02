@@ -112,6 +112,8 @@ export function ShareDialog({
     useState<GeneralAccess>("restricted");
   const [showPeopleWithAccess, setShowPeopleWithAccess] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [selectedZonesToAssign, setSelectedZonesToAssign] = useState<string[]>([]);
+  const [zoneAssignments, setZoneAssignments] = useState<Record<string, string[]>>({});
 
   // Settings state
   const [allowEditorsShare, setAllowEditorsShare] = useState(true);
@@ -120,6 +122,11 @@ export function ShareDialog({
 
   const { updateDocument } = useCloudStore();
   const { user } = useStore($auth);
+
+  // Get unassigned signature zones
+  const unassignedZones =
+    document?.signatureZones?.filter((z) => z.assignedTo.email === "unassigned") || [];
+  const unassignedZonesCount = unassignedZones.length;
 
   const isOwner = user && document.owner === user.id;
   const shareableLink = `${window.location.origin}/document/${document._id}?title=${btoa(document.title)}`;
@@ -147,6 +154,16 @@ export function ShareDialog({
       );
     }
   }, [document]);
+
+  // Auto-select unassigned zones when permission changes to "signer" in send-invitation view
+  useEffect(() => {
+    if (viewState === "send-invitation" && permission === "signer" && unassignedZones.length > 0) {
+      // Only pre-select if no zones are currently selected
+      if (selectedZonesToAssign.length === 0) {
+        setSelectedZonesToAssign(unassignedZones.map((z) => z.id));
+      }
+    }
+  }, [permission, viewState, unassignedZones, selectedZonesToAssign.length]);
 
   // Search users - improved to include already shared users
   const searchUsers = useCallback(async (query: string) => {
@@ -220,6 +237,10 @@ export function ShareDialog({
     setSearchQuery("");
     setSearchResults([]);
     setSearchOpen(false);
+    // Pre-select all unassigned zones when inviting a signer
+    if (permission === "signer" && unassignedZones.length > 0) {
+      setSelectedZonesToAssign(unassignedZones.map((z) => z.id));
+    }
     setViewState("send-invitation");
   };
 
@@ -294,14 +315,29 @@ export function ShareDialog({
       setSharedUsers((prev) => [...prev, newUser]);
     }
 
+    // Store zone assignments for signers
+    if (permission === "signer" && selectedZonesToAssign.length > 0) {
+      setZoneAssignments((prev) => ({
+        ...prev,
+        [selectedUser.email]: selectedZonesToAssign,
+      }));
+    }
+
     // Reset state
     setSelectedUser(null);
     setInvitationMessage("");
+    setSelectedZonesToAssign([]);
     setViewState("main");
-  }, [selectedUser, permission, sharedUsers]);
+  }, [selectedUser, permission, sharedUsers, selectedZonesToAssign]);
 
   const removePerson = useCallback((emailAddress: string) => {
     setSharedUsers((prev) => prev.filter((u) => u.email !== emailAddress));
+    // Remove zone assignments for this person
+    setZoneAssignments((prev) => {
+      const newAssignments = { ...prev };
+      delete newAssignments[emailAddress];
+      return newAssignments;
+    });
   }, []);
 
   const changeAccess = useCallback(
@@ -311,6 +347,14 @@ export function ShareDialog({
           u.email === emailAddress ? { ...u, access: newAccess } : u,
         ),
       );
+      // If changing away from signer, remove zone assignments
+      if (newAccess !== "signer") {
+        setZoneAssignments((prev) => {
+          const newAssignments = { ...prev };
+          delete newAssignments[emailAddress];
+          return newAssignments;
+        });
+      }
     },
     [],
   );
@@ -355,6 +399,26 @@ export function ShareDialog({
           requestedAt: new Date().toISOString(),
         }));
 
+      // Handle zone assignments based on user selections
+      let updatedZones = document.signatureZones;
+      if (Object.keys(zoneAssignments).length > 0) {
+        updatedZones = document.signatureZones?.map((zone) => {
+          // Find which email this zone should be assigned to
+          for (const [email, zoneIds] of Object.entries(zoneAssignments)) {
+            if (zoneIds.includes(zone.id) && zone.assignedTo.email === "unassigned") {
+              return {
+                ...zone,
+                assignedTo: {
+                  email,
+                  name: sharedUsers.find((u) => u.email === email)?.displayName,
+                },
+              };
+            }
+          }
+          return zone;
+        });
+      }
+
       const success = await updateDocument(document._id, {
         sharing: {
           isShared: sharedWithOwner.length > 1,
@@ -367,6 +431,7 @@ export function ShareDialog({
         },
         signatureRequests:
           signatureRequests.length > 0 ? signatureRequests : [],
+        signatureZones: updatedZones,
       });
 
       if (success) {
@@ -380,7 +445,7 @@ export function ShareDialog({
     } finally {
       setIsSaving(false);
     }
-  }, [document, sharedUsers, updateDocument, onOpenChange, user, isOwner]);
+  }, [document, sharedUsers, zoneAssignments, updateDocument, onOpenChange, user, isOwner, allowEditorsShare, editorsCanDownload, viewersCanDownload]);
 
   const getInitials = (name?: string | null, email?: string | null) => {
     const displayName = name || email || "?";
@@ -391,7 +456,7 @@ export function ShareDialog({
   if (viewState === "main") {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent showCloseButton={false} className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:max-w-[550px] sm:w-auto sm:h-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg">
+        <DialogContent showCloseButton={false} className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none max-w-4xl max-h-[90vh] w-auto h-auto top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
             <div className="flex items-center justify-between">
               <DialogTitle className="text-xl">
@@ -436,7 +501,7 @@ export function ShareDialog({
             </div>
           </DialogHeader>
 
-          <div className="px-6 pb-6 space-y-4 max-h-[calc(100vh-280px)] sm:max-h-[320px] overflow-y-auto">
+          <div className="px-6 pb-6 space-y-4 max-h-[60vh] overflow-y-auto">
             {/* Search input with autocomplete */}
             <Popover open={searchOpen} onOpenChange={setSearchOpen}>
               <PopoverTrigger asChild>
@@ -696,7 +761,7 @@ export function ShareDialog({
           onOpenChange(isOpen);
         }}
       >
-        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:max-w-[550px] sm:w-auto sm:h-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg">
+        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none max-w-4xl max-h-[90vh] w-auto h-auto top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
             <Button
               variant="ghost"
@@ -755,6 +820,74 @@ export function ShareDialog({
                 </SelectContent>
               </Select>
             </div>
+
+            {/* Unassigned zones assignment (only for signers) */}
+            {permission === "signer" && unassignedZones.length > 0 && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">
+                  Assign Signature Zones ({selectedZonesToAssign.length}/{unassignedZones.length} selected)
+                </Label>
+                <div className="max-h-[25vh] overflow-y-auto border border-border rounded-md bg-muted/30">
+                  <div className="space-y-1 p-2">
+                    {/* Select all checkbox */}
+                    <div className="flex items-center gap-2 p-2 bg-card rounded border-b border-border">
+                      <Checkbox
+                        id="select-all-zones"
+                        checked={selectedZonesToAssign.length === unassignedZones.length}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedZonesToAssign(unassignedZones.map((z) => z.id));
+                          } else {
+                            setSelectedZonesToAssign([]);
+                          }
+                        }}
+                      />
+                      <Label htmlFor="select-all-zones" className="text-sm font-medium cursor-pointer">
+                        Select All
+                      </Label>
+                    </div>
+
+                    {/* Individual zone checkboxes */}
+                    {unassignedZones.map((zone) => (
+                      <div
+                        key={zone.id}
+                        className="flex items-center gap-2 p-2 hover:bg-muted rounded transition-colors"
+                      >
+                        <Checkbox
+                          id={`zone-${zone.id}`}
+                          checked={selectedZonesToAssign.includes(zone.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedZonesToAssign((prev) => [...prev, zone.id]);
+                            } else {
+                              setSelectedZonesToAssign((prev) =>
+                                prev.filter((id) => id !== zone.id)
+                              );
+                            }
+                          }}
+                        />
+                        <Label
+                          htmlFor={`zone-${zone.id}`}
+                          className="flex-1 text-xs cursor-pointer"
+                        >
+                          <span className="font-medium">
+                            {zone.type === "signature" ? "Signature" : "Initial"}
+                          </span>
+                          {" - "}
+                          <span className="text-muted-foreground">
+                            Page {zone.pageNumber}
+                            {zone.label && ` - ${zone.label}`}
+                          </span>
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Select which zones this signer should sign
+                </p>
+              </div>
+            )}
 
             {/* Notify people */}
             <div className="flex items-center gap-2">
@@ -818,7 +951,7 @@ export function ShareDialog({
           onOpenChange(isOpen);
         }}
       >
-        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:max-w-[550px] sm:w-auto sm:h-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg">
+        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none max-w-4xl max-h-[90vh] w-auto h-auto top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
             <Button
               variant="ghost"
@@ -834,7 +967,7 @@ export function ShareDialog({
             </DialogTitle>
           </DialogHeader>
 
-          <div className="px-6 pb-6 space-y-6 max-h-[calc(100vh-280px)] sm:max-h-[360px] overflow-y-auto">
+          <div className="px-6 pb-6 space-y-6 max-h-[60vh] overflow-y-auto">
             <div className="space-y-3">
               <h3 className="text-sm font-medium">Access</h3>
               <div className="flex items-start gap-3">

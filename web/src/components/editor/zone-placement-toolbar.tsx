@@ -42,7 +42,7 @@ export function ZonePlacementToolbar({
   return (
     <div
       className={cn(
-        "fixed top-20 right-4 bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 z-50 transition-all",
+        "fixed top-20 right-4 bg-card rounded-lg shadow-lg border border-border p-4 z-50 transition-all",
         isPlacementMode ? "w-80" : "w-auto"
       )}
     >
@@ -53,7 +53,6 @@ export function ZonePlacementToolbar({
           size="default"
           onClick={onTogglePlacementMode}
           className="w-full"
-          disabled={!availableSigners.length}
         >
           <Plus className="size-4 mr-2" />
           Add Signature Zone
@@ -63,7 +62,7 @@ export function ZonePlacementToolbar({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <PenTool className="size-5 text-blue-600 dark:text-blue-400" />
+              <PenTool className="size-5 text-primary" />
               <h3 className="font-semibold text-sm">Place Signature Zone</h3>
             </div>
             <Button
@@ -78,20 +77,29 @@ export function ZonePlacementToolbar({
           <div className="space-y-3">
             {/* Signer Selection */}
             <div>
-              <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
                 Assign to Signer
               </label>
               <Select value={selectedEmail || ""} onValueChange={onSelectEmail}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a signer" />
+                  <SelectValue placeholder="Select a signer or leave unassigned" />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableSigners.map((signer) => (
+                  {/* Unassigned option */}
+                  <SelectItem value="unassigned">
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium">Unassigned</span>
+                      <span className="text-xs text-muted-foreground">
+                        Assign later when sharing
+                      </span>
+                    </div>
+                  </SelectItem>
+                  {availableSigners.length > 0 && availableSigners.map((signer) => (
                     <SelectItem key={signer.id} value={signer.email}>
                       <div className="flex flex-col">
                         <span className="text-sm">{signer.email}</span>
                         {signer.userId && (
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-muted-foreground">
                             User ID: {signer.userId.slice(0, 8)}...
                           </span>
                         )}
@@ -104,7 +112,7 @@ export function ZonePlacementToolbar({
 
             {/* Type Selection */}
             <div>
-              <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
                 Signature Type
               </label>
               <div className="flex gap-2">
@@ -130,17 +138,27 @@ export function ZonePlacementToolbar({
 
           {/* Instructions */}
           {selectedEmail && (
-            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-md p-3">
-              <p className="text-xs text-blue-900 dark:text-blue-100 leading-relaxed">
+            <div className="bg-muted border border-border rounded-md p-3">
+              <p className="text-xs text-foreground leading-relaxed">
                 <strong>Click and drag</strong> on the document to create a{" "}
-                {selectedType} zone for <strong>{selectedEmail}</strong>.
+                {selectedType} zone
+                {selectedEmail !== "unassigned" && (
+                  <>
+                    {" "}for <strong>{selectedEmail}</strong>
+                  </>
+                )}.
+                {selectedEmail === "unassigned" && (
+                  <span className="block mt-1 text-muted-foreground">
+                    You can assign it to a signer later.
+                  </span>
+                )}
               </p>
             </div>
           )}
 
           {/* Status */}
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
-            <div className="text-xs text-gray-600 dark:text-gray-400">
+          <div className="border-t border-border pt-3">
+            <div className="text-xs text-muted-foreground">
               <span className="font-medium">Pending signers:</span>{" "}
               {availableSigners.length}
             </div>

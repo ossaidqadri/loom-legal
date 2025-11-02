@@ -33,7 +33,8 @@ export function SignatureZoneMarker({
   onDelete,
 }: SignatureZoneMarkerProps) {
   const isSigned = zone.status === "signed" && signature;
-  const canClick = isAssignedToCurrentUser && !isSigned;
+  const isUnassigned = zone.assignedTo.email === "unassigned";
+  const canClick = isAssignedToCurrentUser && !isSigned && !isUnassigned;
 
   return (
     <div
@@ -55,19 +56,25 @@ export function SignatureZoneMarker({
         <div
           className={cn(
             "w-full h-full border-2 border-dashed rounded-md flex flex-col items-center justify-center p-2 transition-colors",
-            isAssignedToCurrentUser
-              ? "border-blue-500 bg-blue-50/50 hover:bg-blue-50/80 hover:border-blue-600 dark:bg-blue-950/20 dark:hover:bg-blue-950/40"
-              : "border-gray-400 bg-gray-50/50 dark:bg-gray-800/20 dark:border-gray-600"
+            isUnassigned
+              ? "border-muted-foreground bg-muted/50 dark:bg-muted/20"
+              : isAssignedToCurrentUser
+              ? "border-primary bg-primary/10 hover:bg-primary/20 hover:border-primary/80"
+              : "border-border bg-muted/30"
           )}
         >
-          <div className="text-center text-xs font-medium text-gray-700 dark:text-gray-300">
-            {zone.assignedTo.name || zone.assignedTo.email}
+          <div className="text-center text-xs font-medium text-foreground">
+            {isUnassigned
+              ? "Unassigned"
+              : zone.assignedTo.name || zone.assignedTo.email}
           </div>
-          <div className="text-center text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {zone.label || (zone.type === "signature" ? "Sign here" : "Initial here")}
+          <div className="text-center text-xs text-muted-foreground mt-1">
+            {isUnassigned
+              ? "Assign when sharing document"
+              : zone.label || (zone.type === "signature" ? "Sign here" : "Initial here")}
           </div>
-          {isAssignedToCurrentUser && (
-            <div className="text-center text-xs text-blue-600 dark:text-blue-400 mt-2 font-medium">
+          {isAssignedToCurrentUser && !isUnassigned && (
+            <div className="text-center text-xs text-primary mt-2 font-medium">
               Click to sign
             </div>
           )}

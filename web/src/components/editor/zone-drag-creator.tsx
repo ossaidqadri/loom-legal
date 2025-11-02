@@ -60,7 +60,8 @@ export function ZoneDragCreator({
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!isActive || !selectedEmail || !containerRef.current) return;
+      // Allow creating zones even without an email selected (unassigned zones)
+      if (!isActive || !containerRef.current) return;
 
       const rect = containerRef.current.getBoundingClientRect();
       const scrollTop = containerRef.current.scrollTop;
@@ -76,7 +77,7 @@ export function ZoneDragCreator({
         currentY: y,
       });
     },
-    [isActive, selectedEmail, containerRef]
+    [isActive, containerRef]
   );
 
   const handleMouseMove = useCallback(
@@ -99,7 +100,7 @@ export function ZoneDragCreator({
   );
 
   const handleMouseUp = useCallback(() => {
-    if (!dragState.isDrawing || !selectedEmail) return;
+    if (!dragState.isDrawing) return;
 
     const width = Math.abs(dragState.currentX - dragState.startX);
     const height = Math.abs(dragState.currentY - dragState.startY);
@@ -162,13 +163,15 @@ export function ZoneDragCreator({
       return;
     }
 
-    // Create the zone
+    // Create the zone with proper email handling
+    const assignedEmail = selectedEmail || "unassigned";
     const newZone: NonNullable<Document["signatureZones"]>[number] = {
       id: nanoid(),
       pageNumber: pageRelative.pageNumber,
       pageRelativePosition: pageRelative.position,
       assignedTo: {
-        email: selectedEmail,
+        email: assignedEmail,
+        name: assignedEmail === "unassigned" ? "Unassigned" : undefined,
       },
       type: selectedType,
       status: "pending",
@@ -186,7 +189,7 @@ export function ZoneDragCreator({
     });
   }, [
     dragState,
-    selectedEmail,
+    selectedEmail, // Still needed for assignedEmail calculation
     selectedType,
     pageDimensions,
     pageSettings,
