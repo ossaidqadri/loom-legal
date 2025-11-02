@@ -122,22 +122,34 @@ export interface Document {
     size: number;
   };
   pageSettings?: any;
-  signatures?: Array<{
+  signatureZones?: Array<{
     id: string;
-    dataUrl: string;
-    position: {
+    pageNumber: number;
+    pageRelativePosition: {
       x: number;
       y: number;
       width: number;
       height: number;
     };
+    assignedTo: {
+      email: string;
+      name?: string;
+    };
+    type: "signature" | "initial";
+    label?: string;
+    status: "pending" | "signed";
+    signedAt?: Date | string;
+  }>;
+  signatures?: Array<{
+    id: string;
+    type: "signature" | "initial";
+    dataUrl: string;
     signedBy: {
       userId: string;
+      email: string;
       name: string;
-      email?: string;
     };
     signedAt: Date | string;
-    status: "placed" | "verified";
   }>;
   signatureRequests?: Array<{
     id: string;

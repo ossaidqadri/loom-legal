@@ -16,10 +16,13 @@ import { Button } from "../ui/button";
 interface SignaturePanelProps {
   isOpen: boolean;
   onClose: () => void;
-  onPlaceSignature: (dataUrl: string) => void;
+  onPlaceSignature: (dataUrl: string, signatureType: "signature" | "initial") => void;
   document: Document | null;
   signatureCount: number;
   isSignatureRequest?: boolean;
+  signatureType?: "signature" | "initial";
+  zoneEmail?: string;
+  affectedZonesCount?: number;
 }
 
 export function SignaturePanel({
@@ -29,6 +32,9 @@ export function SignaturePanel({
   document,
   signatureCount,
   isSignatureRequest = false,
+  signatureType = "signature",
+  zoneEmail,
+  affectedZonesCount = 1,
 }: SignaturePanelProps) {
   const sigCanvas = useRef<SignatureCanvas>(null);
   const [signActive, setSignActive] = useState(false);
@@ -44,8 +50,9 @@ export function SignaturePanel({
   const placeSignature = () => {
     if (sigCanvas.current && signActive) {
       const dataUrl = sigCanvas.current.toDataURL();
-      onPlaceSignature(dataUrl);
+      onPlaceSignature(dataUrl, signatureType);
       clearSignature();
+      onClose();
     }
   };
 
@@ -65,14 +72,25 @@ export function SignaturePanel({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MousePointer className="w-5 h-5" />
-            {isSignatureRequest ? "Signature Required" : "Sign Document"}
+            {signatureType === "signature" ? "Add Signature" : "Add Initial"}
           </DialogTitle>
-          {isSignatureRequest && (
-            <DialogDescription>
-              You've been requested to sign this document. Draw your signature
-              below and place it on the document. You must sign to continue.
-            </DialogDescription>
-          )}
+          <DialogDescription>
+            {affectedZonesCount > 1 ? (
+              <>
+                Draw your {signatureType} once and it will be placed in{" "}
+                <strong>{affectedZonesCount} zones</strong> across the document.
+              </>
+            ) : (
+              <>
+                Draw your {signatureType} below to place it in the document.
+              </>
+            )}
+            {zoneEmail && (
+              <span className="block mt-1 text-xs text-muted-foreground">
+                Signing as: {zoneEmail}
+              </span>
+            )}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -104,7 +122,7 @@ export function SignaturePanel({
                 {!signActive && (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <p className="text-gray-500 text-sm">
-                      Draw your signature here
+                      Draw your {signatureType} here
                     </p>
                   </div>
                 )}
@@ -130,7 +148,9 @@ export function SignaturePanel({
                     onClick={placeSignature}
                     variant="default"
                   >
-                    Place Signature
+                    {affectedZonesCount > 1
+                      ? `Sign ${affectedZonesCount} Zones`
+                      : `Place ${signatureType === "signature" ? "Signature" : "Initial"}`}
                   </Button>
                 </div>
               </div>

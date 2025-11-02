@@ -53,6 +53,10 @@ import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
+import { SignatureZoneMarker } from "./signature-zone-marker";
+import { ZonePlacementToolbar } from "./zone-placement-toolbar";
+import { ZoneDragCreator } from "./zone-drag-creator";
+import { getAbsolutePosition, getPageDimensions, getSignatureForZone } from "@/lib/signature-positioning";
 
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
@@ -142,20 +146,16 @@ const DocumentEditor = ({
   const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Signature state
+  // New zone-based signature state
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
-  const [placementMode, setPlacementMode] = useState(false);
-  const [pendingSignatureDataUrl, setPendingSignatureDataUrl] = useState<
-    string | null
-  >(null);
-  const [draggingSignatureId, setDraggingSignatureId] = useState<string | null>(
-    null,
-  );
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [tempSignaturePosition, setTempSignaturePosition] = useState<{
-    x: number;
-    y: number;
+  const [signatureContext, setSignatureContext] = useState<{
+    type: "signature" | "initial";
+    email: string;
+    zonesCount: number;
   } | null>(null);
+  const [zonePlacementMode, setZonePlacementMode] = useState(false);
+  const [selectedSignerEmail, setSelectedSignerEmail] = useState<string | null>(null);
+  const [selectedZoneType, setSelectedZoneType] = useState<"signature" | "initial">("signature");
 
   // Subscribe to AI panel state for responsive layout
   const editorUI = useStore(editorUIState);
@@ -890,251 +890,112 @@ const DocumentEditor = ({
     [addReply],
   );
 
-  // Signature handlers
-  const handlePlaceSignature = useCallback((dataUrl: string) => {
-    setPendingSignatureDataUrl(dataUrl);
-    setPlacementMode(true);
-    setIsSignaturePanelOpen(false);
-  }, []);
-
-  const handleDocumentClick = useCallback(
-    async (e: React.MouseEvent) => {
-      if (
-        !placementMode ||
-        !pendingSignatureDataUrl ||
-        !documentData ||
-        !currentUser
-      )
-        return;
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const newSignature = {
-        id: nanoid(),
-        dataUrl: pendingSignatureDataUrl,
-        position: {
-          x: Math.max(0, x - 100),
-          y: Math.max(0, y - 50),
-          width: 200,
-          height: 100,
-        },
-        signedBy: {
-          userId: currentUser.id,
-          name: currentUser.displayName || currentUser.email || "Anonymous",
-          email: currentUser.email ?? undefined,
-        },
-        signedAt: new Date(),
-        status: "placed" as const,
-      };
-
-      const updatedSignatures = [
-        ...(documentData.signatures || []),
-        newSignature,
-      ];
-
-      // Update signature request status if user is a signer
-      const updatedSignatureRequests = documentData.signatureRequests?.map(
-        (req) =>
-          req.status === "pending" &&
-          (req.userId === currentUser.id || req.email === currentUser.email)
-            ? { ...req, status: "signed" as const }
-            : req,
-      );
-
-      const success = await updateDocument(documentData._id, {
-        signatures: updatedSignatures,
-        signatureRequests: updatedSignatureRequests,
-      });
-
-      if (success) {
-        setPlacementMode(false);
-        setPendingSignatureDataUrl(null);
-      }
-    },
-    [
-      placementMode,
-      pendingSignatureDataUrl,
-      documentData,
-      currentUser,
-      updateDocument,
-    ],
-  );
-
-  const handleRemoveSignature = useCallback(
-    async (signatureId: string) => {
+  // New zone-based signature handlers
+  const handleZoneClick = useCallback(
+    (zoneId: string) => {
       if (!documentData || !currentUser) return;
 
-      const removedSignature = documentData.signatures?.find(
-        (sig) => sig.id === signatureId,
+      const zone = documentData.signatureZones?.find((z) => z.id === zoneId);
+      if (!zone) return;
+
+      // Check if zone is assigned to current user
+      const isAssigned =
+        zone.assignedTo.email === currentUser.email ||
+        zone.assignedTo.email === currentUser.email;
+
+      if (!isAssigned) return;
+
+      // Check if user already signed this type
+      const existingSignature = documentData.signatures?.find(
+        (sig) => sig.signedBy.email === currentUser.email && sig.type === zone.type
       );
-      if (!removedSignature) return;
 
-      const updatedSignatures =
-        documentData.signatures?.filter((sig) => sig.id !== signatureId) || [];
+      if (existingSignature) {
+        // Already signed, don't open panel again
+        return;
+      }
 
-      // If user is removing their own signature and has a signature request, revert it to pending
-      const isOwnSignature =
-        removedSignature.signedBy.userId === currentUser.id ||
-        removedSignature.signedBy.email === currentUser.email;
+      // Count how many zones of this type are assigned to this user
+      const userZonesOfType = documentData.signatureZones?.filter(
+        (z) => z.assignedTo.email === currentUser.email && z.type === zone.type
+      ) || [];
 
-      const updatedSignatureRequests = isOwnSignature
-        ? documentData.signatureRequests?.map((req) =>
-            req.status === "signed" &&
-            (req.userId === currentUser.id || req.email === currentUser.email)
-              ? { ...req, status: "pending" as const }
-              : req,
-          )
-        : documentData.signatureRequests;
+      setSignatureContext({
+        type: zone.type,
+        email: currentUser.email,
+        zonesCount: userZonesOfType.length,
+      });
+      setIsSignaturePanelOpen(true);
+    },
+    [documentData, currentUser]
+  );
+
+  const handleSignatureComplete = useCallback(
+    async (dataUrl: string, signatureType: "signature" | "initial") => {
+      if (!documentData || !currentUser || !signatureContext) return;
+
+      // Create ONE signature entry
+      const newSignature = {
+        id: nanoid(),
+        type: signatureType,
+        dataUrl,
+        signedBy: {
+          userId: currentUser.id,
+          email: currentUser.email,
+          name: currentUser.displayName || currentUser.email || "Anonymous",
+        },
+        signedAt: new Date(),
+      };
+
+      // Update ALL zones assigned to this user with this type to "signed"
+      const updatedZones = documentData.signatureZones?.map((zone) =>
+        zone.assignedTo.email === currentUser.email && zone.type === signatureType
+          ? { ...zone, status: "signed" as const, signedAt: new Date() }
+          : zone
+      ) || [];
+
+      // Update signature request status if applicable
+      const updatedSignatureRequests = documentData.signatureRequests?.map((req) =>
+        (req.userId === currentUser.id || req.email === currentUser.email) && req.status === "pending"
+          ? { ...req, status: "signed" as const }
+          : req
+      );
 
       await updateDocument(documentData._id, {
-        signatures: updatedSignatures,
+        signatures: [...(documentData.signatures || []), newSignature],
+        signatureZones: updatedZones,
         signatureRequests: updatedSignatureRequests,
       });
+
+      setSignatureContext(null);
     },
-    [documentData, currentUser, updateDocument],
+    [documentData, currentUser, signatureContext, updateDocument]
   );
 
-  // Signature drag handlers
-  const handleSignatureDragStart = useCallback(
-    (e: React.MouseEvent, signatureId: string) => {
-      e.preventDefault();
-      e.stopPropagation();
+  const handleZoneCreated = useCallback(
+    async (zone: NonNullable<Document["signatureZones"]>[number]) => {
+      if (!documentData) return;
 
-      const signature = documentData?.signatures?.find(
-        (s) => s.id === signatureId,
-      );
-      if (!signature || !editorContainerRef.current) return;
-
-      setDraggingSignatureId(signatureId);
-
-      // Get exact click position within the signature
-      const sigElement = e.currentTarget as HTMLElement;
-      const sigRect = sigElement.getBoundingClientRect();
-      const _containerRect = editorContainerRef.current.getBoundingClientRect();
-
-      // Calculate offset from signature's top-left corner
-      const offsetX = e.clientX - sigRect.left;
-      const offsetY = e.clientY - sigRect.top;
-
-      setDragOffset({ x: offsetX, y: offsetY });
-
-      // Set initial temp position
-      setTempSignaturePosition({
-        x: signature.position.x,
-        y: signature.position.y,
-      });
-
-      // Set grabbing cursor globally
-      document.body.style.cursor = "grabbing";
-      document.body.style.userSelect = "none";
-    },
-    [documentData],
-  );
-
-  const handleSignatureDrag = useCallback(
-    (e: React.MouseEvent) => {
-      if (!draggingSignatureId || !editorContainerRef.current) return;
-
-      e.preventDefault();
-
-      const signature = documentData?.signatures?.find(
-        (s) => s.id === draggingSignatureId,
-      );
-      if (!signature) return;
-
-      const container = editorContainerRef.current;
-      const containerRect = container.getBoundingClientRect();
-      const scrollTop = container.scrollTop;
-
-      // Calculate position relative to container + scroll
-      let x = e.clientX - containerRect.left - dragOffset.x;
-      let y = e.clientY - containerRect.top + scrollTop - dragOffset.y;
-
-      // Get max bounds (allow full document height)
-      const maxWidth = containerRect.width;
-      const maxHeight = container.scrollHeight;
-
-      // Constrain within bounds
-      x = Math.max(0, Math.min(x, maxWidth - signature.position.width));
-      y = Math.max(0, Math.min(y, maxHeight - signature.position.height));
-
-      // Update temp position for smooth rendering
-      setTempSignaturePosition({ x, y });
-
-      // Auto-scroll when near edges
-      const scrollZone = 50;
-      const scrollSpeed = 10;
-      const mouseY = e.clientY - containerRect.top;
-
-      if (mouseY < scrollZone && scrollTop > 0) {
-        // Scroll up
-        container.scrollTop = Math.max(0, scrollTop - scrollSpeed);
-      } else if (
-        mouseY > containerRect.height - scrollZone &&
-        scrollTop < maxHeight - containerRect.height
-      ) {
-        // Scroll down
-        container.scrollTop = Math.min(
-          maxHeight - containerRect.height,
-          scrollTop + scrollSpeed,
-        );
-      }
-    },
-    [draggingSignatureId, dragOffset, documentData],
-  );
-
-  const handleSignatureDragEnd = useCallback(
-    async (e: React.MouseEvent) => {
-      if (!draggingSignatureId || !documentData || !editorContainerRef.current)
-        return;
-
-      e.preventDefault();
-
-      const signature = documentData.signatures?.find(
-        (s) => s.id === draggingSignatureId,
-      );
-      if (!signature || !tempSignaturePosition) {
-        setDraggingSignatureId(null);
-        setDragOffset({ x: 0, y: 0 });
-        setTempSignaturePosition(null);
-        document.body.style.cursor = "";
-        document.body.style.userSelect = "";
-        return;
-      }
-
-      // Use the temp position as final position
-      const updatedSignatures =
-        documentData.signatures?.map((sig) =>
-          sig.id === draggingSignatureId
-            ? {
-                ...sig,
-                position: {
-                  ...sig.position,
-                  x: Math.round(tempSignaturePosition.x),
-                  y: Math.round(tempSignaturePosition.y),
-                },
-              }
-            : sig,
-        ) || [];
+      const updatedZones = [...(documentData.signatureZones || []), zone];
 
       await updateDocument(documentData._id, {
-        signatures: updatedSignatures,
+        signatureZones: updatedZones,
       });
-
-      // Reset cursor and state
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-
-      setDraggingSignatureId(null);
-      setDragOffset({ x: 0, y: 0 });
-      setTempSignaturePosition(null);
     },
-    [draggingSignatureId, tempSignaturePosition, documentData, updateDocument],
+    [documentData, updateDocument]
+  );
+
+  const handleDeleteZone = useCallback(
+    async (zoneId: string) => {
+      if (!documentData) return;
+
+      const updatedZones = documentData.signatureZones?.filter((z) => z.id !== zoneId) || [];
+
+      await updateDocument(documentData._id, {
+        signatureZones: updatedZones,
+      });
+    },
+    [documentData, updateDocument]
   );
 
   // Add keyboard shortcut for manual save (Ctrl+S)
@@ -1228,39 +1089,6 @@ const DocumentEditor = ({
     }
   }, [showSelectionMenu]);
 
-  // Cancel drag helper
-  const cancelDrag = useCallback(() => {
-    document.body.style.cursor = "";
-    document.body.style.userSelect = "";
-    setDraggingSignatureId(null);
-    setDragOffset({ x: 0, y: 0 });
-    setTempSignaturePosition(null);
-  }, []);
-
-  // Cleanup signature drag on escape key or right-click
-  useEffect(() => {
-    const handleKeyboard = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && draggingSignatureId) {
-        cancelDrag();
-      }
-    };
-
-    const handleContextMenu = (e: MouseEvent) => {
-      if (draggingSignatureId) {
-        e.preventDefault();
-        cancelDrag();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyboard);
-    document.addEventListener("contextmenu", handleContextMenu);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyboard);
-      document.removeEventListener("contextmenu", handleContextMenu);
-    };
-  }, [draggingSignatureId, cancelDrag]);
-
   // Cleanup YJS document on unmount
   useEffect(() => {
     return () => {
@@ -1349,122 +1177,50 @@ const DocumentEditor = ({
               : isCommentsSidebarOpen
                 ? "mr-80"
                 : "mr-0",
-          placementMode && "cursor-crosshair",
         )}
-        onClick={handleDocumentClick}
       >
-        {/* Placement mode overlay */}
-        {placementMode && (
-          <div className="absolute inset-0 bg-blue-500/10 z-[50] pointer-events-none">
-            <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-white p-3 rounded-lg shadow-lg pointer-events-auto">
-              <p className="text-sm font-medium mb-2">
-                Click anywhere to place signature
-              </p>
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPlacementMode(false);
-                  setPendingSignatureDataUrl(null);
-                }}
-                variant="outline"
-                size="sm"
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        )}
+        <div className="max-w-4xl mx-auto relative">
+          {/* Zone Drag Creator Overlay - for document owners to create zones */}
+          {zonePlacementMode && permissions.canEdit && (
+            <ZoneDragCreator
+              isActive={zonePlacementMode}
+              selectedEmail={selectedSignerEmail}
+              selectedType={selectedZoneType}
+              containerRef={editorContainerRef}
+              pageDimensions={getPageDimensions()}
+              pageSettings={{
+                pageWidth: 816, // Letter @ 96 DPI
+                pageHeight: 1056,
+                margins: {
+                  top: 1,
+                  right: 1,
+                  bottom: 1,
+                  left: 1,
+                },
+              }}
+              pageCount={editorUI.totalPages || 1}
+              onZoneCreated={handleZoneCreated}
+            />
+          )}
 
-        {/* Dragging mode indicator */}
-        {draggingSignatureId && (
-          <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[60] pointer-events-none">
-            <div className="bg-white px-4 py-2 rounded-lg shadow-lg border border-blue-500 flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium text-gray-900">
-                  Moving signature
-                </span>
-              </div>
-              <div className="h-4 w-px bg-gray-300"></div>
-              <span className="text-xs text-gray-500">
-                Right-click or ESC to cancel
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div
-          className="max-w-4xl mx-auto relative"
-          onMouseMove={handleSignatureDrag}
-          onMouseUp={handleSignatureDragEnd}
-          onMouseLeave={(e) => {
-            if (draggingSignatureId) {
-              handleSignatureDragEnd(e as any);
-            }
-          }}
-        >
-          {/* Placed signatures */}
-          {documentData?.signatures?.map((signature) => {
-            // Only the signer themselves can edit/remove their signature - not even the owner
-            const canEditSignature =
-              signature.signedBy.userId === currentUser?.id &&
-              !isDocumentLocked;
-            const isDragging = draggingSignatureId === signature.id;
-
-            // Use temp position if dragging, otherwise use saved position
-            const displayPosition =
-              isDragging && tempSignaturePosition
-                ? tempSignaturePosition
-                : signature.position;
+          {/* Render Signature Zones */}
+          {documentData?.signatureZones?.map((zone) => {
+            const absolutePosition = getAbsolutePosition(zone, getPageDimensions());
+            const signature = getSignatureForZone(zone, documentData.signatures);
+            const isAssignedToCurrentUser = zone.assignedTo.email === currentUser?.email;
+            const canDelete = permissions.canEdit && !isDocumentLocked;
 
             return (
-              <div
-                key={signature.id}
-                data-signature-id={signature.id}
-                className={cn(
-                  "absolute z-[40] group border-2 border-transparent hover:border-blue-500",
-                  canEditSignature &&
-                    "cursor-grab active:cursor-grabbing select-none",
-                  isDragging && "opacity-70 shadow-2xl cursor-grabbing",
-                )}
-                style={{
-                  left: displayPosition.x,
-                  top: displayPosition.y,
-                  width: signature.position.width,
-                  height: signature.position.height,
-                  userSelect: "none",
-                  WebkitUserSelect: "none",
-                  transition: isDragging ? "none" : "border-color 0.2s",
-                  willChange: isDragging ? "transform" : "auto",
-                }}
-                title={`Signed by ${signature.signedBy.name} on ${new Date(signature.signedAt).toLocaleString()}`}
-                onClick={(e) => e.stopPropagation()}
-                onMouseDown={
-                  canEditSignature
-                    ? (e) => handleSignatureDragStart(e, signature.id)
-                    : undefined
-                }
-              >
-                <img
-                  src={signature.dataUrl}
-                  alt="Signature"
-                  className="w-full h-full object-contain pointer-events-none"
-                />
-                {canEditSignature && (
-                  <Button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleRemoveSignature(signature.id);
-                    }}
-                    size="icon"
-                    variant="destructive"
-                    className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto z-10"
-                  >
-                    <XIcon className="w-3 h-3 " />
-                  </Button>
-                )}
-              </div>
+              <SignatureZoneMarker
+                key={zone.id}
+                zone={zone}
+                signature={signature}
+                absolutePosition={absolutePosition}
+                isAssignedToCurrentUser={isAssignedToCurrentUser}
+                canDelete={canDelete}
+                onClick={() => handleZoneClick(zone.id)}
+                onDelete={() => handleDeleteZone(zone.id)}
+              />
             );
           })}
 
@@ -1635,14 +1391,33 @@ const DocumentEditor = ({
         activeCommentId={activeCommentId}
       />
 
+      {/* Zone Placement Toolbar - for document owners */}
+      {permissions.canEdit && !isDocumentLocked && (
+        <ZonePlacementToolbar
+          isPlacementMode={zonePlacementMode}
+          selectedEmail={selectedSignerEmail}
+          selectedType={selectedZoneType}
+          signatureRequests={documentData?.signatureRequests}
+          onTogglePlacementMode={() => setZonePlacementMode(!zonePlacementMode)}
+          onSelectEmail={setSelectedSignerEmail}
+          onSelectType={setSelectedZoneType}
+        />
+      )}
+
       {/* Signature Panel */}
       <SignaturePanel
         isOpen={isSignaturePanelOpen}
-        onClose={() => setIsSignaturePanelOpen(false)}
-        onPlaceSignature={handlePlaceSignature}
+        onClose={() => {
+          setIsSignaturePanelOpen(false);
+          setSignatureContext(null);
+        }}
+        onPlaceSignature={handleSignatureComplete}
         document={documentData}
         signatureCount={documentData?.signatures?.length || 0}
         isSignatureRequest={!!userSignatureRequest}
+        signatureType={signatureContext?.type}
+        zoneEmail={signatureContext?.email}
+        affectedZonesCount={signatureContext?.zonesCount}
       />
     </Fragment>
   );

@@ -7,7 +7,7 @@ console.log("cl: ", CloudStore);
 // console.log('Adapters:', CloudStore, Adapters);
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
-  URI: "https://cloudstore-9wy6u.ondigitalocean.app/",
+  URI: "https://client5.otherdev.com",
   DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
