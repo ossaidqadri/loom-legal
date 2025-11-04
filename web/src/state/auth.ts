@@ -2,6 +2,7 @@ import type { IAuthTokens, IUser } from "@shared-types";
 import { atom } from "nanostores";
 import { clientCookies } from "@/lib/auth/cookies";
 import { authService } from "@/services/auth.service";
+import { showToast } from "@/lib/toast";
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -220,11 +221,13 @@ export const auth = {
       });
       return true;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Login failed";
       $auth.set({
         ...$auth.get(),
-        error: error instanceof Error ? error.message : "Login failed",
+        error: errorMessage,
         isLoading: false,
       });
+      showToast.error("Login failed", errorMessage);
       return false;
     }
   },
@@ -233,6 +236,7 @@ export const auth = {
     const userData = $auth.get().onboardForm;
     if (userData.password !== userData.confirmPassword) {
       $auth.set({ ...$auth.get(), error: "Passwords do not match" });
+      showToast.error("Sign up failed", "Passwords do not match");
       return false;
     }
 
@@ -254,11 +258,13 @@ export const auth = {
       });
       return true;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Sign up failed";
       $auth.set({
         ...$auth.get(),
-        error: error instanceof Error ? error.message : "Sign up failed",
+        error: errorMessage,
         isLoading: false,
       });
+      showToast.error("Sign up failed", errorMessage);
       return false;
     }
   },
