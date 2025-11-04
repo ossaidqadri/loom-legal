@@ -9,6 +9,8 @@ import StarterKit from "@tiptap/starter-kit";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { onboardingActions } from "@/state/onboarding";
+import { onboardingToasts } from "@/lib/onboarding-toasts";
 import type { IconType } from "react-icons";
 import {
   PiAirplane,
@@ -425,9 +427,10 @@ function SkeletonCard() {
 
 interface TemplatesProps {
   folderId?: string | null;
+  isOnboarding?: boolean;
 }
 
-export function Templates({ folderId }: TemplatesProps) {
+export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
   const { createDocument } = useCloudStore();
   const authState = useStore($auth);
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
@@ -458,6 +461,14 @@ export function Templates({ folderId }: TemplatesProps) {
   useEffect(() => {
     console.log(`[Templates] createDocument function reference CHANGED`);
   }, [createDocument]);
+
+  // Onboarding toasts
+  useEffect(() => {
+    if (isOnboarding) {
+      onboardingActions.start();
+      onboardingToasts.templates.start();
+    }
+  }, [isOnboarding]);
 
   // Fetch templates from API with pagination and tag filtering
   useEffect(() => {
@@ -526,8 +537,16 @@ export function Templates({ folderId }: TemplatesProps) {
 
       if (docId) {
         console.log("[Templates] Document created with ID:", docId);
+
+        if (isOnboarding) {
+          localStorage.setItem("lexa-onboarding-template-selected", "true");
+        }
+
         await new Promise((resolve) => setTimeout(resolve, 500));
-        router.push(`/document/${docId}`);
+        const url = isOnboarding
+          ? `/document/${docId}?onboarding=true`
+          : `/document/${docId}`;
+        router.push(url);
       } else {
         console.error("[Templates] Failed to create document from template");
         setIsCreatingFromPreview(false);
@@ -557,9 +576,17 @@ export function Templates({ folderId }: TemplatesProps) {
 
       if (docId) {
         console.log("[Templates] Blank document created with ID:", docId);
+
+        if (isOnboarding) {
+          localStorage.setItem("lexa-onboarding-template-selected", "true");
+        }
+
         // Wait a bit for CloudStore to propagate the creation
         await new Promise((resolve) => setTimeout(resolve, 300));
-        router.push(`/document/${docId}`);
+        const url = isOnboarding
+          ? `/document/${docId}?onboarding=true`
+          : `/document/${docId}`;
+        router.push(url);
       }
     } catch (error) {
       console.error("Failed to create blank document:", error);
@@ -762,6 +789,21 @@ export function Templates({ folderId }: TemplatesProps) {
         onUseTemplate={handleUseTemplate}
         isLoading={isCreatingFromPreview}
       />
+
+      {isOnboarding && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="fixed bottom-4 right-4 z-50"
+          onClick={() => {
+            onboardingToasts.dismissAll();
+            onboardingActions.skip();
+            router.replace("/document/new/templates");
+          }}
+        >
+          Skip Tour
+        </Button>
+      )}
     </>
   );
 }

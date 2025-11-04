@@ -12,10 +12,13 @@ import {
   PlusIcon,
   Shield,
   Users,
+  PlayCircle,
 } from "lucide-react";
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { onboardingActions } from "@/state/onboarding";
 import {
   Accordion,
   AccordionContent,
@@ -163,6 +166,15 @@ export function AppSidebar({
     router.push(`/document/new/templates?folderId=${targetFolderId}`);
   };
 
+  const handleReplayOnboarding = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
+    onboardingActions.restart();
+    toast.info("Starting onboarding guide");
+    router.push("/document/new/templates?onboarding=true");
+  };
+
   return (
     <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
       <SidebarHeader className="p-0 pt-2">
@@ -302,6 +314,16 @@ export function AppSidebar({
           </span>
 
           <div className="space-y-1 pt-1.5">
+            <SidebarMenuButton
+              asChild
+              className="w-full justify-start"
+              onClick={handleReplayOnboarding}
+            >
+              <button type="button">
+                <PlayCircle className="w-4 h-4 " />
+                <span>Getting Started Guide</span>
+              </button>
+            </SidebarMenuButton>
             {data.otherMenus.map((item) => (
               <SidebarMenuButton
                 key={item.title}

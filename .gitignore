@@ -11,6 +11,7 @@ GEMINI.md
 pnpm-lock.yaml
 **node_modules/
 .astro
+claude.md
 /.txt/
 GEMINI.md
 qwen.md

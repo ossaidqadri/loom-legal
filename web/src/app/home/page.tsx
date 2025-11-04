@@ -3,10 +3,12 @@
 import { useStore } from "@nanostores/react";
 import { Upload } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
 import { cn } from "@/lib/utils";
+import { onboardingActions } from "@/state/onboarding";
+import { onboardingToasts } from "@/lib/onboarding-toasts";
 import { $auth } from "@/state/auth";
 import { searchActions } from "@/state/search";
 
@@ -41,8 +43,9 @@ const Banner = dynamic(
   { ssr: false },
 );
 
-export default function HomePage() {
+function HomePageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const authState = useStore($auth);
   const [showBanner, setShowBanner] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
@@ -76,8 +79,19 @@ export default function HomePage() {
       // Check if banner should be shown (check cookie)
       const bannerClosed = document.cookie.includes("lx.popups.0152.cl=true");
       setShowBanner(!bannerClosed);
+
+      // Check for first-time signup and redirect to templates
+      const isFirstTimeSignup =
+        localStorage.getItem("lexa-first-time-signup") === "true" &&
+        !searchParams.get("onboarding");
+
+      if (isFirstTimeSignup) {
+        localStorage.removeItem("lexa-first-time-signup");
+        router.push("/document/new/templates?onboarding=true");
+        return;
+      }
     }
-  }, [authState.user, authState.isLoading, router, isChecking]);
+  }, [authState.user, authState.isLoading, router, isChecking, searchParams]);
 
   // Drag and drop handlers
   const handleDragEnter = useCallback((e: React.DragEvent) => {
@@ -130,6 +144,21 @@ export default function HomePage() {
     },
     [uploadFiles, router],
   );
+
+  // File management onboarding
+  useEffect(() => {
+    if (searchParams.get("onboarding") === "fileManagement") {
+      const editorCompleted =
+        localStorage.getItem("lexa-onboarding-editor-completed") === "true";
+
+      if (editorCompleted && authState.user) {
+        onboardingToasts.home.start(() => {
+          onboardingActions.complete();
+          router.replace("/home");
+        });
+      }
+    }
+  }, [searchParams, authState.user, router]);
 
   // Show loading while checking auth
   if (isChecking || authState.isLoading || !authState.user) {
@@ -236,5 +265,19 @@ export default function HomePage() {
         </div>
       </div>
     </ReactHome>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-screen">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+        </div>
+      }
+    >
+      <HomePageContent />
+    </Suspense>
   );
 }

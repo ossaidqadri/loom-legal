@@ -42,8 +42,12 @@ export async function POST(request: Request) {
 
     // Convert based on file type
     if (file.type === "application/pdf") {
-      // Dynamic import for pdf-parse to avoid build issues with DOMMatrix
-      const pdfParse = require("pdf-parse");
+      // Dynamically import pdf-parse only when needed (runtime only)
+      const pdfParseModule = await import("pdf-parse");
+      const pdfParse =
+        (pdfParseModule as any).default ||
+        (pdfParseModule as any);
+
       // Parse PDF
       const pdfData = await pdfParse(buffer);
       plainText = pdfData.text;

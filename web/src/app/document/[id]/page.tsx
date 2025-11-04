@@ -2,7 +2,7 @@
 
 import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
@@ -10,6 +10,7 @@ import { searchActions } from "@/state/search";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import cloudStore from "@/lib/cloudstore";
 import type { Document } from "@shared-types";
+import { onboardingToasts } from "@/lib/onboarding-toasts";
 
 // Lazy load heavy components
 const Editor = dynamic(() => import("@/components/editor/editor"), {
@@ -40,6 +41,7 @@ export default function DocumentPage({
   params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const authState = useStore($auth);
   // const { getDocument } = useCloudStore();
   const [documentId, setDocumentId] = React.useState<string | null>(null);
@@ -117,6 +119,22 @@ export default function DocumentPage({
       unsubscribe();
     };
   }, [authState.user, authState.isLoading, documentId, router, isChecking]);
+
+  // Editor onboarding
+  useEffect(() => {
+    const isOnboarding = searchParams.get("onboarding") === "true";
+    const templateSelected =
+      localStorage.getItem("lexa-onboarding-template-selected") === "true";
+
+    if (isOnboarding && templateSelected && documentId) {
+      setTimeout(() => {
+        onboardingToasts.editor.start(() => {
+          localStorage.setItem("lexa-onboarding-editor-completed", "true");
+          router.push("/home?onboarding=fileManagement");
+        });
+      }, 2000);
+    }
+  }, [searchParams, documentId, router]);
 
   if (isChecking || authState.isLoading || !authState.user || !documentId) {
     return (

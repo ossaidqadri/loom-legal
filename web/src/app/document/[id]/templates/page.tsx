@@ -38,6 +38,7 @@ function TemplatesPageContent({ id }: { id: string }) {
   const searchParams = useSearchParams();
   const [_documentId, setDocumentId] = React.useState<string | null>(null);
   const [folderId, setFolderId] = React.useState<string | null>(null);
+  const [isOnboarding, setIsOnboarding] = React.useState(false);
 
   React.useEffect(() => {
     // If id is "new", don't set documentId (document will be created when template is selected)
@@ -52,6 +53,10 @@ function TemplatesPageContent({ id }: { id: string }) {
     if (folderIdParam) {
       setFolderId(folderIdParam);
     }
+
+    // Get onboarding flag from query params
+    const onboardingParam = searchParams.get("onboarding");
+    setIsOnboarding(onboardingParam === "true");
   }, [searchParams]);
 
   // Set current page for search context
@@ -72,7 +77,7 @@ function TemplatesPageContent({ id }: { id: string }) {
               Select a template to start your document
             </p>
           </div>
-          <Templates folderId={folderId} />
+          <Templates folderId={folderId} isOnboarding={isOnboarding} />
         </div>
       </div>
     </ReactHome>
