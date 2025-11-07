@@ -1,7 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { Node, mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer, NodeViewWrapper } from "@tiptap/react";
 import { cn } from "@/lib/utils";
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+} from "@/components/ui/context-menu";
+import { Trash2, Edit2 } from "lucide-react";
 
 export interface SignatureMarkOptions {
   HTMLAttributes: Record<string, any>;
@@ -61,6 +72,14 @@ const SignatureMarkView = ({
   const { id, type, status, signature, assignedTo, label } = node.attrs;
   const isSigned = status === "signed" && signature;
 
+  // Get pending signers from window (set by editor component)
+  const pendingSigners = React.useMemo(() => {
+    if (typeof window !== "undefined") {
+      return (window as any).__lexaPendingSigners || [];
+    }
+    return [];
+  }, []);
+
   const handleClick = React.useCallback(() => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -71,30 +90,42 @@ const SignatureMarkView = ({
     }
   }, [id]);
 
-  if (isSigned && signature) {
-    // Signed state - show signature image thumbnail
-    return (
-      <NodeViewWrapper
-        className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md",
-          "bg-gradient-to-r from-green-100 to-green-50 text-green-900 border border-green-400 shadow-sm"
-        )}
-        onClick={handleClick}
-        title={`Signed by ${signature.signedBy.name}`}
-      >
-        <img
-          src={signature.dataUrl}
-          alt="Signature"
-          className="h-5 object-contain"
-          style={{ maxWidth: "50px" }}
-        />
-        <span className="text-sm font-bold">✓</span>
-      </NodeViewWrapper>
-    );
-  }
+  const handleDelete = React.useCallback(() => {
+    deleteNode();
+  }, [deleteNode]);
 
-  // Pending state - show placeholder badge
-  return (
+  const handleReassign = React.useCallback((newEmail: string) => {
+    updateAttributes({
+      assignedTo: { email: newEmail },
+    });
+  }, [updateAttributes]);
+
+  const handleChangeType = React.useCallback((newType: "signature" | "initial") => {
+    updateAttributes({
+      type: newType,
+    });
+  }, [updateAttributes]);
+
+  const markContent = isSigned && signature ? (
+    // Signed state - show signature image thumbnail
+    <NodeViewWrapper
+      className={cn(
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md align-middle",
+        "bg-gradient-to-r from-green-100 to-green-50 text-green-900 border border-green-400 shadow-sm"
+      )}
+      onClick={handleClick}
+      title={`Signed by ${signature.signedBy.name}`}
+    >
+      <img
+        src={signature.dataUrl}
+        alt="Signature"
+        className="h-4 object-contain align-middle"
+        style={{ maxWidth: "50px" }}
+      />
+      <span className="text-sm font-bold leading-none">✓</span>
+    </NodeViewWrapper>
+  ) : (
+    // Pending state - show placeholder badge
     <NodeViewWrapper
       className={cn(
         "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md",
@@ -111,13 +142,13 @@ const SignatureMarkView = ({
     >
       <span
         className={cn(
-          "font-bold text-xs px-1 rounded",
+          "font-bold text-xs px-2 rounded bg-opacity-60",
           assignedTo?.email === "unassigned"
-            ? "bg-gray-200/60"
-            : "bg-blue-200/60"
+            ? "bg-gray-200"
+            : "bg-blue-200"
         )}
       >
-        {type === "signature" ? "S" : "I"}
+        {type === "signature" ? "Signature" : "Initial"}
       </span>
       {label && <span className="text-xs font-medium">{label}</span>}
       {assignedTo?.email !== "unassigned" && (
@@ -126,6 +157,65 @@ const SignatureMarkView = ({
         </span>
       )}
     </NodeViewWrapper>
+  );
+
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        {markContent}
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <Edit2 className="w-3 h-3 mr-2" />
+            Type
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem
+              onClick={() => handleChangeType("signature")}
+              className={type === "signature" ? "bg-accent" : ""}
+            >
+              {type === "signature" && "✓ "}Signature
+            </ContextMenuItem>
+            <ContextMenuItem
+              onClick={() => handleChangeType("initial")}
+              className={type === "initial" ? "bg-accent" : ""}
+            >
+              {type === "initial" && "✓ "}Initial
+            </ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            Reassign
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem onClick={() => handleReassign("unassigned")}>
+              Unassigned
+            </ContextMenuItem>
+            {pendingSigners.length > 0 && (
+              <>
+                <ContextMenuSeparator />
+                {pendingSigners.map((signer: any) => (
+                  <ContextMenuItem
+                    key={signer.id}
+                    onClick={() => handleReassign(signer.email)}
+                  >
+                    {signer.email}
+                  </ContextMenuItem>
+                ))}
+              </>
+            )}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={handleDelete} className="text-red-600">
+          <Trash2 className="w-3 h-3 mr-2" />
+          Delete
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 };
 

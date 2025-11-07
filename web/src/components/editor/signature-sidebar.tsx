@@ -18,8 +18,8 @@
  */
 
 import { useStore } from "@nanostores/react";
-import { PenTool, X, Plus, Trash2 } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { PenTool, X, Plus, Trash2, Edit2 } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import type React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+} from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import { editorUIState, editorActions } from "@/state/editor";
 import { editorInstance } from "@/state/editor";
@@ -64,6 +74,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   const uiState = useStore(editorUIState);
   const editor = useStore(editorInstance);
   const { user: currentUser } = useStore($auth);
+  const [reassignMarkId, setReassignMarkId] = useState<string | null>(null);
 
   // Filter to only pending signature requests
   const pendingSigners = useMemo(
@@ -132,6 +143,27 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   }, [editor]);
 
   /**
+   * Reassign a signature mark to a different signer
+   */
+  const handleReassignMark = useCallback((markId: string, newEmail: string) => {
+    if (!editor || editor.isDestroyed) return;
+    editor.commands.updateSignatureMark(markId, {
+      assignedTo: { email: newEmail },
+    });
+    setReassignMarkId(null);
+  }, [editor]);
+
+  /**
+   * Change mark type between signature and initial
+   */
+  const handleChangeMarkType = useCallback((markId: string, newType: "signature" | "initial") => {
+    if (!editor || editor.isDestroyed) return;
+    editor.commands.updateSignatureMark(markId, {
+      type: newType,
+    });
+  }, [editor]);
+
+  /**
    * Click on a mark to sign it
    */
   const handleMarkClick = useCallback((markId: string) => {
@@ -177,177 +209,227 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
       </div>
 
       {/* ===== CONTENT ===== */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-5">
-        {/* SIGNER SECTION - Show if user has pending marks */}
-        {myPendingMarks.length > 0 && (
-          <div className="space-y-3 pb-4 border-b border-border">
-            <h4 className="text-xs font-semibold text-muted-foreground">
-              Your Pending Signatures ({myPendingMarks.length})
-            </h4>
-            <div className="space-y-2">
-              {myPendingMarks.map((mark) => (
-                <div
-                  key={mark.id}
-                  className="p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
-                  onClick={() => handleMarkClick(mark.id)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs">
-                        {mark.type === "signature" ? "Signature" : "Initial"}
-                      </Badge>
-                      {mark.label && (
-                        <span className="text-xs font-medium">{mark.label}</span>
-                      )}
-                    </div>
-                    <span className="text-xs text-blue-600 font-medium">
-                      Click to sign →
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* OWNER SECTION - Show if user is owner */}
-        {pendingSigners.length > 0 && (
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-muted-foreground">
-              Insert Signature Mark
-            </h4>
-
-          {/* Signer Selection */}
-          <div>
-            <label className="text-xs font-medium text-muted-foreground block mb-2">
-              Assign to
-            </label>
-            <Select
-              value={uiState.selectedSignerEmail || ""}
-              onValueChange={handleSelectSigner}
-            >
-              <SelectTrigger className="w-full h-9 text-sm">
-                <SelectValue placeholder="Select signer..." />
-              </SelectTrigger>
-              <SelectContent>
-                {/* Unassigned option */}
-                <SelectItem value="unassigned">
-                  <span className="text-sm">Unassigned</span>
-                </SelectItem>
-
-                {/* Pending signers */}
-                {pendingSigners.length > 0 &&
-                  pendingSigners.map((signer) => (
-                    <SelectItem key={signer.id} value={signer.email}>
-                      <span className="text-sm">{signer.email}</span>
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-            {pendingSigners.length === 0 && (
-              <p className="text-xs text-muted-foreground mt-1">
-                No pending signers
-              </p>
-            )}
-          </div>
-
-          {/* Signature Type Selection */}
-          <div>
-            <label className="text-xs font-medium text-muted-foreground block mb-2">
-              Type
-            </label>
-            <div className="flex gap-2">
-              <Button
-                variant={
-                  uiState.selectedSignatureType === "signature"
-                    ? "default"
-                    : "outline"
-                }
-                size="sm"
-                onClick={() => handleSelectType("signature")}
-                className="flex-1 h-8 text-xs"
-              >
-                Signature
-              </Button>
-              <Button
-                variant={
-                  uiState.selectedSignatureType === "initial"
-                    ? "default"
-                    : "outline"
-                }
-                size="sm"
-                onClick={() => handleSelectType("initial")}
-                className="flex-1 h-8 text-xs"
-              >
-                Initial
-              </Button>
-            </div>
-          </div>
-
-            {/* Insert Button */}
-            <Button
-              onClick={handleInsertMark}
-              className="w-full h-9 text-sm gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              Insert at Cursor
-            </Button>
-          </div>
-        )}
-
-        {/* Marks List - Show all marks for owners */}
-        {signatureMarks.length > 0 && (
-          <div className="border-t border-border pt-4">
-            <h4 className="text-xs font-semibold text-muted-foreground mb-3">
-              Marks in Document ({signatureMarks.length})
-            </h4>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {signatureMarks.map((mark) => (
-                <div
-                  key={mark.id}
-                  className="p-3 rounded-lg border border-border bg-muted/50 space-y-2"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
+      <div className="flex-1 overflow-hidden flex flex-col p-4 gap-4">
+        {/* Top sections - scrollable but not taking flex space */}
+        <div className="space-y-5">
+          {/* SIGNER SECTION - Show if user has pending marks */}
+          {myPendingMarks.length > 0 && (
+            <div className="space-y-3 pb-4 border-b border-border">
+              <h4 className="text-xs font-semibold text-muted-foreground">
+                Your Pending Signatures ({myPendingMarks.length})
+              </h4>
+              <div className="space-y-2">
+                {myPendingMarks.map((mark) => (
+                  <div
+                    key={mark.id}
+                    className="p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                    onClick={() => handleMarkClick(mark.id)}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
                         <Badge
-                          variant={
-                            mark.type === "signature" ? "default" : "outline"
-                          }
+                          variant={mark.type === "signature" ? "default" : "secondary"}
                           className="text-xs"
                         >
-                          {mark.type === "signature" ? "S" : "I"}
+                          {mark.type === "signature" ? "Signature" : "Initial"}
                         </Badge>
-                        {mark.status === "signed" && (
-                          <Badge
-                            variant="outline"
-                            className="bg-green-50 text-green-700 text-xs"
-                          >
-                            Signed
-                          </Badge>
+                        {mark.label && (
+                          <span className="text-xs font-medium text-gray-600">{mark.label}</span>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {mark.assignedTo?.email === "unassigned"
-                          ? "Unassigned"
-                          : mark.assignedTo?.email}
-                      </p>
-                      {mark.signature?.signedBy && (
-                        <p className="text-xs text-muted-foreground">
-                          Signed by {mark.signature.signedBy.name}
-                        </p>
-                      )}
+                      <span className="text-xs text-blue-600 font-medium">
+                        Click to sign →
+                      </span>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDeleteMark(mark.id)}
-                      className="h-7 w-7 p-0 flex-shrink-0"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
                   </div>
-                </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* OWNER SECTION - Show if user is owner */}
+          {pendingSigners.length > 0 && (
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold text-muted-foreground">
+                Insert Signature Mark
+              </h4>
+
+            {/* Signer Selection */}
+            <div>
+              <label className="text-xs font-medium text-muted-foreground block mb-2">
+                Assign to
+              </label>
+              <Select
+                value={uiState.selectedSignerEmail || ""}
+                onValueChange={handleSelectSigner}
+              >
+                <SelectTrigger className="w-full h-9 text-sm">
+                  <SelectValue placeholder="Select signer..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Unassigned option */}
+                  <SelectItem value="unassigned">
+                    <span className="text-sm">Unassigned</span>
+                  </SelectItem>
+
+                  {/* Pending signers */}
+                  {pendingSigners.length > 0 &&
+                    pendingSigners.map((signer) => (
+                      <SelectItem key={signer.id} value={signer.email}>
+                        <span className="text-sm">{signer.email}</span>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              {pendingSigners.length === 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  No pending signers
+                </p>
+              )}
+            </div>
+
+            {/* Signature Type Selection */}
+            <div>
+              <label className="text-xs font-medium text-muted-foreground block mb-2">
+                Type
+              </label>
+              <div className="flex gap-2">
+                <Button
+                  variant={
+                    uiState.selectedSignatureType === "signature"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() => handleSelectType("signature")}
+                  className="flex-1 h-8 text-xs"
+                >
+                  Signature
+                </Button>
+                <Button
+                  variant={
+                    uiState.selectedSignatureType === "initial"
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() => handleSelectType("initial")}
+                  className="flex-1 h-8 text-xs"
+                >
+                  Initial
+                </Button>
+              </div>
+            </div>
+
+              {/* Insert Button */}
+              <Button
+                onClick={handleInsertMark}
+                className="w-full h-9 text-sm gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Insert at Cursor
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Marks List - Takes up remaining space */}
+        {signatureMarks.length > 0 && (
+          <div className="border-t border-border pt-4 flex flex-col min-h-0 flex-1">
+            <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex-shrink-0">
+              Marks in Document ({signatureMarks.length})
+            </h4>
+            <div className="space-y-2 overflow-y-auto flex-1">
+              {signatureMarks.map((mark) => (
+                <ContextMenu key={mark.id}>
+                  <ContextMenuTrigger asChild>
+                    <div className="p-3 rounded-lg border border-border bg-muted/50 space-y-2 flex-shrink-0 cursor-context-menu hover:bg-muted transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Badge
+                              variant={
+                                mark.type === "signature" ? "default" : "secondary"
+                              }
+                              className="text-xs"
+                            >
+                              {mark.type === "signature" ? "Signature" : "Initial"}
+                            </Badge>
+                            {mark.status === "signed" && (
+                              <Badge
+                                variant="outline"
+                                className="bg-green-50 text-green-700 text-xs"
+                              >
+                                Signed
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {mark.assignedTo?.email === "unassigned"
+                              ? "Unassigned"
+                              : mark.assignedTo?.email}
+                          </p>
+                          {mark.signature?.signedBy && (
+                            <p className="text-xs text-muted-foreground">
+                              Signed by {mark.signature.signedBy.name}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuSub>
+                      <ContextMenuSubTrigger>
+                        <Edit2 className="w-3 h-3 mr-2" />
+                        Type
+                      </ContextMenuSubTrigger>
+                      <ContextMenuSubContent>
+                        <ContextMenuItem
+                          onClick={() => handleChangeMarkType(mark.id, "signature")}
+                          className={mark.type === "signature" ? "bg-accent" : ""}
+                        >
+                          {mark.type === "signature" && "✓ "}Signature
+                        </ContextMenuItem>
+                        <ContextMenuItem
+                          onClick={() => handleChangeMarkType(mark.id, "initial")}
+                          className={mark.type === "initial" ? "bg-accent" : ""}
+                        >
+                          {mark.type === "initial" && "✓ "}Initial
+                        </ContextMenuItem>
+                      </ContextMenuSubContent>
+                    </ContextMenuSub>
+                    <ContextMenuSeparator />
+                    <ContextMenuSub>
+                      <ContextMenuSubTrigger>
+                        Reassign
+                      </ContextMenuSubTrigger>
+                      <ContextMenuSubContent>
+                        <ContextMenuItem onClick={() => handleReassignMark(mark.id, "unassigned")}>
+                          Unassigned
+                        </ContextMenuItem>
+                        {pendingSigners.length > 0 && (
+                          <>
+                            <ContextMenuSeparator />
+                            {pendingSigners.map((signer) => (
+                              <ContextMenuItem
+                                key={signer.id}
+                                onClick={() => handleReassignMark(mark.id, signer.email)}
+                              >
+                                {signer.email}
+                              </ContextMenuItem>
+                            ))}
+                          </>
+                        )}
+                      </ContextMenuSubContent>
+                    </ContextMenuSub>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem onClick={() => handleDeleteMark(mark.id)} className="text-red-600">
+                      <Trash2 className="w-3 h-3 mr-2" />
+                      Delete
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
               ))}
             </div>
           </div>

@@ -568,6 +568,16 @@ const DocumentEditor = ({
     });
   }, [editor, documentData?.signatureMarks]);
 
+  // Expose pending signers to window for inline mark context menu access
+  useEffect(() => {
+    if (typeof window !== "undefined" && documentData?.signatureRequests) {
+      const pendingSigners = documentData.signatureRequests.filter(
+        (req) => req.status === "pending"
+      );
+      (window as any).__lexaPendingSigners = pendingSigners;
+    }
+  }, [documentData?.signatureRequests]);
+
   // Load initial content when editor and document are ready
   // Note: We load content even if provider isn't synced (for offline/solo editing)
   useEffect(() => {
@@ -964,18 +974,37 @@ const DocumentEditor = ({
     (markId: string) => {
       if (!currentUser) return;
 
-      const mark = signatureMarks.find((m) => m.id === markId);
-      if (!mark) return;
+      // Try to get mark from state first, if not found extract from editor
+      let mark = signatureMarks.find((m) => m.id === markId);
+
+      // Fallback: extract from editor if not in state
+      if (!mark && editor && !editor.isDestroyed) {
+        const editorMarks = extractSignatureMarksFromEditor(editor);
+        mark = editorMarks.find((m) => m.id === markId);
+      }
+
+      if (!mark) {
+        console.warn("[HandleMarkClick] Mark not found:", markId);
+        return;
+      }
 
       // Check if mark is assigned to current user
       const isAssigned =
         mark.assignedTo?.email === currentUser.email ||
         mark.assignedTo?.email === "unassigned";
 
-      if (!isAssigned) return;
+      if (!isAssigned) {
+        console.warn("[HandleMarkClick] Mark not assigned to user:", mark.assignedTo?.email, "vs", currentUser.email);
+        return;
+      }
 
       // Check if already signed
-      if (mark.status === "signed") return;
+      if (mark.status === "signed") {
+        console.warn("[HandleMarkClick] Mark already signed");
+        return;
+      }
+
+      debug("[HandleMarkClick] Opening panel for mark:", { markId, type: mark.type });
 
       // Open signature panel
       setSignatureContext({
@@ -985,7 +1014,7 @@ const DocumentEditor = ({
       });
       setIsSignaturePanelOpen(true);
     },
-    [signatureMarks, currentUser]
+    [signatureMarks, currentUser, editor]
   );
 
   // Set up event listener for signature mark clicks

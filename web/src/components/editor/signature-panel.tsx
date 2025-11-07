@@ -79,10 +79,12 @@ export function SignaturePanel({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MousePointer className="w-5 h-5" />
-            {signatureType === "signature" ? "Insert Signature" : "Insert Initial"}
+            {signatureType === "signature" ? "Sign with Signature" : "Sign with Initial"}
           </DialogTitle>
           <DialogDescription>
-            Draw your {signatureType} below to sign the marked location.
+            {signatureType === "signature"
+              ? "Draw your full signature below"
+              : "Draw your initials below (typically 1-3 letters)"}
             {zoneEmail && (
               <span className="block mt-1 text-xs text-muted-foreground">
                 Signing as: {zoneEmail}
@@ -119,8 +121,10 @@ export function SignaturePanel({
                 />
                 {!signActive && (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <p className="text-gray-500 text-sm">
-                      Draw your {signatureType} here
+                    <p className="text-gray-500 text-sm font-medium">
+                      {signatureType === "signature"
+                        ? "Draw your signature here"
+                        : "Draw your initials here"}
                     </p>
                   </div>
                 )}
