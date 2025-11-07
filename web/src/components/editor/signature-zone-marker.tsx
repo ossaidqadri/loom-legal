@@ -1,12 +1,15 @@
 /**
  * SignatureZoneMarker Component
- * Renders signature zones - shows empty box when pending, signature image when signed
+ * Renders signature zones using shadcn components - shows intuitive indicators when pending, signature image when signed
  */
 
-import { Trash2, Check } from "lucide-react";
+import { Trash2, Check, User, CircleCheck, CircleDashed, MoreHorizontal, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Document } from "@/shared-types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
 
 interface SignatureZoneMarkerProps {
   zone: NonNullable<Document["signatureZones"]>[number];
@@ -40,7 +43,7 @@ export function SignatureZoneMarker({
     <div
       className={cn(
         "absolute group transition-all",
-        canClick && "cursor-pointer hover:shadow-lg"
+        canClick && "cursor-pointer"
       )}
       style={{
         left: `${absolutePosition.x}px`,
@@ -51,51 +54,67 @@ export function SignatureZoneMarker({
       }}
       onClick={canClick ? onClick : undefined}
     >
-      {/* Pending State - Empty Box with Enhanced Styling */}
+      {/* Pending State - Using shadcn-styled indicator */}
       {!isSigned && (
-        <div
-          className={cn(
-            "w-full h-full rounded-md flex flex-col items-center justify-center p-2.5 transition-all duration-200 border-2",
-            isUnassigned
-              ? "border-dashed border-slate-400 bg-slate-100/40 dark:bg-slate-800/30 shadow-sm"
-              : isAssignedToCurrentUser
-              ? // Assigned to current user: Bold blue, clickable state
-                "border-solid border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 shadow-md hover:shadow-lg hover:border-blue-600 hover:bg-blue-100/70 dark:hover:bg-blue-900/50"
-              : // Assigned to someone else: Muted gray
-                "border-dashed border-slate-300 bg-slate-50/50 dark:bg-slate-800/20 shadow-sm"
-          )}
-        >
-          {/* Main label - email or name */}
-          <div className="text-center text-xs font-semibold text-foreground leading-tight">
-            {isUnassigned
-              ? "Unassigned"
-              : zone.assignedTo.name || zone.assignedTo.email}
-          </div>
+        <div className="relative">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={cn(
+                    "flex items-center justify-center w-14 h-14 rounded-xl border-2 transition-all duration-200 shadow-sm",
+                    isUnassigned
+                      ? "border-dashed border-gray-400 bg-gray-50 text-gray-500"
+                      : isAssignedToCurrentUser
+                      ? // Assigned to current user: Blue with subtle animation
+                        "border-solid border-blue-500 bg-blue-50 text-blue-500 hover:shadow-md hover:scale-105"
+                      : // Assigned to someone else: Gray with subtle styling
+                        "border-dashed border-gray-400 bg-gray-50 text-gray-500"
+                  )}
+                >
+                  {isUnassigned ? (
+                    <CircleDashed className="w-6 h-6" />
+                  ) : (
+                    <User className="w-6 h-6" />
+                  )}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="bg-gray-800 text-white text-xs">
+                <div className="font-medium">
+                  {isUnassigned
+                    ? "Unassigned signature zone"
+                    : `${zone.assignedTo.name || zone.assignedTo.email} - ${zone.type}`}
+                </div>
+                {!isUnassigned && isAssignedToCurrentUser && (
+                  <div className="text-blue-300 mt-1">Click to sign</div>
+                )}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
-          {/* Secondary label - action or description */}
-          <div className="text-center text-xs text-muted-foreground mt-1.5 font-medium">
-            {isUnassigned
-              ? "Assign when sharing"
-              : zone.label || (zone.type === "signature" ? "Sign here" : "Initial")}
-          </div>
-
-          {/* Call-to-action for assigned user */}
-          {isAssignedToCurrentUser && !isUnassigned && (
-            <div className="text-center text-xs font-bold text-blue-600 dark:text-blue-400 mt-2 px-2 py-1 bg-blue-100/60 dark:bg-blue-950/60 rounded">
-              ↓ Click to sign
-            </div>
-          )}
-
-          {/* Zone type badge (small indicator) */}
-          <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-700/70 rounded text-xs font-medium text-slate-700 dark:text-slate-300">
-            {zone.type === "signature" ? "Sig" : "Init"}
+          {/* Zone type indicator using shadcn badge */}
+          <div className="absolute -bottom-1 -right-1">
+            <Badge 
+              variant="secondary" 
+              className={cn(
+                "rounded-full h-5 w-5 p-0 flex items-center justify-center text-[10px] font-bold",
+                isAssignedToCurrentUser ? "bg-blue-500 text-white" : "bg-gray-300"
+              )}
+            >
+              {zone.type === "signature" ? "S" : "I"}
+            </Badge>
           </div>
         </div>
       )}
 
-      {/* Signed State - Signature Image with Enhanced Visual */}
+      {/* Signed State - Clean presentation of signature */}
       {isSigned && (
-        <div className="w-full h-full relative bg-white/50 dark:bg-slate-900/50 rounded-md border border-green-300/50 shadow-md overflow-hidden">
+        <div 
+          className={cn(
+            "w-full h-full relative bg-white rounded-lg border overflow-hidden",
+            isAssignedToCurrentUser ? "border-green-500" : "border-gray-300"
+          )}
+        >
           {/* Signature image */}
           <img
             src={signature.dataUrl}
@@ -103,34 +122,44 @@ export function SignatureZoneMarker({
             className="w-full h-full object-contain p-1"
           />
 
-          {/* Signed indicator badge - positioned top-right with glow effect */}
-          <div className="absolute top-2 right-2 flex items-center gap-1 bg-green-500 text-white rounded-full px-2 py-1 shadow-lg text-xs font-medium">
-            <Check className="size-3.5" />
-            Signed
+          {/* Signed indicator using shadcn badge */}
+          <div className="absolute top-1 right-1">
+            <Badge variant="secondary" className="bg-green-500 text-white rounded-full p-1">
+              <Check className="w-3 h-3" />
+            </Badge>
           </div>
-
-          {/* Signed date/info tooltip on hover */}
-          {zone.signedAt && (
-            <div className="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/60 text-white text-xs px-2 py-1 rounded whitespace-nowrap overflow-hidden text-ellipsis">
-              {new Date(zone.signedAt).toLocaleDateString()}
-            </div>
-          )}
         </div>
       )}
 
-      {/* Delete button (only for owner/editor) - improved visibility */}
+      {/* Action menu (only for owner/editor) using shadcn components */}
       {canDelete && (
-        <Button
-          variant="destructive"
-          size="icon-sm"
-          className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150 shadow-lg hover:shadow-xl"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete?.();
-          }}
-        >
-          <Trash2 className="size-3.5" />
-        </Button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-48 p-2" side="left" align="end">
+            <div className="flex flex-col gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start text-sm h-8 text-red-600 hover:text-red-700"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete?.();
+                }}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
       )}
     </div>
   );

@@ -115,7 +115,7 @@ export function ZoneDragCreator({
     const height = Math.abs(dragState.currentY - dragState.startY);
 
     // Minimum size threshold
-    if (width < 50 || height < 30) {
+    if (width < 48 || height < 48) {
       setDragState({
         isDrawing: false,
         startX: 0,
@@ -219,7 +219,7 @@ export function ZoneDragCreator({
 
   // Validate current drag position (for visual feedback)
   let isValidPosition = false;
-  if (width >= 50 && height >= 30 && !dragState.isDrawing) {
+  if (width >= 48 && height >= 48 && !dragState.isDrawing) {
     const pageRelative = getPageRelativePosition(
       left,
       top,
@@ -286,7 +286,7 @@ export function ZoneDragCreator({
           </div>
 
           {/* Validation indicator */}
-          {width >= 50 && height >= 30 && (
+          {width >= 48 && height >= 48 && (
             <div className="absolute bottom-2 right-2 text-xs font-medium">
               {isValidPosition ? (
                 <span className="bg-green-500/80 text-white px-2 py-0.5 rounded-sm">

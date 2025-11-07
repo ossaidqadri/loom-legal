@@ -34,6 +34,7 @@ import {
 } from "tiptap-pagination-plus";
 import * as Y from "yjs";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import { useComments } from "@/hooks/use-comments";
@@ -156,6 +157,7 @@ const DocumentEditor = ({
     type: "signature" | "initial";
     email: string;
     zonesCount: number;
+    specificZoneId?: string; // To track if signing a specific zone
   } | null>(null);
   const [zonePlacementMode, setZonePlacementMode] = useState(false);
   const [selectedSignerEmail, setSelectedSignerEmail] = useState<string | null>(null);
@@ -346,6 +348,14 @@ const DocumentEditor = ({
       (req) => req.status === "signed",
     );
   }, [documentData?.signatureRequests]);
+
+  // Check if document can be unlocked by the current user (owners can always unlock)
+  const canUnlockDocument = useMemo(() => {
+    return documentData?.owner === currentUser?.id;
+  }, [documentData?.owner, currentUser?.id]);
+
+  // State for unlock confirmation dialog
+  const [showUnlockDialog, setShowUnlockDialog] = useState(false);
 
   // Memoize editor props
   const editorProps = useMemo(
@@ -904,30 +914,22 @@ const DocumentEditor = ({
 
       // Check if zone is assigned to current user
       const isAssigned =
-        zone.assignedTo.email === currentUser.email ||
         zone.assignedTo.email === currentUser.email;
 
       if (!isAssigned) return;
 
-      // Check if user already signed this type
-      const existingSignature = documentData.signatures?.find(
-        (sig) => sig.signedBy.email === currentUser.email && sig.type === zone.type
-      );
-
-      if (existingSignature) {
-        // Already signed, don't open panel again
+      // Check if this specific zone is already signed
+      if (zone.status === "signed") {
+        // Zone is already signed, no need to sign again
         return;
       }
 
-      // Count how many zones of this type are assigned to this user
-      const userZonesOfType = documentData.signatureZones?.filter(
-        (z) => z.assignedTo.email === currentUser.email && z.type === zone.type
-      ) || [];
-
+      // Set the signature context to sign this specific zone only
       setSignatureContext({
         type: zone.type,
         email: currentUser.email,
-        zonesCount: userZonesOfType.length,
+        zonesCount: 1, // Always 1 for individual zone signing
+        specificZoneId: zoneId, // Track the specific zone to sign
       });
       setIsSignaturePanelOpen(true);
     },
@@ -935,10 +937,10 @@ const DocumentEditor = ({
   );
 
   const handleSignatureComplete = useCallback(
-    async (dataUrl: string, signatureType: "signature" | "initial") => {
-      if (!documentData || !currentUser || !signatureContext) return;
+    async (dataUrl: string, signatureType: "signature" | "initial", specificZoneId?: string) => {
+      if (!documentData || !currentUser) return;
 
-      // Create ONE signature entry
+      // Create a signature entry
       const newSignature = {
         id: nanoid(),
         type: signatureType,
@@ -951,12 +953,23 @@ const DocumentEditor = ({
         signedAt: new Date(),
       };
 
-      // Update ALL zones assigned to this user with this type to "signed"
-      const updatedZones = documentData.signatureZones?.map((zone) =>
-        zone.assignedTo.email === currentUser.email && zone.type === signatureType
-          ? { ...zone, status: "signed" as const, signedAt: new Date() }
-          : zone
-      ) || [];
+      // Update zones: if specificZoneId is provided, only update that zone, otherwise update all zones of the same type for the user
+      let updatedZones;
+      if (specificZoneId) {
+        // Update only the specific zone
+        updatedZones = documentData.signatureZones?.map((zone) =>
+          zone.id === specificZoneId
+            ? { ...zone, status: "signed" as const, signedAt: new Date() }
+            : zone
+        ) || [];
+      } else {
+        // Update ALL zones assigned to this user with this type (legacy behavior)
+        updatedZones = documentData.signatureZones?.map((zone) =>
+          zone.assignedTo.email === currentUser.email && zone.type === signatureType
+            ? { ...zone, status: "signed" as const, signedAt: new Date() }
+            : zone
+        ) || [];
+      }
 
       // Update signature request status if applicable
       const updatedSignatureRequests = documentData.signatureRequests?.map((req) =>
@@ -973,8 +986,34 @@ const DocumentEditor = ({
 
       setSignatureContext(null);
     },
-    [documentData, currentUser, signatureContext, updateDocument]
+    [documentData, currentUser, updateDocument]
   );
+
+  const handleUnlockDocument = useCallback(async () => {
+    if (!documentData || !canUnlockDocument) return;
+
+    // Reset all signatures but keep the signature zones in 'pending' state
+    const resetZones = documentData.signatureZones?.map(zone => ({
+      ...zone,
+      status: "pending" as const,
+      signedAt: undefined
+    })) || [];
+
+    // Reset signature requests to 'pending' status
+    const resetRequests = documentData.signatureRequests?.map(request => ({
+      ...request,
+      status: "pending" as const
+    })) || [];
+
+    await updateDocument(documentData._id, {
+      signatures: [],
+      signatureZones: resetZones,
+      signatureRequests: resetRequests,
+    });
+    
+    // Close the confirmation dialog after unlocking
+    setShowUnlockDialog(false);
+  }, [documentData, canUnlockDocument, updateDocument]);
 
   const handleZoneCreated = useCallback(
     async (zone: NonNullable<Document["signatureZones"]>[number]) => {
@@ -1170,9 +1209,48 @@ const DocumentEditor = ({
                 </Suspense>
               )}
               {isDocumentLocked && (
-                <div className="flex items-center gap-2 px-4 py-2 text-sm text-muted-foreground">
-                  <Lock className="h-4 w-4" />
-                  <span>Document is locked - All signatures collected</span>
+                <div className="flex items-center gap-2 px-4 py-2 text-sm">
+                  <Lock className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-muted-foreground">Document is locked - All signatures collected</span>
+                  {canUnlockDocument && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowUnlockDialog(true)}
+                        className="ml-2"
+                      >
+                        Unlock Document
+                      </Button>
+
+                      {/* Confirmation Dialog for Unlocking */}
+                      <Dialog open={showUnlockDialog} onOpenChange={setShowUnlockDialog}>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Confirm Document Unlock</DialogTitle>
+                            <DialogDescription>
+                              This action will clear all signatures and revert the document to its unsigned state.
+                              All signature zones will be converted back to pending status.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter>
+                            <Button 
+                              variant="outline" 
+                              onClick={() => setShowUnlockDialog(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button 
+                              variant="destructive"
+                              onClick={handleUnlockDocument}
+                            >
+                              Confirm Unlock
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -1411,7 +1489,9 @@ const DocumentEditor = ({
           setIsSignaturePanelOpen(false);
           setSignatureContext(null);
         }}
-        onPlaceSignature={handleSignatureComplete}
+        onPlaceSignature={(dataUrl, signatureType) => 
+          handleSignatureComplete(dataUrl, signatureType, signatureContext?.specificZoneId)
+        }
         document={documentData}
         signatureCount={documentData?.signatures?.length || 0}
         isSignatureRequest={!!userSignatureRequest}

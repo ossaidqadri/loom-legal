@@ -93,13 +93,18 @@ export function ZoneClickPlacer({
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top + scrollTop;
 
-      // Zone size: tiny dot (20x20px) - just a placement marker
-      const zoneWidth = 20;
-      const zoneHeight = 20;
+      console.log("Click coords - x:", x, "y:", y, "scrollTop:", scrollTop);
+      console.log("Container rect:", rect);
+
+      // Zone size: appropriately sized for new UI design
+      const zoneWidth = 48;
+      const zoneHeight = 48;
 
       // Position zone so the click point is at its center
       const zoneX = x - zoneWidth / 2;
       const zoneY = y - zoneHeight / 2;
+
+      console.log("Zone position - x:", zoneX, "y:", zoneY);
 
       // Check if in page gap BEFORE converting coordinates
       if (isInPageGap(zoneY, zoneHeight, pageCount, pageDimensions)) {
@@ -116,6 +121,8 @@ export function ZoneClickPlacer({
         pageDimensions
       );
 
+      console.log("Page relative result:", pageRelative);
+
       // Validate position against blockers
       const validation = validateZonePosition(
         pageRelative.pageNumber,
@@ -124,6 +131,8 @@ export function ZoneClickPlacer({
         pageSettings.pageHeight,
         pageSettings.margins
       );
+
+      console.log("Validation result:", validation);
 
       if (!validation.isValid) {
         console.warn(
@@ -146,6 +155,7 @@ export function ZoneClickPlacer({
         status: "pending",
       };
 
+      console.log("Creating zone:", newZone);
       onZoneCreated(newZone);
     },
     [
