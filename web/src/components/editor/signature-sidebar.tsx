@@ -223,8 +223,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
       signatureMarks.filter(
         (mark) =>
           mark.status === "pending" &&
-          (mark.assignedTo?.email === currentUser?.email ||
-            mark.assignedTo?.email === "unassigned")
+          mark.assignedTo?.email === currentUser?.email
       ),
     [signatureMarks, currentUser?.email]
   );
