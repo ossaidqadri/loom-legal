@@ -536,13 +536,14 @@ const DocumentEditor = ({
       setSignatureMarks(marks);
     };
 
+    // Only set up listener once, not on every editor change
     editor.on("update", updateSignatureMarks);
     updateSignatureMarks();
 
     return () => {
       editor.off("update", updateSignatureMarks);
     };
-  }, [editor]);
+  }, [editor]); // Keep this dependency as editor is the source of truth
 
   // Sync saved signature marks back into the editor when document data changes
   useEffect(() => {
@@ -553,9 +554,12 @@ const DocumentEditor = ({
 
     debug("[SyncMarks] DB has", dbMarks.length, "marks, editor has", editorMarks.length);
 
+    // Create a Map for O(1) lookup instead of O(n) find
+    const editorMarkMap = new Map(editorMarks.map((m) => [m.id, m]));
+
     // Update each mark in editor if it changed in database
     dbMarks.forEach((dbMark: any) => {
-      const editorMark = editorMarks.find((m) => m.id === dbMark.id);
+      const editorMark = editorMarkMap.get(dbMark.id);
 
       // If mark status changed (pending->signed), update it
       if (editorMark && editorMark.status !== dbMark.status) {
@@ -1240,8 +1244,9 @@ const DocumentEditor = ({
    * Helper function: Calculate responsive right margin based on open sidebars
    * Sidebars: Signatures (320px), Comments (320px), AI Chat (320px)
    * Returns tailwind margin class
+   * Memoized to avoid recalculation on every render
    */
-  const getSidebarMargin = () => {
+  const getSidebarMargin = useMemo(() => {
     const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
     const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
     const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
@@ -1251,7 +1256,7 @@ const DocumentEditor = ({
     if (totalOpen === 1) return "mr-80"; // 320px
     if (totalOpen === 2) return "mr-[640px]"; // 640px
     return "mr-[960px]"; // 960px (all 3 sidebars)
-  };
+  }, [isSignatureSidebarOpen, isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
 
   // Show loading state while document is loading
   if (isLoadingDocument) {
@@ -1282,7 +1287,7 @@ const DocumentEditor = ({
         <div
           className={cn(
             "transition-all duration-300 ease-in-out",
-            getSidebarMargin(),
+            getSidebarMargin,
           )}
         >
           <div className="flex items-center w-full py-1 gap-2">
@@ -1351,7 +1356,7 @@ const DocumentEditor = ({
         ref={editorContainerRef}
         className={cn(
           "overflow-y-auto p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
-          getSidebarMargin(),
+          getSidebarMargin,
         )}
       >
         <div className="max-w-4xl mx-auto relative">
@@ -1363,7 +1368,7 @@ const DocumentEditor = ({
       <div
         className={cn(
           "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
-          getSidebarMargin(),
+          getSidebarMargin,
         )}
       >
         <Suspense

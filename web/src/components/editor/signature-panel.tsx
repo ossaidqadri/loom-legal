@@ -1,7 +1,7 @@
 import { useStore } from "@nanostores/react";
 import type { Document } from "@shared-types";
 import { MousePointer, RotateCcw, Users } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, useCallback } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import {
   Dialog,
@@ -47,21 +47,21 @@ export function SignaturePanel({
   const [signActive, setSignActive] = useState(false);
   const { user } = useStore($auth);
 
-  const clearSignature = () => {
+  const clearSignature = useCallback(() => {
     if (sigCanvas.current) {
       sigCanvas.current.clear();
       setSignActive(false);
     }
-  };
+  }, []);
 
-  const placeSignature = () => {
+  const placeSignature = useCallback(() => {
     if (sigCanvas.current && signActive) {
       const dataUrl = sigCanvas.current.toDataURL();
       onPlaceSignature(dataUrl, signatureType);
       clearSignature();
       onClose();
     }
-  };
+  }, [signActive, signatureType, onPlaceSignature, onClose, clearSignature]);
 
   const canSign =
     document &&
@@ -109,8 +109,7 @@ export function SignaturePanel({
               {/* Signature canvas */}
               <div className="border-2 border-dashed border-gray-300 bg-gray-50 w-full h-[250px] relative overflow-hidden rounded-md">
                 <SignatureCanvas
-                  onEnd={() => setSignActive(true)}
-                  onBegin={() => console.log("Started drawing signature")}
+                  onEnd={useCallback(() => setSignActive(true), [])}
                   ref={sigCanvas}
                   canvasProps={{
                     className: "w-full h-full",

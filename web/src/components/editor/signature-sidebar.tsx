@@ -19,8 +19,7 @@
 
 import { useStore } from "@nanostores/react";
 import { PenTool, X, Plus, Trash2, Edit2 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
-import type React from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -66,6 +65,142 @@ interface SignatureSidebarProps {
     };
   }>;
 }
+
+// Memoized pending mark item for performance
+const PendingMarkItem = React.memo(
+  ({ mark, onMarkClick }: { mark: any; onMarkClick: (id: string) => void }) => (
+    <div
+      className="p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+      onClick={() => onMarkClick(mark.id)}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Badge
+            variant={mark.type === "signature" ? "default" : "secondary"}
+            className="text-xs"
+          >
+            {mark.type === "signature" ? "Signature" : "Initial"}
+          </Badge>
+          {mark.label && (
+            <span className="text-xs font-medium text-gray-600">{mark.label}</span>
+          )}
+        </div>
+        <span className="text-xs text-blue-600 font-medium">
+          Click to sign →
+        </span>
+      </div>
+    </div>
+  )
+);
+PendingMarkItem.displayName = "PendingMarkItem";
+
+// Memoized document mark item for performance
+const DocumentMarkItem = React.memo(
+  ({
+    mark,
+    onDelete,
+    onReassign,
+    onChangeType,
+    pendingSigners,
+  }: {
+    mark: any;
+    onDelete: (id: string) => void;
+    onReassign: (id: string, email: string) => void;
+    onChangeType: (id: string, type: "signature" | "initial") => void;
+    pendingSigners: any[];
+  }) => (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div className="p-3 rounded-lg border border-border bg-muted/50 space-y-2 flex-shrink-0 cursor-context-menu hover:bg-muted transition-colors">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <Badge
+                  variant={
+                    mark.type === "signature" ? "default" : "secondary"
+                  }
+                  className="text-xs"
+                >
+                  {mark.type === "signature" ? "Signature" : "Initial"}
+                </Badge>
+                {mark.status === "signed" && (
+                  <Badge
+                    variant="outline"
+                    className="bg-green-50 text-green-700 text-xs"
+                  >
+                    Signed
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground truncate">
+                {mark.assignedTo?.email === "unassigned"
+                  ? "Unassigned"
+                  : mark.assignedTo?.email}
+              </p>
+              {mark.signature?.signedBy && (
+                <p className="text-xs text-muted-foreground">
+                  Signed by {mark.signature.signedBy.name}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <Edit2 className="w-3 h-3 mr-2" />
+            Type
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem
+              onClick={() => onChangeType(mark.id, "signature")}
+              className={mark.type === "signature" ? "bg-accent" : ""}
+            >
+              {mark.type === "signature" && "✓ "}Signature
+            </ContextMenuItem>
+            <ContextMenuItem
+              onClick={() => onChangeType(mark.id, "initial")}
+              className={mark.type === "initial" ? "bg-accent" : ""}
+            >
+              {mark.type === "initial" && "✓ "}Initial
+            </ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            Reassign
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem onClick={() => onReassign(mark.id, "unassigned")}>
+              Unassigned
+            </ContextMenuItem>
+            {pendingSigners.length > 0 && (
+              <>
+                <ContextMenuSeparator />
+                {pendingSigners.map((signer) => (
+                  <ContextMenuItem
+                    key={signer.id}
+                    onClick={() => onReassign(mark.id, signer.email)}
+                  >
+                    {signer.email}
+                  </ContextMenuItem>
+                ))}
+              </>
+            )}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => onDelete(mark.id)} className="text-red-600">
+          <Trash2 className="w-3 h-3 mr-2" />
+          Delete
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+);
+DocumentMarkItem.displayName = "DocumentMarkItem";
 
 export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   signatureRequests,
@@ -220,28 +355,11 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
               </h4>
               <div className="space-y-2">
                 {myPendingMarks.map((mark) => (
-                  <div
+                  <PendingMarkItem
                     key={mark.id}
-                    className="p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
-                    onClick={() => handleMarkClick(mark.id)}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant={mark.type === "signature" ? "default" : "secondary"}
-                          className="text-xs"
-                        >
-                          {mark.type === "signature" ? "Signature" : "Initial"}
-                        </Badge>
-                        {mark.label && (
-                          <span className="text-xs font-medium text-gray-600">{mark.label}</span>
-                        )}
-                      </div>
-                      <span className="text-xs text-blue-600 font-medium">
-                        Click to sign →
-                      </span>
-                    </div>
-                  </div>
+                    mark={mark}
+                    onMarkClick={handleMarkClick}
+                  />
                 ))}
               </div>
             </div>
@@ -341,95 +459,14 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
             </h4>
             <div className="space-y-2 overflow-y-auto flex-1">
               {signatureMarks.map((mark) => (
-                <ContextMenu key={mark.id}>
-                  <ContextMenuTrigger asChild>
-                    <div className="p-3 rounded-lg border border-border bg-muted/50 space-y-2 flex-shrink-0 cursor-context-menu hover:bg-muted transition-colors">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge
-                              variant={
-                                mark.type === "signature" ? "default" : "secondary"
-                              }
-                              className="text-xs"
-                            >
-                              {mark.type === "signature" ? "Signature" : "Initial"}
-                            </Badge>
-                            {mark.status === "signed" && (
-                              <Badge
-                                variant="outline"
-                                className="bg-green-50 text-green-700 text-xs"
-                              >
-                                Signed
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {mark.assignedTo?.email === "unassigned"
-                              ? "Unassigned"
-                              : mark.assignedTo?.email}
-                          </p>
-                          {mark.signature?.signedBy && (
-                            <p className="text-xs text-muted-foreground">
-                              Signed by {mark.signature.signedBy.name}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </ContextMenuTrigger>
-                  <ContextMenuContent>
-                    <ContextMenuSub>
-                      <ContextMenuSubTrigger>
-                        <Edit2 className="w-3 h-3 mr-2" />
-                        Type
-                      </ContextMenuSubTrigger>
-                      <ContextMenuSubContent>
-                        <ContextMenuItem
-                          onClick={() => handleChangeMarkType(mark.id, "signature")}
-                          className={mark.type === "signature" ? "bg-accent" : ""}
-                        >
-                          {mark.type === "signature" && "✓ "}Signature
-                        </ContextMenuItem>
-                        <ContextMenuItem
-                          onClick={() => handleChangeMarkType(mark.id, "initial")}
-                          className={mark.type === "initial" ? "bg-accent" : ""}
-                        >
-                          {mark.type === "initial" && "✓ "}Initial
-                        </ContextMenuItem>
-                      </ContextMenuSubContent>
-                    </ContextMenuSub>
-                    <ContextMenuSeparator />
-                    <ContextMenuSub>
-                      <ContextMenuSubTrigger>
-                        Reassign
-                      </ContextMenuSubTrigger>
-                      <ContextMenuSubContent>
-                        <ContextMenuItem onClick={() => handleReassignMark(mark.id, "unassigned")}>
-                          Unassigned
-                        </ContextMenuItem>
-                        {pendingSigners.length > 0 && (
-                          <>
-                            <ContextMenuSeparator />
-                            {pendingSigners.map((signer) => (
-                              <ContextMenuItem
-                                key={signer.id}
-                                onClick={() => handleReassignMark(mark.id, signer.email)}
-                              >
-                                {signer.email}
-                              </ContextMenuItem>
-                            ))}
-                          </>
-                        )}
-                      </ContextMenuSubContent>
-                    </ContextMenuSub>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem onClick={() => handleDeleteMark(mark.id)} className="text-red-600">
-                      <Trash2 className="w-3 h-3 mr-2" />
-                      Delete
-                    </ContextMenuItem>
-                  </ContextMenuContent>
-                </ContextMenu>
+                <DocumentMarkItem
+                  key={mark.id}
+                  mark={mark}
+                  onDelete={handleDeleteMark}
+                  onReassign={handleReassignMark}
+                  onChangeType={handleChangeMarkType}
+                  pendingSigners={pendingSigners}
+                />
               ))}
             </div>
           </div>
