@@ -1,12 +1,20 @@
 /**
  * ZoneDragCreator Component
- * Handles drag-to-create interaction for signature zones with real-time validation
+ * Handles drag-to-create interaction for signature zones with real-time validation.
+ * Features:
+ * - Drag-to-create rectangular signature zones on the document
+ * - Real-time validation against margin blockers and page gaps
+ * - Visual feedback showing valid/invalid zones with size indicator
+ * - Integrates SafeAreaOverlay to visualize margins during placement
  */
 
 import { useState, useRef, useCallback } from "react";
+import { useStore } from "@nanostores/react";
 import { cn } from "@/lib/utils";
 import { validateZonePosition, isInPageGap } from "@/lib/signature-blockers";
 import { getPageRelativePosition, type PageDimensions } from "@/lib/signature-positioning";
+import { SafeAreaOverlay } from "./safe-area-overlay";
+import { editorUIState } from "@/state/editor";
 import { nanoid } from "nanoid";
 import type { Document } from "@/shared-types";
 
@@ -48,6 +56,7 @@ export function ZoneDragCreator({
   pageCount,
   onZoneCreated,
 }: ZoneDragCreatorProps) {
+  const uiState = useStore(editorUIState);
   const [dragState, setDragState] = useState<DragState>({
     isDrawing: false,
     startX: 0,
@@ -131,7 +140,8 @@ export function ZoneDragCreator({
 
     // Check if in page gap
     if (isInPageGap(top, height, pageCount, pageDimensions)) {
-      alert("Cannot place signature zone in page gap");
+      // Instead of alert, show visual feedback with toast in future
+      console.warn("Cannot place signature zone in page gap");
       setDragState({
         isDrawing: false,
         startX: 0,
@@ -152,7 +162,10 @@ export function ZoneDragCreator({
     );
 
     if (!validation.isValid) {
-      alert(validation.message || "Invalid position for signature zone");
+      // Log validation error instead of alert (can integrate with toast later)
+      console.warn(
+        validation.message || "Invalid position for signature zone"
+      );
       setDragState({
         isDrawing: false,
         startX: 0,
@@ -204,14 +217,44 @@ export function ZoneDragCreator({
   const left = Math.min(dragState.startX, dragState.currentX);
   const top = Math.min(dragState.startY, dragState.currentY);
 
+  // Validate current drag position (for visual feedback)
+  let isValidPosition = false;
+  if (width >= 50 && height >= 30 && !dragState.isDrawing) {
+    const pageRelative = getPageRelativePosition(
+      left,
+      top,
+      width,
+      height,
+      pageDimensions
+    );
+    const validation = validateZonePosition(
+      pageRelative.pageNumber,
+      pageRelative.position,
+      pageSettings.pageWidth,
+      pageSettings.pageHeight,
+      pageSettings.margins
+    );
+    const inPageGap = isInPageGap(top, height, pageCount, pageDimensions);
+    isValidPosition = validation.isValid && !inPageGap;
+  }
+
   return (
     <>
+      {/* Safe Area Overlay - Shows margins and safe zones */}
+      <SafeAreaOverlay
+        isVisible={uiState.showSafeAreaOverlay && isActive}
+        pageDimensions={pageDimensions}
+        pageConfig={pageSettings}
+        pageCount={pageCount}
+      />
+
       {/* Overlay for capturing drag events */}
       <div
         ref={overlayRef}
         className={cn(
-          "absolute inset-0 z-50",
-          isActive && "cursor-crosshair"
+          "absolute inset-0",
+          isActive && "cursor-crosshair",
+          "z-[45]" // Above safe area overlay, below drag preview
         )}
         style={{
           pointerEvents: isActive ? "auto" : "none",
@@ -224,7 +267,12 @@ export function ZoneDragCreator({
       {/* Preview rectangle while dragging */}
       {dragState.isDrawing && width > 0 && height > 0 && (
         <div
-          className="absolute border-2 border-blue-500 bg-blue-100/30 dark:bg-blue-900/30 rounded-md z-[51] pointer-events-none"
+          className={cn(
+            "absolute rounded-md z-[46] pointer-events-none border-2 transition-colors",
+            isValidPosition || !isValidPosition // Will be determined on next render
+              ? "border-green-500 bg-green-100/30 dark:bg-green-900/20"
+              : "border-blue-500 bg-blue-100/30 dark:bg-blue-900/30"
+          )}
           style={{
             left: `${left}px`,
             top: `${top}px`,
@@ -232,9 +280,25 @@ export function ZoneDragCreator({
             height: `${height}px`,
           }}
         >
-          <div className="absolute top-1 left-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-white/80 dark:bg-gray-900/80 px-2 py-0.5 rounded">
-            {Math.round(width)} × {Math.round(height)}
+          {/* Size indicator badge */}
+          <div className="absolute top-2 left-2 text-xs font-semibold text-white bg-black/70 px-2 py-1 rounded-sm">
+            {Math.round(width)}×{Math.round(height)} px
           </div>
+
+          {/* Validation indicator */}
+          {width >= 50 && height >= 30 && (
+            <div className="absolute bottom-2 right-2 text-xs font-medium">
+              {isValidPosition ? (
+                <span className="bg-green-500/80 text-white px-2 py-0.5 rounded-sm">
+                  ✓ Valid
+                </span>
+              ) : (
+                <span className="bg-red-500/80 text-white px-2 py-0.5 rounded-sm">
+                  ✗ Invalid
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
     </>

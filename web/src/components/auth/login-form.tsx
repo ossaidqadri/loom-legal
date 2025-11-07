@@ -106,7 +106,7 @@ export function LoginForm({
               </div>
               <Button
                 type="submit"
-                className="w-full text-white"
+                className="w-full"
                 disabled={
                   authState.isLoading ||
                   !authState.loginForm.email ||

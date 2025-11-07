@@ -40,7 +40,7 @@ export function SignatureZoneMarker({
     <div
       className={cn(
         "absolute group transition-all",
-        canClick && "cursor-pointer hover:scale-[1.02]"
+        canClick && "cursor-pointer hover:shadow-lg"
       )}
       style={{
         left: `${absolutePosition.x}px`,
@@ -51,63 +51,85 @@ export function SignatureZoneMarker({
       }}
       onClick={canClick ? onClick : undefined}
     >
-      {/* Pending State - Empty Box with Label */}
+      {/* Pending State - Empty Box with Enhanced Styling */}
       {!isSigned && (
         <div
           className={cn(
-            "w-full h-full border-2 border-dashed rounded-md flex flex-col items-center justify-center p-2 transition-colors",
+            "w-full h-full rounded-md flex flex-col items-center justify-center p-2.5 transition-all duration-200 border-2",
             isUnassigned
-              ? "border-muted-foreground bg-muted/50 dark:bg-muted/20"
+              ? "border-dashed border-slate-400 bg-slate-100/40 dark:bg-slate-800/30 shadow-sm"
               : isAssignedToCurrentUser
-              ? "border-primary bg-primary/10 hover:bg-primary/20 hover:border-primary/80"
-              : "border-border bg-muted/30"
+              ? // Assigned to current user: Bold blue, clickable state
+                "border-solid border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 shadow-md hover:shadow-lg hover:border-blue-600 hover:bg-blue-100/70 dark:hover:bg-blue-900/50"
+              : // Assigned to someone else: Muted gray
+                "border-dashed border-slate-300 bg-slate-50/50 dark:bg-slate-800/20 shadow-sm"
           )}
         >
-          <div className="text-center text-xs font-medium text-foreground">
+          {/* Main label - email or name */}
+          <div className="text-center text-xs font-semibold text-foreground leading-tight">
             {isUnassigned
               ? "Unassigned"
               : zone.assignedTo.name || zone.assignedTo.email}
           </div>
-          <div className="text-center text-xs text-muted-foreground mt-1">
+
+          {/* Secondary label - action or description */}
+          <div className="text-center text-xs text-muted-foreground mt-1.5 font-medium">
             {isUnassigned
-              ? "Assign when sharing document"
-              : zone.label || (zone.type === "signature" ? "Sign here" : "Initial here")}
+              ? "Assign when sharing"
+              : zone.label || (zone.type === "signature" ? "Sign here" : "Initial")}
           </div>
+
+          {/* Call-to-action for assigned user */}
           {isAssignedToCurrentUser && !isUnassigned && (
-            <div className="text-center text-xs text-primary mt-2 font-medium">
-              Click to sign
+            <div className="text-center text-xs font-bold text-blue-600 dark:text-blue-400 mt-2 px-2 py-1 bg-blue-100/60 dark:bg-blue-950/60 rounded">
+              ↓ Click to sign
+            </div>
+          )}
+
+          {/* Zone type badge (small indicator) */}
+          <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-700/70 rounded text-xs font-medium text-slate-700 dark:text-slate-300">
+            {zone.type === "signature" ? "Sig" : "Init"}
+          </div>
+        </div>
+      )}
+
+      {/* Signed State - Signature Image with Enhanced Visual */}
+      {isSigned && (
+        <div className="w-full h-full relative bg-white/50 dark:bg-slate-900/50 rounded-md border border-green-300/50 shadow-md overflow-hidden">
+          {/* Signature image */}
+          <img
+            src={signature.dataUrl}
+            alt="Signature"
+            className="w-full h-full object-contain p-1"
+          />
+
+          {/* Signed indicator badge - positioned top-right with glow effect */}
+          <div className="absolute top-2 right-2 flex items-center gap-1 bg-green-500 text-white rounded-full px-2 py-1 shadow-lg text-xs font-medium">
+            <Check className="size-3.5" />
+            Signed
+          </div>
+
+          {/* Signed date/info tooltip on hover */}
+          {zone.signedAt && (
+            <div className="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/60 text-white text-xs px-2 py-1 rounded whitespace-nowrap overflow-hidden text-ellipsis">
+              {new Date(zone.signedAt).toLocaleDateString()}
             </div>
           )}
         </div>
       )}
 
-      {/* Signed State - Signature Image */}
-      {isSigned && (
-        <div className="w-full h-full relative">
-          <img
-            src={signature.dataUrl}
-            alt="Signature"
-            className="w-full h-full object-contain"
-          />
-          {/* Signed indicator badge */}
-          <div className="absolute top-1 right-1 bg-green-500 text-white rounded-full p-1 shadow-sm">
-            <Check className="size-3" />
-          </div>
-        </div>
-      )}
-
-      {/* Delete button (only for owner/editor) */}
+      {/* Delete button (only for owner/editor) - improved visibility */}
       {canDelete && (
         <Button
           variant="destructive"
           size="icon-sm"
-          className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+          className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150 shadow-lg hover:shadow-xl"
           onClick={(e) => {
             e.stopPropagation();
             onDelete?.();
           }}
         >
-          <Trash2 className="size-3" />
+          <Trash2 className="size-3.5" />
         </Button>
       )}
     </div>

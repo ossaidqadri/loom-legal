@@ -46,6 +46,11 @@ export const editorUIState = atom({
   isAIBarOpen: false,
   showTableControls: false,
   isCommentsSidebarOpen: false,
+  isSignatureSidebarOpen: false,
+  isSignaturePlacementMode: false,
+  selectedSignerEmail: null as string | null,
+  selectedSignatureType: "signature" as "signature" | "initial",
+  showSafeAreaOverlay: true,
   aiProcessing: null as "analyzing" | "explaining" | "summarizing" | null,
   saveStatus: "idle" as "idle" | "saving" | "saved" | "error",
   lastSaved: null as Date | null,
@@ -327,6 +332,51 @@ export const editorActions = {
       ...current,
       isCommentsSidebarOpen: isOpen,
       isAIPanelOpen: isOpen ? false : current.isAIPanelOpen,
+    });
+  },
+
+  // Signature sidebar
+  setSignatureSidebarOpen: (isOpen: boolean) => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      isSignatureSidebarOpen: isOpen,
+    });
+  },
+
+  // Signature placement mode
+  setSignaturePlacementMode: (isActive: boolean) => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      isSignaturePlacementMode: isActive,
+    });
+  },
+
+  // Selected signer email
+  setSelectedSignerEmail: (email: string | null) => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      selectedSignerEmail: email,
+    });
+  },
+
+  // Selected signature type
+  setSelectedSignatureType: (type: "signature" | "initial") => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      selectedSignatureType: type,
+    });
+  },
+
+  // Toggle safe area overlay visibility
+  toggleSafeAreaOverlay: () => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      showSafeAreaOverlay: !current.showSafeAreaOverlay,
     });
   },
 

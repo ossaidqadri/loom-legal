@@ -9,6 +9,7 @@ import {
   Copy,
   Italic,
   MessageSquare,
+  PenTool,
   Printer,
   Quote,
   Redo,
@@ -353,6 +354,21 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
           >
             <MessageSquare className="h-4 w-4" />
           </Button>
+
+          {/* Signature Sidebar Toggle Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              editorActions.setSignatureSidebarOpen(!editorUIState.get().isSignatureSidebarOpen);
+            }}
+            className="h-8 w-8 p-0"
+            aria-label="Open signature zones panel"
+            title="Manage signature zones"
+          >
+            <PenTool className="h-4 w-4" />
+          </Button>
+
           <Button
             variant="ghost"
             size="sm"

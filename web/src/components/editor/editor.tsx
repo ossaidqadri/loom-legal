@@ -47,6 +47,7 @@ import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
 import { CommentDialog } from "./comment-dialog";
 import { CommentsSidebar } from "./comments/comments-sidebar";
+import { SignatureSidebar } from "./signature-sidebar";
 import { EditorControls } from "./editor-controls";
 import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
@@ -119,6 +120,10 @@ const DocumentEditor = ({
   // Comments state
   const isCommentsSidebarOpen = useStore(
     computed(editorUIState, (state) => state.isCommentsSidebarOpen),
+  );
+  // Signature sidebar state
+  const isSignatureSidebarOpen = useStore(
+    computed(editorUIState, (state) => state.isSignatureSidebarOpen),
   );
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
   const [selectionRange, setSelectionRange] = useState<{
@@ -1105,6 +1110,23 @@ const DocumentEditor = ({
     };
   }, []);
 
+  /**
+   * Helper function: Calculate responsive right margin based on open sidebars
+   * Sidebars: Signatures (320px), Comments (320px), AI Chat (320px)
+   * Returns tailwind margin class
+   */
+  const getSidebarMargin = () => {
+    const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
+    const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
+    const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
+    const totalOpen = sigsOpen + commentsOpen + aiOpen;
+
+    if (totalOpen === 0) return "mr-0";
+    if (totalOpen === 1) return "mr-80"; // 320px
+    if (totalOpen === 2) return "mr-[640px]"; // 640px
+    return "mr-[960px]"; // 960px (all 3 sidebars)
+  };
+
   // Show loading state while document is loading
   if (isLoadingDocument) {
     return (
@@ -1134,13 +1156,7 @@ const DocumentEditor = ({
         <div
           className={cn(
             "transition-all duration-300 ease-in-out",
-            isAIPanelOpen && isCommentsSidebarOpen
-              ? "mr-[640px]"
-              : isAIPanelOpen
-                ? "mr-80"
-                : isCommentsSidebarOpen
-                  ? "mr-80"
-                  : "mr-0",
+            getSidebarMargin(),
           )}
         >
           <div className="flex items-center w-full py-1 gap-2">
@@ -1170,22 +1186,16 @@ const DocumentEditor = ({
         ref={editorContainerRef}
         className={cn(
           "overflow-y-auto p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
-          isAIPanelOpen && isCommentsSidebarOpen
-            ? "mr-[640px]"
-            : isAIPanelOpen
-              ? "mr-80"
-              : isCommentsSidebarOpen
-                ? "mr-80"
-                : "mr-0",
+          getSidebarMargin(),
         )}
       >
         <div className="max-w-4xl mx-auto relative">
           {/* Zone Drag Creator Overlay - for document owners to create zones */}
-          {zonePlacementMode && permissions.canEdit && (
+          {editorUI.isSignaturePlacementMode && permissions.canEdit && (
             <ZoneDragCreator
-              isActive={zonePlacementMode}
-              selectedEmail={selectedSignerEmail}
-              selectedType={selectedZoneType}
+              isActive={editorUI.isSignaturePlacementMode}
+              selectedEmail={editorUI.selectedSignerEmail}
+              selectedType={editorUI.selectedSignatureType}
               containerRef={editorContainerRef}
               pageDimensions={getPageDimensions()}
               pageSettings={{
@@ -1232,13 +1242,7 @@ const DocumentEditor = ({
       <div
         className={cn(
           "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
-          isAIPanelOpen && isCommentsSidebarOpen
-            ? "mr-[640px]"
-            : isAIPanelOpen
-              ? "mr-80"
-              : isCommentsSidebarOpen
-                ? "mr-80"
-                : "mr-0",
+          getSidebarMargin(),
         )}
       >
         <Suspense
@@ -1265,13 +1269,16 @@ const DocumentEditor = ({
             "rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105",
             "flex items-center gap-3 px-5 py-3 font-medium group",
             "border border-border",
-            isAIPanelOpen && isCommentsSidebarOpen
-              ? "right-[656px]"
-              : isAIPanelOpen
-                ? "right-[336px]"
-                : isCommentsSidebarOpen
-                  ? "right-[336px]"
-                  : "right-6",
+            (() => {
+              const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
+              const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
+              const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
+              const totalOpen = sigsOpen + commentsOpen + aiOpen;
+              if (totalOpen === 0) return "right-6";
+              if (totalOpen === 1) return "right-[336px]"; // 320px + 16px
+              if (totalOpen === 2) return "right-[656px]"; // 640px + 16px
+              return "right-[976px]"; // 960px + 16px
+            })(),
           )}
         >
           <PenTool className="w-5 h-5 group-hover:rotate-6 transition-transform" />
@@ -1391,16 +1398,10 @@ const DocumentEditor = ({
         activeCommentId={activeCommentId}
       />
 
-      {/* Zone Placement Toolbar - for document owners */}
+      {/* Signature Sidebar - for document owners to manage signature zones */}
       {permissions.canEdit && !isDocumentLocked && (
-        <ZonePlacementToolbar
-          isPlacementMode={zonePlacementMode}
-          selectedEmail={selectedSignerEmail}
-          selectedType={selectedZoneType}
+        <SignatureSidebar
           signatureRequests={documentData?.signatureRequests}
-          onTogglePlacementMode={() => setZonePlacementMode(!zonePlacementMode)}
-          onSelectEmail={setSelectedSignerEmail}
-          onSelectType={setSelectedZoneType}
         />
       )}
 
