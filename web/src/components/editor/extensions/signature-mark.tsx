@@ -1,4 +1,7 @@
+import React from "react";
 import { Node, mergeAttributes } from "@tiptap/core";
+import { ReactNodeViewRenderer, NodeViewWrapper } from "@tiptap/react";
+import { cn } from "@/lib/utils";
 
 export interface SignatureMarkOptions {
   HTMLAttributes: Record<string, any>;
@@ -45,6 +48,86 @@ declare module "@tiptap/core" {
     };
   }
 }
+
+// React component for rendering signature marks
+const SignatureMarkView = ({
+  node,
+  editor,
+  selected,
+  updateAttributes,
+  deleteNode,
+  getPos,
+}: any) => {
+  const { id, type, status, signature, assignedTo, label } = node.attrs;
+  const isSigned = status === "signed" && signature;
+
+  const handleClick = React.useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("signature-mark-click", {
+          detail: { markId: id },
+        })
+      );
+    }
+  }, [id]);
+
+  if (isSigned && signature) {
+    // Signed state - show signature image thumbnail
+    return (
+      <NodeViewWrapper
+        className={cn(
+          "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md",
+          "bg-gradient-to-r from-green-100 to-green-50 text-green-900 border border-green-400 shadow-sm"
+        )}
+        onClick={handleClick}
+        title={`Signed by ${signature.signedBy.name}`}
+      >
+        <img
+          src={signature.dataUrl}
+          alt="Signature"
+          className="h-5 object-contain"
+          style={{ maxWidth: "50px" }}
+        />
+        <span className="text-sm font-bold">✓</span>
+      </NodeViewWrapper>
+    );
+  }
+
+  // Pending state - show placeholder badge
+  return (
+    <NodeViewWrapper
+      className={cn(
+        "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md",
+        assignedTo?.email === "unassigned"
+          ? "bg-gray-100 text-gray-700 border border-gray-400 hover:bg-gray-150 hover:border-gray-500"
+          : "bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border border-blue-400 hover:from-blue-200 hover:to-blue-100 shadow-sm"
+      )}
+      onClick={handleClick}
+      title={
+        assignedTo?.email === "unassigned"
+          ? "Unassigned signature"
+          : `Pending signature from ${assignedTo?.email}`
+      }
+    >
+      <span
+        className={cn(
+          "font-bold text-xs px-1 rounded",
+          assignedTo?.email === "unassigned"
+            ? "bg-gray-200/60"
+            : "bg-blue-200/60"
+        )}
+      >
+        {type === "signature" ? "S" : "I"}
+      </span>
+      {label && <span className="text-xs font-medium">{label}</span>}
+      {assignedTo?.email !== "unassigned" && (
+        <span className="text-xs opacity-75 font-normal">
+          ({assignedTo?.email})
+        </span>
+      )}
+    </NodeViewWrapper>
+  );
+};
 
 export const SignatureMark = Node.create<SignatureMarkOptions>({
   name: "signatureMark",
@@ -145,57 +228,15 @@ export const SignatureMark = Node.create<SignatureMarkOptions>({
   },
 
   renderHTML({ node }) {
-    const { id, type, status, signature, assignedTo, label } = node.attrs;
-    const isSigned = status === "signed" && signature;
-
     return [
       "span",
-      mergeAttributes(this.options.HTMLAttributes, {
+      mergeAttributes({
         "data-signature-mark": "true",
-        "data-mark-id": id,
-        "data-mark-type": type,
-        "data-mark-status": status,
-        "data-assigned-email": assignedTo?.email,
-        class: cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md",
-          isSigned
-            ? "bg-gradient-to-r from-green-100 to-green-50 text-green-900 border border-green-400 shadow-sm"
-            : assignedTo?.email === "unassigned"
-              ? "bg-gray-100 text-gray-700 border border-gray-400 hover:bg-gray-150 hover:border-gray-500"
-              : "bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border border-blue-400 hover:from-blue-200 hover:to-blue-100 shadow-sm"
-        ),
-        style: "display: inline-flex; line-height: 1.2; vertical-align: middle; margin: 0 2px;",
+        "data-mark-id": node.attrs.id,
+        "data-mark-type": node.attrs.type,
+        "data-mark-status": node.attrs.status,
+        "data-assigned-email": node.attrs.assignedTo?.email,
       }),
-      [
-        "span",
-        {
-          class: cn(
-            "font-bold text-xs px-1 rounded",
-            isSigned
-              ? "bg-green-200/60"
-              : assignedTo?.email === "unassigned"
-                ? "bg-gray-200/60"
-                : "bg-blue-200/60"
-          )
-        },
-        type === "signature" ? "S" : "I",
-      ],
-      label ? ["span", { class: "text-xs font-medium" }, label] : "",
-      !isSigned && assignedTo?.email !== "unassigned"
-        ? ["span", { class: "text-xs opacity-75 font-normal" }, `(${assignedTo?.email})`]
-        : "",
-      isSigned && signature
-        ? [
-            "img",
-            {
-              src: signature.dataUrl,
-              alt: "Signature",
-              class: "h-5 object-contain",
-              title: `Signed by ${signature.signedBy.name} on ${new Date(signature.signedAt).toLocaleDateString()}`,
-              style: "display: inline; max-width: 50px;"
-            }
-          ]
-        : isSigned ? ["span", { class: "text-sm font-bold" }, "✓"] : "",
     ];
   },
 
@@ -276,9 +317,13 @@ export const SignatureMark = Node.create<SignatureMarkOptions>({
       },
     };
   },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(SignatureMarkView);
+  },
 });
 
-// Helper function for className merging (fallback if not imported)
-function cn(...classes: (string | boolean | undefined | null)[]): string {
+// Fallback helper
+function cnLocal(...classes: (string | boolean | undefined | null)[]): string {
   return classes.filter(Boolean).join(" ");
 }

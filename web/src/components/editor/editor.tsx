@@ -1284,22 +1284,22 @@ const DocumentEditor = ({
 
                       {/* Confirmation Dialog for Unlocking */}
                       <Dialog open={showUnlockDialog} onOpenChange={setShowUnlockDialog}>
-                        <DialogContent>
+                        <DialogContent className="bg-background border border-border shadow-lg">
                           <DialogHeader>
                             <DialogTitle>Confirm Document Unlock</DialogTitle>
                             <DialogDescription>
                               This action will clear all signatures and revert the document to its unsigned state.
-                              All signature zones will be converted back to pending status.
+                              All signature marks will be converted back to pending status.
                             </DialogDescription>
                           </DialogHeader>
                           <DialogFooter>
-                            <Button 
-                              variant="outline" 
+                            <Button
+                              variant="outline"
                               onClick={() => setShowUnlockDialog(false)}
                             >
                               Cancel
                             </Button>
-                            <Button 
+                            <Button
                               variant="destructive"
                               onClick={handleUnlockDocument}
                             >
