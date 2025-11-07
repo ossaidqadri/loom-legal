@@ -1,0 +1,25 @@
+.glass-button-primitive {
+    backdrop-filter: url(#glass-primitive-frosted);
+    -webkit-backdrop-filter: url(#glass-primitive-frosted);
+    /*mix-blend-mode: overlay;*/
+}
+.glass-button {
+    /*mix-blend-mode: screen;*/
+    /*background-blend-mode: exclusion;*/
+}
+.glass-container {
+    /*mix-blend-mode: darken;*/
+    /*background-blend-mode: screen;*/
+}
+/*.glass-container .glass-button {
+    filter: invert(100%);
+}*/
+.glass-button-primitive::before,
+.glass-button-primitive::after {
+    content: "";
+    position: absolute;
+    background: black;
+}
+.glass-button-primitive::after {
+    transform: rotate(90deg);
+}

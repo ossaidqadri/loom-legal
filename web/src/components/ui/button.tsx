@@ -1,11 +1,29 @@
+import * as React from "react";
+import { useState, useRef, useEffect } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
-
+import "./button.css";
 import { cn } from "@/lib/utils";
 
+function getUnderlyingColor(el: HTMLElement) {
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const below = document.elementsFromPoint(x, y);
+  console.log("below", [...below].at(5));
+  if (!below.length) return;
+  return window.getComputedStyle([...below].at(4) as HTMLElement);
+}
+function brightnessFromRGB(rgb: any) {
+  const [r, g, b] = rgb.match(/\d+/g).map(Number);
+  const a = (r * 299 + g * 587 + b * 114) / 1000;
+  console.log();
+  return a;
+}
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive min-h-12",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -19,14 +37,16 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        glass:
+          "glass-button active:scale-110 active:scale-x-110 hover:scale-101 hover:scale-x-105 text-neutral-900/80 active:shadow-[0_0_20px_5px_rgba(255,255,255,0.6)] active:bg-[radial-gradient(transparent_20%,rgba(230,230,230,1))]-bg-[radial-gradient(transparent_60%,rgba(230,230,230,0.3))] border border-neutral-300/40 active:bg-neutral-300/70 bg-neutral-300/30 -hover:bg-[radial-gradient(transparent_40%,rgba(230,230,230,0.4))] duration-150 transition-all transform rounded-full glass-button-primitive",
       },
       size: {
-        default: "h-12 px-4 py-2 has-[>svg]:px-3", // Increased from h-9 to h-12 (48px)
-        sm: "h-10 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5", // Increased from h-8 to h-10 (40px)
-        lg: "h-14 rounded-md px-6 has-[>svg]:px-4", // Increased from h-10 to h-14 (56px)
-        icon: "size-12", // Increased from size-9 to size-12 (48px)
-        "icon-sm": "size-10", // Increased from size-8 to size-10 (40px)
-        "icon-lg": "size-14", // Increased from size-10 to size-14 (56px)
+        default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
+        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
+        icon: "size-9 p-2",
+        "icon-sm": "size-8",
+        "icon-lg": "size-10",
       },
     },
     defaultVariants: {
@@ -36,6 +56,32 @@ const buttonVariants = cva(
   },
 );
 
+export function GlassContainerButton({
+  className,
+  variant,
+  size,
+  asChild = false,
+  isGlassDark = false, // Container button recieve dark-mode props via parent
+  ...props
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    isGlassDark?: boolean;
+  }) {
+  const Comp = asChild ? Slot : "button";
+
+  return (
+    <Comp
+      data-slot="button"
+      id={variant === "glass" ? "glass-button-primitive" : undefined}
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        // isGlassDark ? "invert-100" : "",
+      )}
+      {...props}
+    />
+  );
+}
 function Button({
   className,
   variant,
@@ -46,15 +92,85 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
   }) {
+    variant = "glass";
   const Comp = asChild ? Slot : "button";
+  // const [mode, setMode] = useState<"light" | "dark">("light");
+  // const ref = useRef(null);
+  // const computeMode = () => {
+  //   const color = getUnderlyingColor(ref.current);
+  //   const brightness = brightnessFromRGB(color);
+  //   setMode(brightness < 128 ? "dark" : "light");
+  //   console.log(brightness < 128 ? "dark" : "light");
+  // };
+  // useEffect(() => {
+  //   const color = getUnderlyingColor(ref.current);
+  //   const brightness = brightnessFromRGB(color);
+  //   setMode(brightness < 128 ? "dark" : "light");
+  //   window.addEventListener("scroll", computeMode);
+  //   window.addEventListener("resize", computeMode);
+  //   return () => {
+  //     window.removeEventListener("scroll", computeMode);
+  //     window.removeEventListener("resize", computeMode);
+  //   };
+  // }, []);
 
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      // ref={ref}
+      id={variant === "glass" ? "glass-button-primitive" : undefined}
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        // "mix-blend-mode difference",
+        // mode,
+        // mode === "dark" ? "invert-100" : "",
+      )}
       {...props}
     />
   );
 }
-
+export const GlassButtonContainer = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+}) => {
+  // const [mode, setMode] = useState<"light" | "dark">("light");
+  // const ref = useRef(null);
+  // const computeMode = () => {
+  //   const color = getUnderlyingColor(ref.current);
+  //   const brightness = brightnessFromRGB(color);
+  //   setMode(brightness < 128 ? "dark" : "light");
+  //   console.log(brightness < 128 ? "dark" : "light");
+  // };
+  // useEffect(() => {
+  //   const color = getUnderlyingColor(ref.current);
+  //   const brightness = brightnessFromRGB(color);
+  //   setMode(brightness < 128 ? "dark" : "light");
+  //   window.addEventListener("scroll", computeMode);
+  //   window.addEventListener("resize", computeMode);
+  //   return () => {
+  //     window.removeEventListener("scroll", computeMode);
+  //     window.removeEventListener("resize", computeMode);
+  //   };
+  // }, []);
+  return (
+    <div
+      // ref={ref}
+      className={cn(
+        "-glass-container flex p-1 gap-x-2 items-center justify-between hover:scale-x-105 -hover:px-2 -bg-[radial-gradient(transparent_60%,rgba(230,230,230,0.3))] border border-white/10 bg-transparent bg-[radial-gradient(transparent_50%,rgba(230,230,230,0.1))] -hover:bg-[radial-gradient(transparent_50%,rgba(230,230,230,0.2))] duration-300 transition-all transform rounded-xl hover:rounded-full -glass-button-primitive",
+        className,
+        // mode,
+        // mode === "dark" ? "*:invert-100" : "",
+      )}
+    >
+      {React.Children.map(children, (child: React.ReactNode) => {
+        if (React.isValidElement(child)) {
+          return React.cloneElement(child, { isGlassDark: true });
+        }
+        return child;
+      })}
+    </div>
+  );
+};
 export { Button, buttonVariants };
