@@ -113,7 +113,11 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => editorActions.setSignatureSidebarOpen(false)}
+          onClick={() => {
+            // When closing the sidebar, also disable placement mode to avoid leaving editor in signing state
+            editorActions.setSignaturePlacementMode(false);
+            editorActions.setSignatureSidebarOpen(false);
+          }}
           className="h-8 w-8 p-0"
         >
           <X className="w-4 h-4" />

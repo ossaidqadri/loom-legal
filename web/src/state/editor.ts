@@ -341,6 +341,8 @@ export const editorActions = {
     editorUIState.set({
       ...current,
       isSignatureSidebarOpen: isOpen,
+      // When closing the sidebar, also disable placement mode to avoid leaving editor in signing state
+      isSignaturePlacementMode: isOpen ? current.isSignaturePlacementMode : false,
     });
   },
 

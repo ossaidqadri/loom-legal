@@ -32,6 +32,7 @@ import {
   TablePlus,
   TableRowPlus,
 } from "tiptap-pagination-plus";
+import { SignatureNode } from "./extensions/signature-node";
 import * as Y from "yjs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -402,6 +403,7 @@ const DocumentEditor = ({
         TableRowPlus,
         TableCellPlus,
         TableHeaderPlus,
+        SignatureNode,
         PaginationPlus.configure({
           ...PAGINATION_CONFIG,
           onPageCountChange: (t: number) =>
@@ -984,9 +986,18 @@ const DocumentEditor = ({
         signatureRequests: updatedSignatureRequests,
       });
 
+      // If editor is available, insert the signature node at the current cursor position
+      if (editor) {
+        editor.chain().focus().setSignature({
+          signatureId: newSignature.id,
+          type: signatureType,
+          dataUrl: newSignature.dataUrl,
+        }).run();
+      }
+
       setSignatureContext(null);
     },
-    [documentData, currentUser, updateDocument]
+    [documentData, currentUser, updateDocument, editor]
   );
 
   const handleUnlockDocument = useCallback(async () => {
@@ -1488,6 +1499,10 @@ const DocumentEditor = ({
         onClose={() => {
           setIsSignaturePanelOpen(false);
           setSignatureContext(null);
+          // Ensure editor returns to normal state and is focused
+          if (editor) {
+            editor.commands.focus();
+          }
         }}
         onPlaceSignature={(dataUrl, signatureType) => 
           handleSignatureComplete(dataUrl, signatureType, signatureContext?.specificZoneId)
