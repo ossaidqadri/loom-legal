@@ -55,8 +55,7 @@ import { FontFamily } from "./extensions/font-family";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
 import { SignatureZoneMarker } from "./signature-zone-marker";
-import { ZonePlacementToolbar } from "./zone-placement-toolbar";
-import { ZoneDragCreator } from "./zone-drag-creator";
+import { ZoneClickPlacer } from "./zone-click-placer";
 import { getAbsolutePosition, getPageDimensions, getSignatureForZone } from "@/lib/signature-positioning";
 
 const EditorAIChatPanel = lazy(() =>
@@ -1152,7 +1151,7 @@ const DocumentEditor = ({
   return (
     <Fragment>
       {/* Editor Toolbar - Original Layout (Formatting Only) */}
-      <div className="sticky top-0 z-10 bg-sidebar shadow-sm- border-b">
+      <div className="sticky top-0 z-[40] bg-sidebar shadow-sm- border-b">
         <div
           className={cn(
             "transition-all duration-300 ease-in-out",
@@ -1190,9 +1189,9 @@ const DocumentEditor = ({
         )}
       >
         <div className="max-w-4xl mx-auto relative">
-          {/* Zone Drag Creator Overlay - for document owners to create zones */}
+          {/* Zone Click Placer - for document owners to create zones by clicking */}
           {editorUI.isSignaturePlacementMode && permissions.canEdit && (
-            <ZoneDragCreator
+            <ZoneClickPlacer
               isActive={editorUI.isSignaturePlacementMode}
               selectedEmail={editorUI.selectedSignerEmail}
               selectedType={editorUI.selectedSignatureType}

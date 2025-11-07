@@ -35,6 +35,8 @@ interface SafeAreaOverlayProps {
   currentPage?: number;
   /** Show only current page margin areas (false = show all pages) */
   currentPageOnly?: boolean;
+  /** Optional: actual rendered page width (for responsive layouts) */
+  renderedPageWidth?: number;
 }
 
 export function SafeAreaOverlay({
@@ -44,8 +46,12 @@ export function SafeAreaOverlay({
   pageCount,
   currentPage = 1,
   currentPageOnly = true,
+  renderedPageWidth,
 }: SafeAreaOverlayProps) {
   if (!isVisible) return null;
+
+  // Use rendered width if provided, otherwise use config width
+  const effectivePageWidth = renderedPageWidth || pageConfig.pageWidth;
 
   /**
    * Helper: Convert page-relative coordinates to absolute container coordinates
@@ -69,7 +75,7 @@ export function SafeAreaOverlay({
   const renderPageMargins = (pageNumber: number) => {
     const blockers = getAllBlockedRegions(
       pageNumber,
-      pageConfig.pageWidth,
+      effectivePageWidth,
       pageConfig.pageHeight,
       pageConfig.margins
     );
@@ -121,7 +127,7 @@ export function SafeAreaOverlay({
     const safeX = marginLeftPx;
     const safeY = marginTopPx;
     const safeWidth =
-      pageConfig.pageWidth - marginLeftPx - marginRightPx;
+      effectivePageWidth - marginLeftPx - marginRightPx;
     const safeHeight =
       pageConfig.pageHeight - marginTopPx - marginBottomPx;
 
