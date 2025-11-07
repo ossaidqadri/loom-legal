@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { $auth } from "@/state/auth";
 import { Button } from "../ui/button";
+import { cn } from "@/lib/utils";
 
 interface SignaturePanelProps {
   isOpen: boolean;
@@ -136,18 +137,24 @@ export function SignaturePanel({
                   onClick={clearSignature}
                   variant="outline"
                   size="sm"
+                  className="bg-slate-400/20 hover:bg-slate-400/30"
                 >
                   <RotateCcw className="w-4 h-4 mr-2" />
                   Clear
                 </Button>
                 <div className="flex gap-2">
-                  <Button onClick={onClose} variant="outline">
+                  <Button
+                    onClick={onClose}
+                    variant="outline"
+                    className="bg-slate-400/20 hover:bg-slate-400/30"
+                  >
                     Cancel
                   </Button>
                   <Button
                     disabled={!signActive}
                     onClick={placeSignature}
                     variant="default"
+                    className="bg-primary/40 hover:bg-primary/50"
                   >
                     Sign Mark
                   </Button>

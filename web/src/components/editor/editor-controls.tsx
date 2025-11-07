@@ -24,6 +24,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { showToast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import {
   canRedo,
   canUndo,
@@ -217,7 +218,12 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             variant={formatState.isBold ? "default" : "ghost"}
             size="sm"
             onClick={editorActions.toggleBold}
-            className="h-8 w-8 p-0"
+            className={cn(
+              "h-8 w-8 p-0",
+              formatState.isBold
+                ? "bg-primary/40 hover:bg-primary/50"
+                : "bg-slate-400/20 hover:bg-slate-400/30"
+            )}
             aria-label="Bold"
             disabled={!canEdit}
           >
@@ -227,7 +233,12 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             variant={formatState.isItalic ? "default" : "ghost"}
             size="sm"
             onClick={editorActions.toggleItalic}
-            className="h-8 w-8 p-0"
+            className={cn(
+              "h-8 w-8 p-0",
+              formatState.isItalic
+                ? "bg-primary/40 hover:bg-primary/50"
+                : "bg-slate-400/20 hover:bg-slate-400/30"
+            )}
             aria-label="Italic"
             disabled={!canEdit}
           >
@@ -237,7 +248,12 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             variant={formatState.isUnderline ? "default" : "ghost"}
             size="sm"
             onClick={editorActions.toggleUnderline}
-            className="h-8 w-8 p-0"
+            className={cn(
+              "h-8 w-8 p-0",
+              formatState.isUnderline
+                ? "bg-primary/40 hover:bg-primary/50"
+                : "bg-slate-400/20 hover:bg-slate-400/30"
+            )}
             aria-label="Underline"
             disabled={!canEdit}
           >
@@ -247,7 +263,12 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             variant={formatState.isStrikethrough ? "default" : "ghost"}
             size="sm"
             onClick={editorActions.toggleStrikethrough}
-            className="h-8 w-8 p-0"
+            className={cn(
+              "h-8 w-8 p-0",
+              formatState.isStrikethrough
+                ? "bg-primary/40 hover:bg-primary/50"
+                : "bg-slate-400/20 hover:bg-slate-400/30"
+            )}
             aria-label="Strikethrough"
             disabled={!canEdit}
           >
@@ -321,7 +342,12 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             variant={formatState.isBlockquote ? "default" : "ghost"}
             size="sm"
             onClick={editorActions.toggleBlockquote}
-            className="h-8 w-8 p-0"
+            className={cn(
+              "h-8 w-8 p-0",
+              formatState.isBlockquote
+                ? "bg-primary/40 hover:bg-primary/50"
+                : "bg-slate-400/20 hover:bg-slate-400/30"
+            )}
             aria-label="Blockquote"
             disabled={!canEdit}
           >
@@ -331,7 +357,12 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             variant={formatState.isCode ? "default" : "ghost"}
             size="sm"
             onClick={editorActions.toggleCode}
-            className="h-8 w-8 p-0"
+            className={cn(
+              "h-8 w-8 p-0",
+              formatState.isCode
+                ? "bg-primary/40 hover:bg-primary/50"
+                : "bg-slate-400/20 hover:bg-slate-400/30"
+            )}
             aria-label="Code"
             disabled={!canEdit}
           >
