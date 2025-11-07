@@ -64,6 +64,8 @@ interface SignatureSidebarProps {
       signedAt: string;
     };
   }>;
+  /** Whether the current user can add/manage marks (owner or editor) */
+  canAddMarks?: boolean;
 }
 
 // Memoized pending mark item for performance
@@ -205,6 +207,7 @@ DocumentMarkItem.displayName = "DocumentMarkItem";
 export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   signatureRequests,
   signatureMarks = [],
+  canAddMarks = false,
 }) => {
   const uiState = useStore(editorUIState);
   const editor = useStore(editorInstance);
@@ -228,8 +231,8 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
     [signatureMarks, currentUser?.email]
   );
 
-  // Check if current user is the document owner
-  const isOwner = !pendingSigners.length; // Simple check - if no pending signers, user is owner
+  // Current user can add marks if they have edit permissions
+  const canInsertMarks = canAddMarks;
 
   /**
    * Handle signer selection
@@ -364,8 +367,8 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
             </div>
           )}
 
-          {/* OWNER SECTION - Show if user is owner */}
-          {pendingSigners.length > 0 && (
+          {/* OWNER/EDITOR SECTION - Show if user can add marks */}
+          {canInsertMarks && (
             <div className="space-y-3">
               <h4 className="text-xs font-semibold text-muted-foreground">
                 Insert Signature Mark
@@ -400,7 +403,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
               </Select>
               {pendingSigners.length === 0 && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  No pending signers
+                  Assign to unassigned or add signers to document
                 </p>
               )}
             </div>
