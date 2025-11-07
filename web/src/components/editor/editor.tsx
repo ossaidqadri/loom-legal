@@ -1283,12 +1283,14 @@ const DocumentEditor = ({
   return (
     <Fragment>
       {/* Editor Toolbar - Original Layout (Formatting Only) */}
-      <div className="sticky top-0 z-[40] bg-sidebar shadow-sm- border-b">
+      <div
+        className={cn(
+          "sticky top-0 z-[40] bg-sidebar shadow-sm- border-b transition-all duration-300 ease-in-out",
+          getSidebarMargin,
+        )}
+      >
         <div
-          className={cn(
-            "transition-all duration-300 ease-in-out",
-            getSidebarMargin,
-          )}
+          className="w-full"
         >
           <div className="flex items-center w-full py-1 gap-2">
             <div className="flex-1 min-w-0">
