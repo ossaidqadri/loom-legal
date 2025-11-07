@@ -397,4 +397,57 @@ export const editorActions = {
         errorMessage !== undefined ? errorMessage : current.saveErrorMessage,
     });
   },
+
+  // Signature mark operations
+  insertSignatureMark: (attributes: {
+    id: string;
+    type: "signature" | "initial";
+    label?: string;
+    assignedTo: { email: string; name?: string };
+    status: "pending" | "signed";
+    signature?: {
+      id: string;
+      dataUrl: string;
+      signedBy: { userId: string; email: string; name: string };
+      signedAt: string;
+    };
+  }) => {
+    const editor = editorInstance.get();
+    if (editor && !editor.isDestroyed) {
+      editor.commands.insertSignatureMark(attributes);
+    }
+  },
+
+  updateSignatureMark: (
+    id: string,
+    updates: Partial<{
+      status: "pending" | "signed";
+      signature: {
+        id: string;
+        dataUrl: string;
+        signedBy: { userId: string; email: string; name: string };
+        signedAt: string;
+      };
+    }>
+  ) => {
+    const editor = editorInstance.get();
+    if (editor && !editor.isDestroyed) {
+      editor.commands.updateSignatureMark(id, updates);
+    }
+  },
+
+  removeSignatureMark: (id: string) => {
+    const editor = editorInstance.get();
+    if (editor && !editor.isDestroyed) {
+      editor.commands.removeSignatureMark(id);
+    }
+  },
+
+  // Insert signature at cursor position (legacy support)
+  insertSignature: (attributes: { signatureId: string; type: "signature" | "initial"; dataUrl: string }) => {
+    const editor = editorInstance.get();
+    if (editor && !editor.isDestroyed) {
+      editor.commands.setSignature(attributes);
+    }
+  },
 };

@@ -369,6 +369,22 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             <PenTool className="h-4 w-4" />
           </Button>
 
+          {/* Insert Inline Signature Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              // This would trigger the signature panel to open for inline insertion
+              // We'll need to trigger this from the editor component via a ref or callback
+              window.dispatchEvent(new CustomEvent('insert-inline-signature'));
+            }}
+            className="h-8 w-8 p-0"
+            aria-label="Insert signature inline"
+            title="Insert signature at cursor position"
+          >
+            <PenTool className="h-4 w-4 opacity-70" style={{ transform: 'rotate(45deg)' }} />
+          </Button>
+
           <Button
             variant="ghost"
             size="sm"

@@ -1,28 +1,28 @@
 /**
  * SignatureSidebar Component
- * Provides a dedicated sidebar for managing signature zones and placement mode.
+ * Provides a dedicated sidebar for managing signature marks inserted inline with text.
  * Follows the same design pattern as CommentsSidebar and EditorAIChatPanel for consistency.
  *
  * Features:
- * - Toggle signature placement mode (drag-to-create zones)
+ * - Insert signature marks at cursor position
  * - Select target signer from pending signature requests
  * - Choose signature type (signature or initial)
- * - Toggle safe area overlay visibility
+ * - View and manage all signature marks in the document
  * - Responsive 320px fixed sidebar with smooth transitions
  *
  * State Management:
  * - Uses nanostores (editorUIState) for managing:
  *   - isSignatureSidebarOpen: sidebar visibility
- *   - isSignaturePlacementMode: whether user can drag-to-create zones
- *   - selectedSignerEmail: who the signature zone is for
+ *   - selectedSignerEmail: who the signature mark is for
  *   - selectedSignatureType: signature vs initial
- *   - showSafeAreaOverlay: visibility of margin guides
  */
 
 import { useStore } from "@nanostores/react";
-import { PenTool, X, Eye, EyeOff } from "lucide-react";
+import { PenTool, X, Plus, Trash2 } from "lucide-react";
+import { useCallback, useMemo } from "react";
 import type React from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -30,63 +30,119 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { editorUIState, editorActions } from "@/state/editor";
+import { editorInstance } from "@/state/editor";
+import { $auth } from "@/state/auth";
 import type { Document } from "@/shared-types";
+import { nanoid } from "nanoid";
 
 interface SignatureSidebarProps {
   /** Signature requests from the document */
   signatureRequests: Document["signatureRequests"];
-  /** Callback when a zone is created via drag interaction */
-  onZoneCreated?: () => void;
+  /** Signature marks in the document */
+  signatureMarks?: Array<{
+    id: string;
+    type: "signature" | "initial";
+    label?: string;
+    assignedTo: { email: string; name?: string };
+    status: "pending" | "signed";
+    signature?: {
+      id: string;
+      dataUrl: string;
+      signedBy: { userId: string; email: string; name: string };
+      signedAt: string;
+    };
+  }>;
 }
 
 export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   signatureRequests,
-  onZoneCreated,
+  signatureMarks = [],
 }) => {
   const uiState = useStore(editorUIState);
+  const editor = useStore(editorInstance);
+  const { user: currentUser } = useStore($auth);
 
   // Filter to only pending signature requests
-  const pendingSigners = (signatureRequests || []).filter(
-    (req) => req.status === "pending"
+  const pendingSigners = useMemo(
+    () => (signatureRequests || []).filter((req) => req.status === "pending"),
+    [signatureRequests]
   );
 
-  /**
-   * Handle placement mode toggle
-   * When enabled, user can drag-to-create signature zones on document
-   */
-  const handleTogglePlacementMode = () => {
-    editorActions.setSignaturePlacementMode(
-      !uiState.isSignaturePlacementMode
-    );
-  };
+  // Filter marks assigned to current user that are pending
+  const myPendingMarks = useMemo(
+    () =>
+      signatureMarks.filter(
+        (mark) =>
+          mark.status === "pending" &&
+          (mark.assignedTo?.email === currentUser?.email ||
+            mark.assignedTo?.email === "unassigned")
+      ),
+    [signatureMarks, currentUser?.email]
+  );
+
+  // Check if current user is the document owner
+  const isOwner = !pendingSigners.length; // Simple check - if no pending signers, user is owner
 
   /**
    * Handle signer selection
-   * Updates the email to assign zones to
+   * Updates the email to assign marks to
    */
-  const handleSelectSigner = (email: string) => {
+  const handleSelectSigner = useCallback((email: string) => {
     editorActions.setSelectedSignerEmail(
       email === "unassigned" ? "unassigned" : email
     );
-  };
+  }, []);
 
   /**
    * Handle signature type selection
    * Switches between "signature" and "initial" types
    */
-  const handleSelectType = (type: "signature" | "initial") => {
+  const handleSelectType = useCallback((type: "signature" | "initial") => {
     editorActions.setSelectedSignatureType(type);
-  };
+  }, []);
 
   /**
-   * Handle safe area overlay toggle
-   * Shows/hides margin guides and safe zones
+   * Insert a signature mark at the current cursor position
    */
-  const handleToggleSafeArea = () => {
-    editorActions.toggleSafeAreaOverlay();
-  };
+  const handleInsertMark = useCallback(() => {
+    if (!editor || editor.isDestroyed) return;
+
+    const markId = nanoid();
+    const mark = {
+      id: markId,
+      type: uiState.selectedSignatureType,
+      assignedTo: {
+        email: uiState.selectedSignerEmail || "unassigned",
+      },
+      status: "pending" as const,
+    };
+
+    editor.commands.insertSignatureMark(mark);
+  }, [editor, uiState.selectedSignatureType, uiState.selectedSignerEmail]);
+
+  /**
+   * Delete a signature mark by ID
+   */
+  const handleDeleteMark = useCallback((markId: string) => {
+    if (!editor || editor.isDestroyed) return;
+    editor.commands.removeSignatureMark(markId);
+  }, [editor]);
+
+  /**
+   * Click on a mark to sign it
+   */
+  const handleMarkClick = useCallback((markId: string) => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("signature-mark-click", {
+          detail: { markId },
+        })
+      );
+    }
+  }, []);
 
   return (
     <div
@@ -106,18 +162,14 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
           <div>
             <h3 className="text-sm font-semibold">Signatures</h3>
             <p className="text-xs text-muted-foreground">
-              {pendingSigners.length} pending
+              {signatureMarks.length} marks
             </p>
           </div>
         </div>
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => {
-            // When closing the sidebar, also disable placement mode to avoid leaving editor in signing state
-            editorActions.setSignaturePlacementMode(false);
-            editorActions.setSignatureSidebarOpen(false);
-          }}
+          onClick={() => editorActions.setSignatureSidebarOpen(false)}
           className="h-8 w-8 p-0"
         >
           <X className="w-4 h-4" />
@@ -126,146 +178,181 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
 
       {/* ===== CONTENT ===== */}
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
-        {/* Placement Mode Toggle */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <label className="text-sm font-medium">Zone Placement</label>
-            <Button
-              variant={
-                uiState.isSignaturePlacementMode ? "default" : "outline"
-              }
-              size="sm"
-              onClick={handleTogglePlacementMode}
-              className="h-8 px-3 text-xs"
-            >
-              {uiState.isSignaturePlacementMode ? "Active" : "Off"}
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {uiState.isSignaturePlacementMode
-              ? "Click and drag on document to create zones"
-              : "Enable to start placing signature zones"}
-          </p>
-        </div>
-
-        {/* Signer Selection - Always visible when sidebar open */}
-        <div className="border-t border-border pt-4">
-          <label className="text-xs font-medium text-muted-foreground block mb-2">
-            Assign to Signer
-          </label>
-          <Select
-            value={uiState.selectedSignerEmail || ""}
-            onValueChange={handleSelectSigner}
-            disabled={!uiState.isSignaturePlacementMode}
-          >
-            <SelectTrigger className="w-full h-9 text-sm">
-              <SelectValue placeholder="Select a signer..." />
-            </SelectTrigger>
-            <SelectContent>
-              {/* Unassigned option */}
-              <SelectItem value="unassigned">
-                <div className="flex flex-col">
-                  <span className="text-sm">Unassigned</span>
-                  <span className="text-xs text-muted-foreground">
-                    Assign later
-                  </span>
-                </div>
-              </SelectItem>
-
-              {/* Pending signers */}
-              {pendingSigners.length > 0 &&
-                pendingSigners.map((signer) => (
-                  <SelectItem key={signer.id} value={signer.email}>
-                    <div className="flex flex-col">
-                      <span className="text-sm">{signer.email}</span>
+        {/* SIGNER SECTION - Show if user has pending marks */}
+        {myPendingMarks.length > 0 && (
+          <div className="space-y-3 pb-4 border-b border-border">
+            <h4 className="text-xs font-semibold text-muted-foreground">
+              Your Pending Signatures ({myPendingMarks.length})
+            </h4>
+            <div className="space-y-2">
+              {myPendingMarks.map((mark) => (
+                <div
+                  key={mark.id}
+                  className="p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                  onClick={() => handleMarkClick(mark.id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        {mark.type === "signature" ? "Signature" : "Initial"}
+                      </Badge>
+                      {mark.label && (
+                        <span className="text-xs font-medium">{mark.label}</span>
+                      )}
                     </div>
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-          {pendingSigners.length === 0 && (
-            <p className="text-xs text-muted-foreground mt-2">
-              No pending signers - share the document to add them
-            </p>
-          )}
-        </div>
-
-        {/* Signature Type Selection - Always visible when sidebar open */}
-        <div className="border-t border-border pt-4">
-          <label className="text-xs font-medium text-muted-foreground block mb-2">
-            Signature Type
-          </label>
-          <div className="flex gap-2">
-            <Button
-              variant={
-                uiState.selectedSignatureType === "signature"
-                  ? "default"
-                  : "outline"
-              }
-              size="sm"
-              onClick={() => handleSelectType("signature")}
-              className="flex-1 h-9 text-xs"
-              disabled={!uiState.isSignaturePlacementMode}
-            >
-              Signature
-            </Button>
-            <Button
-              variant={
-                uiState.selectedSignatureType === "initial"
-                  ? "default"
-                  : "outline"
-              }
-              size="sm"
-              onClick={() => handleSelectType("initial")}
-              className="flex-1 h-9 text-xs"
-              disabled={!uiState.isSignaturePlacementMode}
-            >
-              Initial
-            </Button>
+                    <span className="text-xs text-blue-600 font-medium">
+                      Click to sign →
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Safe Area Overlay Toggle */}
-        <div className="border-t border-border pt-4">
-          <label className="text-xs font-medium text-muted-foreground block mb-2">
-            Visual Guides
-          </label>
-          <Button
-            variant={uiState.showSafeAreaOverlay ? "default" : "outline"}
-            size="sm"
-            onClick={handleToggleSafeArea}
-            className="w-full h-9 text-xs flex items-center justify-center gap-2"
-            disabled={!uiState.isSignaturePlacementMode}
-          >
-            {uiState.showSafeAreaOverlay ? (
-              <>
-                <Eye className="w-4 h-4" />
-                Guides Visible
-              </>
-            ) : (
-              <>
-                <EyeOff className="w-4 h-4" />
-                Guides Hidden
-              </>
+        {/* OWNER SECTION - Show if user is owner */}
+        {pendingSigners.length > 0 && (
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold text-muted-foreground">
+              Insert Signature Mark
+            </h4>
+
+          {/* Signer Selection */}
+          <div>
+            <label className="text-xs font-medium text-muted-foreground block mb-2">
+              Assign to
+            </label>
+            <Select
+              value={uiState.selectedSignerEmail || ""}
+              onValueChange={handleSelectSigner}
+            >
+              <SelectTrigger className="w-full h-9 text-sm">
+                <SelectValue placeholder="Select signer..." />
+              </SelectTrigger>
+              <SelectContent>
+                {/* Unassigned option */}
+                <SelectItem value="unassigned">
+                  <span className="text-sm">Unassigned</span>
+                </SelectItem>
+
+                {/* Pending signers */}
+                {pendingSigners.length > 0 &&
+                  pendingSigners.map((signer) => (
+                    <SelectItem key={signer.id} value={signer.email}>
+                      <span className="text-sm">{signer.email}</span>
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            {pendingSigners.length === 0 && (
+              <p className="text-xs text-muted-foreground mt-1">
+                No pending signers
+              </p>
             )}
-          </Button>
-          <p className="text-xs text-muted-foreground mt-2">
-            Shows margin areas and safe zones where signatures can be placed
-          </p>
-        </div>
-      </div>
+          </div>
 
-      {/* ===== FOOTER INFO ===== */}
-      {uiState.isSignaturePlacementMode && (
-        <div className="border-t border-border p-4 bg-muted/30 text-xs text-muted-foreground space-y-1">
+          {/* Signature Type Selection */}
           <div>
-            <strong>Minimum size:</strong> 50×30 pixels
+            <label className="text-xs font-medium text-muted-foreground block mb-2">
+              Type
+            </label>
+            <div className="flex gap-2">
+              <Button
+                variant={
+                  uiState.selectedSignatureType === "signature"
+                    ? "default"
+                    : "outline"
+                }
+                size="sm"
+                onClick={() => handleSelectType("signature")}
+                className="flex-1 h-8 text-xs"
+              >
+                Signature
+              </Button>
+              <Button
+                variant={
+                  uiState.selectedSignatureType === "initial"
+                    ? "default"
+                    : "outline"
+                }
+                size="sm"
+                onClick={() => handleSelectType("initial")}
+                className="flex-1 h-8 text-xs"
+              >
+                Initial
+              </Button>
+            </div>
           </div>
-          <div>
-            <strong>Tip:</strong> Drag to create zones, press Esc to cancel
+
+            {/* Insert Button */}
+            <Button
+              onClick={handleInsertMark}
+              className="w-full h-9 text-sm gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Insert at Cursor
+            </Button>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* Marks List - Show all marks for owners */}
+        {signatureMarks.length > 0 && (
+          <div className="border-t border-border pt-4">
+            <h4 className="text-xs font-semibold text-muted-foreground mb-3">
+              Marks in Document ({signatureMarks.length})
+            </h4>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {signatureMarks.map((mark) => (
+                <div
+                  key={mark.id}
+                  className="p-3 rounded-lg border border-border bg-muted/50 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge
+                          variant={
+                            mark.type === "signature" ? "default" : "outline"
+                          }
+                          className="text-xs"
+                        >
+                          {mark.type === "signature" ? "S" : "I"}
+                        </Badge>
+                        {mark.status === "signed" && (
+                          <Badge
+                            variant="outline"
+                            className="bg-green-50 text-green-700 text-xs"
+                          >
+                            Signed
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {mark.assignedTo?.email === "unassigned"
+                          ? "Unassigned"
+                          : mark.assignedTo?.email}
+                      </p>
+                      {mark.signature?.signedBy && (
+                        <p className="text-xs text-muted-foreground">
+                          Signed by {mark.signature.signedBy.name}
+                        </p>
+                      )}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteMark(mark.id)}
+                      className="h-7 w-7 p-0 flex-shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

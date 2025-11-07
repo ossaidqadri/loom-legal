@@ -33,6 +33,7 @@ import {
   TableRowPlus,
 } from "tiptap-pagination-plus";
 import { SignatureNode } from "./extensions/signature-node";
+import { SignatureMark } from "./extensions/signature-mark";
 import * as Y from "yjs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -56,9 +57,6 @@ import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
-import { SignatureZoneMarker } from "./signature-zone-marker";
-import { ZoneClickPlacer } from "./zone-click-placer";
-import { getAbsolutePosition, getPageDimensions, getSignatureForZone } from "@/lib/signature-positioning";
 
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
@@ -97,6 +95,22 @@ const DEBUG = false;
 const debug = (...args: any[]) => DEBUG && console.log("[Editor]", ...args);
 const debugError = (...args: any[]) =>
   DEBUG && console.error("[Editor]", ...args);
+
+// Helper function to extract signature marks from editor content
+const extractSignatureMarksFromEditor = (editor: any) => {
+  if (!editor || editor.isDestroyed) return [];
+
+  const marks: any[] = [];
+  const { doc } = editor.state;
+
+  doc.nodesBetween(0, doc.content.size, (node: any) => {
+    if (node.type.name === "signatureMark") {
+      marks.push(node.attrs);
+    }
+  });
+
+  return marks;
+};
 
 const DocumentEditor = ({
   documentId,
@@ -152,17 +166,14 @@ const DocumentEditor = ({
   const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // New zone-based signature state
+  // Signature mark state
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
   const [signatureContext, setSignatureContext] = useState<{
     type: "signature" | "initial";
     email: string;
-    zonesCount: number;
-    specificZoneId?: string; // To track if signing a specific zone
+    markId?: string;
   } | null>(null);
-  const [zonePlacementMode, setZonePlacementMode] = useState(false);
-  const [selectedSignerEmail, setSelectedSignerEmail] = useState<string | null>(null);
-  const [selectedZoneType, setSelectedZoneType] = useState<"signature" | "initial">("signature");
+  const [signatureMarks, setSignatureMarks] = useState<any[]>([]);
 
   // Subscribe to AI panel state for responsive layout
   const editorUI = useStore(editorUIState);
@@ -404,6 +415,7 @@ const DocumentEditor = ({
         TableCellPlus,
         TableHeaderPlus,
         SignatureNode,
+        SignatureMark,
         PaginationPlus.configure({
           ...PAGINATION_CONFIG,
           onPageCountChange: (t: number) =>
@@ -514,6 +526,47 @@ const DocumentEditor = ({
 
     debug("Updated collaboration user info:", { id: userId, name: userName });
   }, [provider, currentUser]);
+
+  // Extract signature marks from editor whenever it updates
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+
+    const updateSignatureMarks = () => {
+      const marks = extractSignatureMarksFromEditor(editor);
+      setSignatureMarks(marks);
+    };
+
+    editor.on("update", updateSignatureMarks);
+    updateSignatureMarks();
+
+    return () => {
+      editor.off("update", updateSignatureMarks);
+    };
+  }, [editor]);
+
+  // Sync saved signature marks back into the editor when document data changes
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !documentData?.signatureMarks) return;
+
+    const dbMarks = documentData.signatureMarks;
+    const editorMarks = extractSignatureMarksFromEditor(editor);
+
+    debug("[SyncMarks] DB has", dbMarks.length, "marks, editor has", editorMarks.length);
+
+    // Update each mark in editor if it changed in database
+    dbMarks.forEach((dbMark: any) => {
+      const editorMark = editorMarks.find((m) => m.id === dbMark.id);
+
+      // If mark status changed (pending->signed), update it
+      if (editorMark && editorMark.status !== dbMark.status) {
+        debug("[SyncMarks] Syncing mark", dbMark.id, "from", editorMark.status, "to", dbMark.status);
+        editor.commands.updateSignatureMark(dbMark.id, {
+          status: dbMark.status,
+          signature: dbMark.signature,
+        });
+      }
+    });
+  }, [editor, documentData?.signatureMarks]);
 
   // Load initial content when editor and document are ready
   // Note: We load content even if provider isn't synced (for offline/solo editing)
@@ -906,151 +959,146 @@ const DocumentEditor = ({
     [addReply],
   );
 
-  // New zone-based signature handlers
-  const handleZoneClick = useCallback(
-    (zoneId: string) => {
-      if (!documentData || !currentUser) return;
+  // Handle signature mark click - open signature panel to sign
+  const handleMarkClick = useCallback(
+    (markId: string) => {
+      if (!currentUser) return;
 
-      const zone = documentData.signatureZones?.find((z) => z.id === zoneId);
-      if (!zone) return;
+      const mark = signatureMarks.find((m) => m.id === markId);
+      if (!mark) return;
 
-      // Check if zone is assigned to current user
+      // Check if mark is assigned to current user
       const isAssigned =
-        zone.assignedTo.email === currentUser.email;
+        mark.assignedTo?.email === currentUser.email ||
+        mark.assignedTo?.email === "unassigned";
 
       if (!isAssigned) return;
 
-      // Check if this specific zone is already signed
-      if (zone.status === "signed") {
-        // Zone is already signed, no need to sign again
-        return;
-      }
+      // Check if already signed
+      if (mark.status === "signed") return;
 
-      // Set the signature context to sign this specific zone only
+      // Open signature panel
       setSignatureContext({
-        type: zone.type,
+        type: mark.type,
         email: currentUser.email,
-        zonesCount: 1, // Always 1 for individual zone signing
-        specificZoneId: zoneId, // Track the specific zone to sign
+        markId,
       });
       setIsSignaturePanelOpen(true);
     },
-    [documentData, currentUser]
+    [signatureMarks, currentUser]
   );
 
-  const handleSignatureComplete = useCallback(
-    async (dataUrl: string, signatureType: "signature" | "initial", specificZoneId?: string) => {
-      if (!documentData || !currentUser) return;
+  // Set up event listener for signature mark clicks
+  useEffect(() => {
+    const handleSignatureMarkClick = (event: any) => {
+      const { markId } = event.detail;
+      handleMarkClick(markId);
+    };
 
-      // Create a signature entry
+    window.addEventListener('signature-mark-click', handleSignatureMarkClick);
+
+    return () => {
+      window.removeEventListener('signature-mark-click', handleSignatureMarkClick);
+    };
+  }, [handleMarkClick]);
+
+  const handleSignatureComplete = useCallback(
+    async (dataUrl: string, signatureType: "signature" | "initial") => {
+      if (!documentData || !currentUser || !editor) return;
+
+      const markId = signatureContext?.markId;
+      if (!markId) return;
+
+      // Create signature data
       const newSignature = {
         id: nanoid(),
-        type: signatureType,
         dataUrl,
         signedBy: {
           userId: currentUser.id,
           email: currentUser.email,
           name: currentUser.displayName || currentUser.email || "Anonymous",
         },
-        signedAt: new Date(),
+        signedAt: new Date().toISOString(),
       };
 
-      // Update zones: if specificZoneId is provided, only update that zone, otherwise update all zones of the same type for the user
-      let updatedZones;
-      if (specificZoneId) {
-        // Update only the specific zone
-        updatedZones = documentData.signatureZones?.map((zone) =>
-          zone.id === specificZoneId
-            ? { ...zone, status: "signed" as const, signedAt: new Date() }
-            : zone
-        ) || [];
-      } else {
-        // Update ALL zones assigned to this user with this type (legacy behavior)
-        updatedZones = documentData.signatureZones?.map((zone) =>
-          zone.assignedTo.email === currentUser.email && zone.type === signatureType
-            ? { ...zone, status: "signed" as const, signedAt: new Date() }
-            : zone
-        ) || [];
+      // Update the signature mark in editor
+      console.log("[SignatureComplete] Updating mark:", markId, newSignature);
+      const updateSuccess = editor.commands.updateSignatureMark(markId, {
+        status: "signed",
+        signature: newSignature,
+      });
+
+      if (!updateSuccess) {
+        console.error("[SignatureComplete] Failed to update signature mark in editor:", markId);
+        setSignatureContext(null);
+        return;
       }
+      console.log("[SignatureComplete] Mark updated successfully in editor");
+
+      // Add signature to document signatures array
+      const updatedSignatures = [
+        ...(documentData.signatures || []),
+        newSignature,
+      ];
 
       // Update signature request status if applicable
       const updatedSignatureRequests = documentData.signatureRequests?.map((req) =>
-        (req.userId === currentUser.id || req.email === currentUser.email) && req.status === "pending"
+        (req.userId === currentUser.id || req.email === currentUser.email) &&
+        req.status === "pending"
           ? { ...req, status: "signed" as const }
           : req
       );
 
-      await updateDocument(documentData._id, {
-        signatures: [...(documentData.signatures || []), newSignature],
-        signatureZones: updatedZones,
-        signatureRequests: updatedSignatureRequests,
-      });
+      // Extract all current marks from editor (after update)
+      setTimeout(() => {
+        const currentMarks = extractSignatureMarksFromEditor(editor);
 
-      // If editor is available, insert the signature node at the current cursor position
-      if (editor) {
-        editor.chain().focus().setSignature({
-          signatureId: newSignature.id,
-          type: signatureType,
-          dataUrl: newSignature.dataUrl,
-        }).run();
-      }
+        // Save to database
+        updateDocument(documentData._id, {
+          signatures: updatedSignatures,
+          signatureMarks: currentMarks,
+          signatureRequests: updatedSignatureRequests,
+        });
+      }, 0);
 
       setSignatureContext(null);
     },
-    [documentData, currentUser, updateDocument, editor]
+    [documentData, currentUser, editor, updateDocument, signatureContext?.markId]
   );
 
   const handleUnlockDocument = useCallback(async () => {
-    if (!documentData || !canUnlockDocument) return;
+    if (!documentData || !canUnlockDocument || !editor) return;
 
-    // Reset all signatures but keep the signature zones in 'pending' state
-    const resetZones = documentData.signatureZones?.map(zone => ({
-      ...zone,
-      status: "pending" as const,
-      signedAt: undefined
-    })) || [];
+    // Reset signature marks to pending status
+    const currentMarks = extractSignatureMarksFromEditor(editor);
+    const resetMarks = currentMarks.map((mark: any) => ({
+      ...mark,
+      status: "pending",
+      signature: undefined,
+    }));
 
     // Reset signature requests to 'pending' status
-    const resetRequests = documentData.signatureRequests?.map(request => ({
+    const resetRequests = documentData.signatureRequests?.map((request) => ({
       ...request,
-      status: "pending" as const
+      status: "pending" as const,
     })) || [];
+
+    // Update marks in editor
+    currentMarks.forEach((mark: any) => {
+      editor.commands.updateSignatureMark(mark.id, {
+        status: "pending",
+        signature: undefined,
+      });
+    });
 
     await updateDocument(documentData._id, {
       signatures: [],
-      signatureZones: resetZones,
+      signatureMarks: resetMarks,
       signatureRequests: resetRequests,
     });
-    
-    // Close the confirmation dialog after unlocking
+
     setShowUnlockDialog(false);
-  }, [documentData, canUnlockDocument, updateDocument]);
-
-  const handleZoneCreated = useCallback(
-    async (zone: NonNullable<Document["signatureZones"]>[number]) => {
-      if (!documentData) return;
-
-      const updatedZones = [...(documentData.signatureZones || []), zone];
-
-      await updateDocument(documentData._id, {
-        signatureZones: updatedZones,
-      });
-    },
-    [documentData, updateDocument]
-  );
-
-  const handleDeleteZone = useCallback(
-    async (zoneId: string) => {
-      if (!documentData) return;
-
-      const updatedZones = documentData.signatureZones?.filter((z) => z.id !== zoneId) || [];
-
-      await updateDocument(documentData._id, {
-        signatureZones: updatedZones,
-      });
-    },
-    [documentData, updateDocument]
-  );
+  }, [documentData, canUnlockDocument, editor, updateDocument]);
 
   // Add keyboard shortcut for manual save (Ctrl+S)
   useEffect(() => {
@@ -1278,50 +1326,6 @@ const DocumentEditor = ({
         )}
       >
         <div className="max-w-4xl mx-auto relative">
-          {/* Zone Click Placer - for document owners to create zones by clicking */}
-          {editorUI.isSignaturePlacementMode && permissions.canEdit && (
-            <ZoneClickPlacer
-              isActive={editorUI.isSignaturePlacementMode}
-              selectedEmail={editorUI.selectedSignerEmail}
-              selectedType={editorUI.selectedSignatureType}
-              containerRef={editorContainerRef}
-              pageDimensions={getPageDimensions()}
-              pageSettings={{
-                pageWidth: 816, // Letter @ 96 DPI
-                pageHeight: 1056,
-                margins: {
-                  top: 1,
-                  right: 1,
-                  bottom: 1,
-                  left: 1,
-                },
-              }}
-              pageCount={editorUI.totalPages || 1}
-              onZoneCreated={handleZoneCreated}
-            />
-          )}
-
-          {/* Render Signature Zones */}
-          {documentData?.signatureZones?.map((zone) => {
-            const absolutePosition = getAbsolutePosition(zone, getPageDimensions());
-            const signature = getSignatureForZone(zone, documentData.signatures);
-            const isAssignedToCurrentUser = zone.assignedTo.email === currentUser?.email;
-            const canDelete = permissions.canEdit && !isDocumentLocked;
-
-            return (
-              <SignatureZoneMarker
-                key={zone.id}
-                zone={zone}
-                signature={signature}
-                absolutePosition={absolutePosition}
-                isAssignedToCurrentUser={isAssignedToCurrentUser}
-                canDelete={canDelete}
-                onClick={() => handleZoneClick(zone.id)}
-                onDelete={() => handleDeleteZone(zone.id)}
-              />
-            );
-          })}
-
           <EditorContent editor={editor} className="w-full h-full bg-white" />
         </div>
       </div>
@@ -1486,10 +1490,11 @@ const DocumentEditor = ({
         activeCommentId={activeCommentId}
       />
 
-      {/* Signature Sidebar - for document owners to manage signature zones */}
-      {permissions.canEdit && !isDocumentLocked && (
+      {/* Signature Sidebar - for document owners to manage signature marks, or signers to see marks */}
+      {((permissions.canEdit && !isDocumentLocked) || userSignatureRequest) && (
         <SignatureSidebar
           signatureRequests={documentData?.signatureRequests}
+          signatureMarks={signatureMarks}
         />
       )}
 
@@ -1504,15 +1509,16 @@ const DocumentEditor = ({
             editor.commands.focus();
           }
         }}
-        onPlaceSignature={(dataUrl, signatureType) => 
-          handleSignatureComplete(dataUrl, signatureType, signatureContext?.specificZoneId)
+        onPlaceSignature={(dataUrl, signatureType) =>
+          handleSignatureComplete(dataUrl, signatureType)
         }
         document={documentData}
         signatureCount={documentData?.signatures?.length || 0}
         isSignatureRequest={!!userSignatureRequest}
         signatureType={signatureContext?.type}
         zoneEmail={signatureContext?.email}
-        affectedZonesCount={signatureContext?.zonesCount}
+        affectedZonesCount={1}
+        signatureContext={signatureContext}
       />
     </Fragment>
   );

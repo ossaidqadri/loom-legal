@@ -29,7 +29,7 @@ declare module "@tiptap/core" {
 
 export const SignatureNode = Node.create<SignatureNodeOptions>({
   name: "signatureNode",
-  // Change to inline node to properly integrate with text flow
+  // Make it a proper inline node for text flow
   group: "inline",
   inline: true,
   atom: true,
@@ -94,14 +94,15 @@ export const SignatureNode = Node.create<SignatureNodeOptions>({
       "span",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
         "data-signature-node": "true",
-        class: "signature-node inline-block border border-gray-300 rounded p-1 mx-1 inline align-middle",
+        class: "signature-node inline-block border border-gray-300 rounded bg-white shadow-sm mx-0.5 align-middle",
+        style: "display: inline-block; line-height: 1; padding: 2px 4px;",
       }),
       [
         "img",
         {
           src: HTMLAttributes.dataUrl || "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjQwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSI1MCIgeT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk5OSI+U2lnbmF0dXJlPC90ZXh0Pjwvc3ZnPg==",
           alt: "Signature",
-          class: "signature-image w-auto h-8 object-contain",
+          class: "signature-image max-h-6 object-contain align-middle",
         },
       ],
     ];

@@ -23,6 +23,13 @@ interface SignaturePanelProps {
   signatureType?: "signature" | "initial";
   zoneEmail?: string;
   affectedZonesCount?: number;
+  signatureContext?: {
+    type: "signature" | "initial";
+    email: string;
+    zonesCount: number;
+    specificZoneId?: string;
+    insertInline?: boolean;
+  } | null;
 }
 
 export function SignaturePanel({
@@ -72,19 +79,10 @@ export function SignaturePanel({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MousePointer className="w-5 h-5" />
-            {signatureType === "signature" ? "Add Signature" : "Add Initial"}
+            {signatureType === "signature" ? "Insert Signature" : "Insert Initial"}
           </DialogTitle>
           <DialogDescription>
-            {affectedZonesCount > 1 ? (
-              <>
-                Draw your {signatureType} once and it will be placed in{" "}
-                <strong>{affectedZonesCount} zones</strong> across the document.
-              </>
-            ) : (
-              <>
-                Draw your {signatureType} below to place it in the document.
-              </>
-            )}
+            Draw your {signatureType} below to sign the marked location.
             {zoneEmail && (
               <span className="block mt-1 text-xs text-muted-foreground">
                 Signing as: {zoneEmail}
@@ -148,9 +146,7 @@ export function SignaturePanel({
                     onClick={placeSignature}
                     variant="default"
                   >
-                    {affectedZonesCount > 1
-                      ? `Sign ${affectedZonesCount} Zones`
-                      : `Place ${signatureType === "signature" ? "Signature" : "Initial"}`}
+                    Sign Mark
                   </Button>
                 </div>
               </div>
