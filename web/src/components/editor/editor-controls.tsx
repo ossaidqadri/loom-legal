@@ -13,6 +13,7 @@ import {
   Printer,
   Quote,
   Redo,
+  Save,
   ShipWheel,
   Star,
   Strikethrough,
@@ -169,10 +170,31 @@ const _SummarizeButton = () => {
     </Button>
   );
 };
-export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?: boolean; isStarred?: boolean }) {
+export function EditorControls({
+  canEdit = true,
+  isStarred = false,
+  forceSave,
+  saveStatus = "idle"
+}: {
+  canEdit?: boolean;
+  isStarred?: boolean;
+  forceSave?: () => Promise<void>;
+  saveStatus?: "idle" | "saving" | "saved" | "error";
+}) {
   const formatState = useStore(editorFormatState);
   const canUndoAction = useStore(canUndo);
   const canRedoAction = useStore(canRedo);
+  const [isSaving, setIsSaving] = React.useState(false);
+
+  const handleSave = React.useCallback(async () => {
+    if (!forceSave || isSaving) return;
+    setIsSaving(true);
+    try {
+      await forceSave();
+    } finally {
+      setIsSaving(false);
+    }
+  }, [forceSave, isSaving]);
 
   return (
     <ScrollArea className="w-full toolbar-scroll">
@@ -198,6 +220,22 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
               className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
             >
               <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSave}
+              disabled={!forceSave || isSaving}
+              aria-label="Save document"
+              className={cn(
+                "h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50",
+                saveStatus === "saved" && "text-green-600",
+                saveStatus === "error" && "text-red-600",
+                isSaving && "animate-spin"
+              )}
+              title={saveStatus === "saving" ? "Saving..." : "Save document (Ctrl+S)"}
+            >
+              <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Button>
           </div>
 

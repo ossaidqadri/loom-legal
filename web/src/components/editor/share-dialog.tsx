@@ -190,31 +190,59 @@ export function ShareDialog({
 
       results.push(...localMatches);
 
-      // Then search CloudStore if available
-      if (cloudStore) {
-        const usersCollection = cloudStore.collection("users");
+      // Then search via API endpoint with auth header
+      try {
+        const response = await fetch(`/api/v1/users/search?q=${encodeURIComponent(query)}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${user?.id || ""}`,
+          },
+        });
 
-        const emailQuery = cloudStore.query
-          .where("email", "CONTAINS", searchLower)
-          .limit(10);
+        if (response.ok) {
+          const data = await response.json();
+          const apiUsers: UserSearchResult[] = (data?.users || []).map(
+            (u: any) => ({
+              id: u.id || u._id,
+              email: u.email,
+              displayName: u.displayName || u.name,
+            }),
+          );
 
-        const result = await usersCollection.get(emailQuery);
+          // Merge and deduplicate by email
+          const uniqueEmails = new Set(results.map(r => r.email.toLowerCase()));
+          const newUsers = apiUsers.filter(
+            u => !uniqueEmails.has(u.email.toLowerCase())
+          );
 
-        const dbUsers: UserSearchResult[] = (result?.collection || []).map(
-          (u: any) => ({
-            id: u._id || u._id,
-            email: u.email,
-            displayName: u.displayName || u.name,
-          }),
-        );
+          results.push(...newUsers);
+        }
+      } catch (apiError) {
+        console.error("API user search failed:", apiError);
+        // Fall back to CloudStore if API fails
+        if (cloudStore) {
+          const usersCollection = cloudStore.collection("users");
+          const emailQuery = cloudStore.query
+            .where("email", "CONTAINS", searchLower)
+            .limit(10);
+          const result = await usersCollection.get(emailQuery);
 
-        // Merge and deduplicate by email
-        const uniqueEmails = new Set(results.map(r => r.email.toLowerCase()));
-        const newUsers = dbUsers.filter(
-          u => !uniqueEmails.has(u.email.toLowerCase())
-        );
+          const dbUsers: UserSearchResult[] = (result?.collection || []).map(
+            (u: any) => ({
+              id: u._id || u._id,
+              email: u.email,
+              displayName: u.displayName || u.name,
+            }),
+          );
 
-        results.push(...newUsers);
+          const uniqueEmails = new Set(results.map(r => r.email.toLowerCase()));
+          const newUsers = dbUsers.filter(
+            u => !uniqueEmails.has(u.email.toLowerCase())
+          );
+
+          results.push(...newUsers);
+        }
       }
 
       setSearchResults(results.slice(0, 5)); // Limit to 5 total results
@@ -222,7 +250,7 @@ export function ShareDialog({
       console.error("User search failed:", error);
       setSearchResults([]);
     }
-  }, [sharedUsers]);
+  }, [sharedUsers, user]);
 
   // Debounced search
   useEffect(() => {

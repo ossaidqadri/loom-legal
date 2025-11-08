@@ -24,9 +24,10 @@ export function useCloudStoreSaver(
   documentId: string,
   document: Document | null,
   options: CloudStoreSaverOptions = {},
+  isSigning: boolean = false,
 ): CloudStoreSaverReturn {
   const {
-    saveInterval = 1000, // 10 seconds
+    saveInterval = 2000, // 2 seconds
     retryAttempts = 3,
     retryDelay = 2000, // 2 seconds
   } = options;
@@ -144,11 +145,11 @@ export function useCloudStoreSaver(
 
   // Listen to editor changes and trigger debounced save
   useEffect(() => {
-    if (!editor || !document) return;
+    if (!editor || !document || isSigning) return;
 
     const handleUpdate = () => {
       const htmlContent = editor.getHTML();
-      if (htmlContent) {
+      if (htmlContent && !isSigning) {
         debouncedSave(htmlContent);
       }
     };
@@ -159,7 +160,7 @@ export function useCloudStoreSaver(
     return () => {
       editor.off("update", handleUpdate);
     };
-  }, [editor, document, debouncedSave]);
+  }, [editor, document, debouncedSave, isSigning]);
 
   // Auto-save on page unload
   useEffect(() => {

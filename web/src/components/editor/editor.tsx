@@ -657,6 +657,8 @@ const DocumentEditor = ({
     editor,
     documentId,
     documentData,
+    {},
+    isSignaturePanelOpen,
   );
 
   // Sync save status to global state for header display
@@ -1320,7 +1322,7 @@ const DocumentEditor = ({
                     <div className="h-12 bg-neutral-200 animate-pulse" />
                   }
                 >
-                  <EditorControls canEdit={permissions.canEdit} />
+                  <EditorControls canEdit={permissions.canEdit} forceSave={forceSave} saveStatus={saveStatus} />
                 </Suspense>
               )}
               {isDocumentLocked && (
