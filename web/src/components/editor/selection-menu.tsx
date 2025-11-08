@@ -106,7 +106,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
       ref={menuRef}
       data-selection-menu
       className={cn(
-        "absolute z-50 bg-background border border-border rounded-lg shadow-sm",
+        "absolute z-50 -bg-background border-border-border-rounded-lg-shadow-sm",
         "animate-in fade-in zoom-in-95 duration-150",
       )}
       style={{
@@ -119,8 +119,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
         {actions.map((action) => (
           <Button
             key={action.label}
-            variant="ghost"
-            size="sm"
+            variant="glass"
             onClick={action.onClick}
             className={cn(
               "flex items-center gap-2 px-3 py-2 text-sm font-medium transition-all",
