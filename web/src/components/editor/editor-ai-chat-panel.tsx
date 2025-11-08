@@ -393,15 +393,15 @@ export function EditorAIChatPanel({
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="relative">
+          <form onSubmit={handleSubmit} className="space-y-2">
+            <div className="relative flex items-end gap-2">
               <Textarea
                 ref={textareaRef}
                 value={inputValue}
                 onChange={(e) => aiChatActions.setInputValue(e.target.value)}
                 placeholder="Ask about your document..."
                 disabled={isTyping || isStreaming}
-                className="min-h-[60px] max-h-32 resize-none pr-12 text-sm focus:ring-2 focus:ring-primary/20 border-border/50"
+                className="min-h-[44px] max-h-32 resize-none flex-1 text-sm focus:ring-2 focus:ring-primary/20 border-border/50 glass-button-primitive"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -412,12 +412,12 @@ export function EditorAIChatPanel({
               />
               <Button
                 type="submit"
-                size="sm"
+                size="icon"
                 disabled={!inputValue.trim() || isTyping || isStreaming}
-                className="absolute right-2 bottom-2 h-8 w-8 p-0 shadow-sm"
+                className="h-10 w-10 flex-shrink-0"
                 aria-label="Send message"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-6 w-6" />
               </Button>
             </div>
             <p className="text-xs text-muted-foreground text-center">

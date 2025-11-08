@@ -170,7 +170,7 @@ export function AppSidebar({
           <SidebarMenuItem className="px-2">
             <SidebarMenuButton asChild>
               <a href="/home" className="flex items-center gap-2">
-                <img src="/logo-black.svg" alt="Lexa" className="h-4 w-auto" />
+                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

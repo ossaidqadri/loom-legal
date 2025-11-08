@@ -45,9 +45,7 @@ export function SiteHeader({
     const totalOpen = sigsOpen + commentsOpen + aiOpen;
 
     if (totalOpen === 0) return "mr-0";
-    if (totalOpen === 1) return "mr-80"; // 320px
-    if (totalOpen === 2) return "mr-[640px]"; // 640px
-    return "mr-[960px]"; // 960px (all 3 sidebars)
+    if (totalOpen > 1) return "mr-80"; // 320px
   }, [isEditorPage, editorUI.isSignatureSidebarOpen, editorUI.isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
 
   // Hide sidebar trigger on mobile when searching
@@ -55,20 +53,20 @@ export function SiteHeader({
 
   return (
     <header className={cn(
-      "px-2 justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-all duration-300 ease-in-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
-      isScrolled && "bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 shadow-sm",
+      "w-full justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-all duration-300 ease-in-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
+      isScrolled && "shadow-sm",
       isEditorPage && "bg-sidebar",
       sidebarMargin
     )}>
       <div
         className={cn(
-          "px-4-lg:px-4 py-3 flex w-full items-center -gap-4",
+          "px-4 lg:px-4 py-3 flex w-full  items-center gap-2",
           shouldHideSidebarTrigger ? "px-2" : "",
         )}
       >
         {!shouldHideSidebarTrigger && (
           <SidebarTrigger
-            className={cn("rounded-full transition-opacity duration-200", "opacity-100")}
+            className={cn("h-6 w-6 p-4 rounded-full transition-opacity duration-200", "opacity-100")}
           />
         )}
 

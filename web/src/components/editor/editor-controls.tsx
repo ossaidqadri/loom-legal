@@ -176,7 +176,7 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
 
   return (
     <ScrollArea className="w-full toolbar-scroll">
-      <div className="flex items-center pl-4 md:pl-0 justify-center gap-2 w-full">
+      <div className="flex items-center px-4 md:pl-2 justify-center gap-2 w-full">
         {/* Undo/Redo */}
         <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button
@@ -400,22 +400,6 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             <PenTool className="h-4 w-4" />
           </Button>
 
-          {/* Insert Inline Signature Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              // This would trigger the signature panel to open for inline insertion
-              // We'll need to trigger this from the editor component via a ref or callback
-              window.dispatchEvent(new CustomEvent('insert-inline-signature'));
-            }}
-            className="h-8 w-8 p-0"
-            aria-label="Insert signature inline"
-            title="Insert signature at cursor position"
-          >
-            <PenTool className="h-4 w-4 opacity-70" style={{ transform: 'rotate(45deg)' }} />
-          </Button>
-
           <Button
             variant="ghost"
             size="sm"
@@ -441,7 +425,7 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
           >
             <Copy className="h-4 w-4" />
           </Button>
-          <Button
+          {/* <Button
             variant="ghost"
             size="sm"
             onClick={() => {
@@ -454,7 +438,7 @@ export function EditorControls({ canEdit = true, isStarred = false }: { canEdit?
             <Star color={isStarred ? "var(--color-yellow-500)" : undefined}
               className={`h-4 w-4`}
             />
-          </Button>
+          </Button> */}
         </div>
       </div>
       <ScrollBar orientation="horizontal" className="opacity-100" />

@@ -93,7 +93,7 @@ function Button({
     asChild?: boolean;
   }) {
     variant = "glass";
-  const Comp = asChild ? Slot : "button";
+  const Comp =  "button"; //asChild ? Slot :
   // const [mode, setMode] = useState<"light" | "dark">("light");
   // const ref = useRef(null);
   // const computeMode = () => {
@@ -118,7 +118,7 @@ function Button({
     <Comp
       data-slot="button"
       // ref={ref}
-      id={variant === "glass" ? "glass-button-primitive" : undefined}
+      // id={variant === "glass" ? "glass-button-primitive" : undefined}
       className={cn(
         buttonVariants({ variant, size, className }),
         // "mix-blend-mode difference",

@@ -1,6 +1,7 @@
 .glass-button-primitive {
     backdrop-filter: url(#glass-primitive-frosted);
     -webkit-backdrop-filter: url(#glass-primitive-frosted);
+    backdrop-filter: blur(2px);
     /*mix-blend-mode: overlay;*/
 }
 .glass-button {

@@ -674,7 +674,7 @@ export const ListView = React.memo(function ListView({
         />
       )}
       <Sheet open={sheetOpen.open} onOpenChange={open => setSheetOpen({ open })}>
-        <SheetContent side="bottom" className="h-auto rounded-t-lg">
+        <SheetContent side="bottom" className="bg-sidebar h-auto rounded-t-lg">
           <SheetHeader>
             <SheetTitle>Actions for {sheetOpen.item?.name}</SheetTitle>
           </SheetHeader>
@@ -710,9 +710,9 @@ export const ListView = React.memo(function ListView({
     <TooltipProvider>
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         {showHeadline && (
-          <div className="mb-4 sticky top-0">
+          <div className="mb-4 z-20 sticky top-0">
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" className="backdrop-blur-sm -shadow-sm border gap-2 pl-0">
+              <Button variant="ghost" className="backdrop-blur-sm- -shadow-sm border gap-2 pl-0">
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
               </Button>

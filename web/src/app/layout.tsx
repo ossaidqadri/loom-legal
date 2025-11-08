@@ -28,39 +28,40 @@ export default function RootLayout({
             width="140%"
             height="140%"
           >
-            {/* Step 1: Create a turbulence map to simulate liquid distortion */}
             <feTurbulence
               type="turbulence"
               baseFrequency="0.02"
-              numOctaves={3}
-              result="turb"
-            />
-            {/* Step 2: Smooth the turbulence */}
-            <feGaussianBlur in="turb" stdDeviation={2} result="blurredTurb" />
-            {/* Step 3: Use the turbulence to displace the background (refraction) */}
+              numOctaves="3"
+              result="turb"></feTurbulence>
+
+            <feGaussianBlur in="turb" stdDeviation="2" result="blurredTurb"
+            ></feGaussianBlur>
+
             <feDisplacementMap
               in="SourceGraphic"
               in2="blurredTurb"
-              scale={30}
+              scale="30"
               xChannelSelector="R"
               yChannelSelector="G"
-              result="distorted"
-            />
-            {/* Step 4: Add a soft inner blur to simulate glass thickness */}
-            <feGaussianBlur in="distorted" stdDeviation="1.5" result="glassy" />
-            {/* Step 5: Slight specular lighting to get the “lens” highlight */}
+              result="distorted"></feDisplacementMap>
+
+            <feGaussianBlur
+              in="distorted"
+              stdDeviation="1.5"
+              result="glassy"></feGaussianBlur>
+
             <feSpecularLighting
               in="blurredTurb"
-              surfaceScale={5}
+              surfaceScale="5"
               specularConstant="0.1"
-              specularExponent={20}
-              lightingColor="black"
+              specularExponent="20"
+              lighting-color="black"
               result="light"
             >
-              <fePointLight x={150} y={80} z={200} />
+              <fePointLight x="150" y="80" z="200"></fePointLight>
             </feSpecularLighting>
-            {/* Step 6: Blend lighting with glass */}
-            <feBlend in="glassy" in2="light" mode="screen" />
+
+            <feBlend in="glassy" in2="light" mode="screen"></feBlend>
           </filter>
         </svg>
       </body>
