@@ -65,12 +65,12 @@ export const AUTH_ENDPOINTS = {
 
   // Password Management
   CHANGE_PASSWORD: `${AUTH_BASE_URL}/api/auth/change-password`,
-  FORGOT_PASSWORD: `${AUTH_BASE_URL}/api/auth/forgot-password`,
-  RESET_PASSWORD: `${AUTH_BASE_URL}/api/auth/reset-password`,
+  FORGOT_PASSWORD: `${AUTH_BASE_URL}/api/v1/auth/password-reset/request`,
+  RESET_PASSWORD: `${AUTH_BASE_URL}/api/v1/auth/password-reset/confirm`,
 
   // Account Verification
-  VERIFY_EMAIL: `${AUTH_BASE_URL}/api/auth/verify-email`,
-  RESEND_VERIFICATION: `${AUTH_BASE_URL}/api/auth/resend-verification`,
+  VERIFY_EMAIL: `${AUTH_BASE_URL}/api/v1/auth/verify-email`,
+  RESEND_VERIFICATION: `${AUTH_BASE_URL}/api/v1/auth/verify-email/resend`,
 } as const;
 
 // =============================================================================
