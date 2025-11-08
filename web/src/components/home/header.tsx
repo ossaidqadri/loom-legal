@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { $isSearching, $searchOpen } from "@/state/search";
 import { $settingsState, openSettingsDialog } from "@/state/settings-dialog";
+import { editorUIState } from "@/state/editor";
 
 interface SiteHeaderProps {
   hideSearch?: boolean;
@@ -32,14 +33,30 @@ export function SiteHeader({
   const isMobile = useIsMobile();
   const { isScrolled } = useScroll();
 
+  // For editor pages, track sidebar state to apply margin
+  const editorUI = useStore(editorUIState);
+  const getSidebarMargin = computed(editorUIState, (state) => {
+    const sigsOpen = state.isSignatureSidebarOpen ? 1 : 0;
+    const commentsOpen = state.isCommentsSidebarOpen ? 1 : 0;
+    const aiOpen = state.isAIPanelOpen ? 1 : 0;
+    const totalOpen = sigsOpen + commentsOpen + aiOpen;
+
+    if (totalOpen === 0) return "mr-0";
+    if (totalOpen === 1) return "mr-80"; // 320px
+    if (totalOpen === 2) return "mr-[640px]"; // 640px
+    return "mr-[960px]"; // 960px (all 3 sidebars)
+  });
+  const sidebarMargin = useStore(getSidebarMargin);
+
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile;
 
   return (
     <header className={cn(
-      "px-2 justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
+      "px-2 justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-all duration-300 ease-in-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
       isScrolled && "bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 shadow-sm",
-      isEditorPage && "bg-sidebar"
+      isEditorPage && "bg-sidebar",
+      isEditorPage && sidebarMargin
     )}>
       <div
         className={cn(

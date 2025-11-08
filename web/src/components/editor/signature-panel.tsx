@@ -27,9 +27,12 @@ interface SignaturePanelProps {
   signatureContext?: {
     type: "signature" | "initial";
     email: string;
-    zonesCount: number;
+    zonesCount?: number;
     specificZoneId?: string;
     insertInline?: boolean;
+    bulkSign?: boolean;
+    pendingMarkIds?: string[];
+    markId?: string;
   } | null;
 }
 
@@ -43,6 +46,7 @@ export function SignaturePanel({
   signatureType = "signature",
   zoneEmail,
   affectedZonesCount = 1,
+  signatureContext,
 }: SignaturePanelProps) {
   const sigCanvas = useRef<SignatureCanvas>(null);
   const [signActive, setSignActive] = useState(false);
@@ -89,6 +93,11 @@ export function SignaturePanel({
             {zoneEmail && (
               <span className="block mt-1 text-xs text-muted-foreground">
                 Signing as: {zoneEmail}
+              </span>
+            )}
+            {signatureContext?.bulkSign && signatureContext?.pendingMarkIds && (
+              <span className="block mt-2 text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                ℹ️ This signature will be applied to all {signatureContext.pendingMarkIds.length} pending mark{signatureContext.pendingMarkIds.length !== 1 ? "s" : ""} for you
               </span>
             )}
           </DialogDescription>

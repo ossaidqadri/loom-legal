@@ -75,7 +75,7 @@ const PAGINATION_CONFIG = {
   pageHeight: 842, // Letter height (11" × 96dpi)
   pageGap: 20,
   pageGapBorderSize: 1,
-  pageBreakBackground: "var(--secondary)",
+  pageBreakBackground: "var(--color-neutral-200)",
   pageHeaderHeight: 0,
   pageFooterHeight: 0,
   footerRight: "",
@@ -172,6 +172,8 @@ const DocumentEditor = ({
     type: "signature" | "initial";
     email: string;
     markId?: string;
+    bulkSign?: boolean;
+    pendingMarkIds?: string[];
   } | null>(null);
   const [signatureMarks, setSignatureMarks] = useState<any[]>([]);
 
@@ -1040,7 +1042,10 @@ const DocumentEditor = ({
       if (!documentData || !currentUser || !editor) return;
 
       const markId = signatureContext?.markId;
-      if (!markId) return;
+      const pendingMarkIds = signatureContext?.pendingMarkIds;
+      const bulkSign = signatureContext?.bulkSign;
+
+      if (!markId || !pendingMarkIds) return;
 
       // Create signature data
       const newSignature = {
@@ -1054,27 +1059,36 @@ const DocumentEditor = ({
         signedAt: new Date().toISOString(),
       };
 
-      // Update the signature mark in editor
-      console.log("[SignatureComplete] Updating mark:", markId, newSignature);
-      const updateSuccess = editor.commands.updateSignatureMark(markId, {
-        status: "signed",
-        signature: newSignature,
-      });
+      // Determine which marks to sign
+      const marksToSign = bulkSign ? pendingMarkIds : [markId];
 
-      if (!updateSuccess) {
-        console.error("[SignatureComplete] Failed to update signature mark in editor:", markId);
+      // Update all applicable marks in editor
+      console.log("[SignatureComplete] Updating marks:", marksToSign, newSignature);
+      let updateCount = 0;
+      for (const mId of marksToSign) {
+        const updateSuccess = editor.commands.updateSignatureMark(mId, {
+          status: "signed",
+          signature: newSignature,
+        });
+        if (updateSuccess) {
+          updateCount++;
+        }
+      }
+
+      if (updateCount === 0) {
+        console.error("[SignatureComplete] Failed to update any signature marks in editor");
         setSignatureContext(null);
         return;
       }
-      console.log("[SignatureComplete] Mark updated successfully in editor");
+      console.log("[SignatureComplete]", updateCount, "mark(s) updated successfully in editor");
 
-      // Add signature to document signatures array
+      // Add signature to document signatures array (only once, used for all marks)
       const updatedSignatures = [
         ...(documentData.signatures || []),
         newSignature,
       ];
 
-      // Update signature request status if applicable
+      // Update signature request status if applicable (mark entire request as signed)
       const updatedSignatureRequests = documentData.signatureRequests?.map((req) =>
         (req.userId === currentUser.id || req.email === currentUser.email) &&
         req.status === "pending"
@@ -1096,7 +1110,7 @@ const DocumentEditor = ({
 
       setSignatureContext(null);
     },
-    [documentData, currentUser, editor, updateDocument, signatureContext?.markId]
+    [documentData, currentUser, editor, updateDocument, signatureContext]
   );
 
   const handleUnlockDocument = useCallback(async () => {
@@ -1391,7 +1405,27 @@ const DocumentEditor = ({
       {/* Floating Sign Button for Signers */}
       {userSignatureRequest && !hasUserSigned && (
         <button
-          onClick={() => setIsSignaturePanelOpen(true)}
+          onClick={() => {
+            // Get all pending marks assigned to current user
+            const myPendingMarks = signatureMarks.filter(
+              (mark) =>
+                mark.status === "pending" &&
+                mark.assignedTo?.email === currentUser?.email
+            );
+
+            // If user has pending marks, set context for bulk signing
+            if (myPendingMarks.length > 0) {
+              // Set context with first mark (will allow bulk signing after)
+              setSignatureContext({
+                type: myPendingMarks[0].type,
+                email: currentUser?.email || "",
+                markId: myPendingMarks[0].id,
+                bulkSign: true, // Flag to allow applying to all pending marks
+                pendingMarkIds: myPendingMarks.map((m) => m.id),
+              });
+            }
+            setIsSignaturePanelOpen(true);
+          }}
           className={cn(
             "fixed bottom-24 z-50 bg-sidebar text-foreground",
             "rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105",
