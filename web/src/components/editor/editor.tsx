@@ -1019,12 +1019,14 @@ const DocumentEditor = ({
       debug("[HandleMarkClick] Opening panel for mark:", { markId, type: mark.type });
 
       // Open signature panel
-      setSignatureContext({
-        type: mark.type,
-        email: currentUser.email,
-        markId,
-      });
-      setIsSignaturePanelOpen(true);
+      if (currentUser?.email) {
+        setSignatureContext({
+          type: mark.type,
+          email: currentUser.email,
+          markId,
+        });
+        setIsSignaturePanelOpen(true);
+      }
     },
     [signatureMarks, currentUser, editor]
   );
