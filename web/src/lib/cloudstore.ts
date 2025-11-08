@@ -1,56 +1,73 @@
 import * as cl from "cloudstore";
+import { atom } from "nanostores";
 import { $auth } from "@/state/auth";
 
 const { default: CloudStore, Adapters } = cl;
 let cloudStore: typeof CloudStore | null = null;
 console.log("cl: ", CloudStore);
 // console.log('Adapters:', CloudStore, Adapters);
+
+// Track CloudStore connection readiness
+export const $cloudStoreReady = atom<boolean>(false);
+
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
   URI: "https://client5.otherdev.com",
   DATABASE_NAME: "cloudstore-demo-lexa",
 };
 
-function createCloudStore(
+async function createCloudStore(
   accessToken?: string,
   tenantId?: string,
-): typeof CloudStore | null {
+): Promise<typeof CloudStore | null> {
   if (!accessToken || !tenantId) {
     console.log("CloudStore: Skipping initialization - missing credentials");
+    $cloudStoreReady.set(false);
     return null;
   }
-  const cl = new CloudStore({
-    server: {
-      uri: CLOUDSTORE_CONFIG.URI,
-      access: {
-        key: accessToken || "",
-        tenant_id: tenantId || "default",
+
+  try {
+    const cl = new CloudStore({
+      server: {
+        uri: CLOUDSTORE_CONFIG.URI,
+        access: {
+          key: accessToken || "",
+          tenant_id: tenantId || "default",
+        },
+        config: {
+          upgradeToBackgroundSync: true,
+        },
       },
-      config: {
-        upgradeToBackgroundSync: true,
+      cache: {
+        storage: {
+          adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`),
+        },
       },
-    },
-    cache: {
-      storage: {
-        adapter: new Adapters.IndexedDB(`cloudstore.lexa.collection:1`),
+      database: {
+        name: CLOUDSTORE_CONFIG.DATABASE_NAME,
       },
-    },
-    database: {
-      name: CLOUDSTORE_CONFIG.DATABASE_NAME,
-    },
-  });
-  cl.connect();
-  return cl;
+    });
+
+    await cl.connect();
+    console.log("CloudStore: Connection successful");
+    $cloudStoreReady.set(true);
+    return cl;
+  } catch (error) {
+    console.error("CloudStore: Connection failed", error);
+    $cloudStoreReady.set(false);
+    return null;
+  }
 }
 
-function initializeCloudStore(): typeof CloudStore | null {
+async function initializeCloudStore(): Promise<typeof CloudStore | null> {
   const authState = $auth.get();
 
   if (cloudStore) {
+    $cloudStoreReady.set(false);
     cloudStore.destroy();
   }
 
-  cloudStore = createCloudStore(
+  cloudStore = await createCloudStore(
     authState.tokens?.accessToken,
     authState.user?.tenant_id,
   );
@@ -102,6 +119,7 @@ $auth.subscribe((authState) => {
 
     if (cloudStore) {
       console.log("CloudStore: Destroying previous instance");
+      $cloudStoreReady.set(false);
       try {
         cloudStore.destroy();
       } catch (error) {
@@ -109,15 +127,21 @@ $auth.subscribe((authState) => {
       }
     }
 
-    cloudStore = createCloudStore(
+    // Async initialization
+    createCloudStore(
       authState.tokens?.accessToken,
       authState.user?.tenant_id,
-    );
-
-    console.log(
-      "CloudStore: New instance created",
-      cloudStore ? "SUCCESS" : "NULL",
-    );
+    ).then((instance) => {
+      cloudStore = instance;
+      console.log(
+        "CloudStore: New instance created",
+        cloudStore ? "SUCCESS" : "NULL",
+      );
+    }).catch((error) => {
+      console.error("CloudStore: Failed to create instance", error);
+      cloudStore = null;
+      $cloudStoreReady.set(false);
+    });
 
     // Update tracking
     previousAuthState = {

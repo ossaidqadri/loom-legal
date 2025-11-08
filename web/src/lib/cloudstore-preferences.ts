@@ -1,4 +1,4 @@
-import cloudStore from "@/lib/cloudstore";
+import cloudStore, { $cloudStoreReady } from "@/lib/cloudstore";
 import type { OnboardingStep } from "@/state/onboarding";
 
 export interface UserPreferences {
@@ -23,8 +23,8 @@ const PREFERENCES_COLLECTION = "userPreferences";
 
 export const cloudStorePreferences = {
   async getUserPreferences(userId: string): Promise<UserPreferences | null> {
-    if (!cloudStore) {
-      console.warn("CloudStore not initialized");
+    if (!$cloudStoreReady.get()) {
+      console.warn("CloudStore not ready");
       return null;
     }
 
@@ -39,14 +39,13 @@ export const cloudStorePreferences = {
   },
 
   async initializeUserPreferences(userId: string): Promise<boolean> {
-    if (!cloudStore) {
-      console.warn("CloudStore not initialized");
+    if (!$cloudStoreReady.get()) {
+      console.warn("CloudStore not ready");
       return false;
     }
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
-
       const existingPrefs = await collection.get(userId);
       if (existingPrefs) {
         console.log("User preferences already exist, skipping initialization");
@@ -85,8 +84,8 @@ export const cloudStorePreferences = {
     completed: boolean,
     step: OnboardingStep = 0
   ): Promise<boolean> {
-    if (!cloudStore) {
-      console.warn("CloudStore not initialized");
+    if (!$cloudStoreReady.get()) {
+      console.warn("CloudStore not ready");
       return false;
     }
 
@@ -128,8 +127,8 @@ export const cloudStorePreferences = {
     key: keyof Omit<UserPreferences, "userId" | "timestamp">,
     value: any
   ): Promise<boolean> {
-    if (!cloudStore) {
-      console.warn("CloudStore not initialized");
+    if (!$cloudStoreReady.get()) {
+      console.warn("CloudStore not ready");
       return false;
     }
 
@@ -164,17 +163,14 @@ export const cloudStorePreferences = {
     userId: string,
     callback: (preferences: UserPreferences | null) => void
   ): (() => void) | null {
-    if (!cloudStore) {
-      console.warn("CloudStore not initialized");
+    if (!$cloudStoreReady.get()) {
+      console.warn("CloudStore not ready");
       return null;
     }
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
-
-      const unwatch = cloudStore
-        .collection(PREFERENCES_COLLECTION)
-        .watch(
+      const unwatch = collection.watch(
           cloudStore.query.where("userId", "EQUAL", userId),
           (data) => {
             const preferences = data?.[0] as UserPreferences | undefined;

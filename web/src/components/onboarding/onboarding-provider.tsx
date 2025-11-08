@@ -3,16 +3,23 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
+import { $cloudStoreReady } from "@/lib/cloudstore";
 import { onboardingActions } from "@/state/onboarding";
 import { cloudStorePreferences } from "@/lib/cloudstore-preferences";
 import { GuidedTour } from "./guided-tour";
 
 export function OnboardingProvider({ children }: { children?: React.ReactNode }) {
   const authState = useStore($auth);
+  const cloudStoreReady = useStore($cloudStoreReady);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     if (!authState.isAuthenticated || !authState.user?.id || !authState.isInitialized) {
+      return;
+    }
+
+    if (!cloudStoreReady) {
+      console.log("OnboardingProvider: Waiting for CloudStore to be ready");
       return;
     }
 
@@ -68,7 +75,7 @@ export function OnboardingProvider({ children }: { children?: React.ReactNode })
         unwatch();
       }
     };
-  }, [authState.isAuthenticated, authState.user?.id, authState.isInitialized]);
+  }, [authState.isAuthenticated, authState.user?.id, authState.isInitialized, cloudStoreReady]);
 
   useEffect(() => {
     return () => {
