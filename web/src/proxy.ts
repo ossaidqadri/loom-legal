@@ -25,7 +25,7 @@ function isProtectedRoute(pathname: string): boolean {
   );
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Handle CORS for API requests
@@ -137,7 +137,7 @@ function shouldAllowCORS(request: NextRequest): boolean {
   return !!request.headers.get("origin");
 }
 
-// Configure which routes the middleware should run on
+// Configure which routes the proxy should run on
 export const config = {
   matcher: [
     /*

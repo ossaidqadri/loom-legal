@@ -1,8 +1,7 @@
 import * as mammoth from "mammoth";
 import { NextResponse } from "next/server";
 
-// Dynamic import for pdf-parse to avoid build issues
-const pdfParse = require("pdf-parse");
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
@@ -43,6 +42,8 @@ export async function POST(request: Request) {
 
     // Convert based on file type
     if (file.type === "application/pdf") {
+      // Dynamic import for pdf-parse to avoid build issues with DOMMatrix
+      const pdfParse = require("pdf-parse");
       // Parse PDF
       const pdfData = await pdfParse(buffer);
       plainText = pdfData.text;

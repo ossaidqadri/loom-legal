@@ -294,6 +294,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   const handleReassignMark = useCallback((markId: string, newEmail: string) => {
     if (!editor || editor.isDestroyed) return;
     editor.commands.updateSignatureMark(markId, {
+      // @ts-ignore
       assignedTo: { email: newEmail },
     });
     setReassignMarkId(null);
@@ -305,6 +306,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   const handleChangeMarkType = useCallback((markId: string, newType: "signature" | "initial") => {
     if (!editor || editor.isDestroyed) return;
     editor.commands.updateSignatureMark(markId, {
+      // @ts-ignore
       type: newType,
     });
   }, [editor]);

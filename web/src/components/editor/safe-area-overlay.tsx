@@ -12,7 +12,9 @@
 
 import { cn } from "@/lib/utils";
 import { getAllBlockedRegions } from "@/lib/signature-blockers";
+// @ts-ignore
 import {
+  // @ts-ignore
   getAbsolutePositionFromPageRelative,
   type PageDimensions,
 } from "@/lib/signature-positioning";

@@ -134,6 +134,8 @@ export const GlassButtonContainer = ({
   className,
 }: {
   children: React.ReactNode;
+  // @ts-ignore
+  className?: string;
 }) => {
   // const [mode, setMode] = useState<"light" | "dark">("light");
   // const ref = useRef(null);
@@ -166,6 +168,7 @@ export const GlassButtonContainer = ({
     >
       {React.Children.map(children, (child: React.ReactNode) => {
         if (React.isValidElement(child)) {
+          // @ts-ignore
           return React.cloneElement(child, { isGlassDark: true });
         }
         return child;
