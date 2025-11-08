@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AuthInitializer } from "@/components/common/auth-init";
 import { SettingsDialog } from "@/components/common/setting-dialog";
+import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { Toaster } from "@/components/ui/sonner";
 // Initialize global CloudStore watchers (subscription starts automatically)
 import "@/state/cloudstore-data";
@@ -51,7 +52,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AuthInitializer />
       <SettingsDialog />
       <Toaster />
-      {children}
+      <OnboardingProvider>
+        {children}
+      </OnboardingProvider>
     </>
   );
 }

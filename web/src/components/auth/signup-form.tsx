@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { $auth, auth } from "@/state/auth";
+import { cloudStorePreferences } from "@/lib/cloudstore-preferences";
 
 export function SignupForm() {
   const authState = useStore($auth);
@@ -65,7 +66,11 @@ export function SignupForm() {
     auth.handleOnboardFormChange("confirmPassword", values.confirmPassword);
     const success = await auth.signUp();
     if (success) {
-      router.push("/home");
+      const currentAuthState = $auth.get();
+      if (currentAuthState.user?.id) {
+        await cloudStorePreferences.initializeUserPreferences(currentAuthState.user.id);
+      }
+      router.push("/document/new/templates?onboarding=true");
     }
   };
 
