@@ -405,7 +405,7 @@ export class AuthService {
   async resetPassword(token: string, newPassword: string): Promise<void> {
     await this.http.post(AUTH_ENDPOINTS.RESET_PASSWORD, {
       token,
-      newPassword,
+      new_password: newPassword,
     });
   }
 
@@ -419,14 +419,11 @@ export class AuthService {
   /**
    * Resend email verification
    */
-  async resendEmailVerification(accessToken: string): Promise<void> {
+  async resendEmailVerification(email: string): Promise<void> {
     await this.http.post(
       AUTH_ENDPOINTS.RESEND_VERIFICATION,
-      {},
+      { email },
       {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
       },
     );
   }
