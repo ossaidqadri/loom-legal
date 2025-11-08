@@ -207,7 +207,10 @@ export const auth = {
     $auth.set({ ...$auth.get(), isLoading: true, error: null });
 
     try {
-      const response = await authService.login(credentials);
+      const response = await authService.login({
+        ...credentials,
+        tenant_id: "1234",
+      });
       saveAuth(response.user, {
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,
@@ -240,6 +243,7 @@ export const auth = {
         name: userData.displayName,
         email: userData.email,
         password: userData.password,
+        tenant_id: "1234",
       });
       saveAuth(response.user, {
         accessToken: response.accessToken,
