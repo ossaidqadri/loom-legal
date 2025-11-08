@@ -33,6 +33,11 @@ export const cloudStorePreferences = {
       const preferences = await collection.get(userId);
       return preferences as UserPreferences | null;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes("does not exist")) {
+        console.log("UserPreferences collection doesn't exist yet - will be created on first insert");
+        return null;
+      }
       console.error("Failed to get user preferences:", error);
       return null;
     }
@@ -46,7 +51,17 @@ export const cloudStorePreferences = {
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
-      const existingPrefs = await collection.get(userId);
+
+      let existingPrefs = null;
+      try {
+        existingPrefs = await collection.get(userId);
+      } catch (getError) {
+        const errorMessage = getError instanceof Error ? getError.message : String(getError);
+        if (!errorMessage.includes("does not exist")) {
+          throw getError;
+        }
+      }
+
       if (existingPrefs) {
         console.log("User preferences already exist, skipping initialization");
         return true;
@@ -71,7 +86,7 @@ export const cloudStorePreferences = {
       };
 
       await collection.set(userId, defaultPreferences);
-      console.log("User preferences initialized successfully");
+      console.log("User preferences initialized successfully - collection created");
       return true;
     } catch (error) {
       console.error("Failed to initialize user preferences:", error);
@@ -91,7 +106,16 @@ export const cloudStorePreferences = {
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
-      const currentPrefs = await collection.get(userId);
+
+      let currentPrefs = null;
+      try {
+        currentPrefs = await collection.get(userId);
+      } catch (getError) {
+        const errorMessage = getError instanceof Error ? getError.message : String(getError);
+        if (!errorMessage.includes("does not exist")) {
+          throw getError;
+        }
+      }
 
       if (!currentPrefs) {
         console.warn("User preferences not found, initializing first");
@@ -134,7 +158,16 @@ export const cloudStorePreferences = {
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
-      const currentPrefs = await collection.get(userId);
+
+      let currentPrefs = null;
+      try {
+        currentPrefs = await collection.get(userId);
+      } catch (getError) {
+        const errorMessage = getError instanceof Error ? getError.message : String(getError);
+        if (!errorMessage.includes("does not exist")) {
+          throw getError;
+        }
+      }
 
       if (!currentPrefs) {
         console.warn("User preferences not found");
@@ -180,6 +213,11 @@ export const cloudStorePreferences = {
 
       return unwatch;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes("does not exist")) {
+        console.log("UserPreferences collection doesn't exist yet - watch will be established after collection is created");
+        return null;
+      }
       console.error("Failed to watch user preferences:", error);
       return null;
     }

@@ -71,6 +71,7 @@ export interface IRegisterRequest {
   name: string;
   email: string;
   password: string;
+  tenant_id: string;
 }
 
 // Backend token refresh request (matches Go models.TokenRefreshRequest)
