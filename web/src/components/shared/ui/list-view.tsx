@@ -442,13 +442,13 @@ export const ListView = React.memo(function ListView({
   }, [menuActions, handleItemAction]);
 
   const ItemRowSkeleton = () => (
-    <TableRow className="h-16">
-      {enableBulkSelection && <TableCell><Skeleton className="h-4 w-4 rounded" /></TableCell>}
-      <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
-      <TableCell className="hidden sm:table-cell"><Skeleton className="h-3 w-24 rounded" /></TableCell>
-      <TableCell className="hidden md:table-cell"><Skeleton className="h-6 w-16 rounded" /></TableCell>
-      <TableCell className="hidden lg:table-cell"><Skeleton className="h-3 w-20 rounded" /></TableCell>
-      <TableCell><Skeleton className="h-4 w-4 rounded mx-auto" /></TableCell>
+    <TableRow className="h-20 border-b">
+      {enableBulkSelection && <TableCell className="py-4"><Skeleton className="h-4 w-4 rounded" /></TableCell>}
+      <TableCell className="py-4"><Skeleton className="h-5 w-40 rounded" /></TableCell>
+      <TableCell className="hidden sm:table-cell py-4"><Skeleton className="h-4 w-28 rounded" /></TableCell>
+      <TableCell className="hidden md:table-cell py-4"><Skeleton className="h-8 w-20 rounded-full" /></TableCell>
+      <TableCell className="hidden lg:table-cell py-4"><Skeleton className="h-4 w-24 rounded" /></TableCell>
+      <TableCell className="py-4"><Skeleton className="h-5 w-5 rounded mx-auto" /></TableCell>
     </TableRow>
   );
 
@@ -480,38 +480,38 @@ export const ListView = React.memo(function ListView({
     const isSelected = selectedItems.has(item.id);
     const row = (
       <TableRow
-        className={`cursor-pointer ${isSelected ? "bg-primary/5 dark:bg-primary/10" : ""} ${_isProcessing ? "opacity-50 pointer-events-none" : ""}`}
-        
+        className={`cursor-pointer h-20 border-b transition-colors hover:bg-secondary/50 ${isSelected ? "bg-primary/5 dark:bg-primary/10" : ""} ${_isProcessing ? "opacity-50 pointer-events-none" : ""}`}
+
         onClick={() => handleItemClick(item)}
       >
         {enableBulkSelection && (
-          <TableCell onClick={e => e.stopPropagation()}>
+          <TableCell onClick={e => e.stopPropagation()} className="py-4">
             <Checkbox checked={isSelected} className="border border-border" onCheckedChange={() => toggleItemSelection(item.id)} />
           </TableCell>
         )}
-        <TableCell className="font-medium">
-          <div className="flex items-center gap-2">
+        <TableCell className="font-medium py-4">
+          <div className="flex items-center gap-3">
             {item.itemType === "folder" ? (
-              <FolderIcon folder={item as unknown as IFolderItem} className="h-5 w-5" />
+              <FolderIcon folder={item as unknown as IFolderItem} className="h-5 w-5 flex-shrink-0" />
             ) : (
-              React.createElement(getFileIcon(item.name), { className: "h-5 w-5" })
+              React.createElement(getFileIcon(item.name), { className: "h-5 w-5 flex-shrink-0" })
             )}
             <span className="truncate">{item.name}</span>
-            {item.sharing?.isShared && <Users className="h-4 w-4 " />}
+            {item.sharing?.isShared && <Users className="h-4 w-4 flex-shrink-0" />}
           </div>
         </TableCell>
-        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
+        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground py-4">
           {item.itemType === "folder"
             ? `${item.category} • ${item.meta?.fileCount || 0} Files`
             : `You edited • ${(item as any).formattedDate}`}
         </TableCell>
-        <TableCell className="hidden md:table-cell">
+        <TableCell className="hidden md:table-cell py-4">
           <div className="flex items-center gap-2">
-            <UserAvatar user={{ id: item.owner }} seed={settings.avatarSeed} size={24} />
+            <UserAvatar user={{ id: item.owner }} seed={settings.avatarSeed} size={32} />
             <span className="text-sm text-muted-foreground truncate">{getUserName(item.owner)}</span>
           </div>
         </TableCell>
-        <TableCell className="hidden lg:table-cell">
+        <TableCell className="hidden lg:table-cell py-4">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -523,7 +523,7 @@ export const ListView = React.memo(function ListView({
                   router.push(item.location && item.location !== "root" ? `/folder/${item.location}` : "/vault");
                 }}
               >
-                <Folder className="h-3 w-3  mr-1" />
+                <Folder className="h-4 w-4 mr-1 flex-shrink-0" />
                 <span className="text-sm text-muted-foreground truncate">
                   {item.sharing?.isShared && item.owner !== user?.id ? "Shared with me" : getLocationName(item.location)}
                 </span>
@@ -534,7 +534,7 @@ export const ListView = React.memo(function ListView({
             </TooltipContent>
           </Tooltip>
         </TableCell>
-        <TableCell className="text-right">
+        <TableCell className="text-right py-4">
           {isMobile ? (
             <Button variant="ghost" size="icon" onClick={e => handleDotsClick(item, e)}>
               <MoreVertical className="h-4 w-4" />
@@ -586,9 +586,9 @@ export const ListView = React.memo(function ListView({
       {bulkActionToolbar}
       <Table>
         <TableHeader>
-          <TableRow>
+          <TableRow className="border-b h-12 bg-muted/30 hover:bg-muted/30">
             {enableBulkSelection && (
-              <TableHead className="w-12">
+              <TableHead className="w-12 py-3">
                 <Checkbox
                   checked={selectedItems.size > 0 && selectedItems.size === sortedItems.length}
                   onCheckedChange={toggleSelectAll} className="border border-border"
@@ -597,35 +597,35 @@ export const ListView = React.memo(function ListView({
                 />
               </TableHead>
             )}
-            <TableHead>
+            <TableHead className="py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("name")} className="gap-2">
+                <Button variant="ghost" size="sm" onClick={() => handleSort("name")} className="gap-2 font-semibold">
                   Name {getSortIcon("name")}
                 </Button>
-              ) : "Name"}
+              ) : <span className="font-semibold">Name</span>}
             </TableHead>
-            <TableHead className="hidden sm:table-cell">
+            <TableHead className="hidden sm:table-cell py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("modified")} className="gap-2">
+                <Button variant="ghost" size="sm" onClick={() => handleSort("modified")} className="gap-2 font-semibold">
                   Details {getSortIcon("modified")}
                 </Button>
-              ) : "Details"}
+              ) : <span className="font-semibold">Details</span>}
             </TableHead>
-            <TableHead className="hidden md:table-cell">
+            <TableHead className="hidden md:table-cell py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("owner")} className="gap-2">
+                <Button variant="ghost" size="sm" onClick={() => handleSort("owner")} className="gap-2 font-semibold">
                   Owner {getSortIcon("owner")}
                 </Button>
-              ) : "Owner"}
+              ) : <span className="font-semibold">Owner</span>}
             </TableHead>
-            <TableHead className="hidden lg:table-cell">
+            <TableHead className="hidden lg:table-cell py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("location")} className="gap-2">
+                <Button variant="ghost" size="sm" onClick={() => handleSort("location")} className="gap-2 font-semibold">
                   Location {getSortIcon("location")}
                 </Button>
-              ) : "Location"}
+              ) : <span className="font-semibold">Location</span>}
             </TableHead>
-            <TableHead className="w-12"></TableHead>
+            <TableHead className="w-12 py-3"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -29,8 +29,8 @@ export default function HomePage({
         } as React.CSSProperties
       }
     >
-      <AppSidebar pathname={pathname} variant="floating" />
-      <SidebarInset className="overflow-hidden border flex flex-col h-screen">
+      <AppSidebar pathname={pathname} variant="inset" />
+      <SidebarInset className="overflow-hidden flex flex-col h-screen">
         <div className="flex flex-1 min-h-0">
           {/* Main Chat Area with Header */}
           <div className="flex-1 h-full flex flex-col min-w-0">

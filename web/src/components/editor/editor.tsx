@@ -1405,7 +1405,7 @@ const DocumentEditor = ({
         <AIFab />
       </Suspense>
       <Suspense fallback={null}>
-        <EditorAIChatPanel />
+        <EditorAIChatPanel canEdit={permissions.canEdit} isDocumentLocked={isDocumentLocked} />
       </Suspense>
 
       {/* Floating Sign Button for Signers */}
@@ -1461,7 +1461,7 @@ const DocumentEditor = ({
         position={selectionMenuPosition}
         onComment={handleCommentClick}
         onExplain={permissions.canEdit ? handleExplainClick : undefined}
-        onAskLexa={handleAskLexaClick}
+        onAskLexa={permissions.canEdit && !isDocumentLocked ? handleAskLexaClick : undefined}
         onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
         onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
       />

@@ -61,10 +61,16 @@ const hex2dec = (hex: string): number => {
 
 interface EditorAIChatPanelProps {
   chatId?: string | number;
+  /** Whether the current user can edit the document */
+  canEdit?: boolean;
+  /** Whether the document is locked */
+  isDocumentLocked?: boolean;
 }
 
 export function EditorAIChatPanel({
   chatId = "editor-chat",
+  canEdit = false,
+  isDocumentLocked = false,
 }: EditorAIChatPanelProps) {
   const messages = useStore($messages);
   const isOpen = useStore(
@@ -80,6 +86,9 @@ export function EditorAIChatPanel({
   >(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // User can only access AI chat if they have edit permissions and document is not locked
+  const canAccessAI = canEdit && !isDocumentLocked;
 
   const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
 
@@ -370,37 +379,52 @@ export function EditorAIChatPanel({
 
       {/* Input Area */}
       <div className="px-4 py-4 bg-muted/10">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="relative">
-            <Textarea
-              ref={textareaRef}
-              value={inputValue}
-              onChange={(e) => aiChatActions.setInputValue(e.target.value)}
-              placeholder="Ask about your document..."
-              disabled={isTyping || isStreaming}
-              className="min-h-[60px] max-h-32 resize-none pr-12 text-sm focus:ring-2 focus:ring-primary/20 border-border/50"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSubmit(e as any);
-                }
-              }}
-              aria-label="Type your message to AI Assistant"
-            />
-            <Button
-              type="submit"
-              size="sm"
-              disabled={!inputValue.trim() || isTyping || isStreaming}
-              className="absolute right-2 bottom-2 h-8 w-8 p-0 shadow-sm"
-              aria-label="Send message"
-            >
-              <Send className="h-4 w-4" />
-            </Button>
+        {!canAccessAI ? (
+          <div className="text-center py-4 px-4 text-muted-foreground space-y-2">
+            <p className="text-xs font-medium text-foreground">
+              {isDocumentLocked
+                ? "Document is locked"
+                : "Editor access required"}
+            </p>
+            <p className="text-xs">
+              {isDocumentLocked
+                ? "You cannot use AI Chat while the document is locked."
+                : "You need editor permissions to use AI Chat."}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground text-center">
-            Press Enter to send, Shift+Enter for new line
-          </p>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="relative">
+              <Textarea
+                ref={textareaRef}
+                value={inputValue}
+                onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                placeholder="Ask about your document..."
+                disabled={isTyping || isStreaming}
+                className="min-h-[60px] max-h-32 resize-none pr-12 text-sm focus:ring-2 focus:ring-primary/20 border-border/50"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSubmit(e as any);
+                  }
+                }}
+                aria-label="Type your message to AI Assistant"
+              />
+              <Button
+                type="submit"
+                size="sm"
+                disabled={!inputValue.trim() || isTyping || isStreaming}
+                className="absolute right-2 bottom-2 h-8 w-8 p-0 shadow-sm"
+                aria-label="Send message"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground text-center">
+              Press Enter to send, Shift+Enter for new line
+            </p>
+          </form>
+        )}
       </div>
     </div>
   );

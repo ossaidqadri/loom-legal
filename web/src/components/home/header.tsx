@@ -1,7 +1,7 @@
 'use client';
 
 import { useStore } from "@nanostores/react";
-import { computed } from "nanostores";
+import { useMemo } from "react";
 import { AppSearch } from "@/components/home/navigation/app-search";
 import { NotificationsPopover } from "@/components/home/notifications-popover"; // TEMP DISABLED: Returns null, see component file
 import { Button } from "@/components/ui/button";
@@ -34,19 +34,21 @@ export function SiteHeader({
   const { isScrolled } = useScroll();
 
   // For editor pages, track sidebar state to apply margin
+  // Must use same calculation as editor to keep them synced
   const editorUI = useStore(editorUIState);
-  const getSidebarMargin = computed(editorUIState, (state) => {
-    const sigsOpen = state.isSignatureSidebarOpen ? 1 : 0;
-    const commentsOpen = state.isCommentsSidebarOpen ? 1 : 0;
-    const aiOpen = state.isAIPanelOpen ? 1 : 0;
+  const sidebarMargin = useMemo(() => {
+    if (!isEditorPage) return "";
+
+    const sigsOpen = editorUI.isSignatureSidebarOpen ? 1 : 0;
+    const commentsOpen = editorUI.isCommentsSidebarOpen ? 1 : 0;
+    const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
     const totalOpen = sigsOpen + commentsOpen + aiOpen;
 
     if (totalOpen === 0) return "mr-0";
     if (totalOpen === 1) return "mr-80"; // 320px
     if (totalOpen === 2) return "mr-[640px]"; // 640px
     return "mr-[960px]"; // 960px (all 3 sidebars)
-  });
-  const sidebarMargin = useStore(getSidebarMargin);
+  }, [isEditorPage, editorUI.isSignatureSidebarOpen, editorUI.isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
 
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile;
@@ -56,7 +58,7 @@ export function SiteHeader({
       "px-2 justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-all duration-300 ease-in-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
       isScrolled && "bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 shadow-sm",
       isEditorPage && "bg-sidebar",
-      isEditorPage && sidebarMargin
+      sidebarMargin
     )}>
       <div
         className={cn(

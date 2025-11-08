@@ -120,9 +120,9 @@ const SignatureMarkView = ({
 
   const markContent = isSigned && signature ? (
     // Signed state - show signature image thumbnail
-    <NodeViewWrapper
+    <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md align-middle",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-move select-none hover:shadow-md align-middle",
         "bg-gradient-to-r from-green-100 to-green-50 text-green-900 border border-green-400 shadow-sm"
       )}
       onClick={handleClick}
@@ -135,12 +135,12 @@ const SignatureMarkView = ({
         style={{ maxWidth: "50px" }}
       />
       <span className="text-sm font-bold leading-none">✓</span>
-    </NodeViewWrapper>
+    </span>
   ) : (
     // Pending state - show placeholder badge
-    <NodeViewWrapper
+    <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer select-none hover:shadow-md",
+        "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-move select-none hover:shadow-md",
         assignedTo?.email === "unassigned"
           ? "bg-gray-100 text-gray-700 border border-gray-400 hover:bg-gray-150 hover:border-gray-500"
           : "bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border border-blue-400 hover:from-blue-200 hover:to-blue-100 shadow-sm"
@@ -168,14 +168,18 @@ const SignatureMarkView = ({
           ({assignedTo?.email})
         </span>
       )}
-    </NodeViewWrapper>
+    </span>
   );
 
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild disabled={!effectiveCanManageMarks}>
-        {markContent}
-      </ContextMenuTrigger>
+  const wrappedContent = (
+    <NodeViewWrapper
+      className="inline"
+      contentEditable={false}
+    >
+      <ContextMenu>
+        <ContextMenuTrigger asChild disabled={!effectiveCanManageMarks}>
+          {markContent}
+        </ContextMenuTrigger>
       {effectiveCanManageMarks && (
       <ContextMenuContent>
         <ContextMenuSub>
@@ -230,7 +234,10 @@ const SignatureMarkView = ({
       </ContextMenuContent>
       )}
     </ContextMenu>
+    </NodeViewWrapper>
   );
+
+  return wrappedContent;
 };
 
 export const SignatureMark = Node.create<SignatureMarkOptions>({
@@ -239,7 +246,7 @@ export const SignatureMark = Node.create<SignatureMarkOptions>({
   inline: true,
   atom: true,
   selectable: true,
-  draggable: false,
+  draggable: true,
 
   addOptions() {
     return {
