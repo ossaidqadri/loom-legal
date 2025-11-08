@@ -55,7 +55,7 @@ export default function RootLayout({
               surfaceScale="5"
               specularConstant="0.1"
               specularExponent="20"
-              lighting-color="black"
+              lightingColor="black"
               result="light"
             >
               <fePointLight x="150" y="80" z="200"></fePointLight>

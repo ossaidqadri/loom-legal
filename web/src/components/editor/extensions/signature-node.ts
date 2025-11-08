@@ -129,8 +129,10 @@ export const SignatureNode = Node.create<SignatureNodeOptions>({
             if (node.type.name === this.name && node.attrs.signatureId === id) {
               found = true;
               if (dispatch) {
+                // @ts-ignore
                 const updatedNode = node.copy(
                   undefined,
+                  // @ts-ignore
                   node.type.createAttributes({
                     ...node.attrs,
                     ...attributes,

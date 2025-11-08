@@ -11,6 +11,7 @@ import {
   MessageSquare,
   PlusIcon,
   Shield,
+  Sparkles,
   Users,
 } from "lucide-react";
 import type * as React from "react";
@@ -34,6 +35,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { showToast } from "@/lib/toast";
+import { onboardingActions } from "@/state/onboarding";
 import { Button } from "../../ui/button";
 import { CreateFolderDialog } from "../../ui/confirmation-dialog";
 import {
@@ -163,6 +165,14 @@ export function AppSidebar({
     router.push(`/document/new/templates?folderId=${targetFolderId}`);
   };
 
+  const handleQuickStart = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
+    console.log("Quick Start: Restarting onboarding tour");
+    onboardingActions.restartTour();
+  };
+
   return (
     <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
       <SidebarHeader className="p-0 pt-2">
@@ -242,6 +252,17 @@ export function AppSidebar({
               </AccordionTrigger>
               <AccordionContent className="px-0 pb-2">
                 <div>
+                  <SidebarMenuButton
+                    asChild
+                    onClick={handleQuickStart}
+                  >
+                    <a className="flex items-center justify-between cursor-pointer">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 " />
+                        <span>Quick Start</span>
+                      </div>
+                    </a>
+                  </SidebarMenuButton>
                   {data.lexaEssentials.map((item) => (
                     <SidebarMenuButton
                       key={item.title}

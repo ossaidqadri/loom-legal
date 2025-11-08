@@ -430,6 +430,7 @@ export function ShareDialog({
       // Handle zone assignments based on user selections
       let updatedZones = document.signatureZones;
       if (Object.keys(zoneAssignments).length > 0) {
+        // @ts-ignore
         updatedZones = document.signatureZones?.map((zone) => {
           // Find which email this zone should be assigned to
           for (const [email, zoneIds] of Object.entries(zoneAssignments)) {

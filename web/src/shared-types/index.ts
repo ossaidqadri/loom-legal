@@ -140,6 +140,28 @@ export interface Document {
     status: "pending" | "signed";
     signedAt?: Date | string;
   }>;
+  signatureMarks?: Array<{
+    id: string;
+    pageNumber: number;
+    position: {
+      x: number;
+      y: number;
+    };
+    status: "pending" | "signed";
+    signature?: {
+      dataUrl: string;
+      signedBy?: {
+        userId: string;
+        email: string;
+        name: string;
+      };
+      signedAt?: Date | string;
+    };
+    assignedTo?: {
+      email: string;
+      name?: string;
+    };
+  }>;
   signatures?: Array<{
     id: string;
     type: "signature" | "initial";
