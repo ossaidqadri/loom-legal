@@ -582,7 +582,11 @@ const DocumentEditor = ({
       );
       (window as any).__lexaPendingSigners = pendingSigners;
     }
-  }, [documentData?.signatureRequests]);
+    // Expose whether current user can manage marks (editors/owners when document unlocked)
+    if (typeof window !== "undefined") {
+      (window as any).__lexaCanManageMarks = permissions.canEdit && !isDocumentLocked;
+    }
+  }, [documentData?.signatureRequests, permissions.canEdit, isDocumentLocked]);
 
   // Load initial content when editor and document are ready
   // Note: We load content even if provider isn't synced (for offline/solo editing)
@@ -1045,7 +1049,7 @@ const DocumentEditor = ({
       const pendingMarkIds = signatureContext?.pendingMarkIds;
       const bulkSign = signatureContext?.bulkSign;
 
-      if (!markId || !pendingMarkIds) return;
+      if (!markId) return;
 
       // Create signature data
       const newSignature = {
@@ -1060,7 +1064,9 @@ const DocumentEditor = ({
       };
 
       // Determine which marks to sign
-      const marksToSign = bulkSign ? pendingMarkIds : [markId];
+      // If bulkSign is true and we have pendingMarkIds, sign all of them
+      // Otherwise, sign just the single mark that was clicked
+      const marksToSign = bulkSign && pendingMarkIds ? pendingMarkIds : [markId];
 
       // Update all applicable marks in editor
       console.log("[SignatureComplete] Updating marks:", marksToSign, newSignature);
@@ -1566,6 +1572,7 @@ const DocumentEditor = ({
           signatureRequests={documentData?.signatureRequests}
           signatureMarks={signatureMarks}
           canAddMarks={permissions.canEdit && !isDocumentLocked}
+          isDocumentLocked={isDocumentLocked}
         />
       )}
 

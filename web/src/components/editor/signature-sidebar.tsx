@@ -66,6 +66,8 @@ interface SignatureSidebarProps {
   }>;
   /** Whether the current user can add/manage marks (owner or editor) */
   canAddMarks?: boolean;
+  /** Whether the document is locked (prevents management of marks) */
+  isDocumentLocked?: boolean;
 }
 
 // Memoized pending mark item for performance
@@ -104,16 +106,20 @@ const DocumentMarkItem = React.memo(
     onReassign,
     onChangeType,
     pendingSigners,
+    canManageMarks = false,
   }: {
     mark: any;
     onDelete: (id: string) => void;
     onReassign: (id: string, email: string) => void;
     onChangeType: (id: string, type: "signature" | "initial") => void;
     pendingSigners: any[];
+    canManageMarks?: boolean;
   }) => (
     <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div className="p-3 rounded-lg border border-border bg-muted/50 space-y-2 flex-shrink-0 cursor-context-menu hover:bg-muted transition-colors">
+      <ContextMenuTrigger asChild disabled={!canManageMarks}>
+        <div className={cn("p-3 rounded-lg border border-border space-y-2 flex-shrink-0 transition-colors",
+          canManageMarks ? "bg-muted/50 cursor-context-menu hover:bg-muted" : "bg-muted/30 cursor-default"
+        )}>
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
@@ -148,6 +154,7 @@ const DocumentMarkItem = React.memo(
           </div>
         </div>
       </ContextMenuTrigger>
+      {canManageMarks && (
       <ContextMenuContent>
         <ContextMenuSub>
           <ContextMenuSubTrigger>
@@ -199,6 +206,7 @@ const DocumentMarkItem = React.memo(
           Delete
         </ContextMenuItem>
       </ContextMenuContent>
+      )}
     </ContextMenu>
   )
 );
@@ -208,6 +216,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   signatureRequests,
   signatureMarks = [],
   canAddMarks = false,
+  isDocumentLocked = false,
 }) => {
   const uiState = useStore(editorUIState);
   const editor = useStore(editorInstance);
@@ -478,6 +487,7 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                   onReassign={handleReassignMark}
                   onChangeType={handleChangeMarkType}
                   pendingSigners={pendingSigners}
+                  canManageMarks={canAddMarks && !isDocumentLocked}
                 />
               ))}
             </div>

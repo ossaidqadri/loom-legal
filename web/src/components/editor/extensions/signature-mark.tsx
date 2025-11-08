@@ -68,6 +68,7 @@ const SignatureMarkView = ({
   updateAttributes,
   deleteNode,
   getPos,
+  canManageMarks = false,
 }: any) => {
   const { id, type, status, signature, assignedTo, label } = node.attrs;
   const isSigned = status === "signed" && signature;
@@ -79,6 +80,17 @@ const SignatureMarkView = ({
     }
     return [];
   }, []);
+
+  // Check if current user can manage marks from window
+  const canManageMarksFromWindow = React.useMemo(() => {
+    if (typeof window !== "undefined") {
+      return (window as any).__lexaCanManageMarks !== false;
+    }
+    return false;
+  }, []);
+
+  // Use window value if canManageMarks prop not explicitly provided
+  const effectiveCanManageMarks = canManageMarks !== false ? canManageMarks : canManageMarksFromWindow;
 
   const handleClick = React.useCallback(() => {
     if (typeof window !== "undefined") {
@@ -161,9 +173,10 @@ const SignatureMarkView = ({
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>
+      <ContextMenuTrigger asChild disabled={!effectiveCanManageMarks}>
         {markContent}
       </ContextMenuTrigger>
+      {effectiveCanManageMarks && (
       <ContextMenuContent>
         <ContextMenuSub>
           <ContextMenuSubTrigger>
@@ -215,6 +228,7 @@ const SignatureMarkView = ({
           Delete
         </ContextMenuItem>
       </ContextMenuContent>
+      )}
     </ContextMenu>
   );
 };
