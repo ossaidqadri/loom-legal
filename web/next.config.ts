@@ -7,7 +7,7 @@ const bundleAnalyzer = withBundleAnalyzer({
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
-  cacheComponents: true,
+  cacheComponents: false,
   typescript: {
     ignoreBuildErrors: true,
   },
