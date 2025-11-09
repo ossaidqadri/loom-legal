@@ -8,8 +8,9 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { IconType } from "react-icons";
+import { onboardingActions } from "@/state/onboarding";
 import {
   PiAirplane,
   PiArticle,
@@ -430,6 +431,8 @@ interface TemplatesProps {
 export function Templates({ folderId }: TemplatesProps) {
   const { createDocument } = useCloudStore();
   const authState = useStore($auth);
+  const searchParams = useSearchParams();
+  const isOnboarding = searchParams.get("onboarding") === "true";
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
     null,
   );
@@ -527,6 +530,12 @@ export function Templates({ folderId }: TemplatesProps) {
       if (docId) {
         console.log("[Templates] Document created with ID:", docId);
         await new Promise((resolve) => setTimeout(resolve, 500));
+
+        if (isOnboarding) {
+          console.log("[Templates] Starting onboarding tour");
+          onboardingActions.startTour();
+        }
+
         router.push(`/document/${docId}`);
       } else {
         console.error("[Templates] Failed to create document from template");
@@ -559,6 +568,12 @@ export function Templates({ folderId }: TemplatesProps) {
         console.log("[Templates] Blank document created with ID:", docId);
         // Wait a bit for CloudStore to propagate the creation
         await new Promise((resolve) => setTimeout(resolve, 300));
+
+        if (isOnboarding) {
+          console.log("[Templates] Starting onboarding tour");
+          onboardingActions.startTour();
+        }
+
         router.push(`/document/${docId}`);
       }
     } catch (error) {

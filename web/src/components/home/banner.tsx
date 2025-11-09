@@ -1,8 +1,16 @@
+"use client";
+
 import { useRef } from "react";
+import { useStore } from "@nanostores/react";
+import { $auth } from "@/state/auth";
 import { GradientText } from "@/components/ui/shadcn-io/gradient-text";
 
 export function Banner() {
   const ref = useRef<HTMLDivElement | null>(null);
+  const authState = useStore($auth);
+
+  const userName = authState.user?.displayName;
+  const welcomeText = userName ? `Welcome back, ${userName}` : "Welcome to Lexa";
 
   return (
     <div
@@ -21,7 +29,7 @@ export function Banner() {
       <div className="absolute z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0">
         <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-medium">
           <GradientText
-            text="Welcome to Lexa"
+            text={welcomeText}
             gradient="linear-gradient(90deg, #064e3b 0%, #0c4a6e 30%, #0891b2 50%, #0c4a6e 70%, #064e3b 100%)"
           />
         </h2>

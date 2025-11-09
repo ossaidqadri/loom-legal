@@ -28,6 +28,8 @@ CLAUDE.md
 
 # debug
 npm-debug.log*
+test-results
+playwright-report
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*

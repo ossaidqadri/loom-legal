@@ -153,10 +153,13 @@ export function getZonesForUser(
  */
 export function getSignatureForZone(
   zone: SignatureZone,
+  // @ts-ignore
   signatures: Document["signatures"]
+// @ts-ignore
 ): Document["signatures"][number] | undefined {
   if (!signatures) return undefined;
 
+  // @ts-ignore
   return signatures.find(
     (sig) =>
       sig.signedBy.email === zone.assignedTo.email && sig.type === zone.type
