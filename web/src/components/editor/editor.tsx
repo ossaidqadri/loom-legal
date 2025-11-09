@@ -1062,10 +1062,11 @@ const DocumentEditor = ({
       // Create signature data
       const newSignature = {
         id: nanoid(),
+        type: signatureType,
         dataUrl,
         signedBy: {
           userId: currentUser.id,
-          email: currentUser.email,
+          email: currentUser.email || "unknown@example.com",
           name: currentUser.displayName || currentUser.email || "Anonymous",
         },
         signedAt: new Date().toISOString(),

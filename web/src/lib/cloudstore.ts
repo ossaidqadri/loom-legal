@@ -7,9 +7,6 @@ let cloudStore: typeof CloudStore | null = null;
 console.log("cl: ", CloudStore);
 // console.log('Adapters:', CloudStore, Adapters);
 
-// Track CloudStore connection readiness
-export const $cloudStoreReady = atom<boolean>(false);
-
 // Environment configuration
 const CLOUDSTORE_CONFIG = {
   URI: "https://client5.otherdev.com",
@@ -22,7 +19,6 @@ async function createCloudStore(
 ): Promise<typeof CloudStore | null> {
   if (!accessToken || !tenantId) {
     console.log("CloudStore: Skipping initialization - missing credentials");
-    $cloudStoreReady.set(false);
     return null;
   }
 
@@ -50,11 +46,9 @@ async function createCloudStore(
 
     await cl.connect();
     console.log("CloudStore: Connection successful");
-    $cloudStoreReady.set(true);
     return cl;
   } catch (error) {
     console.error("CloudStore: Connection failed", error);
-    $cloudStoreReady.set(false);
     return null;
   }
 }
@@ -63,7 +57,6 @@ async function initializeCloudStore(): Promise<typeof CloudStore | null> {
   const authState = $auth.get();
 
   if (cloudStore) {
-    $cloudStoreReady.set(false);
     cloudStore.destroy();
   }
 
@@ -119,7 +112,6 @@ $auth.subscribe((authState) => {
 
     if (cloudStore) {
       console.log("CloudStore: Destroying previous instance");
-      $cloudStoreReady.set(false);
       try {
         cloudStore.destroy();
       } catch (error) {
@@ -140,7 +132,6 @@ $auth.subscribe((authState) => {
     }).catch((error) => {
       console.error("CloudStore: Failed to create instance", error);
       cloudStore = null;
-      $cloudStoreReady.set(false);
     });
 
     // Update tracking
