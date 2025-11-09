@@ -5,7 +5,7 @@ import { useStore } from "@nanostores/react";
 import { $onboarding, onboardingActions } from "@/state/onboarding";
 import { $auth } from "@/state/auth";
 import { onboardingToast, onboardingSteps } from "@/lib/onboarding-toast";
-import { cloudStorePreferences } from "@/lib/cloudstore-preferences";
+import { userPreferences } from "@/lib/user-preferences"
 
 export function GuidedTour() {
   const onboardingState = useStore($onboarding);
@@ -26,7 +26,7 @@ export function GuidedTour() {
     const handleSkip = async () => {
       onboardingActions.skipTour();
       if (authState.user?.id) {
-        await cloudStorePreferences.updateOnboardingStatus(
+        await userPreferences.updateOnboardingStatus(
           authState.user.id,
           true,
           0
@@ -36,7 +36,7 @@ export function GuidedTour() {
 
     const saveProgress = async (step: number) => {
       if (authState.user?.id) {
-        await cloudStorePreferences.updateOnboardingStatus(
+        await userPreferences.updateOnboardingStatus(
           authState.user.id,
           false,
           step as any
@@ -88,7 +88,7 @@ export function GuidedTour() {
           onAction: async () => {
             onboardingActions.completeTour();
             if (authState.user?.id) {
-              await cloudStorePreferences.updateOnboardingStatus(
+              await userPreferences.updateOnboardingStatus(
                 authState.user.id,
                 true,
                 0

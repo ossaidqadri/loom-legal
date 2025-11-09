@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { $auth, auth } from "@/state/auth";
-import { cloudStorePreferences } from "@/lib/cloudstore-preferences";
+import { userPreferences } from "@/lib/user-preferences
 
 export function SignupForm() {
   const authState = useStore($auth);
@@ -68,7 +68,7 @@ export function SignupForm() {
     if (success) {
       const currentAuthState = $auth.get();
       if (currentAuthState.user?.id) {
-        await cloudStorePreferences.initializeUserPreferences(currentAuthState.user.id);
+        await userPreferences.initializeUserPreferences(currentAuthState.user.id);
       }
       router.push("/document/new/templates?onboarding=true");
     }

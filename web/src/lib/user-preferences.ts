@@ -1,4 +1,4 @@
-import cloudStore, { $cloudStoreReady } from "@/lib/cloudstore";
+import cloudStore from "@/lib/cloudstore";
 import type { OnboardingStep } from "@/state/onboarding";
 
 export interface UserPreferences {
@@ -21,12 +21,8 @@ export interface UserPreferences {
 
 const PREFERENCES_COLLECTION = "userPreferences";
 
-export const cloudStorePreferences = {
+export const userPreferences = {
   async getUserPreferences(userId: string): Promise<UserPreferences | null> {
-    if (!$cloudStoreReady.get()) {
-      console.warn("CloudStore not ready");
-      return null;
-    }
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
@@ -44,10 +40,6 @@ export const cloudStorePreferences = {
   },
 
   async initializeUserPreferences(userId: string): Promise<boolean> {
-    if (!$cloudStoreReady.get()) {
-      console.warn("CloudStore not ready");
-      return false;
-    }
 
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
@@ -99,11 +91,6 @@ export const cloudStorePreferences = {
     completed: boolean,
     step: OnboardingStep = 0
   ): Promise<boolean> {
-    if (!$cloudStoreReady.get()) {
-      console.warn("CloudStore not ready");
-      return false;
-    }
-
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
 
@@ -151,11 +138,6 @@ export const cloudStorePreferences = {
     key: keyof Omit<UserPreferences, "userId" | "timestamp">,
     value: any
   ): Promise<boolean> {
-    if (!$cloudStoreReady.get()) {
-      console.warn("CloudStore not ready");
-      return false;
-    }
-
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
 
@@ -196,11 +178,6 @@ export const cloudStorePreferences = {
     userId: string,
     callback: (preferences: UserPreferences | null) => void
   ): (() => void) | null {
-    if (!$cloudStoreReady.get()) {
-      console.warn("CloudStore not ready");
-      return null;
-    }
-
     try {
       const collection = cloudStore.collection(PREFERENCES_COLLECTION);
       const unwatch = collection.watch(

@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
-import { $cloudStoreReady } from "@/lib/cloudstore";
 import { onboardingActions } from "@/state/onboarding";
-import { cloudStorePreferences } from "@/lib/cloudstore-preferences";
+import { userPreferences } from "@/lib/user-preferences"
 import { GuidedTour } from "./guided-tour";
 
 export function OnboardingProvider({ children }: { children?: React.ReactNode }) {
   const authState = useStore($auth);
-  const cloudStoreReady = useStore($cloudStoreReady);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -18,22 +16,17 @@ export function OnboardingProvider({ children }: { children?: React.ReactNode })
       return;
     }
 
-    if (!cloudStoreReady) {
-      console.log("OnboardingProvider: Waiting for CloudStore to be ready");
-      return;
-    }
-
     const initializeOnboarding = async () => {
       try {
         onboardingActions.setLoading(true);
 
-        const preferences = await cloudStorePreferences.getUserPreferences(
+        const preferences = await userPreferences.getUserPreferences(
           authState.user!.id
         );
 
         if (!preferences) {
           console.log("No preferences found, initializing for new user");
-          await cloudStorePreferences.initializeUserPreferences(authState.user!.id);
+          await userPreferences.initializeUserPreferences(authState.user!.id);
 
           onboardingActions.setState({
             hasCompletedOnboarding: false,
@@ -58,7 +51,7 @@ export function OnboardingProvider({ children }: { children?: React.ReactNode })
 
     initializeOnboarding();
 
-    const unwatch = cloudStorePreferences.watchUserPreferences(
+    const unwatch = userPreferences.watchUserPreferences(
       authState.user.id,
       (preferences) => {
         if (preferences) {
@@ -75,7 +68,7 @@ export function OnboardingProvider({ children }: { children?: React.ReactNode })
         unwatch();
       }
     };
-  }, [authState.isAuthenticated, authState.user?.id, authState.isInitialized, cloudStoreReady]);
+  }, [authState.isAuthenticated, authState.user?.id, authState.isInitialized]);
 
   useEffect(() => {
     return () => {
