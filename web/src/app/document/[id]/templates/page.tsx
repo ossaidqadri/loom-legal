@@ -1,12 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import _dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 import { searchActions } from "@/state/search";
 
 // Lazy load heavy components
-const ReactHome = dynamic(() => import("@/components/home"), {
+const ReactHome = _dynamic(() => import("@/components/home"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-screen">
@@ -15,7 +15,7 @@ const ReactHome = dynamic(() => import("@/components/home"), {
   ),
 });
 
-const Templates = dynamic(
+const Templates = _dynamic(
   () =>
     import("@/components/create/app-templates").then((m) => ({
       default: m.Templates,
@@ -30,23 +30,21 @@ const Templates = dynamic(
   },
 );
 
-export default function DocumentTemplatesPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+// Mark as dynamic to prevent static generation
+// export const dynamic = 'force-dynamic';
+
+// Inner component that uses useSearchParams
+function TemplatesPageContent({ id }: { id: string }) {
   const searchParams = useSearchParams();
   const [_documentId, setDocumentId] = React.useState<string | null>(null);
   const [folderId, setFolderId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    params.then((p) => {
-      // If id is "new", don't set documentId (document will be created when template is selected)
-      if (p.id !== "new") {
-        setDocumentId(p.id);
-      }
-    });
-  }, [params]);
+    // If id is "new", don't set documentId (document will be created when template is selected)
+    if (id !== "new") {
+      setDocumentId(id);
+    }
+  }, [id]);
 
   React.useEffect(() => {
     // Get folderId from query params
@@ -78,5 +76,25 @@ export default function DocumentTemplatesPage({
         </div>
       </div>
     </ReactHome>
+  );
+}
+
+// Main page component
+export default async function DocumentTemplatesPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  // Await params in Next.js 15+
+  const { id } = await params;
+
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    }>
+      <TemplatesPageContent id={id} />
+    </Suspense>
   );
 }
