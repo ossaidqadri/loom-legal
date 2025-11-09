@@ -1058,10 +1058,11 @@ const DocumentEditor = ({
       // Create signature data
       const newSignature = {
         id: nanoid(),
+        type: signatureType,
         dataUrl,
         signedBy: {
           userId: currentUser.id,
-          email: currentUser.email,
+          email: currentUser.email || "unknown@example.com",
           name: currentUser.displayName || currentUser.email || "Anonymous",
         },
         signedAt: new Date().toISOString(),
@@ -1464,10 +1465,10 @@ const DocumentEditor = ({
         isVisible={showSelectionMenu}
         position={selectionMenuPosition}
         onComment={handleCommentClick}
-        onExplain={permissions.canEdit ? handleExplainClick : undefined}
-        onAskLexa={permissions.canEdit && !isDocumentLocked ? handleAskLexaClick : undefined}
-        onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
-        onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
+        onExplain={permissions.canEdit ? handleExplainClick : () => {}}
+        onAskLexa={permissions.canEdit && !isDocumentLocked ? handleAskLexaClick : () => {}}
+        onSummarize={permissions.canEdit ? handleSummarizeClick : () => {}}
+        onAnalyze={permissions.canEdit ? handleAnalyzeClick : () => {}}
       />
 
       {/* Analysis Dialog - Only for editors */}
