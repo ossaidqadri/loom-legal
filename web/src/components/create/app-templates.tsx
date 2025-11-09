@@ -99,7 +99,7 @@ interface Template {
   id: string;
   name: string;
   description: string;
-  group: string;
+  group: string; 
   tags: string[];
   content: string;
   isPublic: boolean;
