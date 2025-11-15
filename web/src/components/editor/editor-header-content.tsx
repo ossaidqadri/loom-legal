@@ -488,7 +488,10 @@ export function EditorHeaderContent({
 
       {/* Hidden PrintButton - accessed via ref by toolbar */}
       <div style={{ display: "none" }}>
-        <PrintButton ref={printButtonRef} />
+        <PrintButton
+          ref={printButtonRef}
+          documentTitle={documentData?.title}
+        />
       </div>
     </>
   );

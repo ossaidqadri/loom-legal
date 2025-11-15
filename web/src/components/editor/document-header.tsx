@@ -289,7 +289,7 @@ export function DocumentHeader({
 
       {/* Hidden PrintButton for reusing functionality */}
       <div style={{ display: "none" }}>
-        <PrintButton ref={printButtonRef} />
+        <PrintButton ref={printButtonRef} documentTitle={document.title} />
       </div>
     </>
   );

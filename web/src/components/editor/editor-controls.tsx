@@ -7,10 +7,10 @@ import {
   Bold,
   Code,
   Copy,
+  Download,
   Italic,
   MessageSquare,
   PenTool,
-  Printer,
   Quote,
   Redo,
   Save,
@@ -442,13 +442,13 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => {
-              // Trigger print via custom event
+              // Trigger download via custom event
               window.dispatchEvent(new CustomEvent("document-print-requested"));
             }}
             className="h-8 w-8 p-0"
-            aria-label="Print / Download as PDF"
+            aria-label="Download document"
           >
-            <Printer className="h-4 w-4" />
+            <Download className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
