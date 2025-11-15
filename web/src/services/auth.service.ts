@@ -414,7 +414,7 @@ export class AuthService {
    * Verify email address
    */
   async verifyEmail(token: string): Promise<void> {
-    await this.http.post(AUTH_ENDPOINTS.VERIFY_EMAIL, { token });
+    await this.http.get(`${AUTH_ENDPOINTS.VERIFY_EMAIL}?token=${encodeURIComponent(token)}`);
   }
 
   /**

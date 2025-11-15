@@ -258,6 +258,7 @@ function HomePageContent() {
             headlineText="Quick Access"
             showHeadline={true}
             defaultSortField="modified"
+            defaultSortDirection="desc"
             collapsible={true}
             sortable={true}
             mode="recent-files"

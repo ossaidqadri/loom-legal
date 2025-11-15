@@ -13,9 +13,11 @@ import {
   Shield,
   Users,
   PlayCircle,
+  Upload,
+  Folder,
 } from "lucide-react";
 import type * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { onboardingActions } from "@/state/onboarding";
@@ -36,6 +38,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useDocumentUpload } from "@/hooks/use-document-upload";
 import { showToast } from "@/lib/toast";
 import { Button } from "../../ui/button";
 import { CreateFolderDialog } from "../../ui/confirmation-dialog";
@@ -98,6 +101,8 @@ export function AppSidebar({
   const [isChecking, setIsChecking] = useState(true);
   const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadFiles, isUploading, uploadingFiles } = useDocumentUpload();
 
   // Give auth state time to initialize
   useEffect(() => {
@@ -175,6 +180,49 @@ export function AppSidebar({
     router.push("/document/new/templates?onboarding=true");
   };
 
+  const handleUploadClick = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
+    if (isChecking || !authState.user || authState.isLoading) return;
+
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    try {
+      const targetFolderId = folderId || authState.user?.id;
+      const results = await uploadFiles(files, targetFolderId);
+
+      const successCount = results.filter((r) => r.success).length;
+      const errorCount = results.filter((r) => !r.success).length;
+
+      if (successCount > 0) {
+        showToast.success(
+          "Upload successful",
+          `${successCount} document${successCount > 1 ? "s" : ""} uploaded successfully`,
+        );
+      }
+
+      if (errorCount > 0) {
+        const firstError = results.find((r) => !r.success)?.error;
+        showToast.error(
+          "Upload failed",
+          firstError || `${errorCount} document${errorCount > 1 ? "s" : ""} failed to upload`,
+        );
+      }
+    } catch (error) {
+      showToast.error("Upload failed", "An unexpected error occurred");
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
   return (
     <Sidebar collapsible="offcanvas" {...props} className="border-r-0 ">
       <SidebarHeader className="p-0 pt-2">
@@ -191,37 +239,31 @@ export function AppSidebar({
 
       <SidebarContent className="flex flex-col">
         <div className="px-2 mt-4">
-          <div className="flex items-center">
-            <Button
-              variant="ghost"
-              className={"border border-r-1 rounded-r-none"}
-              onClick={(e) => handleNewDocument(e)}
-              disabled={isChecking || !authState.user || authState.isLoading}
-            >
-              {" "}
-              <div className="relative z-10 flex items-center gap-2 font-medium">
-                <PlusIcon className="w-4 h-4 " />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <SidebarMenuButton
+                className="w-full"
+                disabled={isChecking || !authState.user || authState.isLoading}
+              >
+                <PlusIcon className="w-4 h-4" />
+                <span>New</span>
+              </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem onClick={(e) => handleNewDocument(e)}>
+                <FileText className="w-4 h-4 mr-2" />
                 New Document
-              </div>
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className={"border rounded-l-none border-l-0 px-2"}
-                >
-                  <ArrowDown className="" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
-                  Create Folder
-                </DropdownMenuItem>
-                {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
-                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
+                <Folder className="w-4 h-4 mr-2" />
+                New Folder
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => handleUploadClick(e)}>
+                <Upload className="w-4 h-4 mr-2" />
+                Upload File
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         {/* <NavMain items={data.navMain} /> */}
         <div className="px-2">
@@ -348,6 +390,55 @@ export function AppSidebar({
         onConfirm={handleCreateFolderConfirm}
         isLoading={isCreating}
       />
+
+      {/* Hidden file input for upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        multiple
+        onChange={handleFileChange}
+        className="hidden"
+        aria-label="Upload document files"
+      />
+
+      {/* Upload Progress Indicator */}
+      {isUploading && uploadingFiles.size > 0 && (
+        <div
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-card dark:bg-card rounded-xl shadow-2xl border border-border p-4 min-w-[300px] max-w-[90vw] sm:max-w-[400px]"
+          role="status"
+          aria-live="polite"
+          aria-label="Upload progress"
+        >
+          <h4 className="font-semibold text-sm mb-3 text-foreground">
+            Uploading Documents
+          </h4>
+          <div className="space-y-3">
+            {Array.from(uploadingFiles.entries()).map(([id, fileInfo]) => (
+              <div key={id} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="truncate max-w-[200px] text-foreground">
+                    {fileInfo.name}
+                  </span>
+                  <span className="text-muted-foreground font-medium">
+                    {fileInfo.progress}%
+                  </span>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                  <div
+                    className="bg-primary h-2 rounded-full transition-all duration-300 ease-out"
+                    style={{ width: `${fileInfo.progress}%` }}
+                    role="progressbar"
+                    aria-valuenow={fileInfo.progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </Sidebar>
   );
 }
