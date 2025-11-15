@@ -355,13 +355,20 @@ const DocumentEditor = ({
     );
   }, [documentData?.signatures, currentUser, documentData]);
 
-  // Check if document is locked (all signature requests completed)
+  // Check if document is locked (any signature has been applied)
   const isDocumentLocked = useMemo(() => {
-    if (!documentData?.signatureRequests?.length) return false;
-    return documentData.signatureRequests.every(
-      (req) => req.status === "signed",
-    );
-  }, [documentData?.signatureRequests]);
+    if (!documentData) return false;
+
+    // Lock if any signatures have been applied
+    const hasSignatures = (documentData.signatures?.length ?? 0) > 0;
+
+    // Or if any signature marks have been signed
+    const hasSignedMarks = documentData.signatureMarks?.some(
+      (mark) => mark.status === "signed"
+    ) ?? false;
+
+    return hasSignatures || hasSignedMarks;
+  }, [documentData?.signatures, documentData?.signatureMarks]);
 
   // Check if document can be unlocked by the current user (owners can always unlock)
   const canUnlockDocument = useMemo(() => {
@@ -1338,7 +1345,7 @@ const DocumentEditor = ({
               {isDocumentLocked && (
                 <div className="flex items-center gap-2 px-4 py-2 text-sm">
                   <Lock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Document is locked - All signatures collected</span>
+                  <span className="text-muted-foreground">Document is locked - Signature(s) applied</span>
                   {canUnlockDocument && (
                     <>
                       <Button
