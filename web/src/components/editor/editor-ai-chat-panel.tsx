@@ -283,6 +283,19 @@ export function EditorAIChatPanel({
     }
   }, []);
 
+  const handleSuggestedQuestion = useCallback(
+    (question: string) => {
+      aiChatActions.setInputValue(question);
+      // Auto-focus textarea
+      if (textareaRef.current) {
+        setTimeout(() => {
+          textareaRef.current?.focus();
+        }, 0);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -353,22 +366,61 @@ export function EditorAIChatPanel({
             aria-label="Chat conversation"
           >
             {messages.length === 0 ? (
-              <div className="text-center py-12 px-4 text-muted-foreground">
-                <div className="w-12 h-12 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <MessageSquare className="w-6 h-6" />
+              <div className="h-full flex items-center justify-center">
+                <div className="text-center space-y-4 px-4 max-w-xs">
+                  <div className="w-14 h-14 bg-gradient-to-br from-green-500/20 to-green-500/10 rounded-lg flex items-center justify-center mx-auto">
+                    <Sparkles className="w-7 h-7 text-green-500" />
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-sm text-foreground">
+                      Ask Lexa
+                    </h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Get help with writing, editing, and improving your document
+                    </p>
+                  </div>
+                  <div className="space-y-3 pt-2">
+                    <p className="text-xs font-medium text-muted-foreground">Try asking about:</p>
+                    <div className="space-y-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleSuggestedQuestion(
+                            "How can I improve the clarity and tone of this document?"
+                          )
+                        }
+                        className="w-full justify-start text-left text-xs h-auto py-2 px-3"
+                      >
+                        Improve content
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleSuggestedQuestion(
+                            "Check my grammar and suggest any improvements to the tone"
+                          )
+                        }
+                        className="w-full justify-start text-left text-xs h-auto py-2 px-3"
+                      >
+                        Grammar & tone
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleSuggestedQuestion(
+                            "How can I improve the structure and organization of this document?"
+                          )
+                        }
+                        className="w-full justify-start text-left text-xs h-auto py-2 px-3"
+                      >
+                        Structure advice
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-                <h4 className="font-medium text-sm text-foreground mb-2">
-                  Ready to help!
-                </h4>
-                <p className="text-sm leading-relaxed">
-                  Ask me anything about your document. I can help with:
-                </p>
-                <ul className="text-xs mt-3 space-y-1 text-left max-w-48 mx-auto">
-                  <li>• Writing and editing</li>
-                  <li>• Grammar and style</li>
-                  <li>• Document structure</li>
-                  <li>• Content suggestions</li>
-                </ul>
               </div>
             ) : (
               <>

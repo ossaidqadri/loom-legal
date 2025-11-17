@@ -425,9 +425,11 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                 </SelectContent>
               </Select>
               {pendingSigners.length === 0 && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Assign to unassigned or add signers to document
-                </p>
+                <div className="mt-2 p-3 rounded-lg bg-muted/50 border border-dashed border-muted-foreground/30">
+                  <p className="text-xs text-muted-foreground">
+                    Share document with signers to insert marks for them
+                  </p>
+                </div>
               )}
             </div>
 
@@ -487,26 +489,40 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
         </div>
 
         {/* Marks List - Takes up remaining space */}
-        {signatureMarks.length > 0 && (
-          <div className="border-t border-border pt-4 flex flex-col min-h-0 flex-1">
-            <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex-shrink-0">
-              Marks in Document ({signatureMarks.length})
-            </h4>
-            <div className="space-y-2 overflow-y-auto flex-1">
-              {signatureMarks.map((mark) => (
-                <DocumentMarkItem
-                  key={mark.id}
-                  mark={mark}
-                  onDelete={handleDeleteMark}
-                  onReassign={handleReassignMark}
-                  onChangeType={handleChangeMarkType}
-                  pendingSigners={pendingSigners}
-                  canManageMarks={canAddMarks && !isDocumentLocked}
-                />
-              ))}
+        <div className="border-t border-border pt-4 flex flex-col min-h-0 flex-1">
+          {signatureMarks.length > 0 ? (
+            <>
+              <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex-shrink-0">
+                Marks in Document ({signatureMarks.length})
+              </h4>
+              <div className="space-y-2 overflow-y-auto flex-1">
+                {signatureMarks.map((mark) => (
+                  <DocumentMarkItem
+                    key={mark.id}
+                    mark={mark}
+                    onDelete={handleDeleteMark}
+                    onReassign={handleReassignMark}
+                    onChangeType={handleChangeMarkType}
+                    pendingSigners={pendingSigners}
+                    canManageMarks={canAddMarks && !isDocumentLocked}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center space-y-2">
+                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center mx-auto">
+                  <PenTool className="w-5 h-5 text-muted-foreground/50" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">No marks yet</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">Insert marks above to get started</p>
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       </div>
     </>
