@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
                 color: #000;
                 background: #fff;
                 margin: 0;
-                padding: ${pageSettings.marginTop}in ${pageSettings.marginRight}in ${pageSettings.marginBottom}in ${pageSettings.marginLeft}in;
+                /* padding: ${pageSettings.marginTop}in ${pageSettings.marginRight}in ${pageSettings.marginBottom}in ${pageSettings.marginLeft}in; */
                 word-wrap: break-word;
                 overflow-wrap: break-word;
               }
