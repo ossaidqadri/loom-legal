@@ -33,7 +33,8 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
           "shadow-lg hover:shadow-xl",
           "group-hover:rounded-full group-hover:scale-110",
           "flex items-center justify-center",
-          "bg-primary hover:bg-primary/90", // Use same color as default button (like share button)
+          "backdrop-blur-sm",
+          "bg-green-500/60 hover:bg-green-500/70", // Use green like other primary action buttons
         )}
       >
 
@@ -41,7 +42,7 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
           {isOpen ? (
             <X
               className={cn(
-                "h-6 w-6 text-white",
+                "h-6 w-6 text-slate-900",
                 "transition-all duration-300 ease-in-out",
                 "group-hover:scale-110 group-hover:rotate-90",
               )}
@@ -50,7 +51,7 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
             <>
               <Sparkles
                 className={cn(
-                  "h-6 w-6 text-white",
+                  "h-6 w-6 text-slate-900",
                   "transition-all duration-300 ease-in-out",
                   "group-hover:scale-110 group-hover:rotate-12",
                 )}

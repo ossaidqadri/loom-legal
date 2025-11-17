@@ -443,9 +443,9 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                   size="sm"
                   onClick={() => handleSelectType("signature")}
                   className={cn(
-                    "flex-1 h-8 text-xs",
+                    "flex-1 h-8 text-xs text-foreground",
                     uiState.selectedSignatureType === "signature"
-                      ? "bg-primary/40 hover:bg-primary/50"
+                      ? "bg-green-500/40 hover:bg-green-500/50"
                       : "bg-slate-400/20 hover:bg-slate-400/30"
                   )}
                 >
@@ -460,9 +460,9 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                   size="sm"
                   onClick={() => handleSelectType("initial")}
                   className={cn(
-                    "flex-1 h-8 text-xs",
+                    "flex-1 h-8 text-xs text-foreground",
                     uiState.selectedSignatureType === "initial"
-                      ? "bg-primary/40 hover:bg-primary/50"
+                      ? "bg-green-500/40 hover:bg-green-500/50"
                       : "bg-slate-400/20 hover:bg-slate-400/30"
                   )}
                 >

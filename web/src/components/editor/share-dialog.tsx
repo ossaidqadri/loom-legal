@@ -485,10 +485,10 @@ export function ShareDialog({
   if (viewState === "main") {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent showCloseButton={false} className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none max-w-4xl max-h-[90vh] w-auto h-auto top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-lg">
+        <DialogContent showCloseButton={false} className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none md:max-w-4xl md:max-h-[90vh] md:w-auto md:h-auto md:top-[50%] md:left-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:rounded-lg">
           <DialogHeader className="px-6 pt-6 pb-4">
-            <div className="flex items-center justify-between">
-              <DialogTitle className="text-xl">
+            <div className="flex items-center justify-between gap-x-4">
+              <DialogTitle className="text-lg md:text-xl text-left">
                 Share &quot;{document.title}&quot;
               </DialogTitle>
               <div className="flex items-center gap-1">
@@ -790,8 +790,8 @@ export function ShareDialog({
           onOpenChange(isOpen);
         }}
       >
-        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none max-w-4xl max-h-[90vh] w-auto h-auto top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-lg">
-          <DialogHeader className="px-6 pt-6 pb-4">
+        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none md:max-w-4xl md:max-h-[90vh] md:w-auto md:h-auto md:top-[50%] md:left-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:rounded-lg">
+          <DialogHeader className="px-6 pt-6 pb-4 gap-x-4">
             <Button
               variant="ghost"
               size="sm"
@@ -804,7 +804,7 @@ export function ShareDialog({
               <ArrowLeft className="h-4 w-4 mr-1" />
               Back
             </Button>
-            <DialogTitle className="text-xl">
+            <DialogTitle className="text-lg md:text-xl text-left">
               Share &quot;{document.title}&quot;
             </DialogTitle>
           </DialogHeader>
@@ -980,8 +980,8 @@ export function ShareDialog({
           onOpenChange(isOpen);
         }}
       >
-        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none max-w-4xl max-h-[90vh] w-auto h-auto top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-lg">
-          <DialogHeader className="px-6 pt-6 pb-4">
+        <DialogContent className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none md:max-w-4xl md:max-h-[90vh] md:w-auto md:h-auto md:top-[50%] md:left-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:rounded-lg">
+          <DialogHeader className="px-6 pt-6 pb-4 gap-x-4">
             <Button
               variant="ghost"
               size="sm"
@@ -991,7 +991,7 @@ export function ShareDialog({
               <ArrowLeft className="h-4 w-4 mr-1" />
               Back
             </Button>
-            <DialogTitle className="text-xl">
+            <DialogTitle className="text-lg md:text-xl text-left">
               Settings for &quot;{document.title}&quot;
             </DialogTitle>
           </DialogHeader>

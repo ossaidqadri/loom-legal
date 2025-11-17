@@ -259,7 +259,7 @@ export function EditorControls({
             className={cn(
               "h-8 w-8 p-0",
               formatState.isBold
-                ? "bg-primary/40 hover:bg-primary/50"
+                ? "bg-green-500/40 hover:bg-green-500/50"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
             aria-label="Bold"
@@ -274,7 +274,7 @@ export function EditorControls({
             className={cn(
               "h-8 w-8 p-0",
               formatState.isItalic
-                ? "bg-primary/40 hover:bg-primary/50"
+                ? "bg-green-500/40 hover:bg-green-500/50"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
             aria-label="Italic"
@@ -289,7 +289,7 @@ export function EditorControls({
             className={cn(
               "h-8 w-8 p-0",
               formatState.isUnderline
-                ? "bg-primary/40 hover:bg-primary/50"
+                ? "bg-green-500/40 hover:bg-green-500/50"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
             aria-label="Underline"
@@ -304,7 +304,7 @@ export function EditorControls({
             className={cn(
               "h-8 w-8 p-0",
               formatState.isStrikethrough
-                ? "bg-primary/40 hover:bg-primary/50"
+                ? "bg-green-500/40 hover:bg-green-500/50"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
             aria-label="Strikethrough"
@@ -383,7 +383,7 @@ export function EditorControls({
             className={cn(
               "h-8 w-8 p-0",
               formatState.isBlockquote
-                ? "bg-primary/40 hover:bg-primary/50"
+                ? "bg-green-500/40 hover:bg-green-500/50"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
             aria-label="Blockquote"
@@ -398,7 +398,7 @@ export function EditorControls({
             className={cn(
               "h-8 w-8 p-0",
               formatState.isCode
-                ? "bg-primary/40 hover:bg-primary/50"
+                ? "bg-green-500/40 hover:bg-green-500/50"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
             aria-label="Code"

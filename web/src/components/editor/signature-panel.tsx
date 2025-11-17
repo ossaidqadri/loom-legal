@@ -163,7 +163,7 @@ export function SignaturePanel({
                     disabled={!signActive}
                     onClick={placeSignature}
                     variant="default"
-                    className="bg-primary/40 hover:bg-primary/50"
+                    className="bg-green-500/40 hover:bg-green-500/50 text-foreground"
                   >
                     Sign Mark
                   </Button>

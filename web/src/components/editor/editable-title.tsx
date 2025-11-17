@@ -415,7 +415,7 @@ export function EditableTitle({
             disabled={isLoading}
             className={cn(
               "text-sm font-semibold border-2 shadow-sm px-3 py-2 h-auto w-full",
-              "focus:ring-0 focus-visible:ring-2 focus-visible:ring-primary/50",
+              "outline-none !ring-0 !focus-visible:ring-0",
               "bg-white border-border rounded-lg transition-all duration-200",
               "focus:bg-white focus:border-primary text-foreground",
               "placeholder:text-muted-foreground/70",
