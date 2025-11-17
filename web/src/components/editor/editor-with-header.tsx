@@ -228,7 +228,7 @@ export function EditorWithHeader({
         >
           <PenTool className="w-4 h-4" />
           {(documentData?.signatures?.length || 0) > 0 && (
-            <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" style={{ backgroundColor: "var(--lexa-primary)" }}>
               {documentData?.signatures?.length}
             </span>
           )}

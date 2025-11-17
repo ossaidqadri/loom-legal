@@ -107,7 +107,7 @@ export function SignaturePanel({
           {/* Signature count badge */}
           {signatureCount > 0 && (
             <div className="flex items-center gap-2">
-              <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+              <span className="text-white text-xs px-2 py-1 rounded-full" style={{ backgroundColor: "var(--lexa-primary)" }}>
                 {signatureCount} signature{signatureCount > 1 ? "s" : ""} on
                 document
               </span>
@@ -163,7 +163,8 @@ export function SignaturePanel({
                     disabled={!signActive}
                     onClick={placeSignature}
                     variant="default"
-                    className="bg-green-500/40 hover:bg-green-500/50 text-foreground"
+                    className="text-white"
+                    style={{ backgroundColor: "var(--lexa-primary)" }}
                   >
                     Sign Mark
                   </Button>

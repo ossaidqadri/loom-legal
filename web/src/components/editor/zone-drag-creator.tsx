@@ -267,17 +267,14 @@ export function ZoneDragCreator({
       {/* Preview rectangle while dragging */}
       {dragState.isDrawing && width > 0 && height > 0 && (
         <div
-          className={cn(
-            "absolute rounded-md z-[46] pointer-events-none border-2 transition-colors",
-            isValidPosition || !isValidPosition // Will be determined on next render
-              ? "border-green-500 bg-green-100/30 dark:bg-green-900/20"
-              : "border-blue-500 bg-blue-100/30 dark:bg-blue-900/30"
-          )}
+          className="absolute rounded-md z-[46] pointer-events-none border-2 transition-colors"
           style={{
             left: `${left}px`,
             top: `${top}px`,
             width: `${width}px`,
             height: `${height}px`,
+            borderColor: isValidPosition ? "var(--lexa-primary)" : "#3b82f6",
+            backgroundColor: isValidPosition ? "var(--lexa-primary)" : "#3b82f6",
           }}
         >
           {/* Size indicator badge */}
@@ -289,7 +286,7 @@ export function ZoneDragCreator({
           {width >= 48 && height >= 48 && (
             <div className="absolute bottom-2 right-2 text-xs font-medium">
               {isValidPosition ? (
-                <span className="bg-green-500/80 text-white px-2 py-0.5 rounded-sm">
+                <span className="text-white px-2 py-0.5 rounded-sm" style={{ backgroundColor: "var(--lexa-primary)" }}>
                   ✓ Valid
                 </span>
               ) : (

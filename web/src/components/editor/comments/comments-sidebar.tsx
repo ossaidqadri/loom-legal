@@ -163,7 +163,8 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                           e.stopPropagation();
                           onResolve(comment.id);
                         }}
-                        className="h-6 px-2 text-xs text-green-600 hover:text-green-700 hover:bg-green-500/10"
+                        className="h-6 px-2 text-xs"
+                        style={{ color: "var(--lexa-primary)" }}
                       >
                         Resolve
                       </Button>

@@ -34,15 +34,16 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
           "group-hover:rounded-full group-hover:scale-110",
           "flex items-center justify-center",
           "backdrop-blur-sm",
-          "bg-green-500/60 hover:bg-green-500/70", // Use green like other primary action buttons
+          "text-white",
         )}
+        style={{ backgroundColor: "var(--lexa-primary)" }}
       >
 
         <div className="relative z-10 flex items-center justify-center">
           {isOpen ? (
             <X
               className={cn(
-                "h-6 w-6 text-slate-900",
+                "h-6 w-6 text-white",
                 "transition-all duration-300 ease-in-out",
                 "group-hover:scale-110 group-hover:rotate-90",
               )}
@@ -51,7 +52,7 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
             <>
               <Sparkles
                 className={cn(
-                  "h-6 w-6 text-slate-900",
+                  "h-6 w-6 text-white",
                   "transition-all duration-300 ease-in-out",
                   "group-hover:scale-110 group-hover:rotate-12",
                 )}

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  /* Lexa Primary Color */
+  --lexa-primary: #1d6360;
+
   /* Base colors */
   --background: 0 0% 100%;
   --foreground: 222 84% 4.9%;
@@ -36,7 +39,7 @@
   /* Border, input, ring colors */
   --border: 214.3 31.8% 91.4%;
   --input: 214.3 31.8% 91.4%;
-  --ring: 221 83% 53%;
+  --ring: var(--lexa-primary);
 
   /* Radius tokens - Sharp look (no rounding) */
   --radius: 0px;
@@ -44,6 +47,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Lexa Primary Color - same for dark mode */
+    --lexa-primary: #1d6360;
+
     /* Base colors - dark mode */
     --background: 224 71% 4%;
     --foreground: 213 31% 91%;
@@ -79,7 +85,7 @@
     /* Border, input, ring colors - dark mode */
     --border: 217 32% 17%;
     --input: 217 32% 17%;
-    --ring: 212 21% 84%;
+    --ring: var(--lexa-primary);
   }
 }
 

@@ -145,8 +145,8 @@ const SignatureMarkView = ({
       </div>
       
       {/* Checkmark indicator */}
-      <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-green-600/30 backdrop-blur-sm flex items-center justify-center">
-        <span className="text-foreground text-xs font-bold">✓</span>
+      <div className="absolute top-2 right-2 w-5 h-5 rounded-full backdrop-blur-sm flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: "var(--lexa-primary)" }}>
+        ✓
       </div>
     </span>
   ) : (
@@ -179,8 +179,9 @@ const SignatureMarkView = ({
             "px-3 py-1 rounded-lg text-xs font-bold border",
             assignedTo?.email === "unassigned"
               ? "bg-neutral-600/30 text-foreground"
-              : "bg-green-600/30 text-foreground"
+              : "text-white"
           )}
+          style={assignedTo?.email !== "unassigned" ? { backgroundColor: "var(--lexa-primary)" } : {}}
         >
           {type === "signature" ? "Signature" : "Initial"}
         </span>

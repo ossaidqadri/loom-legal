@@ -98,8 +98,9 @@ export function SignatureZoneMarker({
               variant="secondary"
               className={cn(
                 "rounded-full h-7 w-7 p-0 flex items-center justify-center text-[12px] font-bold",
-                isAssignedToCurrentUser ? "bg-blue-500 text-white" : "bg-gray-300"
+                isAssignedToCurrentUser ? "text-white" : "bg-gray-300"
               )}
+              style={isAssignedToCurrentUser ? { backgroundColor: "var(--lexa-primary)" } : {}}
             >
               {zone.type === "signature" ? "S" : "I"}
             </Badge>
@@ -109,11 +110,11 @@ export function SignatureZoneMarker({
 
       {/* Signed State - Clean presentation of signature */}
       {isSigned && (
-        <div 
-          className={cn(
-            "w-full h-full relative bg-white rounded-lg border overflow-hidden",
-            isAssignedToCurrentUser ? "border-green-500" : "border-gray-300"
-          )}
+        <div
+          className="w-full h-full relative bg-white rounded-lg border overflow-hidden"
+          style={{
+            borderColor: isAssignedToCurrentUser ? "var(--lexa-primary)" : "#d1d5db"
+          }}
         >
           {/* Signature image */}
           <img
@@ -124,7 +125,7 @@ export function SignatureZoneMarker({
 
           {/* Signed indicator using shadcn badge */}
           <div className="absolute top-1 right-1">
-            <Badge variant="secondary" className="bg-green-500 text-white rounded-full p-1">
+            <Badge variant="secondary" className="text-white rounded-full p-1" style={{ backgroundColor: "var(--lexa-primary)" }}>
               <Check className="w-3 h-3" />
             </Badge>
           </div>

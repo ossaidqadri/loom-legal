@@ -134,7 +134,8 @@ const DocumentMarkItem = React.memo(
                 {mark.status === "signed" && (
                   <Badge
                     variant="outline"
-                    className="bg-green-50 text-green-700 text-xs"
+                    className="text-white text-xs"
+                    style={{ backgroundColor: "var(--lexa-primary)" }}
                   >
                     Signed
                   </Badge>
@@ -448,11 +449,12 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                   size="sm"
                   onClick={() => handleSelectType("signature")}
                   className={cn(
-                    "flex-1 h-8 text-xs text-foreground",
+                    "flex-1 h-8 text-xs",
                     uiState.selectedSignatureType === "signature"
-                      ? "bg-green-500/40 hover:bg-green-500/50"
+                      ? "text-white"
                       : "bg-slate-400/20 hover:bg-slate-400/30"
                   )}
+                  style={uiState.selectedSignatureType === "signature" ? { backgroundColor: "var(--lexa-primary)" } : {}}
                 >
                   Signature
                 </Button>
@@ -465,11 +467,12 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                   size="sm"
                   onClick={() => handleSelectType("initial")}
                   className={cn(
-                    "flex-1 h-8 text-xs text-foreground",
+                    "flex-1 h-8 text-xs",
                     uiState.selectedSignatureType === "initial"
-                      ? "bg-green-500/40 hover:bg-green-500/50"
+                      ? "text-white"
                       : "bg-slate-400/20 hover:bg-slate-400/30"
                   )}
+                  style={uiState.selectedSignatureType === "initial" ? { backgroundColor: "var(--lexa-primary)" } : {}}
                 >
                   Initial
                 </Button>

@@ -229,10 +229,11 @@ export function EditorControls({
               aria-label="Save document"
               className={cn(
                 "h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30 disabled:opacity-50",
-                saveStatus === "saved" && "bg-green-500/20 hover:bg-green-500/30 text-green-600",
+                saveStatus === "saved" && "text-white",
                 saveStatus === "error" && "bg-red-500/20 hover:bg-red-500/30 text-red-600",
                 isSaving && "animate-spin"
               )}
+              style={saveStatus === "saved" ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
               title={saveStatus === "saving" ? "Saving..." : "Save document (Ctrl+S)"}
             >
               <Save className="h-4 w-4" />
@@ -257,11 +258,12 @@ export function EditorControls({
             size="sm"
             onClick={editorActions.toggleBold}
             className={cn(
-              "h-8 w-8 p-0",
+              "h-8 w-8 p-0 transition-all",
               formatState.isBold
-                ? "bg-green-500/40 hover:bg-green-500/50"
+                ? "text-white"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
+            style={formatState.isBold ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
             aria-label="Bold"
             disabled={!canEdit}
           >
@@ -272,11 +274,12 @@ export function EditorControls({
             size="sm"
             onClick={editorActions.toggleItalic}
             className={cn(
-              "h-8 w-8 p-0",
+              "h-8 w-8 p-0 transition-all",
               formatState.isItalic
-                ? "bg-green-500/40 hover:bg-green-500/50"
+                ? "text-white"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
+            style={formatState.isItalic ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
             aria-label="Italic"
             disabled={!canEdit}
           >
@@ -287,11 +290,12 @@ export function EditorControls({
             size="sm"
             onClick={editorActions.toggleUnderline}
             className={cn(
-              "h-8 w-8 p-0",
+              "h-8 w-8 p-0 transition-all",
               formatState.isUnderline
-                ? "bg-green-500/40 hover:bg-green-500/50"
+                ? "text-white"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
+            style={formatState.isUnderline ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
             aria-label="Underline"
             disabled={!canEdit}
           >
@@ -302,11 +306,12 @@ export function EditorControls({
             size="sm"
             onClick={editorActions.toggleStrikethrough}
             className={cn(
-              "h-8 w-8 p-0",
+              "h-8 w-8 p-0 transition-all",
               formatState.isStrikethrough
-                ? "bg-green-500/40 hover:bg-green-500/50"
+                ? "text-white"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
+            style={formatState.isStrikethrough ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
             aria-label="Strikethrough"
             disabled={!canEdit}
           >
@@ -381,11 +386,12 @@ export function EditorControls({
             size="sm"
             onClick={editorActions.toggleBlockquote}
             className={cn(
-              "h-8 w-8 p-0",
+              "h-8 w-8 p-0 transition-all",
               formatState.isBlockquote
-                ? "bg-green-500/40 hover:bg-green-500/50"
+                ? "text-white"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
+            style={formatState.isBlockquote ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
             aria-label="Blockquote"
             disabled={!canEdit}
           >
@@ -396,11 +402,12 @@ export function EditorControls({
             size="sm"
             onClick={editorActions.toggleCode}
             className={cn(
-              "h-8 w-8 p-0",
+              "h-8 w-8 p-0 transition-all",
               formatState.isCode
-                ? "bg-green-500/40 hover:bg-green-500/50"
+                ? "text-white"
                 : "bg-slate-400/20 hover:bg-slate-400/30"
             )}
+            style={formatState.isCode ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
             aria-label="Code"
             disabled={!canEdit}
           >

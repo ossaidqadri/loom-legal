@@ -414,9 +414,9 @@ export function EditableTitle({
             onBlur={handleBlur}
             disabled={isLoading}
             className={cn(
-              "text-sm font-semibold border-2 shadow-sm px-3 py-2 h-auto w-full",
+              "text-sm font-semibold border shadow-sm px-3 py-1.5 h-auto w-full box-border",
               "outline-none !ring-0 !focus-visible:ring-0",
-              "bg-white border-border rounded-lg transition-all duration-200",
+              "bg-white border-border rounded-md transition-all duration-200",
               "focus:bg-white focus:border-primary text-foreground",
               "placeholder:text-muted-foreground/70",
               error && "text-destructive bg-destructive/10 border-destructive",

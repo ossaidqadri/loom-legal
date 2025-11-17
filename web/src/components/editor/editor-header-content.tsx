@@ -368,7 +368,8 @@ export function EditorHeaderContent({
               variant="default"
               size="sm"
               onClick={() => setShowShareDialog(true)}
-              className="h-8 min-h-8 px-3 bg-green-500/40 hover:bg-green-500/50 text-foreground"
+              className="h-8 min-h-8 px-3 text-white"
+              style={{ backgroundColor: "var(--lexa-primary)" }}
             >
               <Share className="w-3.5 h-3.5 mr-1.5" />
               Share
@@ -408,7 +409,7 @@ export function EditorHeaderContent({
             >
               <PenTool className="w-4 h-4" />
               {(documentData?.signatures?.length || 0) > 0 && (
-                <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" style={{ backgroundColor: "var(--lexa-primary)" }}>
                   {documentData?.signatures?.length}
                 </span>
               )}

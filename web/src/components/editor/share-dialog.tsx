@@ -672,7 +672,7 @@ export function ShareDialog({
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <Avatar className="h-10 w-10">
-                          <AvatarFallback className="bg-green-500 text-white">
+                          <AvatarFallback className="text-white" style={{ backgroundColor: "var(--lexa-primary)" }}>
                             {getInitials(
                               sharedUser.displayName,
                               sharedUser.email,
