@@ -368,8 +368,8 @@ export function EditorAIChatPanel({
             {messages.length === 0 ? (
               <div className="h-full flex items-center justify-center">
                 <div className="text-center space-y-4 px-4 max-w-xs">
-                  <div className="w-14 h-14 bg-gradient-to-br from-green-500/20 to-green-500/10 rounded-lg flex items-center justify-center mx-auto">
-                    <Sparkles className="w-7 h-7 text-green-500" />
+                  <div className="w-14 h-14 bg-primary text-white rounded-lg flex items-center justify-center mx-auto">
+                    <Sparkles className="w-7 h-7" />
                   </div>
                   <div className="space-y-2">
                     <h4 className="font-semibold text-sm text-foreground">

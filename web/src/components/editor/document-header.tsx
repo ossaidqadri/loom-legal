@@ -113,10 +113,10 @@ export function DocumentHeader({
       },
       editor: {
         label: "Editor",
-        bgColor: "bg-blue-100",
-        textColor: "text-blue-700",
-        borderColor: "border-blue-200",
-        dotColor: "bg-blue-500",
+        bgColor: "bg-primary",
+        textColor: "text-white",
+        borderColor: "border-primary",
+        dotColor: "bg-primary",
         tooltip: "Can edit and comment",
       },
       viewer: {
