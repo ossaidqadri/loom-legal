@@ -62,20 +62,20 @@ export function SignatureZoneMarker({
               <TooltipTrigger asChild>
                 <div
                   className={cn(
-                    "flex items-center justify-center w-14 h-14 rounded-xl border-2 transition-all duration-200 shadow-sm",
+                    "flex items-center justify-center w-24 h-24 rounded-xl border-2 transition-all duration-200 shadow-md",
                     isUnassigned
                       ? "border-dashed border-gray-400 bg-gray-50 text-gray-500"
                       : isAssignedToCurrentUser
                       ? // Assigned to current user: Blue with subtle animation
-                        "border-solid border-blue-500 bg-blue-50 text-blue-500 hover:shadow-md hover:scale-105"
+                        "border-solid border-blue-500 bg-blue-50 text-blue-500 hover:shadow-lg hover:scale-105"
                       : // Assigned to someone else: Gray with subtle styling
                         "border-dashed border-gray-400 bg-gray-50 text-gray-500"
                   )}
                 >
                   {isUnassigned ? (
-                    <CircleDashed className="w-6 h-6" />
+                    <CircleDashed className="w-8 h-8" />
                   ) : (
-                    <User className="w-6 h-6" />
+                    <User className="w-8 h-8" />
                   )}
                 </div>
               </TooltipTrigger>
@@ -93,11 +93,11 @@ export function SignatureZoneMarker({
           </TooltipProvider>
 
           {/* Zone type indicator using shadcn badge */}
-          <div className="absolute -bottom-1 -right-1">
-            <Badge 
-              variant="secondary" 
+          <div className="absolute -bottom-2 -right-2">
+            <Badge
+              variant="secondary"
               className={cn(
-                "rounded-full h-5 w-5 p-0 flex items-center justify-center text-[10px] font-bold",
+                "rounded-full h-7 w-7 p-0 flex items-center justify-center text-[12px] font-bold",
                 isAssignedToCurrentUser ? "bg-blue-500 text-white" : "bg-gray-300"
               )}
             >
@@ -138,9 +138,9 @@ export function SignatureZoneMarker({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
             >
-              <MoreHorizontal className="h-4 w-4" />
+              <MoreHorizontal className="h-5 w-5" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-48 p-2" side="left" align="end">

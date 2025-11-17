@@ -857,9 +857,9 @@ export function ShareDialog({
                   Assign Signature Zones ({selectedZonesToAssign.length}/{unassignedZones.length} selected)
                 </Label>
                 <div className="max-h-[25vh] overflow-y-auto border border-border rounded-md bg-muted/30">
-                  <div className="space-y-1 p-2">
+                  <div className="space-y-2 p-3">
                     {/* Select all checkbox */}
-                    <div className="flex items-center gap-2 p-2 bg-card rounded border-b border-border">
+                    <div className="flex items-center gap-3 p-4 bg-card rounded-lg border border-border hover:bg-muted/50 hover:border-primary/50 transition-colors">
                       <Checkbox
                         id="select-all-zones"
                         checked={selectedZonesToAssign.length === unassignedZones.length}
@@ -871,7 +871,7 @@ export function ShareDialog({
                           }
                         }}
                       />
-                      <Label htmlFor="select-all-zones" className="text-sm font-medium cursor-pointer">
+                      <Label htmlFor="select-all-zones" className="text-sm font-semibold cursor-pointer">
                         Select All
                       </Label>
                     </div>
@@ -880,7 +880,7 @@ export function ShareDialog({
                     {unassignedZones.map((zone) => (
                       <div
                         key={zone.id}
-                        className="flex items-center gap-2 p-2 hover:bg-muted rounded transition-colors"
+                        className="flex items-center gap-3 p-4 border border-border rounded-lg hover:bg-muted/50 hover:border-primary/50 transition-colors bg-card"
                       >
                         <Checkbox
                           id={`zone-${zone.id}`}
@@ -897,13 +897,12 @@ export function ShareDialog({
                         />
                         <Label
                           htmlFor={`zone-${zone.id}`}
-                          className="flex-1 text-xs cursor-pointer"
+                          className="flex-1 text-sm cursor-pointer"
                         >
-                          <span className="font-medium">
+                          <span className="font-semibold block">
                             {zone.type === "signature" ? "Signature" : "Initial"}
                           </span>
-                          {" - "}
-                          <span className="text-muted-foreground">
+                          <span className="text-muted-foreground text-xs">
                             Page {zone.pageNumber}
                             {zone.label && ` - ${zone.label}`}
                           </span>
