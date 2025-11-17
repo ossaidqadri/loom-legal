@@ -91,7 +91,7 @@
   --card-foreground: oklch(0.18 0 0);
   --popover: oklch(0.97 0 0);
   --popover-foreground: oklch(0.18 0 0);
-  --primary: oklch(0.25 0 0);
+  --primary: var(--lexa-primary);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.88 0 0);
   --secondary-foreground: oklch(0.18 0 0);
@@ -402,19 +402,19 @@ body {
 @keyframes glow-fade {
   0% {
     opacity: 1;
-    box-shadow: 0 0 12px rgba(200, 200, 200, 0.8), 0 0 20px rgba(200, 200, 200, 0.6), 0 0 30px rgba(200, 200, 200, 0.4);
-    background: rgba(200, 200, 200, 0.15);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--lexa-primary) 80%, transparent), 0 0 20px color-mix(in srgb, var(--lexa-primary) 60%, transparent), 0 0 30px color-mix(in srgb, var(--lexa-primary) 40%, transparent);
+    background: color-mix(in srgb, var(--lexa-primary) 15%, transparent);
   }
 
   50% {
-    box-shadow: 0 0 16px rgba(200, 200, 200, 0.6), 0 0 24px rgba(200, 200, 200, 0.4), 0 0 36px rgba(200, 200, 200, 0.3);
-    background: rgba(200, 200, 200, 0.1);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--lexa-primary) 60%, transparent), 0 0 24px color-mix(in srgb, var(--lexa-primary) 40%, transparent), 0 0 36px color-mix(in srgb, var(--lexa-primary) 30%, transparent);
+    background: color-mix(in srgb, var(--lexa-primary) 10%, transparent);
   }
 
   100% {
     opacity: 0;
-    box-shadow: 0 0 4px rgba(200, 200, 200, 0.2);
-    background: rgba(200, 200, 200, 0.02);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--lexa-primary) 20%, transparent);
+    background: color-mix(in srgb, var(--lexa-primary) 2%, transparent);
   }
 }
 
@@ -473,69 +473,4 @@ body {
 
 .comment-marker.active {
   @apply bg-blue-500;
-}
-
-/* Checkbox and Radio Styles - Lexa Primary */
-input[type="checkbox"] {
-  accent-color: var(--lexa-primary);
-}
-
-input[type="radio"] {
-  accent-color: var(--lexa-primary);
-}
-
-input[type="range"] {
-  accent-color: var(--lexa-primary);
-}
-
-/* Shadcn Checkbox Override */
-[role="checkbox"] {
-  border-color: var(--lexa-primary);
-}
-
-[role="checkbox"][aria-checked="true"] {
-  background-color: var(--lexa-primary);
-  border-color: var(--lexa-primary);
-}
-
-/* Shadcn Radio Override */
-[role="radio"][aria-checked="true"] {
-  background-color: var(--lexa-primary);
-  border-color: var(--lexa-primary);
-}
-
-/* Focus rings */
-input[type="checkbox"]:focus,
-input[type="radio"]:focus,
-input[type="range"]:focus {
-  outline-color: var(--lexa-primary);
-}
-
-/* Select dropdown focus */
-select:focus {
-  border-color: var(--lexa-primary);
-  outline-color: var(--lexa-primary);
-}
-
-/* Shadcn Select */
-[role="button"][aria-expanded] {
-  border-color: var(--lexa-primary);
-}
-
-/* Toggle/Switch styles */
-[role="switch"] {
-  background-color: var(--lexa-primary);
-}
-
-[role="switch"][aria-checked="false"] {
-  background-color: #ccc;
-}
-
-/* Focus visible for all interactive elements */
-button:focus-visible,
-[role="button"]:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline-color: var(--lexa-primary);
 }
