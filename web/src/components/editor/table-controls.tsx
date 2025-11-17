@@ -56,9 +56,9 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
             variant="ghost"
             size="sm"
             disabled={disabled}
-            className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
           >
-            <Grid3X3 className="h-3.5 w-3.5 transition-transform duration-200" />
+            <Grid3X3 className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
@@ -115,10 +115,10 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
             variant="ghost"
             size="sm"
             disabled={disabled}
-            className="h-8 w-8 p-0 transition-all duration-200 ease-in-out hover:bg-muted hover:scale-105 active:scale-95"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Insert table"
           >
-            <TableIcon className="h-3.5 w-3.5 transition-transform duration-200 " />
+            <TableIcon className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

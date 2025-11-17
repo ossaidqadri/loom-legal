@@ -228,14 +228,14 @@ export function EditorControls({
               disabled={!forceSave || isSaving}
               aria-label="Save document"
               className={cn(
-                "h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50",
-                saveStatus === "saved" && "text-green-600",
-                saveStatus === "error" && "text-red-600",
+                "h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30 disabled:opacity-50",
+                saveStatus === "saved" && "bg-green-500/20 hover:bg-green-500/30 text-green-600",
+                saveStatus === "error" && "bg-red-500/20 hover:bg-red-500/30 text-red-600",
                 isSaving && "animate-spin"
               )}
               title={saveStatus === "saving" ? "Saving..." : "Save document (Ctrl+S)"}
             >
-              <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Save className="h-4 w-4" />
             </Button>
           </div>
 
@@ -327,7 +327,7 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => editorActions.setTextAlign("left")}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Align Left"
             disabled={!canEdit}
           >
@@ -337,7 +337,7 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => editorActions.setTextAlign("center")}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Align Center"
             disabled={!canEdit}
           >
@@ -347,7 +347,7 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => editorActions.setTextAlign("right")}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Align Right"
             disabled={!canEdit}
           >
@@ -357,7 +357,7 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => editorActions.setTextAlign("justify")}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Justify"
             disabled={!canEdit}
           >
@@ -375,7 +375,7 @@ export function EditorControls({
         <div className="w-px h-5 bg-border mx-2" />
 
         {/* Blockquote & Code */}
-        <div className="flex items-center gap-1">
+        <div className="hidden">
           <Button
             variant={formatState.isBlockquote ? "default" : "ghost"}
             size="sm"
@@ -408,8 +408,6 @@ export function EditorControls({
           </Button>
         </div>
 
-        <div className="w-px h-5 bg-border mx-2" />
-
         {/* Document Actions */}
         <div className="flex items-center gap-1">
           <Button
@@ -418,7 +416,7 @@ export function EditorControls({
             onClick={() => {
               editorActions.setCommentsSidebarOpen(!editorUIState.get().isCommentsSidebarOpen);
             }}
-            className="h-8 w-8 p-0 md:hidden"
+            className="h-8 w-8 p-0 md:hidden transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Open comments"
           >
             <MessageSquare className="h-4 w-4" />
@@ -431,7 +429,7 @@ export function EditorControls({
             onClick={() => {
               editorActions.setSignatureSidebarOpen(!editorUIState.get().isSignatureSidebarOpen);
             }}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Open signature zones panel"
             title="Manage signature zones"
           >
@@ -445,7 +443,7 @@ export function EditorControls({
               // Trigger download via custom event
               window.dispatchEvent(new CustomEvent("document-print-requested"));
             }}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Download document"
           >
             <Download className="h-4 w-4" />
@@ -457,7 +455,7 @@ export function EditorControls({
               // Trigger copy via custom event
               window.dispatchEvent(new CustomEvent("document-copy-requested"));
             }}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Make a copy"
             disabled={!canEdit}
           >

@@ -39,12 +39,21 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
   const resolvedCount = comments.filter((c) => c.resolved).length;
 
   return (
-    <div
-      className={cn(
-        "fixed top-0 h-full w-80 bg-background border-l border-border shadow-lg transition-all duration-300 ease-in-out z-50 flex flex-col",
-        isOpen ? "right-0 translate-x-0" : "right-[-320px]",
+    <>
+      {/* Mobile Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={onClose}
+        />
       )}
-    >
+
+      <div
+        className={cn(
+          "fixed top-0 h-full w-80 bg-background border-l border-border shadow-lg transition-all duration-300 ease-in-out z-50 flex flex-col",
+          isOpen ? "right-0 translate-x-0" : "right-[-320px]",
+        )}
+      >
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
@@ -185,6 +194,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
           )}
         </div>
       </ScrollArea>
-    </div>
+      </div>
+    </>
   );
 };

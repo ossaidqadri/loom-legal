@@ -103,7 +103,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
                 setIsCustomInput(false);
               }
             }}
-            className="w-12 sm:w-16 h-7 sm:h-8 text-xs sm:text-sm text-center border-input"
+            className="w-12 sm:w-16 h-7 sm:h-8 text-xs sm:text-sm text-center border-input !outline-none !ring-0 !focus:outline-none !focus:ring-0 !focus-visible:outline-none !focus-visible:ring-0"
             disabled={disabled}
             autoFocus
           />

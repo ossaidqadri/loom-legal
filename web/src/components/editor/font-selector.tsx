@@ -82,7 +82,7 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
               <SelectItem
                 key={font.value}
                 value={font.value}
-                className="cursor-pointer hover:bg-accent transition-colors py-2 sm:py-3 px-2 sm:px-3 min-h-[40px] sm:min-h-[44px] flex items-center"
+                className="cursor-pointer hover:bg-accent transition-colors py-2 sm:py-3 px-2 sm:px-3 min-h-[40px] sm:min-h-[44px] flex items-center !outline-none !ring-0 !border-0 !focus:outline-none !focus:ring-0 !focus-visible:outline-none !focus-visible:ring-0"
               >
                 <span
                   style={{ fontFamily: font.value }}

@@ -1282,6 +1282,8 @@ const DocumentEditor = ({
   /**
    * Helper function: Calculate responsive right margin based on open sidebars
    * Sidebars: Signatures (320px), Comments (320px), AI Chat (320px)
+   * Mobile (< md): No margin (sidebars overlay)
+   * Desktop (md+): Apply margin to push content
    * Returns tailwind margin class
    * Memoized to avoid recalculation on every render
    */
@@ -1291,10 +1293,10 @@ const DocumentEditor = ({
     const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
     const totalOpen = sigsOpen + commentsOpen + aiOpen;
 
-    if (totalOpen === 0) return "mr-0";
-    if (totalOpen === 1) return "mr-80"; // 320px
-    if (totalOpen === 2) return "mr-[640px]"; // 640px
-    return "mr-[960px]"; // 960px (all 3 sidebars)
+    if (totalOpen === 0) return "md:mr-0";
+    if (totalOpen === 1) return "md:mr-80"; // 320px
+    if (totalOpen === 2) return "md:mr-[640px]"; // 640px
+    return "md:mr-[960px]"; // 960px (all 3 sidebars)
   }, [isSignatureSidebarOpen, isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
 
   // Show loading state while document is loading

@@ -49,14 +49,14 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         size="sm"
         onClick={editorActions.toggleBulletList}
         disabled={disabled}
-        className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
+        className={`h-8 w-8 p-0 transition-all ${
           formatState.isBulletList
-            ? "bg-primary -foreground shadow-sm"
-            : "hover:bg-muted"
+            ? "bg-primary/40 hover:bg-primary/50"
+            : "bg-slate-400/20 hover:bg-slate-400/30"
         }`}
         aria-label="Bullet list"
       >
-        <List className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <List className="h-4 w-4" />
       </Button>
 
       {/* Simple Numbered List Button */}
@@ -65,14 +65,14 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         size="sm"
         onClick={editorActions.toggleOrderedList}
         disabled={disabled}
-        className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
+        className={`h-8 w-8 p-0 transition-all ${
           formatState.isOrderedList
-            ? "bg-primary -foreground shadow-sm"
-            : "hover:bg-muted"
+            ? "bg-primary/40 hover:bg-primary/50"
+            : "bg-slate-400/20 hover:bg-slate-400/30"
         }`}
         aria-label="Numbered list"
       >
-        <ListOrdered className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <ListOrdered className="h-4 w-4" />
       </Button>
 
       {/* Indent/Outdent Controls - Only show when in a list and on larger screens */}
@@ -84,7 +84,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
               size="sm"
               onClick={handleOutdent}
               disabled={disabled}
-              className="h-8 w-8 p-0 transition-all hover:bg-muted"
+              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
               aria-label="Decrease indent"
             >
               <Outdent className="h-4 w-4" />
@@ -96,7 +96,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
               size="sm"
               onClick={handleIndent}
               disabled={disabled}
-              className="h-8 w-8 p-0 transition-all hover:bg-muted"
+              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
               aria-label="Increase indent"
             >
               <Indent className="h-4 w-4" />
