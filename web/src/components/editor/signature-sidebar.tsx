@@ -416,7 +416,10 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
                   {pendingSigners.length > 0 &&
                     pendingSigners.map((signer) => (
                       <SelectItem key={signer.id} value={signer.email}>
-                        <span className="text-sm">{signer.email}</span>
+                        <div className="flex flex-col">
+                          <span className="text-sm font-medium">{signer.displayName || signer.email}</span>
+                          {signer.displayName && <span className="text-xs text-muted-foreground">{signer.email}</span>}
+                        </div>
                       </SelectItem>
                     ))}
                 </SelectContent>

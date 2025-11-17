@@ -194,7 +194,7 @@ const SignatureMarkView = ({
         
         {/* Email */}
         {assignedTo?.email !== "unassigned" && (
-          <span className="text-[10px] opacity-70 font-medium text-gray-600 truncate max-w-full px-2">
+          <span className="text-xs opacity-70 font-medium text-gray-600 truncate max-w-full px-2">
             {assignedTo?.email}
           </span>
         )}

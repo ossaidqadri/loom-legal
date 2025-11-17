@@ -421,6 +421,7 @@ export function ShareDialog({
         .map((u) => ({
           id: `${u.email}-${Date.now()}`,
           email: u.email,
+          displayName: u.displayName,
           userId: u.userId,
           requestedBy: user.id,
           status: "pending" as const,
