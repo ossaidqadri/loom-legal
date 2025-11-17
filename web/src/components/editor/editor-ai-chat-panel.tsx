@@ -317,13 +317,13 @@ export function EditorAIChatPanel({
       <div className="flex items-center justify-between p-4 border-b">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full flex items-center justify-center">
-            <img
+            {/* <img
               src="/assets/ai-button-bg.png"
               className="flex-1 group-hover:scale-110"
               loading="lazy"
               alt="AI Assistant"
-            />
-            <Sparkles className="h-4 w-4 text-white absolute" />
+            /> */}
+            <Sparkles className="h-4 w-4 text-foreground absolute" />
           </div>
           <div>
             <h3 className="text-sm font-semibold">Ask Lexa</h3>
