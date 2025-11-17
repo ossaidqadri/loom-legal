@@ -431,10 +431,67 @@ body {
 /* Comment Highlighting Styles */
 .comment-highlight {
   @apply bg-yellow-400/20 border-b-2 border-yellow-400 cursor-pointer transition-colors;
+  position: relative;
 }
 
 .comment-highlight:hover {
   @apply bg-yellow-400/30 border-yellow-500;
+}
+
+/* Comment tooltip on hover */
+.comment-highlight[data-comment-text]::before {
+  content: attr(data-comment-text);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--lexa-primary);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 50;
+  pointer-events: none;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease-in-out, visibility 150ms ease-in-out;
+}
+
+/* Show tooltip on hover */
+.comment-highlight[data-comment-text]:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Arrow for tooltip */
+.comment-highlight[data-comment-text]::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  background-color: var(--lexa-primary);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease-in-out, visibility 150ms ease-in-out;
+  margin-bottom: 0;
+}
+
+.comment-highlight[data-comment-text]:hover::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 .comment-highlighted {

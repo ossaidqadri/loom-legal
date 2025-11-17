@@ -121,9 +121,18 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
           }
 
           if (dispatch) {
+            // Get comment from options for tooltip content
+            const comment = this.options.comments.find(
+              (c) => c.id === commentId,
+            );
+            const tooltipText = comment
+              ? `${comment.author.name || comment.author.email}: ${comment.content.substring(0, 100)}`
+              : commentId;
+
             const decoration = Decoration.inline(from, to, {
               class: `comment-highlight comment-${commentId}`,
               "data-comment-id": commentId,
+              "data-comment-text": tooltipText,
             });
 
             const pluginState = commentPlugin.getState(state);
