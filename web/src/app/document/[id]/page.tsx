@@ -153,7 +153,7 @@ export default function DocumentPage({
     >
       <Editor
         documentId={documentId}
-        hocusPocusHost="http://localhost:4321"
+        hocusPocusHost={process.env.HOCUSPOCUS_URI ?? "https://client5.otherdev.com/hocuspocus/v1/"}
       />
     </ReactHome>
   );

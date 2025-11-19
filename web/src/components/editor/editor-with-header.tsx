@@ -37,7 +37,7 @@ interface EditorWithHeaderProps {
 
 export function EditorWithHeader({
   documentId,
-  hocusPocusHost = "http://localhost:4321",
+  hocusPocusHost = process.env.HOCUSPOCUS_URI ?? "https://client5.otherdev.com/hocuspocus/v1/",
   renderHeaderContent,
 }: EditorWithHeaderProps) {
   const { user: currentUser } = useStore($auth);

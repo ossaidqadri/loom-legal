@@ -723,7 +723,7 @@ const DocumentEditor = ({
       editorUIState.set({ ...editorUIState.get(), aiProcessing: "explaining" });
 
       const response = await fetch(
-        "https://lexa-ai-983624625569.europe-west1.run.app/explain",
+        process.env.NEXT_PUBLIC_AI_BASE_URL + "/explain",
         {
           method: "POST",
           headers: {
@@ -772,7 +772,7 @@ const DocumentEditor = ({
       });
 
       const response = await fetch(
-        "https://lexa-ai-983624625569.europe-west1.run.app/summarize",
+        process.env.NEXT_PUBLIC_AI_BASE_URL + "/summarize",
         {
           method: "POST",
           headers: {
@@ -810,7 +810,7 @@ const DocumentEditor = ({
       editorUIState.set({ ...editorUIState.get(), aiProcessing: "analyzing" });
 
       const response = await fetch(
-        "https://lexa-ai-983624625569.europe-west1.run.app/analyze-contract",
+        process.env.NEXT_PUBLIC_AI_BASE_URL + "/analyze-contract",
         {
           method: "POST",
           headers: {

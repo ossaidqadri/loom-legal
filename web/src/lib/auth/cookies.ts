@@ -1,4 +1,5 @@
 import type { IAuthTokens, IUser } from "@shared-types";
+import { AUTH_CONFIG } from "@/auth/config";
 
 // Cookie names
 export const AUTH_COOKIES = {
@@ -10,12 +11,15 @@ export const AUTH_COOKIES = {
   EXPIRES_IN: "lexa_expires_in",
 } as const;
 
-// Cookie options
+// Cookie options - maxAge is configured from AUTH_CONFIG
+// This ensures cookies persist exactly as long as refresh token is valid
 const COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === "production",
   sameSite: "lax" as const,
   path: "/",
-  maxAge: 24 * 60 * 60, // 24 hours - matches typical JWT token lifetime
+  get maxAge(): number {
+    return AUTH_CONFIG.COOKIE_MAX_AGE;
+  },
 };
 
 // Server-side cookie utilities (for middleware, API routes)

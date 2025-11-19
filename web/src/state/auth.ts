@@ -3,6 +3,7 @@ import { atom } from "nanostores";
 import { clientCookies } from "@/lib/auth/cookies";
 import { authService } from "@/services/auth.service";
 import { showToast } from "@/lib/toast";
+import { AUTH_TIMING } from "@/auth/config";
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -94,10 +95,7 @@ function isTokenNearExpiry(tokens: IAuthTokens): boolean {
   const payload = authService.decodeToken(tokens.accessToken);
   if (!payload?.exp) return true;
 
-  const now = Date.now() / 1000;
-  const fiveMinutes = 5 * 60; // 5 minutes
-
-  return payload.exp - now < fiveMinutes;
+  return AUTH_TIMING.isTokenNearExpiry(payload.exp);
 }
 
 let tokenRefreshTimer: NodeJS.Timeout | null = null;
@@ -111,34 +109,39 @@ function startTokenRefreshTimer(): void {
 
   // Calculate when token will expire
   const payload = authService.decodeToken(authState.tokens.accessToken);
-  if (!payload?.exp) return;
+  if (!payload?.exp) {
+    console.warn("Auth: Could not decode token payload, refresh timer not set");
+    return;
+  }
 
-  const now = Date.now() / 1000;
-  const fiveMinutesBeforeExpiry = 5 * 60; // Refresh 5 minutes before expiry
-  const secondsUntilRefresh = payload.exp - now - fiveMinutesBeforeExpiry;
+  const secondsUntilRefresh = AUTH_TIMING.getTokenRefreshDelay(payload.exp);
 
   // Only set timer if token needs refresh in the future
   if (secondsUntilRefresh > 0) {
     console.log(
-      `Token refresh scheduled in ${Math.round(secondsUntilRefresh / 60)} minutes`,
+      `Auth: Token refresh scheduled in ${Math.round(secondsUntilRefresh / 60)} minutes`,
     );
 
     // Set single timeout to refresh at the right time
     tokenRefreshTimer = setTimeout(async () => {
-      console.log("Token near expiry, refreshing proactively...");
+      console.log("Auth: Token near expiry, refreshing proactively...");
       try {
-        await auth.refreshToken();
-        // After refresh, schedule the next refresh
-        startTokenRefreshTimer();
+        const success = await auth.refreshToken();
+        if (success) {
+          // After successful refresh, schedule the next refresh
+          startTokenRefreshTimer();
+        } else {
+          console.warn("Auth: Proactive token refresh failed, will retry on next visibility change");
+        }
       } catch (error) {
-        console.warn("Proactive token refresh failed:", error);
+        console.warn("Auth: Proactive token refresh error:", error);
       }
     }, secondsUntilRefresh * 1000);
   } else {
     // Token expires soon, refresh immediately
-    console.log("Token near expiry, refreshing immediately...");
+    console.log("Auth: Token near expiry, refreshing immediately...");
     auth.refreshToken().catch((error) => {
-      console.warn("Immediate token refresh failed:", error);
+      console.warn("Auth: Immediate token refresh failed:", error);
     });
   }
 
@@ -153,12 +156,12 @@ function startTokenRefreshTimer(): void {
           isTokenNearExpiry(authState.tokens)
         ) {
           console.log(
-            "Page visible and token near expiry, refreshing immediately...",
+            "Auth: Page visible and token near expiry, refreshing...",
           );
           try {
             await auth.refreshToken();
           } catch (error) {
-            console.warn("Visibility-triggered token refresh failed:", error);
+            console.warn("Auth: Visibility-triggered token refresh failed:", error);
           }
         }
       }
@@ -308,14 +311,30 @@ export const auth = {
       // Set loading state during initialization
       $auth.set({ ...currentState, isLoading: true });
 
-      if (tokens && user && !authService.isTokenExpired(tokens.accessToken)) {
-        console.log("Auth: Initializing with valid tokens from cookies");
-        saveAuth(user, tokens);
-      } else {
-        console.log("Auth: No valid tokens found, clearing cookies");
+      if (!tokens || !user) {
+        console.log("Auth: No tokens found, clearing state");
         clientCookies.clearAuthCookies();
         $auth.set({ ...initialState, isLoading: false, isInitialized: true });
+        return;
       }
+
+      // Check if access token is expired
+      if (authService.isTokenExpired(tokens.accessToken)) {
+        console.log("Auth: Access token expired, attempting refresh...");
+        // Try to refresh using refresh token
+        auth.refreshToken().then((success) => {
+          if (!success) {
+            console.log("Auth: Refresh failed, clearing cookies");
+            clientCookies.clearAuthCookies();
+            $auth.set({ ...initialState, isLoading: false, isInitialized: true });
+          }
+        });
+        return;
+      }
+
+      // Access token is valid
+      console.log("Auth: Initializing with valid tokens from cookies");
+      saveAuth(user, tokens);
     } catch (error) {
       console.error("Failed to initialize auth:", error);
       clientCookies.clearAuthCookies();

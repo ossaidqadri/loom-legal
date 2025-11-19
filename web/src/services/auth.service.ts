@@ -6,6 +6,7 @@ import type {
 } from "@shared-types";
 import { transformBackendUserToUser } from "@shared-types";
 import { AUTH_ENDPOINTS } from "@/lib/endpoints";
+import { AUTH_TIMING } from "@/auth/config";
 
 // =============================================================================
 // TYPES
@@ -430,16 +431,14 @@ export class AuthService {
   }
 
   /**
-   * Check if token is about to expire (within 2 minutes)
+   * Check if token is about to expire
+   * Uses configured refresh buffer from AUTH_CONFIG
    */
   isTokenNearExpiry(tokens: IAuthTokens): boolean {
     const payload = this.decodeToken(tokens.accessToken);
     if (!payload?.exp) return true;
 
-    const now = Date.now() / 1000;
-    const twoMinutes = 2 * 60; // Reduced from 5 minutes to reduce refresh frequency
-
-    return payload.exp - now < twoMinutes;
+    return AUTH_TIMING.isTokenNearExpiry(payload.exp);
   }
 
   /**

@@ -92,7 +92,7 @@ const _SummarizeButton = () => {
           setIsLoading(true);
 
           const response = await fetch(
-            "https://lexa-ai-983624625569.europe-west1.run.app/summarize",
+            process.env.NEXT_PUBLIC_AI_BASE_URL + "/summarize",
             {
               method: "POST",
               headers: {
