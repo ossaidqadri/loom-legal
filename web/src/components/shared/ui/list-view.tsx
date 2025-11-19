@@ -568,7 +568,7 @@ export const ListView = React.memo(function ListView({
   ]);
 
   const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
-    <div className="mb-4 flex items-center justify-between bg-secondary/20 pr-2 py-1 rounded-xl">
+    <div className="mb-4 flex items-center justify-between pr-2 py-1 rounded-xl">
       <div className="flex items-center gap-2">
         <Button variant="link" size="icon" className="rounded-full" onClick={clearSelection}><X className="h-4 w-4" /></Button>
         <span className="font-medium">{selectedItems.size} selected</span>
@@ -586,7 +586,7 @@ export const ListView = React.memo(function ListView({
       {bulkActionToolbar}
       <Table>
         <TableHeader>
-          <TableRow className="border-b h-12 bg-muted/30 hover:bg-muted/30">
+          <TableRow className="border-b h-12 hover:bg-transparent bg-transparent">
             {enableBulkSelection && (
               <TableHead className="w-12 py-3">
                 <Checkbox
