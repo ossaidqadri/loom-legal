@@ -63,7 +63,6 @@ const IsolatedPromptInput = memo(
                   disabled={!inputValue.trim() || isTyping || isStreaming}
                   variant={"default"}
                   status={isTyping || isStreaming ? "streaming" : "ready"}
-                  size="sm"
                 />
               </div>
             </PromptInput>

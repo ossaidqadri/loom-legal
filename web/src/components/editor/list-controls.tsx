@@ -42,7 +42,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
   const isInList = formatState.isBulletList || formatState.isOrderedList;
 
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-1">
       {/* Simple Bullet List Button */}
       <Button
         variant={formatState.isBulletList ? "default" : "ghost"}

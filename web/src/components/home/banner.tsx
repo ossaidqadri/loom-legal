@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { useStore } from "@nanostores/react";
 import { GradientText } from "@/components/ui/shadcn-io/gradient-text";
 import { $auth } from "@/state/auth";
+import { Button } from "../ui/button";
+import { ArrowUpRight } from "lucide-react";
 
 export function Banner() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -15,28 +17,36 @@ export function Banner() {
   return (
     <div
       ref={ref}
-      className="relative w-full h-auto rounded-lg bg-card dark:bg-card overflow-hidden border border-border min-h-[120px] sm:min-h-[140px] md:min-h-[160px]"
+      className="w-full relative rounded-lg overflow-hidden border border-border"
     >
-      {/* Ethereal background blur effects */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <figure className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-teal-500/30 dark:bg-teal-500/20 blur-[120px]" />
-      </div>
-
-      {/* Accent blur for depth */}
-      <figure className="pointer-events-none absolute left-[5%] top-[20%] z-10 aspect-square w-[200px] rounded-full bg-cyan-400/40 dark:bg-cyan-400/25 blur-[100px]" />
-      <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-10 aspect-square w-[180px] rounded-full bg-teal-400/35 dark:bg-teal-400/20 blur-[80px]" />
-
-      <div className="absolute z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-medium">
-          <GradientText
+      <div className="z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-medium text-black">
+          {welcomeText}
+          {/* <GradientText
             text={welcomeText}
             gradient="linear-gradient(90deg, #064e3b 0%, #0c4a6e 30%, #0891b2 50%, #0c4a6e 70%, #064e3b 100%)"
-          />
+          /> */}
         </h2>
-        <p className="text-foreground dark:text-foreground text-xs sm:text-sm max-w-lg leading-relaxed">
+        <p className="text-foreground max-w-lg leading-relaxed">
           Lexa redefines legal aid in Pakistan with 24/7 AI support for experts
-          and students. Get started now!
+          and students.
         </p>
+        <div className="mt-6">
+          <Button>
+            <span>About Lexa</span>
+            <ArrowUpRight />
+          </Button>
+        </div>
+      </div>
+      <div>
+        {/* Ethereal background blur effects */}
+        <div className="pointer-events-none absolute inset-0 z-1">
+          <figure className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-teal-800/80 blur-[120px]" />
+        </div>
+
+        {/* Accent blur for depth */}
+        <figure className="pointer-events-none absolute left-[5%] top-[20%] z-1 aspect-square w-[200px] rounded-full bg-cyan-800/70 dark:bg-cyan-600/55 blur-[100px]" />
+        <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-1 aspect-square w-[180px] rounded-full bg-teal-700/85 dark:bg-teal-900/70 blur-[80px]" />
       </div>
     </div>
   );

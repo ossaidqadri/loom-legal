@@ -488,7 +488,9 @@ body {
   transition: opacity 150ms ease-in-out, visibility 150ms ease-in-out;
   margin-bottom: 0;
 }
-
+@utility no-scrollbar {
+  @apply [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+}
 .comment-highlight[data-comment-text]:hover::after {
   opacity: 1;
   visibility: visible;

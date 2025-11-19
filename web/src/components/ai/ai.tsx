@@ -353,7 +353,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           const newAdapter = new AIAdapter(userId, newChatId);
           await newAdapter.connect();
           setAdapter(newAdapter);
-          
+
           // Wait briefly to ensure the adapter is fully connected
           await new Promise(resolve => setTimeout(resolve, 150));
         } catch (error) {
@@ -365,7 +365,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       // Wait for adapter to be available (or create it if needed)
       // We'll use the adapter that was either already available or just created
       let effectiveAdapter = adapter;
-      
+
       // If we still don't have an adapter, try creating one (fallback)
       if (!effectiveAdapter && currentChatId) {
         const userIdString = currentUser?.id || "anonymous";
@@ -374,7 +374,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         await newAdapter.connect();
         setAdapter(newAdapter);
         effectiveAdapter = newAdapter;
-        
+
         // Wait briefly to ensure the adapter is fully connected
         await new Promise(resolve => setTimeout(resolve, 150));
       }
@@ -710,8 +710,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   return (
     <div
       className={cn(
-        "h-screen flex flex-col bg-background relative overflow-hidden",
-        isDragOver && "bg-blue-50 border-2 border-dashed border-blue-300",
+        "h-screen flex flex-col relative overflow-hidden",
+        isDragOver && "bg-green-700 border-2 border-dashed border-green-600",
       )}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -810,49 +810,42 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
                   <PromptInput
                     onSubmit={handleSubmit}
-                    className="relative border border-border flex justify-between shadow-sm hover:shadow-md transition-all duration-150"
+                    className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
                   >
                     <PromptInputTextarea
                       value={inputValue}
                       onChange={(e) => aiChatActions.setInputValue(e.target.value)}
                       placeholder="Message Lexa AI..."
                       disabled={isTyping || isStreaming || isLoadingChat}
-                      className="resize-none text-left px-4 transition-colors duration-200"
+                      className="transition-colors duration-200"
                     />
-                    <div className="flex items-center">
-                      <Button
+                    <div className="flex items-center gap-x-2 pr-1">
+                      {/* <Button
                         type="button"
-                        variant="ghost"
-                        size="icon"
                         onClick={() => setVoiceDialogOpen(true)}
                         disabled={isTyping || isStreaming || isLoadingChat}
-                        className="h-8 w-8 rounded-full hover:bg-accent"
                         title="Voice input"
                       >
-                        <Mic className="w-4 h-4 " />
-                      </Button>
+                        <Mic className="w-4 h-4" />
+                      </Button> */}
                       <Button
                         type="button"
-                        variant="ghost"
-                        size="icon"
                         onClick={handleAttachmentClick}
                         disabled={isTyping || isStreaming || isLoadingChat}
-                        className="h-8 w-8 rounded-full hover:bg-accent"
                         title="Attach file"
                       >
-                        <Paperclip className="w-4 h-4 " />
+                        <Paperclip className="w-4 h-4" />
                       </Button>
                       <PromptInputSubmit
-                        className="rounded-full aspect-square hover:scale-105 transition-transform duration-150"
                         disabled={
                           !inputValue.trim() || isTyping || isStreaming || isLoadingChat
                         }
                         variant={"ghost"}
                         status={isTyping || isStreaming ? "streaming" : "ready"}
-                        size="sm"
                       />
                     </div>
                   </PromptInput>
+
                 </div>
 
                 {/* Suggested Prompts - Simplified buttons */}
@@ -879,15 +872,14 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                         "Analyze potential legal risks in this business partnership",
                     },
                   ].map((suggestion, index) => (
-                    <button
+                    <Button
                       key={index}
                       onClick={() =>
                         aiChatActions.setInputValue(suggestion.prompt)
                       }
-                      className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-full hover:bg-accent hover:border-accent-foreground/20 active:bg-accent/80 transition-all duration-150"
                     >
                       {suggestion.title}
-                    </button>
+                    </Button>
                   ))}
                 </div>
 
@@ -905,92 +897,84 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       {messages.length > 0 && (
         <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
           <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="hidden"
-            accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-            onChange={handleFileInputChange}
-          />
-
-          {/* Uploaded files display */}
-          {uploadedFiles.length > 0 && (
-            <div className="mb-2 flex flex-wrap gap-2">
-              {uploadedFiles.map((file) => (
-                <div
-                  key={file.id}
-                  className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg border border-border text-sm"
-                >
-                  <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                  <span className="truncate max-w-[200px]">{file.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    ({(file.size / 1024).toFixed(1)} KB)
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => aiChatActions.removeUploadedFile(file.id)}
-                    className="h-5 w-5 rounded-full hover:bg-accent ml-1"
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <PromptInput
-            onSubmit={handleSubmit}
-            className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
-          >
-            <PromptInputTextarea
-              value={inputValue}
-              onChange={(e) => aiChatActions.setInputValue(e.target.value)}
-              placeholder="Message Lexa AI..."
-              disabled={isTyping || isStreaming || isLoadingChat}
-              className="transition-colors duration-200"
+            {/* Hidden file input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="hidden"
+              accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+              onChange={handleFileInputChange}
             />
-            <div className="flex items-center">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setVoiceDialogOpen(true)}
+
+            {/* Uploaded files display */}
+            {uploadedFiles.length > 0 && (
+              <div className="mb-2 flex flex-wrap gap-2">
+                {uploadedFiles.map((file) => (
+                  <div
+                    key={file.id}
+                    className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg border border-border text-sm"
+                  >
+                    <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <span className="truncate max-w-[200px]">{file.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      ({(file.size / 1024).toFixed(1)} KB)
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => aiChatActions.removeUploadedFile(file.id)}
+                      className="h-5 w-5 rounded-full hover:bg-accent ml-1"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <PromptInput
+              onSubmit={handleSubmit}
+              className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
+            >
+              <PromptInputTextarea
+                value={inputValue}
+                onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                placeholder="Message Lexa AI..."
                 disabled={isTyping || isStreaming || isLoadingChat}
-                className="h-8 w-8 rounded-full hover:bg-accent"
-                title="Voice input"
-              >
-                <Mic className="w-4 h-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleAttachmentClick}
-                disabled={isTyping || isStreaming || isLoadingChat}
-                className="h-8 w-8 rounded-full hover:bg-accent"
-                title="Attach file"
-              >
-                <Paperclip className="w-4 h-4" />
-              </Button>
-              <PromptInputSubmit
-                className="rounded-full aspect-square hover:scale-105 transition-transform duration-150"
-                disabled={
-                  !inputValue.trim() || isTyping || isStreaming || isLoadingChat
-                }
-                variant={"ghost"}
-                status={isTyping || isStreaming ? "streaming" : "ready"}
-                size="sm"
+                className="transition-colors duration-200"
               />
+              <div className="flex items-center gap-x-1 pr-4">
+                {/* <Button
+                  type="button"
+                  onClick={() => setVoiceDialogOpen(true)}
+                  disabled={isTyping || isStreaming || isLoadingChat}
+                  title="Voice input"
+                >
+                  <Mic className="w-4 h-4" />
+                </Button> */}
+                <Button
+                  type="button"
+                  onClick={handleAttachmentClick}
+                  disabled={isTyping || isStreaming || isLoadingChat}
+                  title="Attach file"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </Button>
+                <PromptInputSubmit
+                  disabled={
+                    !inputValue.trim() || isTyping || isStreaming || isLoadingChat
+                  }
+                  variant={"ghost"}
+                  status={isTyping || isStreaming ? "streaming" : "ready"}
+                />
+              </div>
+            </PromptInput>
+            <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
+              Lexa AI can make mistakes. Check important info.
             </div>
-          </PromptInput>
-          <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
-            Lexa AI can make mistakes. Check important info.
           </div>
         </div>
-      </div>
       )}
 
       {/* Voice Dialog */}

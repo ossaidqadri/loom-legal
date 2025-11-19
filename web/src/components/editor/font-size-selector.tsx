@@ -71,9 +71,9 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
   };
 
   return (
-    <div className="flex items-center">
+    <div className="flex items-center ml-3">
       {isCustomInput ? (
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -119,7 +119,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
           </Button>
         </div>
       ) : (
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
