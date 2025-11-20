@@ -1584,6 +1584,7 @@ const DocumentEditor = ({
       {/* Signature Sidebar - for document owners/editors to manage signature marks, or signers to see marks */}
       {((permissions.canEdit && !isDocumentLocked) || userSignatureRequest) && (
         <SignatureSidebar
+          document={documentData}
           signatureRequests={documentData?.signatureRequests}
           signatureMarks={signatureMarks}
           canAddMarks={permissions.canEdit && !isDocumentLocked}

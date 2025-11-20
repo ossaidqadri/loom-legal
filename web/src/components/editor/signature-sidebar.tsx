@@ -42,6 +42,7 @@ import {
   ContextMenuSubContent,
 } from "@/components/ui/context-menu";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { showToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { editorUIState, editorActions } from "@/state/editor";
 import { editorInstance } from "@/state/editor";
@@ -331,6 +332,11 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
       return;
     }
 
+    if (!document) {
+      alert('Document not available. Please try again.');
+      return;
+    }
+
     try {
       // Create the new shared user entry
       const newSharedUser = {
@@ -390,22 +396,18 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
       });
 
       if (success) {
-        // If we also need to create a signature mark for this new signer
-        if (shouldCreateSignatureMark) {
-          // Update the selected signer to the new email
-          editorActions.setSelectedSignerEmail(newSignerEmail);
-          // Trigger the insert mark function
-          handleInsertMark();
-        }
+        // Just update the selected signer to the new email (don't auto-create mark)
+        editorActions.setSelectedSignerEmail(newSignerEmail);
 
         // Reset state
         setIsInviteMode(false);
         setNewSignerEmail('');
-        setShouldCreateSignatureMark(true);
+        setShouldCreateSignatureMark(true); // Reset to default for next time
 
-        alert(`Signer ${newSignerEmail} has been invited!`);
+        // Show success notification using sonner
+        showToast.success(`Signer ${newSignerEmail} has been invited!`);
       } else {
-        alert('Failed to invite signer. Please try again.');
+        showToast.error('Failed to invite signer. Please try again.');
       }
 
     } catch (error) {
