@@ -253,6 +253,7 @@ const DocumentEditor = ({
 
   // Load document from unified collections store
   useEffect(() => {
+    console.log(currentUser)
     if (!documentId || !currentUser) {
       setIsLoadingDocument(false);
       return;
