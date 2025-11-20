@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -40,6 +41,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuSubContent,
 } from "@/components/ui/context-menu";
+import { useCloudStore } from "@/hooks/use-cloudstore";
 import { cn } from "@/lib/utils";
 import { editorUIState, editorActions } from "@/state/editor";
 import { editorInstance } from "@/state/editor";
@@ -48,6 +50,8 @@ import type { Document } from "@/shared-types";
 import { nanoid } from "nanoid";
 
 interface SignatureSidebarProps {
+  /** Full document object */
+  document: Document;
   /** Signature requests from the document */
   signatureRequests: Document["signatureRequests"];
   /** Signature marks in the document */
@@ -214,6 +218,7 @@ const DocumentMarkItem = React.memo(
 DocumentMarkItem.displayName = "DocumentMarkItem";
 
 export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
+  document,
   signatureRequests,
   signatureMarks = [],
   canAddMarks = false,
@@ -222,7 +227,13 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   const uiState = useStore(editorUIState);
   const editor = useStore(editorInstance);
   const { user: currentUser } = useStore($auth);
+  const { updateDocument } = useCloudStore();
   const [reassignMarkId, setReassignMarkId] = useState<string | null>(null);
+
+  // State for the new "Invite New Signer" functionality
+  const [isInviteMode, setIsInviteMode] = useState(false);
+  const [newSignerEmail, setNewSignerEmail] = useState("");
+  const [shouldCreateSignatureMark, setShouldCreateSignatureMark] = useState(true);
 
   // Filter to only pending signature requests
   const pendingSigners = useMemo(
@@ -249,9 +260,15 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
    * Updates the email to assign marks to
    */
   const handleSelectSigner = useCallback((email: string) => {
-    editorActions.setSelectedSignerEmail(
-      email === "unassigned" ? "unassigned" : email
-    );
+    if (email === "__invite_new__") {
+      // Switch to invite mode
+      setIsInviteMode(true);
+      setNewSignerEmail('');
+    } else {
+      editorActions.setSelectedSignerEmail(
+        email === "unassigned" ? "unassigned" : email
+      );
+    }
   }, []);
 
   /**
@@ -300,6 +317,102 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
     });
     setReassignMarkId(null);
   }, [editor]);
+
+  // Helper function to validate email
+  const isValidEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  // Helper function to invite new signer
+  const handleInviteNewSigner = async () => {
+    if (!isValidEmail(newSignerEmail)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
+    try {
+      // Create the new shared user entry
+      const newSharedUser = {
+        email: newSignerEmail,
+        userId: `temp-${Date.now()}`, // Temporary ID - will be updated when user accepts
+        displayName: null, // Will be updated when user accepts
+        access: "signer" as const,
+        status: "pending" as const,
+        invitedAt: new Date().toISOString(),
+      };
+
+      const currentSharedWith = document.sharing?.sharedWith || [];
+
+      // Check if user is already shared with
+      const existingUser = currentSharedWith.find(u => u.email === newSignerEmail);
+      if (existingUser) {
+        if (existingUser.access === "signer") {
+          alert(`User ${newSignerEmail} is already a signer.`);
+          return;
+        } else {
+          const confirmChange = confirm(`User ${newSignerEmail} already has ${existingUser.access} access. Change to signer?`);
+          if (!confirmChange) return;
+        }
+      }
+
+      // Prepare the updated sharing settings
+      const updatedSharedWith = existingUser
+        ? currentSharedWith.map(u =>
+            u.email === newSignerEmail
+              ? { ...u, access: "signer", status: "active" as const }
+              : u
+          )
+        : [...currentSharedWith, newSharedUser];
+
+      // Update document with new sharing settings
+      const success = await updateDocument(document._id, {
+        ...document,
+        sharing: {
+          ...document.sharing,
+          isShared: updatedSharedWith.length > 1,
+          sharedWith: updatedSharedWith,
+        },
+        // Also update signature requests if needed
+        signatureRequests: [
+          ...(document.signatureRequests || []),
+          ...(existingUser
+            ? []
+            : [{
+                id: `${newSignerEmail}-${Date.now()}`,
+                email: newSignerEmail,
+                requestedBy: currentUser?.id || "unknown",
+                status: "pending" as const,
+                requestedAt: new Date().toISOString(),
+              }]
+          )
+        ]
+      });
+
+      if (success) {
+        // If we also need to create a signature mark for this new signer
+        if (shouldCreateSignatureMark) {
+          // Update the selected signer to the new email
+          editorActions.setSelectedSignerEmail(newSignerEmail);
+          // Trigger the insert mark function
+          handleInsertMark();
+        }
+
+        // Reset state
+        setIsInviteMode(false);
+        setNewSignerEmail('');
+        setShouldCreateSignatureMark(true);
+
+        alert(`Signer ${newSignerEmail} has been invited!`);
+      } else {
+        alert('Failed to invite signer. Please try again.');
+      }
+
+    } catch (error) {
+      console.error('Failed to invite signer:', error);
+      alert('Failed to invite signer. Please try again.');
+    }
+  };
 
   /**
    * Change mark type between signature and initial
@@ -400,35 +513,112 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
               <label className="text-xs font-medium text-muted-foreground block mb-2">
                 Assign to
               </label>
-              <Select
-                value={uiState.selectedSignerEmail || ""}
-                onValueChange={handleSelectSigner}
-              >
-                <SelectTrigger className="w-full h-9 text-sm">
-                  <SelectValue placeholder="Select signer..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Unassigned option */}
-                  <SelectItem value="unassigned">
-                    <span className="text-sm">Unassigned</span>
-                  </SelectItem>
 
-                  {/* Pending signers */}
-                  {pendingSigners.length > 0 &&
-                    pendingSigners.map((signer) => (
-                      <SelectItem key={signer.id} value={signer.email}>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium">{signer.displayName || signer.email}</span>
-                          {signer.displayName && <span className="text-xs text-muted-foreground">{signer.email}</span>}
+              {/* Display email input if in invite mode, otherwise show select */}
+              {isInviteMode ? (
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <Input
+                      type="email"
+                      placeholder="email@example.com"
+                      value={newSignerEmail}
+                      onChange={(e) => setNewSignerEmail(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleInviteNewSigner();
+                        } else if (e.key === 'Escape') {
+                          setIsInviteMode(false);
+                          setNewSignerEmail('');
+                        }
+                      }}
+                      autoFocus
+                    />
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={handleInviteNewSigner}
+                      disabled={!isValidEmail(newSignerEmail)}
+                    >
+                      Invite
+                    </Button>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <label className="flex items-center cursor-pointer">
+                      <Checkbox
+                        checked={shouldCreateSignatureMark}
+                        onCheckedChange={(checked) => setShouldCreateSignatureMark(!!checked)}
+                      />
+                      <span className="ml-2 text-muted-foreground">Create signature mark for this signer</span>
+                    </label>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setIsInviteMode(false);
+                        setNewSignerEmail('');
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Select
+                    value={uiState.selectedSignerEmail || ""}
+                    onValueChange={handleSelectSigner}
+                  >
+                    <SelectTrigger className="w-full h-9 text-sm">
+                      <SelectValue placeholder="Select signer..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {/* Unassigned option */}
+                      <SelectItem value="unassigned">
+                        <span className="text-sm">Unassigned</span>
+                      </SelectItem>
+
+                      {/* Pending signers */}
+                      {pendingSigners.length > 0 &&
+                        pendingSigners.map((signer) => (
+                          <SelectItem key={signer.id} value={signer.email}>
+                            <div className="flex flex-col">
+                              <span className="text-sm font-medium">{signer.displayName || signer.email}</span>
+                              {signer.displayName && <span className="text-xs text-muted-foreground">{signer.email}</span>}
+                            </div>
+                          </SelectItem>
+                        ))}
+
+                      {/* Invite new signer option */}
+                      <SelectItem value="__invite_new__">
+                        <div className="flex items-center text-primary">
+                          <Plus className="w-4 h-4 mr-2" />
+                          <span>Invite New Signer</span>
                         </div>
                       </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-              {pendingSigners.length === 0 && (
+                    </SelectContent>
+                  </Select>
+
+                  {/* Invite button for easier access */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setIsInviteMode(true);
+                      setNewSignerEmail('');
+                    }}
+                    title="Invite new signer"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              )}
+
+              {pendingSigners.length === 0 && !isInviteMode && (
                 <div className="mt-2 p-3 rounded-lg bg-muted/50 border border-dashed border-muted-foreground/30">
                   <p className="text-xs text-muted-foreground">
-                    Share document with signers to insert marks for them
+                    Share document with signers or invite a new signer to insert marks
                   </p>
                 </div>
               )}
