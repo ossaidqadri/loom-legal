@@ -1,14 +1,15 @@
 import { useStore } from "@nanostores/react";
 import { useEffect, useMemo, useState } from "react";
 import { $auth } from "@/state/auth";
-import { $folders, $foldersLoading } from "@/state/cloudstore-data";
+import { $collections } from "@/state/collections";
 import { useFolderFileCounts } from "./use-folder-file-counts";
 
 // Shared folders data hook - now reads from global state
 export function useSharedFolders() {
   const { user } = useStore($auth);
-  const rawFolders = useStore($folders);
-  const actualIsLoading = useStore($foldersLoading);
+  const collections = useStore($collections);
+  const rawFolders = collections?.folders || [];
+  const actualIsLoading = collections?.isLoading?.folders ?? true;
   const { getFileCount } = useFolderFileCounts();
   const [isLoading, setIsLoading] = useState(true);
 
@@ -26,13 +27,16 @@ export function useSharedFolders() {
 
   // Memoized folders with updated file counts
   const folders = useMemo(() => {
-    return rawFolders.map((folder) => ({
-      ...folder,
-      meta: {
-        ...folder.meta,
-        fileCount: getFileCount(folder.id),
-      },
-    }));
+    if (rawFolders && Array.isArray(rawFolders)) {
+      return rawFolders.map((folder) => ({
+        ...folder,
+        meta: {
+          ...folder.meta,
+          fileCount: getFileCount(folder.id),
+        },
+      }));
+    }
+    return [];
   }, [rawFolders, getFileCount]);
 
   // Memoized location map for performance

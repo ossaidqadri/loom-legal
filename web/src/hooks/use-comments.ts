@@ -6,78 +6,42 @@ import type {
   ICommentReplyInput,
 } from "@shared-types";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo } from "react";
 import cloudStore from "@/lib/cloudstore";
 import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
 
 export function useComments(documentId: string) {
-  const [comments, setComments] = useState<IComment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { user } = useStore($auth);
+  const collections = useStore($collections);
 
-  // Watch comments for this document in real-time
-  useEffect(() => {
-    if (!cloudStore || !documentId) {
-      setIsLoading(false);
-      return;
-    }
+  // Get comments for this document from the unified store
+  const { comments, isLoading } = useMemo(() => {
+    const documentComments = collections?.comments && Array.isArray(collections.comments)
+      ? collections.comments.filter(comment => comment.documentId === documentId)
+      : [];
 
-    let watcher: any = null;
-
-    const startWatching = () => {
-      try {
-        const commentsCollection = cloudStore.collection("comments");
-        const query = cloudStore.query.where("documentId", "EQUAL", documentId);
-
-        watcher = commentsCollection.watch(
-          query,
-          ({ collection: data }: { collection: IComment[] }) => {
-            // Remove duplicates by ID
-            const uniqueComments =
-              data?.reduce((acc: IComment[], current: IComment) => {
-                const exists = acc.find((c) => c.id === current.id);
-                if (!exists) {
-                  acc.push(current);
-                } else {
-                  console.warn(
-                    "Duplicate comment found in CloudStore:",
-                    current.id,
-                  );
-                }
-                return acc;
-              }, []) || [];
-
-            // Sort by createdAt timestamp (newest first)
-            const sortedComments = uniqueComments.sort((a, b) => {
-              const dateA = new Date(a.timestamp.createdAt).getTime();
-              const dateB = new Date(b.timestamp.createdAt).getTime();
-              return dateB - dateA;
-            });
-
-            console.log(
-              "[useComments] Received comments:",
-              data?.length,
-              "Unique:",
-              uniqueComments.length,
-            );
-            setComments(sortedComments);
-            setIsLoading(false);
-          },
-        );
-      } catch (error) {
-        console.error("Failed to watch comments:", error);
-        setIsLoading(false);
+    // Remove duplicates by ID
+    const uniqueComments = documentComments.reduce((acc: IComment[], current: IComment) => {
+      const exists = acc.find((c) => c.id === current.id);
+      if (!exists) {
+        acc.push(current);
       }
-    };
+      return acc;
+    }, []);
 
-    startWatching();
+    // Sort by createdAt timestamp (newest first)
+    const sortedComments = uniqueComments.sort((a, b) => {
+      const dateA = new Date(a.timestamp.createdAt).getTime();
+      const dateB = new Date(b.timestamp.createdAt).getTime();
+      return dateB - dateA;
+    });
 
-    return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
-      }
+    return {
+      comments: sortedComments,
+      isLoading: collections?.isLoading?.comments ?? true
     };
-  }, [documentId]);
+  }, [collections, documentId]);
 
   // Create a new comment
   const createComment = useCallback(

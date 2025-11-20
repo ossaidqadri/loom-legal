@@ -40,6 +40,7 @@ import {
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
 import { showToast } from "@/lib/toast";
+import { $collections } from "@/state/collections";
 import { Button } from "../../ui/button";
 import { CreateFolderDialog } from "../../ui/confirmation-dialog";
 import {
@@ -48,6 +49,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
+import { computed } from "nanostores";
 
 const data = {
   user: {
@@ -444,22 +446,12 @@ export function AppSidebar({
 }
 
 export function AccountStorage() {
-  const [size, setSize] = useState(0);
   const authState = useStore($auth);
-  useEffect(() => {
-    if (!authState.user || authState.isLoading) return;
-    cloudStore
-      .collection("documents")
-      .watch(
-        cloudStore.query
-          .where("owner", "EQUAL", authState.user.id)
-          .orderBy("timestamp.updatedAt", "DESCENDING"),
-        (d: any) => {
-          if (d.error) return;
-          setSize(d.collection.length);
-        },
-      );
-  }, [authState.user, authState.isLoading]);
+  const documents = useStore(computed($collections, (state: { documents: any; }) => state.documents)); 
+  console.log(documents, 'documents');
+  // Calculate size based on collections store with null safety
+  const size = documents?.length ?? 0;
+
   return (
     <div className="px-2 py-3 border-t">
       <div className="flex items-center justify-between mb-1.5">

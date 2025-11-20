@@ -7,6 +7,7 @@ import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
 import cloudStore from "@/lib/cloudstore";
 import type { Document } from "@shared-types";
+import { $collections } from "@/state/collections";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -70,23 +71,18 @@ export default function FolderPage({
 
   // Update page title when folder data is available
   useEffect(() => {
-    if (!folderId || !cloudStore) return;
+    if (!folderId) return;
 
-    // Set up a watcher for the folder
-    const foldersCollection = cloudStore.collection("folders");
-    const query = cloudStore.query.where("_id", "EQUAL", folderId);
-
-    const unwatch = foldersCollection.watch(query, ({ collection }: { collection: any[] }) => {
-      const folder = collection[0] as any;
+    // Subscribe to collections store to get folder updates for page title
+    const unsubscribe = $collections.subscribe((collections) => {
+      const folder = collections?.folders?.find(f => f.id === folderId);
       if (folder) {
         document.title = `${folder.name || 'Folder'} | Lexa`;
       }
     });
 
     return () => {
-      if (unwatch && typeof unwatch.stop === "function") {
-        unwatch.stop();
-      }
+      unsubscribe();
     };
   }, [folderId]);
 

@@ -1,9 +1,8 @@
 import { atom, computed } from "nanostores";
 import { v4 } from "uuid";
 import type { IListItem } from "@/components/shared/ui/list-view";
-import { useCollection } from "@/hooks/use-collection";
-import cloudStore from "@/lib/cloudstore";
 import { $auth } from "./auth";
+import { $collections } from "./collections";
 
 // CloudStore document interface
 interface CloudStoreDocument {
@@ -200,23 +199,24 @@ export const documentsActions = {
 
 // Hook to use CloudStore collection with reactive updates
 export const getDocumentsCollection = () => {
+  // Use the unified collections store instead of individual watcher
   const authState = $auth.get();
 
-  // Only query user's documents or shared documents
-  const query = authState.user
-    ? cloudStore.query
-        .where("ownerId", "EQUAL", authState.user.id)
-        .orderBy("timestamp.updatedAt", "DESCENDING")
-    : null;
+  // Filter documents by owner if user is authenticated
+  if (authState.user) {
+    const allDocs = $collections.get().documents;
+    const filteredDocs = allDocs.filter((doc: any) => doc.owner === authState.user.id);
 
-  const collection = query
-    ? useCollection(cloudStore.collection("documents"), query)
-    : null;
-
-  // Update state when collection changes
-  if (collection?.collection) {
-    documentsActions.setCollection(collection.collection);
+    return {
+      collection: filteredDocs,
+      isLoading: $collections.get().isLoading.documents,
+      error: $collections.get().errors.documents
+    };
   }
 
-  return collection;
+  return {
+    collection: [],
+    isLoading: true,
+    error: null
+  };
 };

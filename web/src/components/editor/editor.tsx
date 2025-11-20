@@ -46,6 +46,7 @@ import { cn } from "@/lib/utils";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
+import { $collections } from "@/state/collections";
 import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
 import { CommentDialog } from "./comment-dialog";
@@ -250,83 +251,72 @@ const DocumentEditor = ({
     };
   }, [documentId, hocusPocusHost]);
 
-  // Load document from CloudStore with real-time updates
+  // Load document from unified collections store
   useEffect(() => {
-    if (!documentId || !currentUser) return;
+    if (!documentId || !currentUser) {
+      setIsLoadingDocument(false);
+      return;
+    }
 
     setIsLoadingDocument(true);
-    let watcher: any = null;
 
-    const startWatching = async () => {
-      try {
-        const documentsCollection = cloudStore.collection("documents");
-        const query = cloudStore.query.where("_id", "EQUAL", documentId);
+    // Subscribe to collections store to get document updates
+    const unsubscribe = $collections.subscribe((collections) => {
+      const doc = collections?.documents?.find(d => d._id === documentId);
 
-        watcher = documentsCollection.watch(
-          query,
-          ({ collection: docs }: { collection: Document[] }) => {
-            const doc = docs?.[0];
-
-            if (doc) {
-              // Check access: owner OR shared with user (active status only)
-              const isOwner = doc.owner === currentUser.id;
-              const isSharedWithUser = doc.sharing?.sharedWith?.some(
-                (shared) =>
-                  shared.status === "active" &&
-                  (shared.userId === currentUser.id ||
-                    shared.email === currentUser.email),
-              );
-
-              if (!isOwner && !isSharedWithUser) {
-                setDocumentError(
-                  "You do not have permission to access this document",
-                );
-                console.error(
-                  "[Editor] Access denied for document:",
-                  documentId,
-                );
-                setTimeout(() => {
-                  router.push("/home");
-                }, 2000);
-                return;
-              }
-
-              console.log("[Editor] CloudStore document loaded:", {
-                title: doc.title,
-                hasContent: !!doc.pages?.[0]?.content,
-                contentType: typeof doc.pages?.[0]?.content,
-                contentPreview:
-                  typeof doc.pages?.[0]?.content === "string"
-                    ? doc.pages[0].content.substring(0, 100)
-                    : JSON.stringify(doc.pages?.[0]?.content).substring(0, 100),
-              });
-
-              setDocumentData(doc);
-              debug("Document loaded/updated, access granted", {
-                isOwner,
-                isSharedWithUser,
-                documentId,
-                signatures: doc.signatures?.length || 0,
-              });
-            } else {
-              setDocumentError("Document not found");
-            }
-            setIsLoadingDocument(false);
-          },
+      if (doc) {
+        // Check access: owner OR shared with user (active status only)
+        const isOwner = doc.owner === currentUser.id;
+        const isSharedWithUser = doc.sharing?.sharedWith?.some(
+          (shared) =>
+            shared.status === "active" &&
+            (shared.userId === currentUser.id ||
+              shared.email === currentUser.email),
         );
-      } catch (error) {
-        console.error("[Editor] Failed to watch document:", error);
-        setDocumentError("Failed to load document");
-        setIsLoadingDocument(false);
-      }
-    };
 
-    startWatching();
+        if (!isOwner && !isSharedWithUser) {
+          setDocumentError(
+            "You do not have permission to access this document",
+          );
+          console.error(
+            "[Editor] Access denied for document:",
+            documentId,
+          );
+          setTimeout(() => {
+            router.push("/home");
+          }, 2000);
+          return;
+        }
+
+        console.log("[Editor] CloudStore document loaded:", {
+          title: doc.title,
+          hasContent: !!doc.pages?.[0]?.content,
+          contentType: typeof doc.pages?.[0]?.content,
+          contentPreview:
+            typeof doc.pages?.[0]?.content === "string"
+              ? doc.pages[0].content.substring(0, 100)
+              : JSON.stringify(doc.pages?.[0]?.content).substring(0, 100),
+        });
+
+        setDocumentData(doc);
+        debug("Document loaded/updated, access granted", {
+          isOwner,
+          isSharedWithUser,
+          documentId,
+          signatures: doc.signatures?.length || 0,
+        });
+        setIsLoadingDocument(false);
+      } else {
+        // Only set error if collections are loaded but document not found
+        if (!collections?.isLoading?.documents) {
+          setDocumentError("Document not found");
+          setIsLoadingDocument(false);
+        }
+      }
+    });
 
     return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
-      }
+      unsubscribe();
     };
   }, [documentId, currentUser]);
 

@@ -1,53 +1,33 @@
 import { useStore } from "@nanostores/react";
 import type { IAnalysis, IAnalysisCreateInput } from "@shared-types";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo } from "react";
 import cloudStore from "@/lib/cloudstore";
 import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
 
 export function useAnalyses(documentId: string) {
-  const [analyses, setAnalyses] = useState<IAnalysis[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { user } = useStore($auth);
+  const collections = useStore($collections);
 
-  // Watch analyses for this document in real-time
-  useEffect(() => {
-    if (!cloudStore || !documentId) {
-      setIsLoading(false);
-      return;
-    }
+  // Get analyses for this document from the unified store
+  const { analyses, isLoading } = useMemo(() => {
+    const documentAnalyses = collections?.analyses && Array.isArray(collections.analyses)
+      ? collections.analyses.filter(analysis => analysis.documentId === documentId)
+      : [];
 
-    let watcher: any = null;
+    // Sort by createdAt timestamp (newest first)
+    const sortedAnalyses = documentAnalyses.sort((a, b) => {
+      const dateA = new Date(a.timestamp.createdAt).getTime();
+      const dateB = new Date(b.timestamp.createdAt).getTime();
+      return dateB - dateA;
+    });
 
-    const startWatching = () => {
-      try {
-        const analysesCollection = cloudStore.collection("analyses");
-        const query = cloudStore.query
-          .where("documentId", "EQUAL", documentId)
-          .orderBy("timestamp.createdAt", "DESCENDING");
-
-        watcher = analysesCollection.watch(
-          query,
-          ({ collection: data }: { collection: IAnalysis[] }) => {
-            console.log("[useAnalyses] Received analyses:", data?.length);
-            setAnalyses(data || []);
-            setIsLoading(false);
-          },
-        );
-      } catch (error) {
-        console.error("Failed to watch analyses:", error);
-        setIsLoading(false);
-      }
+    return {
+      analyses: sortedAnalyses,
+      isLoading: collections?.isLoading?.analyses ?? true
     };
-
-    startWatching();
-
-    return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
-      }
-    };
-  }, [documentId]);
+  }, [collections, documentId]);
 
   // Create a new analysis
   const createAnalysis = useCallback(

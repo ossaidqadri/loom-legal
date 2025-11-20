@@ -2,7 +2,7 @@ import { useStore } from "@nanostores/react";
 import { useMemo } from "react";
 import type { IListItem } from "@/components/shared/ui/list-view";
 import { $auth } from "../state/auth";
-import { $documents, $documentsLoading } from "../state/cloudstore-data";
+import { $collections } from "../state/collections";
 import { useSharedDocuments } from "./use-shared-documents";
 import { useSharedFolders } from "./use-shared-folders";
 
@@ -14,8 +14,9 @@ export function useDocuments(
     | "shared-with-me" = "folder-contents",
 ) {
   const user = useStore($auth);
-  const allDocuments = useStore($documents);
-  const globalLoading = useStore($documentsLoading);
+  const collections = useStore($collections);
+  const allDocuments = collections?.documents || [];
+  const globalLoading = collections?.isLoading?.documents ?? true;
   const { getFoldersByParent } = useSharedFolders();
   const { documents: sharedDocuments, isLoading: sharedLoading } =
     useSharedDocuments();
@@ -37,10 +38,12 @@ export function useDocuments(
 
     if (!targetFolder) return allDocuments;
 
-    return allDocuments.filter((doc) => {
-      const docParent = doc.parents?.at(-1) || doc.location;
-      return docParent === targetFolder;
-    });
+    return Array.isArray(allDocuments)
+      ? allDocuments.filter((doc) => {
+          const docParent = doc.parents?.at(-1) || doc.location;
+          return docParent === targetFolder;
+        })
+      : [];
   }, [allDocuments, mode, parent, user.user?.id]);
 
   // Combine documents and folders data
@@ -85,37 +88,39 @@ export function useDocuments(
     }
 
     // Handle regular modes
-    const documentItems: IListItem[] = documentsData.map((doc) => ({
-      id: doc._id,
-      name: doc.title,
-      location: doc.parents?.at(-1) || doc.location,
-      parents: doc.parents || [],
-      size: doc.meta?.size || 0,
-      timestamp: {
-        updatedAt: doc.updatedAt,
-        createdAt: doc.createdAt,
-      },
-      owner: doc.owner,
-      permissions: doc.permissions || {
-        canRead: true,
-        canWrite: true,
-        canDelete: true,
-      },
-      itemType: "file" as const,
-      meta: {
-        type: doc.meta?.type || { mime: "application/json", extension: "json" },
-        showPreview: false,
-      },
-      sharing: {
-        isShared: doc.sharing?.isShared || false,
-        sharedWith:
-          doc.sharing?.sharedWith?.map((s) => ({
-            id: s.userId || s.email,
-            access: s.access === "signer" ? "editor" : s.access,
-          })) || [],
-      },
-      tags: doc.tags || [],
-    }));
+    const documentItems: IListItem[] = Array.isArray(documentsData)
+      ? documentsData.map((doc) => ({
+          id: doc._id,
+          name: doc.title,
+          location: doc.parents?.at(-1) || doc.location,
+          parents: doc.parents || [],
+          size: doc.meta?.size || 0,
+          timestamp: {
+            updatedAt: doc.updatedAt,
+            createdAt: doc.createdAt,
+          },
+          owner: doc.owner,
+          permissions: doc.permissions || {
+            canRead: true,
+            canWrite: true,
+            canDelete: true,
+          },
+          itemType: "file" as const,
+          meta: {
+            type: doc.meta?.type || { mime: "application/json", extension: "json" },
+            showPreview: false,
+          },
+          sharing: {
+            isShared: doc.sharing?.isShared || false,
+            sharedWith:
+              doc.sharing?.sharedWith?.map((s) => ({
+                id: s.userId || s.email,
+                access: s.access === "signer" ? "editor" : s.access,
+              })) || [],
+          },
+          tags: doc.tags || [],
+        }))
+      : [];
 
     // Use shared folders data
     const relevantFolders =

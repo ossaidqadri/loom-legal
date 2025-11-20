@@ -32,6 +32,7 @@ import cloudStore from "@/lib/cloudstore";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
+import { $collections } from "@/state/collections";
 import { EditableTitle } from "./editable-title";
 import { PrintButton } from "./print-button";
 import { ShareDialog } from "./share-dialog";
@@ -59,40 +60,23 @@ export function EditorHeaderContent({
   const errorMessage = editorUI.saveErrorMessage;
   const { comments } = useComments(documentId);
 
-  // Load document from CloudStore
+  // Load document from unified collections store
   useEffect(() => {
     if (!documentId || !currentUser) return;
 
-    let watcher: any = null;
-
-    const startWatching = async () => {
-      try {
-        const documentsCollection = cloudStore.collection("documents");
-        const query = cloudStore.query.where("_id", "EQUAL", documentId);
-
-        watcher = documentsCollection.watch(
-          query,
-          ({ collection: docs }: { collection: Document[] }) => {
-            const doc = docs?.[0];
-            if (doc) {
-              setDocumentData(doc);
-              onDocumentLoad?.(doc);
-              // Update page title when document data loads/updates
-              document.title = `${doc.title} - Lexa `;
-            }
-          },
-        );
-      } catch (error) {
-        console.error("[EditorHeaderContent] Failed to watch document:", error);
+    // Subscribe to collections store to get document updates
+    const unsubscribe = $collections.subscribe((collections) => {
+      const doc = collections?.documents?.find(d => d._id === documentId);
+      if (doc) {
+        setDocumentData(doc);
+        onDocumentLoad?.(doc);
+        // Update page title when document data loads/updates
+        document.title = `${doc.title} - Lexa `;
       }
-    };
-
-    startWatching();
+    });
 
     return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
-      }
+      unsubscribe();
     };
   }, [documentId, currentUser, onDocumentLoad]);
 
