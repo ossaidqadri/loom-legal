@@ -112,20 +112,14 @@ function initializeDocumentsWatcher(userId: string) {
       .where("owner", "EQUAL", userId);
 
     documentsUnsubscribe = documentsCollection.watch(query, (result: { collection: Document[]; }) => {
-      console.log(result);
-      $collections.set((prev: { isLoading: any; errors: any; }) => ({
-        ...prev,
-        documents: result.collection as Document[],
-        isLoading: { ...prev.isLoading, documents: false },
-        errors: { ...prev.errors, documents: null }
-      }));
+      $collections.setKey('documents', result.collection as Document[]);
+      $collections.setKey('isLoading', { ...$collections.get().isLoading, documents: false });
+      $collections.setKey('errors', { ...$collections.get().errors, documents: null });
     });
   } catch (error) {
-    $collections.set((prev: { errors: any; isLoading: any; }) => ({
-      ...prev,
-      errors: { ...prev.errors, documents: error instanceof Error ? error.message : 'Failed to initialize documents watcher' },
-      isLoading: { ...prev.isLoading, documents: false }
-    }));
+    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize documents watcher';
+    $collections.setKey('errors', { ...$collections.get().errors, documents: errorMessage });
+    $collections.setKey('isLoading', { ...$collections.get().isLoading, documents: false });
   }
 }
 
@@ -142,19 +136,14 @@ function initializeFoldersWatcher(userId: string) {
       .where("permissions.owner", "EQUAL", userId);
 
     foldersUnsubscribe = foldersCollection.watch(query, (result: { collection: IFolderItem[]; }) => {
-      $collections.set((prev: { isLoading: any; errors: any; }) => ({
-        ...prev,
-        folders: result.collection as IFolderItem[],
-        isLoading: { ...prev.isLoading, folders: false },
-        errors: { ...prev.errors, folders: null }
-      }));
+      $collections.setKey('folders', result.collection as IFolderItem[]);
+      $collections.setKey('isLoading', { ...$collections.get().isLoading, folders: false });
+      $collections.setKey('errors', { ...$collections.get().errors, folders: null });
     });
   } catch (error) {
-    $collections.set((prev: { errors: any; isLoading: any; }) => ({
-      ...prev,
-      errors: { ...prev.errors, folders: error instanceof Error ? error.message : 'Failed to initialize folders watcher' },
-      isLoading: { ...prev.isLoading, folders: false }
-    }));
+    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize folders watcher';
+    $collections.setKey('errors', { ...$collections.get().errors, folders: errorMessage });
+    $collections.setKey('isLoading', { ...$collections.get().isLoading, folders: false });
   }
 }
 
@@ -171,19 +160,14 @@ function initializeChatsWatcher(userId: string) {
       .where("owner", "EQUAL", userId);
 
     chatsUnsubscribe = chatsCollection.watch(query, (result: { collection: ChatConversation[]; }) => {
-      $collections.set((prev: { isLoading: any; errors: any; }) => ({
-        ...prev,
-        chats: result.collection as ChatConversation[],
-        isLoading: { ...prev.isLoading, chats: false },
-        errors: { ...prev.errors, chats: null }
-      }));
+      $collections.setKey('chats', result.collection as ChatConversation[]);
+      $collections.setKey('isLoading', { ...$collections.get().isLoading, chats: false });
+      $collections.setKey('errors', { ...$collections.get().errors, chats: null });
     });
   } catch (error) {
-    $collections.set((prev: { errors: any; isLoading: any; }) => ({
-      ...prev,
-      errors: { ...prev.errors, chats: error instanceof Error ? error.message : 'Failed to initialize chats watcher' },
-      isLoading: { ...prev.isLoading, chats: false }
-    }));
+    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize chats watcher';
+    $collections.setKey('errors', { ...$collections.get().errors, chats: errorMessage });
+    $collections.setKey('isLoading', { ...$collections.get().isLoading, chats: false });
   }
 }
 
@@ -200,19 +184,14 @@ function initializeCommentsWatcher(userId: string) {
       .where("author", "EQUAL", userId);
 
     commentsUnsubscribe = commentsCollection.watch(query, (result: { collection: Comment[]; }) => {
-      $collections.set((prev: { isLoading: any; errors: any; }) => ({
-        ...prev,
-        comments: result.collection as Comment[],
-        isLoading: { ...prev.isLoading, comments: false },
-        errors: { ...prev.errors, comments: null }
-      }));
+      $collections.setKey('comments', result.collection as Comment[]);
+      $collections.setKey('isLoading', { ...$collections.get().isLoading, comments: false });
+      $collections.setKey('errors', { ...$collections.get().errors, comments: null });
     });
   } catch (error) {
-    $collections.set((prev: { errors: any; isLoading: any; }) => ({
-      ...prev,
-      errors: { ...prev.errors, comments: error instanceof Error ? error.message : 'Failed to initialize comments watcher' },
-      isLoading: { ...prev.isLoading, comments: false }
-    }));
+    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize comments watcher';
+    $collections.setKey('errors', { ...$collections.get().errors, comments: errorMessage });
+    $collections.setKey('isLoading', { ...$collections.get().isLoading, comments: false });
   }
 }
 
@@ -229,19 +208,14 @@ function initializeAnalysesWatcher(userId: string) {
       .where("owner", "EQUAL", userId);
 
     analysesUnsubscribe = analysesCollection.watch(query, (result: { collection: Analysis[]; }) => {
-      $collections.set((prev: { isLoading: any; errors: any; }) => ({
-        ...prev,
-        analyses: result.collection as Analysis[],
-        isLoading: { ...prev.isLoading, analyses: false },
-        errors: { ...prev.errors, analyses: null }
-      }));
+      $collections.setKey('analyses', result.collection as Analysis[]);
+      $collections.setKey('isLoading', { ...$collections.get().isLoading, analyses: false });
+      $collections.setKey('errors', { ...$collections.get().errors, analyses: null });
     });
   } catch (error) {
-    $collections.set((prev: { errors: any; isLoading: any; }) => ({
-      ...prev,
-      errors: { ...prev.errors, analyses: error instanceof Error ? error.message : 'Failed to initialize analyses watcher' },
-      isLoading: { ...prev.isLoading, analyses: false }
-    }));
+    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize analyses watcher';
+    $collections.setKey('errors', { ...$collections.get().errors, analyses: errorMessage });
+    $collections.setKey('isLoading', { ...$collections.get().isLoading, analyses: false });
   }
 }
 
@@ -268,29 +242,21 @@ function initializeSharedWithMeWatcher(userEmail: string) {
         ) && doc.owner !== userEmail;
       });
 
-      $collections.set((prev: { isLoading: any; errors: any; }) => ({
-        ...prev,
-        sharedWithMe: sharedWithMe as SharedWithMeDocument[],
-        isLoading: { ...prev.isLoading, sharedWithMe: false },
-        errors: { ...prev.errors, sharedWithMe: null }
-      }));
+      $collections.setKey('sharedWithMe', sharedWithMe as SharedWithMeDocument[]);
+      $collections.setKey('isLoading', { ...$collections.get().isLoading, sharedWithMe: false });
+      $collections.setKey('errors', { ...$collections.get().errors, sharedWithMe: null });
     });
   } catch (error) {
-    $collections.set((prev: { errors: any; isLoading: any; }) => ({
-      ...prev,
-      errors: { ...prev.errors, sharedWithMe: error instanceof Error ? error.message : 'Failed to initialize sharedWithMe watcher' },
-      isLoading: { ...prev.isLoading, sharedWithMe: false }
-    }));
+    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize sharedWithMe watcher';
+    $collections.setKey('errors', { ...$collections.get().errors, sharedWithMe: errorMessage });
+    $collections.setKey('isLoading', { ...$collections.get().isLoading, sharedWithMe: false });
   }
 }
 
 function initializeBreadcrumbsWatcher() {
   // This is special - breadcrumbs are dynamic based on folder path
   // We'll handle this separately when needed
-  $collections.set((prev: { isLoading: any; }) => ({
-    ...prev,
-    isLoading: { ...prev.isLoading, breadcrumbs: false }
-  }));
+  $collections.setKey('isLoading', { ...$collections.get().isLoading, breadcrumbs: false });
 }
 
 // Main initialization function
