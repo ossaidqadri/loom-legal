@@ -6,42 +6,79 @@ import type {
   ICommentReplyInput,
 } from "@shared-types";
 import { nanoid } from "nanoid";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
 import cloudStore from "@/lib/cloudstore";
 import { $auth } from "@/state/auth";
-import { $collections } from "@/state/collections";
 
 export function useComments(documentId: string) {
   const { user } = useStore($auth);
-  const collections = useStore($collections);
+  const [comments, setComments] = useState<IComment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Get comments for this document from the unified store
-  const { comments, isLoading } = useMemo(() => {
-    const documentComments = collections?.comments && Array.isArray(collections.comments)
-      ? collections.comments.filter(comment => comment.documentId === documentId)
-      : [];
+  // Document-specific CloudStore watcher for comments
+  useEffect(() => {
+    if (!documentId || !cloudStore) {
+      setIsLoading(false);
+      return;
+    }
 
-    // Remove duplicates by ID
-    const uniqueComments = documentComments.reduce((acc: IComment[], current: IComment) => {
-      const exists = acc.find((c) => c.id === current.id);
-      if (!exists) {
-        acc.push(current);
+    let watcher: any = null;
+
+    const startWatching = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const commentsCollection = cloudStore.collection("comments");
+        // Query only comments for this specific document
+        const query = cloudStore.query
+          .where("documentId", "EQUAL", documentId)
+          .orderBy("timestamp.createdAt", "DESCENDING");
+
+        watcher = commentsCollection.watch(query, (result: { collection: IComment[]; error?: string }) => {
+          if (result.error) {
+            setError(result.error);
+            setIsLoading(false);
+            return;
+          }
+
+          // Process the comments: remove duplicates and sort
+          const uniqueComments = (result.collection || []).reduce((acc: IComment[], current: IComment) => {
+            const exists = acc.find((c) => c.id === current.id);
+            if (!exists) {
+              acc.push(current);
+            }
+            return acc;
+          }, []);
+
+          // Sort by createdAt timestamp (newest first)
+          const sortedComments = uniqueComments.sort((a, b) => {
+            const dateA = new Date(a.timestamp.createdAt).getTime();
+            const dateB = new Date(b.timestamp.createdAt).getTime();
+            return dateB - dateA;
+          });
+
+          setComments(sortedComments);
+          setIsLoading(false);
+        });
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to initialize comments watcher';
+        setError(errorMessage);
+        setIsLoading(false);
+        console.error('Failed to initialize comments watcher:', err);
       }
-      return acc;
-    }, []);
-
-    // Sort by createdAt timestamp (newest first)
-    const sortedComments = uniqueComments.sort((a, b) => {
-      const dateA = new Date(a.timestamp.createdAt).getTime();
-      const dateB = new Date(b.timestamp.createdAt).getTime();
-      return dateB - dateA;
-    });
-
-    return {
-      comments: sortedComments,
-      isLoading: collections?.isLoading?.comments ?? true
     };
-  }, [collections, documentId]);
+
+    startWatching();
+
+    // Cleanup function to stop watching when component unmounts or documentId changes
+    return () => {
+      if (watcher && typeof watcher.stop === "function") {
+        watcher.stop();
+      }
+    };
+  }, [documentId]);
 
   // Create a new comment
   const createComment = useCallback(
@@ -98,13 +135,11 @@ export function useComments(documentId: string) {
         };
 
         const commentsCollection = cloudStore.collection("comments");
-        const result = await commentsCollection.insert(newComment);
+        await commentsCollection.insert(newComment);
 
         console.log(
           "[useComments] Comment created:",
           commentId,
-          "Result:",
-          result,
         );
         return commentId;
       } catch (error) {
@@ -143,7 +178,10 @@ export function useComments(documentId: string) {
           },
         };
 
-        // Find the comment and add reply
+        const commentsCollection = cloudStore.collection("comments");
+        const query = cloudStore.query.where("id", "EQUAL", input.commentId);
+
+        // Update the comment with the new reply
         const comment = comments.find((c) => c.id === input.commentId);
         if (!comment) {
           console.error("Comment not found:", input.commentId);
@@ -151,9 +189,6 @@ export function useComments(documentId: string) {
         }
 
         const updatedReplies = [...(comment.replies || []), newReply];
-
-        const commentsCollection = cloudStore.collection("comments");
-        const query = cloudStore.query.where("id", "EQUAL", input.commentId);
 
         await commentsCollection.update(query, {
           replies: updatedReplies,
@@ -185,12 +220,13 @@ export function useComments(documentId: string) {
         const commentsCollection = cloudStore.collection("comments");
         const query = cloudStore.query.where("id", "EQUAL", commentId);
 
+        const existingComment = comments.find((c) => c.id === commentId);
+        const createdAtTimestamp = existingComment?.timestamp.createdAt || new Date().toISOString();
+
         await commentsCollection.update(query, {
           content,
           timestamp: {
-            createdAt:
-              comments.find((c) => c.id === commentId)?.timestamp.createdAt ||
-              new Date().toISOString(),
+            createdAt: createdAtTimestamp,
             updatedAt: new Date().toISOString(),
           },
         });
@@ -223,7 +259,7 @@ export function useComments(documentId: string) {
         const commentsCollection = cloudStore.collection("comments");
         const query = cloudStore.query.where("id", "EQUAL", commentId);
 
-        const result = await commentsCollection.update(query, {
+        await commentsCollection.update(query, {
           resolved: true,
           timestamp: {
             createdAt: comment.timestamp.createdAt,
@@ -234,8 +270,6 @@ export function useComments(documentId: string) {
         console.log(
           "[useComments] Comment resolved:",
           commentId,
-          "Result:",
-          result,
         );
         return true;
       } catch (error) {
@@ -258,13 +292,11 @@ export function useComments(documentId: string) {
         const commentsCollection = cloudStore.collection("comments");
         const query = cloudStore.query.where("id", "EQUAL", commentId);
 
-        const result = await commentsCollection.remove(query);
+        await commentsCollection.remove(query);
 
         console.log(
           "[useComments] Comment deleted:",
           commentId,
-          "Result:",
-          result,
         );
         return true;
       } catch (error) {
@@ -286,6 +318,7 @@ export function useComments(documentId: string) {
   return {
     comments,
     isLoading,
+    error,
     createComment,
     addReply,
     updateComment,

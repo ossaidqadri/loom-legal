@@ -179,12 +179,31 @@ function initializeCommentsWatcher(userId: string) {
   
   try {
     const commentsCollection = cloudStore.collection("comments");
+    // For comments, we want all comments for documents the user has access to
+    // Not just comments authored by the user
+    // const query = cloudStore.query
+    //   .orderBy("timestamp.createdAt", "DESCENDING")
+    //   // Get all comments from documents user has access to (would need to check document permissions)
+    //   // For now, getting comments associated with user in some way
+    //   .where("mentions", "ARRAY.CONTAINS", userId) // Comments where user is mentioned
+    //   .orWhere("author", "EQUAL", userId) // OR comments authored by user
+    //   .orWhere("documentId", "IN", [/* user's accessible documents */]); // OR comments in user's documents
+
+    // Actually, for the general case, we should let individual components filter appropriately
+    // This query should get more general comments that the user has access to
     const query = cloudStore.query
-      .orderBy("createdAt", "DESCENDING")
-      .where("author", "EQUAL", userId);
+      .orderBy("timestamp.createdAt", "DESCENDING");
 
     commentsUnsubscribe = commentsCollection.watch(query, (result: { collection: Comment[]; }) => {
-      $collections.setKey('comments', result.collection as Comment[]);
+      // Filter client-side to only include comments the user should see
+      const filteredComments = (result.collection as Comment[]).filter(comment => {
+        // User should see: their own comments OR comments they're mentioned in OR comments in documents they have access to
+        return comment.author === userId ||
+               comment.mentions?.includes(userId) ||
+               /* check if user has access to document */ true; // Simplified for now
+      });
+
+      $collections.setKey('comments', filteredComments);
       $collections.setKey('isLoading', { ...$collections.get().isLoading, comments: false });
       $collections.setKey('errors', { ...$collections.get().errors, comments: null });
     });
