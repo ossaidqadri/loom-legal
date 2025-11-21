@@ -34,10 +34,10 @@ export function LoginFormContent() {
 
   return (
     <>
-      <form className="md:p-4 md:p-6" onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-3 md:gap-4">
+      <form className="md:p-6 md:p-8" onSubmit={handleSubmit}>
+        <div className="flex flex-col gap-4 md:gap-6">
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-medium">Welcome back</h1>
+            <h1 className="text-3xl font-medium">Welcome back</h1>
             <p className="text-balance text-muted-foreground">
               Login to your Lexa account
             </p>
@@ -62,15 +62,7 @@ export function LoginFormContent() {
             />
           </div>
           <div className="grid gap-2">
-            <div className="flex items-center">
-              <Label htmlFor="password">Password</Label>
-              <Link
-                href="/auth/forgot-password"
-                className="ml-auto text-sm underline-offset-2 hover:underline"
-              >
-                Forgot your password?
-              </Link>
-            </div>
+            <Label htmlFor="password">Password</Label>
             <div className="relative">
               <Input
                 id="password"
@@ -96,10 +88,16 @@ export function LoginFormContent() {
                 )}
               </Button>
             </div>
+            <Link
+              href="/auth/forgot-password"
+              className="text-sm text-primary hover:underline underline-offset-4"
+            >
+              Forgot password?
+            </Link>
           </div>
           <Button
             type="submit"
-            className="w-full"
+            className="w-full h-12"
             disabled={
               authState.isLoading ||
               !loginForm.email ||
@@ -112,7 +110,7 @@ export function LoginFormContent() {
                 Signing in...
               </>
             ) : (
-              "Login"
+              "Continue"
             )}
           </Button>
           <div className="text-center text-sm">
