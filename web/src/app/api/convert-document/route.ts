@@ -42,24 +42,13 @@ export async function POST(request: Request) {
 
     // Convert based on file type
     if (file.type === "application/pdf") {
-      // Dynamically import pdf-parse only when needed (runtime only)
-      const pdfParseModule = await import("pdf-parse");
-      const pdfParse =
-        (pdfParseModule as any).default ||
-        (pdfParseModule as any);
+      // Use pdf2html for PDF to HTML conversion
+      const pdf2html = await import("pdf2html");
+      const converter = pdf2html.default || pdf2html;
 
-      // Parse PDF
-      const pdfData = await pdfParse(buffer);
-      plainText = pdfData.text;
-
-      // Convert plain text to basic HTML paragraphs
-      const paragraphs = plainText
-        .split("\n\n")
-        .filter((p) => p.trim().length > 0)
-        .map((p) => `<p>${p.trim().replace(/\n/g, " ")}</p>`)
-        .join("");
-
-      htmlContent = paragraphs || "<p></p>";
+      // Convert PDF buffer to HTML
+      htmlContent = await converter.html(buffer);
+      plainText = htmlContent.replace(/<[^>]*>/g, ""); // Strip HTML for plain text
     } else {
       // Parse Word document
       const result = await mammoth.convertToHtml({ buffer } as any);
