@@ -57,7 +57,7 @@
     "@radix-ui/react-tooltip": "^1.2.7",
     "@radix-ui/react-use-controllable-state": "^1.2.2",
     "@shikijs/transformers": "^3.9.2",
-    "@sparticuz/chromium": "^141.0.0",
+    "@sparticuz/chromium": "^133.0.0",
     "@tailwindcss/postcss": "^4.1.11",
     "@tanstack/react-table": "^8.21.3",
     "@tiptap/core": "^3.2.0",
