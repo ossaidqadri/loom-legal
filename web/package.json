@@ -79,7 +79,7 @@
     "cloudstore": "https://github.com/Kabeers-Network/cloudstore-release/releases/download/client-1.0.1-patch.5/cloudstore-1.0.1-patch.5.tgz",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "date-fns": "^4.1.0",
+    "date-fns": "^4.1.0", 
     "embla-carousel-react": "^8.6.0",
     "fuse.js": "^7.1.0",
     "harden-react-markdown": "^1.0.5",
