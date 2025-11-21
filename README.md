@@ -8,7 +8,7 @@ Lexa is  comprehensive legal document management system designed for law firms a
 
 ## Tech Stack
 
-### Core Framework
+### Core Framework 
 - **Next.js 15** - React framework with App Router
 - **React 19** - Component library with TypeScript
 - **TypeScript** - Type-safe development environment
