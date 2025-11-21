@@ -45,8 +45,9 @@ export async function POST(request: Request) {
       // Use unpdf for PDF text extraction (serverless-compatible)
       const { extractText } = await import("unpdf");
 
-      const { text } = await extractText(new Uint8Array(arrayBuffer));
-      plainText = text;
+      const result = await extractText(new Uint8Array(arrayBuffer));
+      // unpdf returns { text: string[], totalPages: number }
+      plainText = Array.isArray(result.text) ? result.text.join("\n\n") : String(result.text);
 
       // Convert plain text to HTML paragraphs
       const paragraphs = plainText
