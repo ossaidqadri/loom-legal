@@ -42,25 +42,11 @@ export async function POST(request: Request) {
 
     // Convert based on file type
     if (file.type === "application/pdf") {
-      // Use pdfjs-dist (Mozilla PDF.js) for PDF parsing
-      const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+      // Use unpdf for PDF text extraction (serverless-compatible)
+      const { extractText } = await import("unpdf");
 
-      // Load PDF document
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-      const pdfDoc = await loadingTask.promise;
-
-      // Extract text from all pages
-      const textParts: string[] = [];
-      for (let i = 1; i <= pdfDoc.numPages; i++) {
-        const page = await pdfDoc.getPage(i);
-        const textContent = await page.getTextContent();
-        const pageText = textContent.items
-          .map((item: any) => item.str)
-          .join(" ");
-        textParts.push(pageText);
-      }
-
-      plainText = textParts.join("\n\n");
+      const { text } = await extractText(new Uint8Array(arrayBuffer));
+      plainText = text;
 
       // Convert plain text to HTML paragraphs
       const paragraphs = plainText
