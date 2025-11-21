@@ -8,10 +8,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { $auth, auth } from "@/state/auth";
+import { $auth, $onboardForm, auth } from "@/state/auth";
 
 export function OnboardFormContent() {
   const authState = useStore($auth);
+  const onboardForm = useStore($onboardForm);
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -25,18 +26,18 @@ export function OnboardFormContent() {
   };
 
   const handleInputChange =
-    (field: keyof typeof authState.onboardForm) =>
+    (field: keyof typeof onboardForm) =>
       (e: React.ChangeEvent<HTMLInputElement>) => {
         auth.handleOnboardFormChange(field, e.target.value);
       };
 
   const passwordsMatch =
-    authState.onboardForm.password === authState.onboardForm.confirmPassword;
+    onboardForm.password === onboardForm.confirmPassword;
   const isFormValid =
-    authState.onboardForm.displayName &&
-    authState.onboardForm.email &&
-    authState.onboardForm.password &&
-    authState.onboardForm.confirmPassword &&
+    onboardForm.displayName &&
+    onboardForm.email &&
+    onboardForm.password &&
+    onboardForm.confirmPassword &&
     passwordsMatch;
 
   return (
@@ -63,7 +64,7 @@ export function OnboardFormContent() {
               type="text"
               placeholder="Lexa Lawyer"
               required
-              value={authState.onboardForm.displayName}
+              value={onboardForm.displayName}
               onChange={handleInputChange("displayName")}
               disabled={authState.isLoading}
             />
@@ -76,7 +77,7 @@ export function OnboardFormContent() {
               type="email"
               placeholder="m@example.com"
               required
-              value={authState.onboardForm.email}
+              value={onboardForm.email}
               onChange={handleInputChange("email")}
               disabled={authState.isLoading}
             />
@@ -90,7 +91,7 @@ export function OnboardFormContent() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   required
-                  value={authState.onboardForm.password}
+                  value={onboardForm.password}
                   onChange={handleInputChange("password")}
                   disabled={authState.isLoading}
                 />
@@ -117,7 +118,7 @@ export function OnboardFormContent() {
                   id="confirm-password"
                   type={showConfirmPassword ? "text" : "password"}
                   required
-                  value={authState.onboardForm.confirmPassword}
+                  value={onboardForm.confirmPassword}
                   onChange={handleInputChange("confirmPassword")}
                   disabled={authState.isLoading}
                 />
@@ -140,7 +141,7 @@ export function OnboardFormContent() {
               </div>
             </div>
           </div>
-          {!passwordsMatch && authState.onboardForm.confirmPassword && (
+          {!passwordsMatch && onboardForm.confirmPassword && (
             <p className="text-xs text-destructive">
               Passwords do not match
             </p>

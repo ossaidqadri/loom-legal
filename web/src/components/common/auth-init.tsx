@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { cleanupAuth, initializeAuth } from "@/lib/auth-init";
+import { auth } from "@/state/auth";
 
 /**
  * Component to initialize auth when the app starts
@@ -8,11 +8,17 @@ import { cleanupAuth, initializeAuth } from "@/lib/auth-init";
 export function AuthInitializer() {
   useEffect(() => {
     // Initialize auth once on mount (not on every route change)
-    initializeAuth();
+    if (typeof window === "undefined") return;
+
+    try {
+      auth.init();
+    } catch (error) {
+      console.error("Failed to initialize auth:", error);
+    }
 
     // Cleanup on unmount to prevent memory leaks
     return () => {
-      cleanupAuth();
+      auth.cleanup();
     };
   }, []); // Empty dependency array = run once on mount
 

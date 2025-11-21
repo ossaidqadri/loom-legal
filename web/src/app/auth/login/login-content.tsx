@@ -8,10 +8,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { $auth, auth } from "@/state/auth";
+import { $auth, $loginForm, auth } from "@/state/auth";
 
 export function LoginFormContent() {
   const authState = useStore($auth);
+  const loginForm = useStore($loginForm);
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
@@ -26,7 +27,7 @@ export function LoginFormContent() {
   };
 
   const handleInputChange =
-    (field: keyof typeof authState.loginForm) =>
+    (field: keyof typeof loginForm) =>
       (e: React.ChangeEvent<HTMLInputElement>) => {
         auth.handleLoginFormChange(field, e.target.value);
       };
@@ -55,7 +56,7 @@ export function LoginFormContent() {
               type="email"
               placeholder="me@example.com"
               required
-              value={authState.loginForm.email}
+              value={loginForm.email}
               onChange={handleInputChange("email")}
               disabled={authState.isLoading}
             />
@@ -76,7 +77,7 @@ export function LoginFormContent() {
                 type={showPassword ? "text" : "password"}
                 required
                 placeholder="****"
-                value={authState.loginForm.password}
+                value={loginForm.password}
                 onChange={handleInputChange("password")}
                 disabled={authState.isLoading}
               />
@@ -101,8 +102,8 @@ export function LoginFormContent() {
             className="w-full"
             disabled={
               authState.isLoading ||
-              !authState.loginForm.email ||
-              !authState.loginForm.password
+              !loginForm.email ||
+              !loginForm.password
             }
           >
             {authState.isLoading ? (

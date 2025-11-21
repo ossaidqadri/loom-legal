@@ -56,6 +56,7 @@ import { EditorControls } from "./editor-controls";
 import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
+import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
 
@@ -434,6 +435,17 @@ const DocumentEditor = ({
         }),
         Collaboration.configure({
           document: yDocRef.current,
+        }),
+        CommentExtension.configure({
+          documentId: documentId,
+          onCommentClick: (commentId: string) => {
+            // Handler for when a comment mark is clicked - highlight in sidebar
+            handleSidebarCommentClick(commentId);
+          },
+          onOpenSidebar: () => {
+            // Handler to open sidebar when comment is clicked
+            editorActions.setCommentsSidebarOpen(true);
+          },
         }),
       ],
       onSelectionUpdate: debounce(({ editor }) => {

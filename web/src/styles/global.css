@@ -533,3 +533,49 @@ body {
 .comment-marker.active {
   @apply bg-blue-500;
 }
+
+/* Comment mark indicator styles */
+.comment-mark-indicator {
+  text-decoration: underline wavy var(--lexa-primary);
+  text-underline-position: under;
+  cursor: pointer;
+  position: relative;
+}
+
+.comment-mark-indicator:hover {
+  background-color: rgba(59, 130, 246, 0.1); /* light blue background on hover */
+}
+
+.comment-mark-indicator::after {
+  content: "💬";
+  position: relative;
+  top: -0.5em;
+  left: 0.1em;
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.comment-mark-indicator.comment-resolved {
+  text-decoration-color: #10b981; /* green for resolved */
+  text-decoration-style: wavy;
+}
+
+.comment-mark-indicator.comment-unresolved {
+  text-decoration-color: #3b82f6; /* blue for unresolved */
+  text-decoration-style: wavy;
+}
+
+/* Tooltip for comment marks */
+.comment-tooltip {
+  position: absolute;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  z-index: 50;
+  max-width: 24rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  pointer-events: none;
+}

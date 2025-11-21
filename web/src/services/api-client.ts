@@ -46,12 +46,14 @@ export class ApiClient {
       const data = await response.json();
 
       if (!response.ok) {
-        // Handle 401 Unauthorized - try to refresh token
+        // Handle 401 Unauthorized - try to refresh token and retry
+        // This is the centralized place where token refresh happens on 401
+        // authService.refreshToken() will propagate errors, auth.refreshToken() handles them
         if (response.status === 401 && authHeader) {
           const refreshSuccess = await auth.refreshToken();
 
           if (refreshSuccess) {
-            // Retry request with new token
+            // Token was refreshed, retry the original request with new token
             const newAuthHeader = getAuthHeader();
             const retryConfig = {
               ...config,
@@ -74,12 +76,13 @@ export class ApiClient {
 
             return retryData;
           } else {
-            // Refresh failed, redirect to login (auth already cleared in refreshToken)
-            if (this.onUnauthorized) {
-              this.onUnauthorized();
-            } else if (typeof window !== "undefined") {
-              window.location.href = "/auth/login";
-            }
+            // Refresh failed (clearAuth already called, which redirects to login)
+            // Just throw error here, the redirect will happen in clearAuth
+            throw new ApiError(
+              "Unauthorized - refresh failed",
+              401,
+              "refresh_failed",
+            );
           }
         }
 

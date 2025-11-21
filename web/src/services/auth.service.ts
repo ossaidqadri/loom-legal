@@ -285,6 +285,9 @@ export class AuthService {
 
   /**
    * Refresh access token
+   * NOTE: This method does NOT handle 401 errors - it lets them propagate.
+   * If refresh fails with 401, the auth state will detect this in the catch block
+   * and clear auth. The apiClient will retry the original request if refresh succeeds.
    */
   async refreshToken(refreshToken: string): Promise<IAuthResponse> {
     const backendResponse = await this.http.post<IBackendAuthResponse>(

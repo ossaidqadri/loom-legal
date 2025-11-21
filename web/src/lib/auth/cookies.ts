@@ -8,7 +8,6 @@ export const AUTH_COOKIES = {
   ID_TOKEN: "lexa_id_token",
   USER_DATA: "lexa_user_data",
   TOKEN_TYPE: "lexa_token_type",
-  EXPIRES_IN: "lexa_expires_in",
 } as const;
 
 // Cookie options - maxAge is configured from AUTH_CONFIG
@@ -30,7 +29,6 @@ export const serverCookies = {
       `${AUTH_COOKIES.REFRESH_TOKEN}=${tokens.refreshToken}; Path=/; Max-Age=${COOKIE_OPTIONS.maxAge}; HttpOnly; ${COOKIE_OPTIONS.secure ? "Secure;" : ""} SameSite=${COOKIE_OPTIONS.sameSite}`,
       `${AUTH_COOKIES.ID_TOKEN}=${tokens.idToken || ""}; Path=/; Max-Age=${COOKIE_OPTIONS.maxAge}; HttpOnly; ${COOKIE_OPTIONS.secure ? "Secure;" : ""} SameSite=${COOKIE_OPTIONS.sameSite}`,
       `${AUTH_COOKIES.TOKEN_TYPE}=${tokens.tokenType}; Path=/; Max-Age=${COOKIE_OPTIONS.maxAge}; HttpOnly; ${COOKIE_OPTIONS.secure ? "Secure;" : ""} SameSite=${COOKIE_OPTIONS.sameSite}`,
-      `${AUTH_COOKIES.EXPIRES_IN}=${tokens.expiresIn}; Path=/; Max-Age=${COOKIE_OPTIONS.maxAge}; HttpOnly; ${COOKIE_OPTIONS.secure ? "Secure;" : ""} SameSite=${COOKIE_OPTIONS.sameSite}`,
       `${AUTH_COOKIES.USER_DATA}=${encodeURIComponent(JSON.stringify(user))}; Path=/; Max-Age=${COOKIE_OPTIONS.maxAge}; ${COOKIE_OPTIONS.secure ? "Secure;" : ""} SameSite=${COOKIE_OPTIONS.sameSite}`,
     ];
 
@@ -75,7 +73,6 @@ export const serverCookies = {
       const refreshToken = cookies[AUTH_COOKIES.REFRESH_TOKEN];
       const idToken = cookies[AUTH_COOKIES.ID_TOKEN];
       const tokenType = cookies[AUTH_COOKIES.TOKEN_TYPE];
-      const expiresIn = cookies[AUTH_COOKIES.EXPIRES_IN];
       const userData = cookies[AUTH_COOKIES.USER_DATA];
 
       // Early return if required fields are missing
@@ -93,7 +90,7 @@ export const serverCookies = {
         refreshToken,
         idToken: idToken?.trim() || undefined,
         tokenType,
-        expiresIn: parseInt(expiresIn, 10) || 3600,
+        expiresIn: 0, // Not used, derived from JWT exp claim
       };
 
       // Validate user data before parsing
@@ -148,7 +145,6 @@ export const clientCookies = {
     document.cookie = `${AUTH_COOKIES.REFRESH_TOKEN}=${tokens.refreshToken}; ${cookieOptions}`;
     document.cookie = `${AUTH_COOKIES.ID_TOKEN}=${tokens.idToken || ""}; ${cookieOptions}`;
     document.cookie = `${AUTH_COOKIES.TOKEN_TYPE}=${tokens.tokenType}; ${cookieOptions}`;
-    document.cookie = `${AUTH_COOKIES.EXPIRES_IN}=${tokens.expiresIn}; ${cookieOptions}`;
     document.cookie = `${AUTH_COOKIES.USER_DATA}=${encodeURIComponent(JSON.stringify(user))}; ${cookieOptions}`;
 
     // Invalidate cache when cookies are set

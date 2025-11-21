@@ -12,32 +12,42 @@ interface AuthState {
   isLoading: boolean;
   isInitialized: boolean;
   error: string | null;
-  loginForm: { email: ""; password: "" };
-  onboardForm: {
-    displayName: "";
-    email: "";
-    password: "";
-    confirmPassword: "";
-  };
 }
 
-const initialState: AuthState = {
+const initialAuthState: AuthState = {
   isAuthenticated: false,
   user: null,
   tokens: null,
   isLoading: false,
   isInitialized: false,
   error: null,
-  loginForm: { email: "", password: "" },
-  onboardForm: {
-    displayName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  },
 };
 
-export const $auth = atom<AuthState>(initialState);
+export const $auth = atom<AuthState>(initialAuthState);
+
+// Separate atoms for form state
+interface LoginForm {
+  email: string;
+  password: string;
+}
+
+interface OnboardForm {
+  displayName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+const initialLoginForm: LoginForm = { email: "", password: "" };
+const initialOnboardForm: OnboardForm = {
+  displayName: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};
+
+export const $loginForm = atom<LoginForm>(initialLoginForm);
+export const $onboardForm = atom<OnboardForm>(initialOnboardForm);
 
 function saveAuth(user: IUser, tokens: IAuthTokens): void {
   const currentState = $auth.get();
@@ -48,11 +58,11 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
     currentState.user?.id === user.id &&
     currentState.tokens?.accessToken === tokens.accessToken
   ) {
-    console.log("Auth: State unchanged, skipping update");
+    console.debug("Auth: State unchanged, skipping update");
     return;
   }
 
-  console.log("Auth: Saving auth state for user:", user.email);
+  console.log("Auth: ✓ Authenticated user:", user.email);
 
   $auth.set({
     ...currentState,
@@ -68,11 +78,15 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
 }
 
 function clearAuth(): void {
-  console.log("Auth: Clearing auth state");
-  console.trace("Auth: clearAuth stack trace");
-  $auth.set(initialState);
+  console.log("Auth: ✗ Clearing auth state - redirecting to login");
+  $auth.set(initialAuthState);
   clientCookies.clearAuthCookies();
   stopTokenRefreshTimer();
+
+  // Redirect to login if we're in the browser
+  if (typeof window !== "undefined") {
+    window.location.href = "/auth/login";
+  }
 }
 
 export function getAuthHeader(): string | null {
@@ -91,15 +105,7 @@ export function getUserInitials(user: IUser | null): string | null {
     .toUpperCase();
 }
 
-function isTokenNearExpiry(tokens: IAuthTokens): boolean {
-  const payload = authService.decodeToken(tokens.accessToken);
-  if (!payload?.exp) return true;
-
-  return AUTH_TIMING.isTokenNearExpiry(payload.exp);
-}
-
 let tokenRefreshTimer: NodeJS.Timeout | null = null;
-let visibilityChangeHandler: (() => Promise<void>) | null = null;
 
 function startTokenRefreshTimer(): void {
   stopTokenRefreshTimer();
@@ -107,67 +113,35 @@ function startTokenRefreshTimer(): void {
   const authState = $auth.get();
   if (!authState.tokens) return;
 
-  // Calculate when token will expire
+  // Decode token to get expiry time
   const payload = authService.decodeToken(authState.tokens.accessToken);
   if (!payload?.exp) {
     console.warn("Auth: Could not decode token payload, refresh timer not set");
     return;
   }
 
+  // Calculate when to refresh (token expiry minus 4-minute buffer)
   const secondsUntilRefresh = AUTH_TIMING.getTokenRefreshDelay(payload.exp);
 
-  // Only set timer if token needs refresh in the future
   if (secondsUntilRefresh > 0) {
-    console.log(
-      `Auth: Token refresh scheduled in ${Math.round(secondsUntilRefresh / 60)} minutes`,
-    );
+    // Schedule refresh for the calculated time
+    const minutesUntilRefresh = Math.round(secondsUntilRefresh / 60);
+    console.log(`Auth: Token refresh scheduled in ${minutesUntilRefresh} minutes`);
 
-    // Set single timeout to refresh at the right time
     tokenRefreshTimer = setTimeout(async () => {
-      console.log("Auth: Token near expiry, refreshing proactively...");
-      try {
-        const success = await auth.refreshToken();
-        if (success) {
-          // After successful refresh, schedule the next refresh
-          startTokenRefreshTimer();
-        } else {
-          console.warn("Auth: Proactive token refresh failed, will retry on next visibility change");
-        }
-      } catch (error) {
-        console.warn("Auth: Proactive token refresh error:", error);
+      console.log("Auth: Proactively refreshing token...");
+      const success = await auth.refreshToken();
+      if (success) {
+        // Schedule next refresh with new token
+        startTokenRefreshTimer();
       }
     }, secondsUntilRefresh * 1000);
   } else {
-    // Token expires soon, refresh immediately
+    // Token is already near expiry, refresh immediately
     console.log("Auth: Token near expiry, refreshing immediately...");
     auth.refreshToken().catch((error) => {
       console.warn("Auth: Immediate token refresh failed:", error);
     });
-  }
-
-  // Handle page visibility changes (check if refresh needed when page becomes visible)
-  if (typeof document !== "undefined") {
-    visibilityChangeHandler = async () => {
-      if (!document.hidden) {
-        const authState = $auth.get();
-        if (
-          authState.isAuthenticated &&
-          authState.tokens &&
-          isTokenNearExpiry(authState.tokens)
-        ) {
-          console.log(
-            "Auth: Page visible and token near expiry, refreshing...",
-          );
-          try {
-            await auth.refreshToken();
-          } catch (error) {
-            console.warn("Auth: Visibility-triggered token refresh failed:", error);
-          }
-        }
-      }
-    };
-
-    document.addEventListener("visibilitychange", visibilityChangeHandler);
   }
 }
 
@@ -176,38 +150,28 @@ function stopTokenRefreshTimer(): void {
     clearTimeout(tokenRefreshTimer);
     tokenRefreshTimer = null;
   }
-
-  if (visibilityChangeHandler && typeof document !== "undefined") {
-    document.removeEventListener("visibilitychange", visibilityChangeHandler);
-    visibilityChangeHandler = null;
-  }
 }
 
 export const auth = {
   handleLoginFormChange(field: string, value: string) {
-    const state = $auth.get();
-    $auth.set({
-      ...state,
-      loginForm: {
-        ...state.loginForm,
-        [field]: value,
-      },
+    const form = $loginForm.get();
+    $loginForm.set({
+      ...form,
+      [field]: value,
     });
   },
 
   handleOnboardFormChange(field: string, value: string) {
-    const state = $auth.get();
-    $auth.set({
-      ...state,
-      onboardForm: {
-        ...state.onboardForm,
-        [field]: value,
-      },
+    const form = $onboardForm.get();
+    $onboardForm.set({
+      ...form,
+      [field]: value,
     });
   },
 
   async login(): Promise<boolean> {
-    const credentials = $auth.get().loginForm;
+    const credentials = $loginForm.get();
+    console.log("Auth: → Attempting login for:", credentials.email);
     $auth.set({ ...$auth.get(), isLoading: true, error: null });
 
     try {
@@ -222,9 +186,12 @@ export const auth = {
         expiresIn: response.expiresIn,
         tokenType: response.tokenType,
       });
+      // Clear login form after successful login
+      $loginForm.set(initialLoginForm);
       return true;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Login failed";
+      console.warn("Auth: Login failed -", errorMessage);
       $auth.set({
         ...$auth.get(),
         error: errorMessage,
@@ -236,13 +203,15 @@ export const auth = {
   },
 
   async signUp(): Promise<boolean> {
-    const userData = $auth.get().onboardForm;
+    const userData = $onboardForm.get();
     if (userData.password !== userData.confirmPassword) {
+      console.warn("Auth: Sign up failed - passwords do not match");
       $auth.set({ ...$auth.get(), error: "Passwords do not match" });
       showToast.error("Sign up failed", "Passwords do not match");
       return false;
     }
 
+    console.log("Auth: → Attempting sign up for:", userData.email);
     $auth.set({ ...$auth.get(), isLoading: true, error: null });
 
     try {
@@ -259,9 +228,12 @@ export const auth = {
         expiresIn: response.expiresIn,
         tokenType: response.tokenType,
       });
+      // Clear onboard form after successful signup
+      $onboardForm.set(initialOnboardForm);
       return true;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Sign up failed";
+      console.warn("Auth: Sign up failed -", errorMessage);
       $auth.set({
         ...$auth.get(),
         error: errorMessage,
@@ -274,11 +246,13 @@ export const auth = {
 
   async logout(): Promise<void> {
     const tokens = $auth.get().tokens;
+    const user = $auth.get().user;
+    console.log("Auth: → Logging out user:", user?.email);
     if (tokens) {
       try {
         await authService.logout(tokens.accessToken);
       } catch (error) {
-        console.error("Logout request failed:", error);
+        console.warn("Auth: Logout request failed (non-critical):", error);
       }
     }
     clearAuth();
@@ -312,9 +286,9 @@ export const auth = {
       $auth.set({ ...currentState, isLoading: true });
 
       if (!tokens || !user) {
-        console.log("Auth: No tokens found, clearing state");
+        console.debug("Auth: No auth cookies found");
         clientCookies.clearAuthCookies();
-        $auth.set({ ...initialState, isLoading: false, isInitialized: true });
+        $auth.set({ ...initialAuthState, isLoading: false, isInitialized: true });
         return;
       }
 
@@ -324,21 +298,21 @@ export const auth = {
         // Try to refresh using refresh token
         auth.refreshToken().then((success) => {
           if (!success) {
-            console.log("Auth: Refresh failed, clearing cookies");
+            console.warn("Auth: Token refresh failed during init");
             clientCookies.clearAuthCookies();
-            $auth.set({ ...initialState, isLoading: false, isInitialized: true });
+            $auth.set({ ...initialAuthState, isLoading: false, isInitialized: true });
           }
         });
         return;
       }
 
       // Access token is valid
-      console.log("Auth: Initializing with valid tokens from cookies");
+      console.log("Auth: ✓ Restored session from cookies");
       saveAuth(user, tokens);
     } catch (error) {
-      console.error("Failed to initialize auth:", error);
+      console.error("Auth: Failed to initialize from cookies:", error);
       clientCookies.clearAuthCookies();
-      $auth.set({ ...initialState, isLoading: false, isInitialized: true });
+      $auth.set({ ...initialAuthState, isLoading: false, isInitialized: true });
     }
   },
 
@@ -392,6 +366,7 @@ export const auth = {
     if (!tokens?.refreshToken || !user) return false;
 
     try {
+      console.log("Auth: ↻ Attempting to refresh access token");
       const response = await authService.refreshToken(tokens.refreshToken);
       saveAuth(user, {
         accessToken: response.accessToken,
@@ -400,9 +375,19 @@ export const auth = {
         expiresIn: response.expiresIn,
         tokenType: response.tokenType,
       });
+      console.log("Auth: ✓ Access token refreshed successfully");
       return true;
-    } catch (_error) {
-      clearAuth();
+    } catch (error) {
+      // Only clear auth if the refresh token itself is invalid (401)
+      // This is the only unrecoverable error - token cannot be refreshed
+      if (error instanceof Error && error.message.includes("401")) {
+        console.warn("Auth: Refresh token invalid (401), clearing auth state");
+        clearAuth();
+      } else {
+        // Network errors, parsing errors, etc. are retryable
+        // Don't clear auth, just log and return false for retry on next attempt
+        console.debug("Auth: Token refresh failed (retryable, will retry later)");
+      }
       return false;
     }
   },
