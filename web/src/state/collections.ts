@@ -109,7 +109,8 @@ function initializeDocumentsWatcher(userId: string) {
     const documentsCollection = cloudStore.collection("documents");
     const query = cloudStore.query
       .orderBy("updatedAt", "DESCENDING")
-      .where("owner", "EQUAL", userId);
+      .where("owner", "EQUAL", userId)
+      .limit(1000);
 
     documentsUnsubscribe = documentsCollection.watch(query, (result: { collection: Document[]; }) => {
       $collections.setKey('documents', result.collection as Document[]);
@@ -133,7 +134,8 @@ function initializeFoldersWatcher(userId: string) {
     const foldersCollection = cloudStore.collection("folders");
     const query = cloudStore.query
       .orderBy("timestamp.updatedAt", "DESCENDING")
-      .where("permissions.owner", "EQUAL", userId);
+      .where("permissions.owner", "EQUAL", userId)
+      .limit(999);
 
     foldersUnsubscribe = foldersCollection.watch(query, (result: { collection: IFolderItem[]; }) => {
       $collections.setKey('folders', result.collection as IFolderItem[]);
@@ -157,7 +159,8 @@ function initializeChatsWatcher(userId: string) {
     const chatsCollection = cloudStore.collection("chats");
     const query = cloudStore.query
       .orderBy("updatedAt", "DESCENDING")
-      .where("owner", "EQUAL", userId);
+      .where("owner", "EQUAL", userId)
+      .limit(998);
 
     chatsUnsubscribe = chatsCollection.watch(query, (result: { collection: ChatConversation[]; }) => {
       $collections.setKey('chats', result.collection as ChatConversation[]);
@@ -192,7 +195,8 @@ function initializeCommentsWatcher(userId: string) {
     // Actually, for the general case, we should let individual components filter appropriately
     // This query should get more general comments that the user has access to
     const query = cloudStore.query
-      .orderBy("timestamp.createdAt", "DESCENDING");
+      .orderBy("timestamp.createdAt", "DESCENDING")
+      .limit(997);
 
     commentsUnsubscribe = commentsCollection.watch(query, (result: { collection: Comment[]; }) => {
       // Filter client-side to only include comments the user should see
@@ -224,7 +228,8 @@ function initializeAnalysesWatcher(userId: string) {
     const analysesCollection = cloudStore.collection("analyses");
     const query = cloudStore.query
       .orderBy("createdAt", "DESCENDING")
-      .where("owner", "EQUAL", userId);
+      .where("owner", "EQUAL", userId)
+      .limit(996);
 
     analysesUnsubscribe = analysesCollection.watch(query, (result: { collection: Analysis[]; }) => {
       $collections.setKey('analyses', result.collection as Analysis[]);
@@ -248,7 +253,8 @@ function initializeSharedWithMeWatcher(userEmail: string) {
     const documentsCollection = cloudStore.collection("documents");
     const query = cloudStore.query
       .where("sharing.isShared", "EQUAL", true)
-      .orderBy("updatedAt", "DESCENDING");
+      .orderBy("updatedAt", "DESCENDING")
+      .limit(995);
 
     sharedWithMeUnsubscribe = documentsCollection.watch(query, (result: { collection: Document[]; }) => {
       const sharedWithMe = (result.collection as Document[]).filter((doc: Document) => {
