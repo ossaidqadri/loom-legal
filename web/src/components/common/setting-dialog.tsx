@@ -259,7 +259,6 @@ function SecuritySettings() {
                       size="sm"
                       onClick={async () => {
                         await auth.logout();
-                        closeSettingsDialog();
                       }}
                     >
                       Yes, log out
@@ -322,7 +321,6 @@ function SecuritySettings() {
                               "Account deletion initiated. You will receive an email confirmation.",
                             );
                             await auth.logout();
-                            closeSettingsDialog();
                           } catch (error) {
                             console.error("Error deleting account:", error);
                             alert("Failed to delete account. Please try again.");

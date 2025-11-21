@@ -10,6 +10,7 @@ interface AuthState {
   user: IUser | null;
   tokens: IAuthTokens | null;
   isLoading: boolean;
+  isInitializing: boolean;
   isInitialized: boolean;
   error: string | null;
 }
@@ -19,6 +20,7 @@ const initialAuthState: AuthState = {
   user: null,
   tokens: null,
   isLoading: false,
+  isInitializing: false,
   isInitialized: false,
   error: null,
 };
@@ -70,6 +72,7 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
     tokens,
     isAuthenticated: true,
     isLoading: false,
+    isInitializing: false,
     isInitialized: true,
     error: null,
   });
@@ -78,12 +81,13 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
 }
 
 function clearAuth(): void {
-  console.log("Auth: ✗ Clearing auth state - redirecting to login");
+  console.log("Auth: ✗ Clearing auth state");
   $auth.set(initialAuthState);
   clientCookies.clearAuthCookies();
   stopTokenRefreshTimer();
+}
 
-  // Redirect to login if we're in the browser
+function redirectToLogin(): void {
   if (typeof window !== "undefined") {
     window.location.href = "/auth/login";
   }
@@ -256,14 +260,15 @@ export const auth = {
       }
     }
     clearAuth();
+    redirectToLogin();
   },
 
   init(): void {
     try {
       const currentState = $auth.get();
 
-      // If already loading, skip to prevent race conditions
-      if (currentState.isLoading) {
+      // If already initializing, skip to prevent race conditions
+      if (currentState.isInitializing) {
         console.log("Auth: Already initializing, skipping");
         return;
       }
@@ -282,13 +287,13 @@ export const auth = {
         return;
       }
 
-      // Set loading state during initialization
-      $auth.set({ ...currentState, isLoading: true });
+      // Set initializing state during initialization (not isLoading - that's for form submissions)
+      $auth.set({ ...currentState, isInitializing: true });
 
       if (!tokens || !user) {
         console.debug("Auth: No auth cookies found");
         clientCookies.clearAuthCookies();
-        $auth.set({ ...initialAuthState, isLoading: false, isInitialized: true });
+        $auth.set({ ...initialAuthState, isInitializing: false, isInitialized: true });
         return;
       }
 
@@ -300,8 +305,9 @@ export const auth = {
           if (!success) {
             console.warn("Auth: Token refresh failed during init");
             clientCookies.clearAuthCookies();
-            $auth.set({ ...initialAuthState, isLoading: false, isInitialized: true });
+            $auth.set({ ...initialAuthState, isInitializing: false, isInitialized: true });
           }
+          // If success, saveAuth() will set isInitializing: false
         });
         return;
       }
@@ -312,7 +318,7 @@ export const auth = {
     } catch (error) {
       console.error("Auth: Failed to initialize from cookies:", error);
       clientCookies.clearAuthCookies();
-      $auth.set({ ...initialAuthState, isLoading: false, isInitialized: true });
+      $auth.set({ ...initialAuthState, isInitializing: false, isInitialized: true });
     }
   },
 
@@ -383,6 +389,7 @@ export const auth = {
       if (error instanceof Error && error.message.includes("401")) {
         console.warn("Auth: Refresh token invalid (401), clearing auth state");
         clearAuth();
+        redirectToLogin();
       } else {
         // Network errors, parsing errors, etc. are retryable
         // Don't clear auth, just log and return false for retry on next attempt
