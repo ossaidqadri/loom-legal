@@ -35,6 +35,7 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import { PiFilePdf, PiFileText, PiInfo } from "react-icons/pi";
+import { PAGE_SIZES, type PageSizeId } from "@/lib/page-config";
 import { ShareDialog } from "@/components/editor/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -287,14 +288,19 @@ export const ListView = React.memo(function ListView({
         const doc = results[0];
         const htmlContent = doc.pages?.[0]?.content || "";
 
-        // Default page settings
-        const pageSettings = doc.pageSettings || {
-          width: 8.5,
-          height: 11,
-          marginTop: 1,
-          marginRight: 1,
-          marginBottom: 1,
-          marginLeft: 1,
+        // Convert stored pageSettings to API format
+        const storedSettings = doc.pageSettings || {};
+        const pageSizeKey = (storedSettings.pageSize?.toLowerCase() || "letter") as PageSizeId;
+        const pageSize = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
+        const isLandscape = storedSettings.orientation === "landscape";
+
+        const pageSettings = {
+          width: isLandscape ? pageSize.height : pageSize.width,
+          height: isLandscape ? pageSize.width : pageSize.height,
+          marginTop: (storedSettings.marginTop || 72) / 72,
+          marginRight: (storedSettings.marginRight || 72) / 72,
+          marginBottom: (storedSettings.marginBottom || 72) / 72,
+          marginLeft: (storedSettings.marginLeft || 72) / 72,
         };
 
         // Generate PDF
@@ -482,7 +488,21 @@ export const ListView = React.memo(function ListView({
 
         const doc = results[0];
         const htmlContent = doc.pages?.[0]?.content || "";
-        const pageSettings = doc.pageSettings || { width: 8.5, height: 11, marginTop: 1, marginRight: 1, marginBottom: 1, marginLeft: 1 };
+
+        // Convert stored pageSettings to API format
+        const storedSettings = doc.pageSettings || {};
+        const pageSizeKey = (storedSettings.pageSize?.toLowerCase() || "letter") as PageSizeId;
+        const pageSize = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
+        const isLandscape = storedSettings.orientation === "landscape";
+
+        const pageSettings = {
+          width: isLandscape ? pageSize.height : pageSize.width,
+          height: isLandscape ? pageSize.width : pageSize.height,
+          marginTop: (storedSettings.marginTop || 72) / 72,
+          marginRight: (storedSettings.marginRight || 72) / 72,
+          marginBottom: (storedSettings.marginBottom || 72) / 72,
+          marginLeft: (storedSettings.marginLeft || 72) / 72,
+        };
 
         const response = await fetch("/api/generate-pdf", {
           method: "POST",

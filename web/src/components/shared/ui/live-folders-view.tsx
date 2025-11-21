@@ -82,7 +82,7 @@ export function LiveFoldersView({
         enableRename={true}
         enableShare={true}
         enableCopy={false}
-        enableDownload={true}
+        enableDownload={false}
         enableDelete={true}
       />
       <CreateFolderDialog

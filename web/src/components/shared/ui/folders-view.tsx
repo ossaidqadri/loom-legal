@@ -38,8 +38,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+import { useIsMobile } from "@/hooks/use-mobile";
 import cloudStore from "@/lib/cloudstore";
 import { FolderIcon } from "@/lib/folder-icons";
 import { Button } from "../../ui/button";
@@ -113,8 +120,13 @@ export function FoldersView({
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isOpen, setIsOpen] = useState(folders.length > 0);
+  const [sheetOpen, setSheetOpen] = useState<{
+    open: boolean;
+    folder?: IFolderItem;
+  }>({ open: false });
   const { deleteFolder, updateFolder, duplicateFolder } = useCloudStore();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   // Auto-open when folders first load (only when going from 0 to >0)
   useEffect(() => {
@@ -479,21 +491,36 @@ export function FoldersView({
             </p>
           </div>
           {enableDropdownMenu && menuActions.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  className="hidden md:flex group-hover:opacity-100 opacity-0 transition-all duration-150 rounded-full p-0 m-0"
-                  size={"icon"}
-                  onClick={handleMenuClick}
-                >
-                  <EllipsisVertical className="p-0 m-0" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {renderMenuItems(folder, false)}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            isMobile ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="flex rounded-full p-0 m-0"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSheetOpen({ open: true, folder });
+                }}
+              >
+                <EllipsisVertical className="h-4 w-4" />
+              </Button>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="flex rounded-full p-0 m-0"
+                    size="icon"
+                    onClick={handleMenuClick}
+                  >
+                    <EllipsisVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {renderMenuItems(folder, false)}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )
           )}
         </div>
       </div>
@@ -714,6 +741,32 @@ export function FoldersView({
             document={shareDialog.document}
           />
         )}
+
+        <Sheet open={sheetOpen.open} onOpenChange={(open) => setSheetOpen({ open })}>
+          <SheetContent side="bottom" className="bg-sidebar h-auto rounded-t-lg">
+            <SheetHeader>
+              <SheetTitle>Actions for {sheetOpen.folder?.name}</SheetTitle>
+            </SheetHeader>
+            <div className="grid gap-2 py-4">
+              {menuActions.map((action) => (
+                <Button
+                  key={action.id}
+                  variant="ghost"
+                  className={`justify-start ${action.variant === "destructive" ? "text-destructive" : ""}`}
+                  onClick={(e) => {
+                    if (sheetOpen.folder) {
+                      setSheetOpen({ open: false });
+                      handleMenuAction(action, sheetOpen.folder, e);
+                    }
+                  }}
+                >
+                  <action.icon className="mr-2 h-4 w-4" />
+                  {typeof action.label === "function" ? action.label(sheetOpen.folder!) : action.label}
+                </Button>
+              ))}
+            </div>
+          </SheetContent>
+        </Sheet>
       </Fragment>
     );
   }
@@ -793,6 +846,32 @@ export function FoldersView({
           document={shareDialog.document}
         />
       )}
+
+      <Sheet open={sheetOpen.open} onOpenChange={(open) => setSheetOpen({ open })}>
+        <SheetContent side="bottom" className="bg-sidebar h-auto rounded-t-lg">
+          <SheetHeader>
+            <SheetTitle>Actions for {sheetOpen.folder?.name}</SheetTitle>
+          </SheetHeader>
+          <div className="grid gap-2 py-4">
+            {menuActions.map((action) => (
+              <Button
+                key={action.id}
+                variant="ghost"
+                className={`justify-start ${action.variant === "destructive" ? "text-destructive" : ""}`}
+                onClick={(e) => {
+                  if (sheetOpen.folder) {
+                    setSheetOpen({ open: false });
+                    handleMenuAction(action, sheetOpen.folder, e);
+                  }
+                }}
+              >
+                <action.icon className="mr-2 h-4 w-4" />
+                {typeof action.label === "function" ? action.label(sheetOpen.folder!) : action.label}
+              </Button>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
     </Collapsible>
   );
 }
