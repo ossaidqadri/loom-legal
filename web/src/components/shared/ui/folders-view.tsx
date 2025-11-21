@@ -90,7 +90,7 @@ export function FoldersView({
   isLoading,
   onFolderOpen,
   onCreateFolder,
-  generateFolderUrl = (name: string) => `/folder/${name}`,
+  generateFolderUrl = (id: string) => `/folder/${id}`,
   enableContextMenu = true,
   enableDropdownMenu = true,
   showViewMoreButton = true,
@@ -159,7 +159,7 @@ export function FoldersView({
           label: "Open in new tab",
           icon: ExternalLink,
           onClick: (folder: IFolderItem) => {
-            window.open(generateFolderUrl(folder.name), "_blank");
+            window.open(generateFolderUrl(folder.id), "_blank");
           },
         },
       ]
@@ -337,7 +337,7 @@ export function FoldersView({
       onFolderOpen(folder);
     } else {
       window.open(
-        generateFolderUrl(folder.name),
+        generateFolderUrl(folder.id),
         openInNew ? "_blank" : "_self",
       );
     }
