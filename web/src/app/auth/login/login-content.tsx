@@ -113,7 +113,7 @@ export function LoginFormContent() {
               "Continue"
             )}
           </Button>
-          <div className="text-center text-sm">
+          <div className="text-center text-sm mt-2">
             Don&apos;t have an account?{" "}
             <Link
               href="/auth/onboard"
@@ -124,7 +124,7 @@ export function LoginFormContent() {
           </div>
         </div>
       </form>
-      <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:">
+      <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]: mt-6">
         By clicking continue, you agree to our{" "}
         <Link href="/terms">Terms of Service</Link> and{" "}
         <Link href="/privacy">Privacy Policy</Link>.

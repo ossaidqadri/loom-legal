@@ -162,7 +162,7 @@ export function OnboardFormContent() {
             )}
           </Button>
 
-          <div className="text-center text-sm text-muted-foreground">
+          <div className="text-center text-sm text-muted-foreground mt-2">
             Already have an account?{" "}
             <Link
               href="/auth/login"
@@ -173,7 +173,7 @@ export function OnboardFormContent() {
           </div>
         </div>
       </form>
-      <div className="text-balance text-center text-xs text-muted-foreground">
+      <div className="text-balance text-center text-xs text-muted-foreground mt-6">
         By clicking continue, you agree to our{" "}
         <Link
           href="/terms"
