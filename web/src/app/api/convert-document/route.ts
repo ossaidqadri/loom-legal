@@ -42,13 +42,34 @@ export async function POST(request: Request) {
 
     // Convert based on file type
     if (file.type === "application/pdf") {
-      // Use pdf2html for PDF to HTML conversion
-      const pdf2html = await import("pdf2html");
-      const converter = pdf2html.default || pdf2html;
+      // Use pdfjs-dist (Mozilla PDF.js) for PDF parsing
+      const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
 
-      // Convert PDF buffer to HTML
-      htmlContent = await converter.html(buffer);
-      plainText = htmlContent.replace(/<[^>]*>/g, ""); // Strip HTML for plain text
+      // Load PDF document
+      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
+      const pdfDoc = await loadingTask.promise;
+
+      // Extract text from all pages
+      const textParts: string[] = [];
+      for (let i = 1; i <= pdfDoc.numPages; i++) {
+        const page = await pdfDoc.getPage(i);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items
+          .map((item: any) => item.str)
+          .join(" ");
+        textParts.push(pageText);
+      }
+
+      plainText = textParts.join("\n\n");
+
+      // Convert plain text to HTML paragraphs
+      const paragraphs = plainText
+        .split(/\n\n+/)
+        .filter((p) => p.trim().length > 0)
+        .map((p) => `<p>${p.trim().replace(/\n/g, " ")}</p>`)
+        .join("");
+
+      htmlContent = paragraphs || "<p></p>";
     } else {
       // Parse Word document
       const result = await mammoth.convertToHtml({ buffer } as any);
