@@ -34,7 +34,7 @@ import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
 import { $collections } from "@/state/collections";
 import { EditableTitle } from "./editable-title";
-import { PrintButton } from "./print-button";
+import { DownloadButton } from "./download-button";
 import { ShareDialog } from "./share-dialog";
 
 interface EditorHeaderContentProps {
@@ -471,9 +471,9 @@ export function EditorHeaderContent({
         document={documentData}
       />
 
-      {/* Hidden PrintButton - accessed via ref by toolbar */}
+      {/* Hidden DownloadButton - accessed via ref by toolbar */}
       <div style={{ display: "none" }}>
-        <PrintButton
+        <DownloadButton
           ref={printButtonRef}
           documentTitle={documentData?.title}
         />

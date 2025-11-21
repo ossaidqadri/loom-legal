@@ -270,9 +270,72 @@ export const ListView = React.memo(function ListView({
         setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
       }
     } }] : []),
-    ...(enableDownload ? [{ id: "download", label: "Download", icon: Download, onClick: (item: IListItem) => {
-      const url = item.itemType === "folder" ? `/api/folders/${item.id}/download` : `/api/files/${item.id}/download`;
-      window.open(url, "_blank");
+    ...(enableDownload ? [{ id: "download", label: "Download", icon: Download, onClick: async (item: IListItem) => {
+      if (item.itemType === "folder") {
+        window.open(`/api/folders/${item.id}/download`, "_blank");
+        return;
+      }
+
+      setIsProcessing(p => new Set(p).add(item.id));
+      try {
+        // Fetch document from CloudStore
+        const docs = cloudStore.collection("documents");
+        const results = await docs.get(cloudStore.query.where("_id", "EQUAL", item.id).limit(1)) as Document[];
+        if (!results.length) {
+          throw new Error("Document not found");
+        }
+        const doc = results[0];
+        const htmlContent = doc.pages?.[0]?.content || "";
+
+        // Default page settings
+        const pageSettings = doc.pageSettings || {
+          width: 8.5,
+          height: 11,
+          marginTop: 1,
+          marginRight: 1,
+          marginBottom: 1,
+          marginLeft: 1,
+        };
+
+        // Generate PDF
+        const response = await fetch("/api/generate-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            htmlContent,
+            pageSettings,
+            documentTitle: doc.title || item.name,
+          }),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "Failed to generate PDF");
+        }
+
+        // Download blob
+        const blob = await response.blob();
+        const contentDisposition = response.headers.get("Content-Disposition");
+        let filename = `${doc.title || "document"}.pdf`;
+        if (contentDisposition) {
+          const matches = /filename="([^"]+)"/.exec(contentDisposition);
+          if (matches?.[1]) filename = matches[1];
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("PDF download error:", error);
+        alert(`Failed to download: ${error instanceof Error ? error.message : "Unknown error"}`);
+      } finally {
+        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
+      }
     } }] : []),
     ...(enableDelete ? [{ id: "delete", label: "Delete", icon: Trash, variant: "destructive" as const, separator: "before" as const, onClick: (item: IListItem) => setDeleteDialog({ open: true, item }) }] : []),
   ], [
@@ -399,10 +462,49 @@ export const ListView = React.memo(function ListView({
     if (list.length) setDeleteDialog({ open: true, isBulk: true });
   }, [selectedItems, sortedItems]);
 
-  const handleBulkDownload = useCallback(() => {
-    sortedItems
-      .filter(i => selectedItems.has(i.id))
-      .forEach(i => window.open(i.itemType === "folder" ? `/api/folders/${i.id}/download` : `/api/files/${i.id}/download`, "_blank"));
+  const handleBulkDownload = useCallback(async () => {
+    const list = sortedItems.filter(i => selectedItems.has(i.id));
+    if (!list.length) return;
+
+    setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.add(i.id)); return n; });
+
+    try {
+      for (const item of list) {
+        if (item.itemType === "folder") {
+          window.open(`/api/folders/${item.id}/download`, "_blank");
+          continue;
+        }
+
+        // Fetch and generate PDF for documents
+        const docs = cloudStore.collection("documents");
+        const results = await docs.get(cloudStore.query.where("_id", "EQUAL", item.id).limit(1)) as Document[];
+        if (!results.length) continue;
+
+        const doc = results[0];
+        const htmlContent = doc.pages?.[0]?.content || "";
+        const pageSettings = doc.pageSettings || { width: 8.5, height: 11, marginTop: 1, marginRight: 1, marginBottom: 1, marginLeft: 1 };
+
+        const response = await fetch("/api/generate-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ htmlContent, pageSettings, documentTitle: doc.title || item.name }),
+        });
+
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `${doc.title || "document"}.pdf`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+      }
+    } finally {
+      setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.delete(i.id)); return n; });
+    }
   }, [selectedItems, sortedItems]);
 
   const handleBulkShare = useCallback(async () => {

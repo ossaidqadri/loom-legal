@@ -13,13 +13,13 @@ import { editorInstance, pageSettingsState } from "@/state/editor";
 import { $documentStore } from "@/state/document";
 import { showToast } from "@/lib/toast";
 
-interface PrintButtonProps {
+interface DownloadButtonProps {
   documentTitle?: string;
 }
 
-export const PrintButton = React.forwardRef<
+export const DownloadButton = React.forwardRef<
   HTMLButtonElement,
-  PrintButtonProps
+  DownloadButtonProps
 >(({ documentTitle, ...props }, ref) => {
   const editor = useStore(editorInstance);
   const pageSettings = useStore(pageSettingsState);
@@ -163,4 +163,4 @@ export const PrintButton = React.forwardRef<
   );
 });
 
-PrintButton.displayName = "PrintButton";
+DownloadButton.displayName = "DownloadButton";
