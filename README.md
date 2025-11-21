@@ -1,6 +1,6 @@
 # Lexa Web Application
 
-A   legal document collaboration platform built with Next.js 16, React 19, and TypeScript. Lexa enables legal professionals to draft, review, and sign documents with real-time collaboration capabilities.  
+A  modern legal document collaboration platform built with Next.js 16, React 19, and TypeScript. Lexa enables legal professionals to draft, review, and sign documents with real-time collaboration capabilities.  
 
 ## Overview
  
