@@ -690,7 +690,7 @@ export const ListView = React.memo(function ListView({
   ]);
 
   const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
-    <div className="mb-4 flex items-center justify-between pr-2 py-1 rounded-xl">
+    <div className="flex items-center justify-between pr-2 py-1 rounded-xl">
       <div className="flex items-center gap-2">
         <Button variant="link" size="icon" className="rounded-full" onClick={clearSelection}><X className="h-4 w-4" /></Button>
         <span className="font-medium">{selectedItems.size} selected</span>
