@@ -5,6 +5,17 @@ import { authService } from "@/services/auth.service";
 import { showToast } from "@/lib/toast";
 import { AUTH_TIMING } from "@/auth/config";
 
+// Cleanup callbacks registered by other modules to avoid circular dependencies
+const logoutCleanupCallbacks: Array<() => void> = [];
+
+export function registerLogoutCleanup(callback: () => void): () => void {
+  logoutCleanupCallbacks.push(callback);
+  return () => {
+    const index = logoutCleanupCallbacks.indexOf(callback);
+    if (index > -1) logoutCleanupCallbacks.splice(index, 1);
+  };
+}
+
 interface AuthState {
   isAuthenticated: boolean;
   user: IUser | null;
@@ -258,6 +269,11 @@ export const auth = {
       } catch (error) {
         console.warn("Auth: Logout request failed (non-critical):", error);
       }
+    }
+    // Run registered cleanup callbacks before clearing auth to avoid race condition
+    // This ensures watchers are stopped while CloudStore is still valid
+    for (const callback of logoutCleanupCallbacks) {
+      callback();
     }
     clearAuth();
     redirectToLogin();

@@ -1,7 +1,7 @@
 import { map, computed, onMount } from 'nanostores';
 import type { Document, IFolderItem, ChatConversation } from '@shared-types';
 import cloudStore from '@/lib/cloudstore';
-import { $auth } from './auth';
+import { $auth, registerLogoutCleanup } from './auth';
 
 // Define collection types
 export interface Comment {
@@ -309,14 +309,14 @@ export function initializeCollectionWatchers() {
 
 // Cleanup function
 export function cleanupCollectionWatchers() {
-  // Stop all watchers
-  if (documentsUnsubscribe) documentsUnsubscribe();
-  if (foldersUnsubscribe) foldersUnsubscribe();
-  if (chatsUnsubscribe) chatsUnsubscribe();
-  if (commentsUnsubscribe) commentsUnsubscribe();
-  if (analysesUnsubscribe) analysesUnsubscribe();
-  if (sharedWithMeUnsubscribe) sharedWithMeUnsubscribe();
-  if (breadcrumbsUnsubscribe) breadcrumbsUnsubscribe();
+  // Stop all watchers - check typeof since watch() may return non-function values
+  if (typeof documentsUnsubscribe === 'function') documentsUnsubscribe();
+  if (typeof foldersUnsubscribe === 'function') foldersUnsubscribe();
+  if (typeof chatsUnsubscribe === 'function') chatsUnsubscribe();
+  if (typeof commentsUnsubscribe === 'function') commentsUnsubscribe();
+  if (typeof analysesUnsubscribe === 'function') analysesUnsubscribe();
+  if (typeof sharedWithMeUnsubscribe === 'function') sharedWithMeUnsubscribe();
+  if (typeof breadcrumbsUnsubscribe === 'function') breadcrumbsUnsubscribe();
   
   // Clear references
   documentsUnsubscribe = null;
@@ -361,7 +361,8 @@ function resetCollections() {
   });
 }
 
-// Subscribe to auth changes for automatic initialization/cleanup
+// Subscribe to auth changes for automatic initialization
+// Note: Cleanup is handled explicitly by auth.logout() via registered callback
 $auth.subscribe((authState) => {
   if (authState.isAuthenticated && authState.user && !authState.isLoading) {
     // Ensure CloudStore is available before initializing watchers
@@ -370,10 +371,11 @@ $auth.subscribe((authState) => {
     } else {
       console.warn('CloudStore not available, skipping watchers initialization');
     }
-  } else {
-    cleanupCollectionWatchers();
   }
 });
+
+// Register cleanup to be called before auth state is cleared during logout
+registerLogoutCleanup(cleanupCollectionWatchers);
 
 // Individual collection access functions for direct access
 export const getDocumentsCollection = () => $collections.get().documents;
