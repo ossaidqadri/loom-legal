@@ -42,10 +42,10 @@ export function OnboardFormContent() {
 
   return (
     <>
-      <form className="md:p-4 md:p-6" onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-3 md:gap-4">
+      <form className="md:p-6 md:p-8" onSubmit={handleSubmit}>
+        <div className="flex flex-col gap-4 md:gap-6">
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-medium">Create your account</h1>
+            <h1 className="text-3xl font-medium">Create your account</h1>
             <p className="text-balance max-w-sm text-muted-foreground">
               Enter your details below to create your account
             </p>
@@ -57,7 +57,7 @@ export function OnboardFormContent() {
             </div>
           )}
 
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor="displayName">Full Name</Label>
             <Input
               id="displayName"
@@ -70,7 +70,7 @@ export function OnboardFormContent() {
             />
           </div>
 
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -84,7 +84,7 @@ export function OnboardFormContent() {
           </div>
 
           <div className="grid gap-2 md:gap-4 md:grid-cols-2">
-            <div className="grid gap-1.5">
+            <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
@@ -111,7 +111,7 @@ export function OnboardFormContent() {
                 </Button>
               </div>
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid gap-2">
               <Label htmlFor="confirm-password">Confirm Password</Label>
               <div className="relative">
                 <Input
@@ -149,7 +149,7 @@ export function OnboardFormContent() {
 
           <Button
             type="submit"
-            className="w-full"
+            className="w-full h-12"
             disabled={!isFormValid || authState.isLoading}
           >
             {authState.isLoading ? (
@@ -158,7 +158,7 @@ export function OnboardFormContent() {
                 account...
               </>
             ) : (
-              "Create Account"
+              "Continue"
             )}
           </Button>
 
