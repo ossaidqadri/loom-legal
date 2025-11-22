@@ -378,13 +378,13 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       }}
       onClick={onClick}
     >
-      <CardContent className="p-4">
-        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-white mb-3 overflow-hidden relative">
-          <div className="absolute inset-0 p-2 overflow-hidden pointer-events-none">
+      <CardContent className="p-0">
+        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:outline outline-muted bg-transparent group-hover:bg-muted duration-150 transition-all rounded-md mb-3 overflow-hidden relative">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
             {isInView && previewEditor ? (
               <EditorContent
                 editor={previewEditor}
-                className="text-[0.5rem] leading-tight line-clamp-[20] opacity-70"
+                className="px-4 text-[0.5rem] leading-tight line-clamp-[20] opacity-70 [&_h1]:text-[0.65rem] [&_h1]:font-semibold [&_h1]:mb-1 [&_h2]:text-[0.55rem] [&_h2]:font-medium [&_h2]:mb-0.5 [&_h3]:text-[0.5rem] [&_h3]:font-medium"
               />
             ) : (
               <div className="text-[0.5rem] leading-tight opacity-30 text-muted-foreground">
@@ -394,20 +394,22 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
           </div>
         </div>
 
-        <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
-          {title}
-        </h3>
+        <div className="px-4">
+          <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+            {title}
+          </h3>
 
-        <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
-          {description}
-        </p>
+          <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
+            {description}
+          </p>
 
-        <Badge
-          variant="secondary"
-          className="text-xs px-2 py-1 rounded-full truncate max-w-full block"
-        >
-          {category}
-        </Badge>
+          <Badge
+            variant="secondary"
+            className="text-xs px-2 py-1 rounded-full truncate max-w-full block"
+          >
+            {category}
+          </Badge>
+        </div>
       </CardContent>
     </Card>
   );
@@ -677,9 +679,9 @@ export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
                 : handleBlankDocumentClick
             }
           >
-            <CardContent className="p-4">
+            <CardContent className="p-0">
               {/* Template Preview */}
-              <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
+              <div className="aspect-[3/4] group-hover:shadow-xl group-hover:outline duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
                 {loadingTemplateId === "blank" ? (
                   <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
                 ) : (
@@ -687,15 +689,17 @@ export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
                 )}
               </div>
 
-              {/* Title */}
-              <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
-                Blank
-              </h3>
+              <div className="px-4">
+                {/* Title */}
+                <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+                  Blank
+                </h3>
 
-              {/* Description */}
-              <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
-                Start fresh with a crisp new document
-              </p>
+                {/* Description */}
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
+                  Start fresh with a crisp new document
+                </p>
+              </div>
             </CardContent>
           </Card>
         )}
