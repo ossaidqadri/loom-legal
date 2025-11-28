@@ -119,10 +119,16 @@ export function FolderOptions({ folderId }: FolderOptionsProps) {
           currentCategory: result[0].category || "legal",
         });
       } else {
-        showToast.error("Failed to load folder", "Could not retrieve folder information");
+        showToast.error(
+          "Failed to load folder",
+          "Could not retrieve folder information",
+        );
       }
     } catch (error) {
-      showToast.error("Failed to load folder", "An error occurred while loading folder data");
+      showToast.error(
+        "Failed to load folder",
+        "An error occurred while loading folder data",
+      );
     }
   };
 
@@ -134,7 +140,10 @@ export function FolderOptions({ folderId }: FolderOptionsProps) {
       const success = await updateFolder(folderId, { category: newCategory });
 
       if (success) {
-        showToast.success("Category updated", "Folder category has been updated successfully");
+        showToast.success(
+          "Category updated",
+          "Folder category has been updated successfully",
+        );
         setCategoryDialog({ open: false });
       } else {
         showToast.error("Failed to update category", "Please try again");

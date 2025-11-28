@@ -1,10 +1,11 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { LoginFormContent } from './login-content';
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LoginFormContent } from "./login-content";
 
 export const metadata: Metadata = {
-  title: 'Login | Lexa',
-  description: 'Sign in to your Lexa account to access legal document management tools',
+  title: "Login | Lexa",
+  description:
+    "Sign in to your Lexa account to access legal document management tools",
 };
 
 export default function LoginPage() {

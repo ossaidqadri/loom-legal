@@ -47,7 +47,9 @@ export async function POST(request: Request) {
 
       const result = await extractText(new Uint8Array(arrayBuffer));
       // unpdf returns { text: string[], totalPages: number }
-      plainText = Array.isArray(result.text) ? result.text.join("\n\n") : String(result.text);
+      plainText = Array.isArray(result.text)
+        ? result.text.join("\n\n")
+        : String(result.text);
 
       // Convert plain text to HTML paragraphs
       const paragraphs = plainText

@@ -62,7 +62,8 @@ export const CommentMark = Mark.create<CommentOptions>({
       },
       resolved: {
         default: false,
-        parseHTML: (element) => element.getAttribute("data-resolved") === "true",
+        parseHTML: (element) =>
+          element.getAttribute("data-resolved") === "true",
         renderHTML: (attributes) => ({
           "data-resolved": attributes.resolved?.toString(),
         }),
@@ -83,7 +84,7 @@ export const CommentMark = Mark.create<CommentOptions>({
       "span",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
         "data-comment-mark": "true",
-        class: `comment-mark-indicator ${HTMLAttributes.resolved ? "comment-resolved" : "comment-unresolved"}`
+        class: `comment-mark-indicator ${HTMLAttributes.resolved ? "comment-resolved" : "comment-unresolved"}`,
       }),
       0,
     ];

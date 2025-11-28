@@ -42,7 +42,10 @@ export function useUserNames() {
     }
 
     // Process all documents (owned + shared)
-    const allDocuments = [...(collections?.documents || []), ...sharedDocuments];
+    const allDocuments = [
+      ...(collections?.documents || []),
+      ...sharedDocuments,
+    ];
 
     allDocuments.forEach((doc: Document) => {
       // Process all users in sharedWith (including owner)
@@ -84,15 +87,20 @@ export function useUserNames() {
   }, [collections, sharedDocuments, currentUser]);
 
   // Helper function to compare two maps for equality
-  function mapsAreEqual(map1: Map<string, UserData>, map2: Map<string, UserData>): boolean {
+  function mapsAreEqual(
+    map1: Map<string, UserData>,
+    map2: Map<string, UserData>,
+  ): boolean {
     if (map1.size !== map2.size) return false;
 
     for (const [key, value] of map1) {
       const otherValue = map2.get(key);
-      if (!otherValue ||
-          value.id !== otherValue.id ||
-          value.displayName !== otherValue.displayName ||
-          value.email !== otherValue.email) {
+      if (
+        !otherValue ||
+        value.id !== otherValue.id ||
+        value.displayName !== otherValue.displayName ||
+        value.email !== otherValue.email
+      ) {
         return false;
       }
     }
@@ -131,7 +139,7 @@ export function useUserNames() {
 
       return "Unknown User";
     },
-    [userCache, currentUser]
+    [userCache, currentUser],
   );
 
   /**
@@ -176,7 +184,7 @@ export function useUserNames() {
 
       return "U";
     },
-    [userCache, currentUser]
+    [userCache, currentUser],
   );
 
   return {

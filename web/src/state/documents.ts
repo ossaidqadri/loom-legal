@@ -205,18 +205,20 @@ export const getDocumentsCollection = () => {
   // Filter documents by owner if user is authenticated
   if (authState.user) {
     const allDocs = $collections.get().documents;
-    const filteredDocs = allDocs.filter((doc: any) => doc.owner === authState.user.id);
+    const filteredDocs = allDocs.filter(
+      (doc: any) => doc.owner === authState.user.id,
+    );
 
     return {
       collection: filteredDocs,
       isLoading: $collections.get().isLoading.documents,
-      error: $collections.get().errors.documents
+      error: $collections.get().errors.documents,
     };
   }
 
   return {
     collection: [],
     isLoading: true,
-    error: null
+    error: null,
   };
 };

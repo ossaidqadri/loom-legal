@@ -174,7 +174,7 @@ export function EditorControls({
   canEdit = true,
   isStarred = false,
   forceSave,
-  saveStatus = "idle"
+  saveStatus = "idle",
 }: {
   canEdit?: boolean;
   isStarred?: boolean;
@@ -201,44 +201,53 @@ export function EditorControls({
       <div className="flex items-center px-4 md:pl-2 justify-center gap-2 w-full">
         {/* Undo/Redo */}
         <div className="flex items-center gap-0.5 flex-shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={editorActions.undo}
-              disabled={!canUndoAction}
-              aria-label="Undo"
-              className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
-            >
-              <Undo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={editorActions.redo}
-              disabled={!canRedoAction}
-              aria-label="Redo"
-              className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
-            >
-              <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSave}
-              disabled={!forceSave || isSaving}
-              aria-label="Save document"
-              className={cn(
-                "h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30 disabled:opacity-50",
-                saveStatus === "saved" && "text-white",
-                saveStatus === "error" && "bg-red-500/20 hover:bg-red-500/30 text-red-600",
-                isSaving && "animate-spin"
-              )}
-              style={saveStatus === "saved" ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
-              title={saveStatus === "saving" ? "Saving..." : "Save document (Ctrl+S)"}
-            >
-              <Save className="h-4 w-4" />
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={editorActions.undo}
+            disabled={!canUndoAction}
+            aria-label="Undo"
+            className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
+          >
+            <Undo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={editorActions.redo}
+            disabled={!canRedoAction}
+            aria-label="Redo"
+            className="h-5 w-5 sm:h-6 sm:w-6 p-0 transition-all hover:bg-muted disabled:opacity-50"
+          >
+            <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleSave}
+            disabled={!forceSave || isSaving}
+            aria-label="Save document"
+            className={cn(
+              "h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30 disabled:opacity-50",
+              saveStatus === "saved" && "text-white",
+              saveStatus === "error" &&
+                "bg-red-500/20 hover:bg-red-500/30 text-red-600",
+              isSaving && "animate-spin",
+            )}
+            style={
+              saveStatus === "saved"
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
+            title={
+              saveStatus === "saving" ? "Saving..." : "Save document (Ctrl+S)"
+            }
+          >
+            <Save className="h-4 w-4" />
+          </Button>
+        </div>
 
         {/* <div className="w-px h-4 sm:h-5 bg-border mx-1 sm:mx-2 flex-shrink-0" /> */}
 
@@ -261,9 +270,15 @@ export function EditorControls({
               "h-8 w-8 p-0 transition-all",
               formatState.isBold
                 ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30"
+                : "bg-slate-400/20 hover:bg-slate-400/30",
             )}
-            style={formatState.isBold ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
+            style={
+              formatState.isBold
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
             aria-label="Bold"
             disabled={!canEdit}
           >
@@ -277,9 +292,15 @@ export function EditorControls({
               "h-8 w-8 p-0 transition-all",
               formatState.isItalic
                 ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30"
+                : "bg-slate-400/20 hover:bg-slate-400/30",
             )}
-            style={formatState.isItalic ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
+            style={
+              formatState.isItalic
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
             aria-label="Italic"
             disabled={!canEdit}
           >
@@ -293,9 +314,15 @@ export function EditorControls({
               "h-8 w-8 p-0 transition-all",
               formatState.isUnderline
                 ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30"
+                : "bg-slate-400/20 hover:bg-slate-400/30",
             )}
-            style={formatState.isUnderline ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
+            style={
+              formatState.isUnderline
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
             aria-label="Underline"
             disabled={!canEdit}
           >
@@ -309,9 +336,15 @@ export function EditorControls({
               "h-8 w-8 p-0 transition-all",
               formatState.isStrikethrough
                 ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30"
+                : "bg-slate-400/20 hover:bg-slate-400/30",
             )}
-            style={formatState.isStrikethrough ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
+            style={
+              formatState.isStrikethrough
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
             aria-label="Strikethrough"
             disabled={!canEdit}
           >
@@ -389,9 +422,15 @@ export function EditorControls({
               "h-8 w-8 p-0 transition-all",
               formatState.isBlockquote
                 ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30"
+                : "bg-slate-400/20 hover:bg-slate-400/30",
             )}
-            style={formatState.isBlockquote ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
+            style={
+              formatState.isBlockquote
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
             aria-label="Blockquote"
             disabled={!canEdit}
           >
@@ -405,9 +444,15 @@ export function EditorControls({
               "h-8 w-8 p-0 transition-all",
               formatState.isCode
                 ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30"
+                : "bg-slate-400/20 hover:bg-slate-400/30",
             )}
-            style={formatState.isCode ? { backgroundColor: "var(--lexa-primary)" } as React.CSSProperties : {}}
+            style={
+              formatState.isCode
+                ? ({
+                    backgroundColor: "var(--lexa-primary)",
+                  } as React.CSSProperties)
+                : {}
+            }
             aria-label="Code"
             disabled={!canEdit}
           >
@@ -421,7 +466,9 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => {
-              editorActions.setCommentsSidebarOpen(!editorUIState.get().isCommentsSidebarOpen);
+              editorActions.setCommentsSidebarOpen(
+                !editorUIState.get().isCommentsSidebarOpen,
+              );
             }}
             className="h-8 w-8 p-0 md:hidden transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Open comments"
@@ -434,7 +481,9 @@ export function EditorControls({
             variant="ghost"
             size="sm"
             onClick={() => {
-              editorActions.setSignatureSidebarOpen(!editorUIState.get().isSignatureSidebarOpen);
+              editorActions.setSignatureSidebarOpen(
+                !editorUIState.get().isSignatureSidebarOpen,
+              );
             }}
             className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
             aria-label="Open signature zones panel"

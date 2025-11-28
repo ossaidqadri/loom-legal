@@ -10,7 +10,9 @@ interface CollectionState<T = any> {
 
 // Determine if this collection type is handled by unified stores
 const isHandledByUnifiedStore = (collectionName: string): boolean => {
-  return ['documents', 'folders', 'chats', 'comments', 'analyses'].includes(collectionName);
+  return ["documents", "folders", "chats", "comments", "analyses"].includes(
+    collectionName,
+  );
 };
 
 export const useCollection = <T = any>(
@@ -23,35 +25,35 @@ export const useCollection = <T = any>(
     const collections = useStore($collections);
 
     switch (collectionName) {
-      case 'documents':
+      case "documents":
         return {
           collection: collections.documents as T[],
           isLoading: collections.isLoading.documents,
-          error: collections.errors.documents || undefined
+          error: collections.errors.documents || undefined,
         };
-      case 'folders':
+      case "folders":
         return {
           collection: collections.folders as T[],
           isLoading: collections.isLoading.folders,
-          error: collections.errors.folders || undefined
+          error: collections.errors.folders || undefined,
         };
-      case 'chats':
+      case "chats":
         return {
           collection: collections.chats as T[],
           isLoading: collections.isLoading.chats,
-          error: collections.errors.chats || undefined
+          error: collections.errors.chats || undefined,
         };
-      case 'comments':
+      case "comments":
         return {
           collection: collections.comments as T[],
           isLoading: collections.isLoading.comments,
-          error: collections.errors.comments || undefined
+          error: collections.errors.comments || undefined,
         };
-      case 'analyses':
+      case "analyses":
         return {
           collection: collections.analyses as T[],
           isLoading: collections.isLoading.analyses,
-          error: collections.errors.analyses || undefined
+          error: collections.errors.analyses || undefined,
         };
       default:
         break;

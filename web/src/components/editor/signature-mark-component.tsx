@@ -29,7 +29,7 @@ export const SignatureMarkComponent = ({
       window.dispatchEvent(
         new CustomEvent("signature-mark-click", {
           detail: { markId: id },
-        })
+        }),
       );
     }
   }, [id]);
@@ -40,11 +40,13 @@ export const SignatureMarkComponent = ({
       <NodeViewWrapper
         className={cn(
           "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors text-white cursor-pointer",
-          selected && "ring-2 ring-offset-1"
+          selected && "ring-2 ring-offset-1",
         )}
         style={{
           backgroundColor: "var(--lexa-primary)",
-          ...(selected && { boxShadow: `0 0 0 2px white, 0 0 0 4px var(--lexa-primary)` })
+          ...(selected && {
+            boxShadow: `0 0 0 2px white, 0 0 0 4px var(--lexa-primary)`,
+          }),
         }}
         onClick={handleClick}
         title={`Signed by ${signature.signedBy.name}`}
@@ -68,7 +70,7 @@ export const SignatureMarkComponent = ({
         assignedTo?.email === "unassigned"
           ? "bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200"
           : "bg-blue-100 text-blue-800 border border-blue-300 hover:bg-blue-200",
-        selected && "ring-2 ring-offset-1 ring-blue-400"
+        selected && "ring-2 ring-offset-1 ring-blue-400",
       )}
       onClick={handleClick}
       title={
@@ -77,7 +79,9 @@ export const SignatureMarkComponent = ({
           : `Pending signature from ${assignedTo?.email}`
       }
     >
-      <span className="font-bold text-base">{type === "signature" ? "S" : "I"}</span>
+      <span className="font-bold text-base">
+        {type === "signature" ? "S" : "I"}
+      </span>
       {label && <span className="text-sm">{label}</span>}
       {assignedTo?.email !== "unassigned" && (
         <span className="text-sm opacity-70">({assignedTo?.email})</span>

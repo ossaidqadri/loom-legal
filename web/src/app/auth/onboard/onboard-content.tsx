@@ -27,12 +27,11 @@ export function OnboardFormContent() {
 
   const handleInputChange =
     (field: keyof typeof onboardForm) =>
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-        auth.handleOnboardFormChange(field, e.target.value);
-      };
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      auth.handleOnboardFormChange(field, e.target.value);
+    };
 
-  const passwordsMatch =
-    onboardForm.password === onboardForm.confirmPassword;
+  const passwordsMatch = onboardForm.password === onboardForm.confirmPassword;
   const isFormValid =
     onboardForm.displayName &&
     onboardForm.email &&
@@ -127,9 +126,7 @@ export function OnboardFormContent() {
                   variant="ghost"
                   size="icon"
                   className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
-                  onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
-                  }
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   disabled={authState.isLoading}
                 >
                   {showConfirmPassword ? (
@@ -142,9 +139,7 @@ export function OnboardFormContent() {
             </div>
           </div>
           {!passwordsMatch && onboardForm.confirmPassword && (
-            <p className="text-xs text-destructive">
-              Passwords do not match
-            </p>
+            <p className="text-xs text-destructive">Passwords do not match</p>
           )}
 
           <Button
@@ -175,17 +170,11 @@ export function OnboardFormContent() {
       </form>
       <div className="text-balance text-center text-xs text-muted-foreground mt-6">
         By clicking continue, you agree to our{" "}
-        <Link
-          href="/terms"
-          className="underline underline-offset-4 hover:"
-        >
+        <Link href="/terms" className="underline underline-offset-4 hover:">
           Terms of Service
         </Link>{" "}
         and{" "}
-        <Link
-          href="/privacy"
-          className="underline underline-offset-4 hover:"
-        >
+        <Link href="/privacy" className="underline underline-offset-4 hover:">
           Privacy Policy
         </Link>
         .

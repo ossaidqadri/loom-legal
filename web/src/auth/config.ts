@@ -69,7 +69,10 @@ export const AUTH_TIMING = {
  * Human-readable config for debugging
  */
 export function logAuthConfig(): void {
-  if (typeof process !== "undefined" && process.env.NODE_ENV === "development") {
+  if (
+    typeof process !== "undefined" &&
+    process.env.NODE_ENV === "development"
+  ) {
     console.log("Auth Configuration:", {
       accessTokenExpiresIn: `${AUTH_CONFIG.ACCESS_TOKEN_EXPIRES_IN / 60}m`,
       refreshTokenExpiresIn: `${AUTH_CONFIG.REFRESH_TOKEN_EXPIRES_IN / (24 * 60 * 60)}d`,

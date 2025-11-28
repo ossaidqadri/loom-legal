@@ -150,7 +150,10 @@ export function AppSidebar({
         );
       } else {
         setShowCreateFolderDialog(false);
-        showToast.success("Folder created", `"${name}" has been created successfully`);
+        showToast.success(
+          "Folder created",
+          `"${name}" has been created successfully`,
+        );
       }
     } catch (error) {
       showToast.error(
@@ -213,7 +216,8 @@ export function AppSidebar({
         const firstError = results.find((r) => !r.success)?.error;
         showToast.error(
           "Upload failed",
-          firstError || `${errorCount} document${errorCount > 1 ? "s" : ""} failed to upload`,
+          firstError ||
+            `${errorCount} document${errorCount > 1 ? "s" : ""} failed to upload`,
         );
       }
     } catch (error) {
@@ -273,9 +277,7 @@ export function AppSidebar({
             tooltip={"Home"}
             asChild
             className={
-              pathname === "/home"
-                ? "bg-accent text-accent-foreground"
-                : ""
+              pathname === "/home" ? "bg-accent text-accent-foreground" : ""
             }
           >
             <a href={"/home"} className="flex items-center justify-between">
@@ -299,11 +301,11 @@ export function AppSidebar({
               <AccordionContent className="px-0 pb-2">
                 <div>
                   {data.lexaEssentials.map((item) => (
-                    <SidebarMenuButton
-                      key={item.title}
-                      asChild
-                    >
-                      <a href={item.url} className="flex items-center justify-between">
+                    <SidebarMenuButton key={item.title} asChild>
+                      <a
+                        href={item.url}
+                        className="flex items-center justify-between"
+                      >
                         <div className="flex items-center gap-2">
                           <item.icon className="w-4 h-4 " />
                           <span>{item.title}</span>
@@ -447,8 +449,10 @@ export function AppSidebar({
 
 export function AccountStorage() {
   const authState = useStore($auth);
-  const documents = useStore(computed($collections, (state: { documents: any; }) => state.documents)); 
-  console.log(documents, 'documents');
+  const documents = useStore(
+    computed($collections, (state: { documents: any }) => state.documents),
+  );
+  console.log(documents, "documents");
   // Calculate size based on collections store with null safety
   const size = documents?.length ?? 0;
 

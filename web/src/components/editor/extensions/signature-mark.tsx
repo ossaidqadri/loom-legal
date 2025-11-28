@@ -51,7 +51,7 @@ declare module "@tiptap/core" {
             signedBy: { userId: string; email: string; name: string };
             signedAt: string;
           };
-        }>
+        }>,
       ) => ReturnType;
       /**
        * Remove a signature mark by ID
@@ -91,14 +91,15 @@ const SignatureMarkView = ({
   }, []);
 
   // Use window value if canManageMarks prop not explicitly provided
-  const effectiveCanManageMarks = canManageMarks !== false ? canManageMarks : canManageMarksFromWindow;
+  const effectiveCanManageMarks =
+    canManageMarks !== false ? canManageMarks : canManageMarksFromWindow;
 
   const handleClick = React.useCallback(() => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("signature-mark-click", {
           detail: { markId: id },
-        })
+        }),
       );
     }
   }, [id]);
@@ -107,107 +108,116 @@ const SignatureMarkView = ({
     deleteNode();
   }, [deleteNode]);
 
-  const handleReassign = React.useCallback((newEmail: string) => {
-    updateAttributes({
-      assignedTo: { email: newEmail },
-    });
-  }, [updateAttributes]);
-
-  const handleChangeType = React.useCallback((newType: "signature" | "initial") => {
-    updateAttributes({
-      type: newType,
-    });
-  }, [updateAttributes]);
-
-  const markContent = isSigned && signature ? (
-    // Signed state - liquid glass style with signature
-    <span
-      className={cn(
-        "mx-1 inline-block bg-muted/40 relative group overflow-hidden",
-        "w-48 h-20 rounded-xl",
-        "border",
-        "hover:shadow-sm hover:bg-muted",
-        "transition-all duration-150 cursor-pointer select-none"
-      )}
-      onClick={handleClick}
-      title={`Signed by ${signature.signedBy.name}`}
-    >
-      {/* Glass reflection effect */}
-      {/* <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50" /> */}
-      
-      {/* Signature image */}
-      <div className="relative h-full w-full flex items-center justify-center p-3">
-        <img
-          src={signature.dataUrl}
-          alt="Signature"
-          className="h-full w-full object-contain mix-blend-darken opacity-80"
-        />
-      </div>
-      
-      {/* Checkmark indicator */}
-      <div className="absolute top-2 right-2 w-5 h-5 rounded-full backdrop-blur-sm flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: "var(--lexa-primary)" }}>
-        ✓
-      </div>
-    </span>
-  ) : (
-    // Pending state - liquid glass style placeholder
-    <span
-      className={cn(
-        "mx-1 border bg-muted/40 inline-block relative group overflow-hidden",
-        "w-48 h-20 rounded-xl hover:bg-muted",
-        // "border border-white/30",
-        "transition-all duration-300 cursor-move select-none",
-        // assignedTo?.email === "unassigned"
-        //   ? "bg-gradient-to-br from-slate-400/20 via-gray-400/15 to-zinc-400/20 shadow-gray-400/20 hover:shadow-xl hover:shadow-gray-400/30"
-        //   : "bg-gradient-to-br from-blue-500/20 via-cyan-400/15 to-sky-500/20 shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 hover:border-white/40"
-      )}
-      onClick={handleClick}
-      title={
-        assignedTo?.email === "unassigned"
-          ? "Unassigned signature"
-          : `Pending signature from ${assignedTo?.email}`
-      }
-    >
-      {/* Glass reflection effect */}
-      {/* <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50" /> */}
-      
-      {/* Content */}
-      <div className="relative h-full w-full flex flex-col items-center justify-center p-3 gap-1">
-        {/* Type badge */}
-        <span
-          className={cn(
-            "px-3 py-1 rounded-lg text-xs font-bold border",
-            assignedTo?.email === "unassigned"
-              ? "bg-neutral-600/30 text-foreground"
-              : "text-white"
-          )}
-          style={assignedTo?.email !== "unassigned" ? { backgroundColor: "var(--lexa-primary)" } : {}}
-        >
-          {type === "signature" ? "Signature" : "Initial"}
-        </span>
-        
-        {/* Label */}
-        {label && (
-          <span className="text-xs font-semibold text-gray-700">
-            {label}
-          </span>
-        )}
-        
-        {/* Email */}
-        {assignedTo?.email !== "unassigned" && (
-          <span className="text-xs opacity-70 font-medium text-gray-600 truncate max-w-full px-2">
-            {assignedTo?.email}
-          </span>
-        )}
-      </div>
-    </span>
+  const handleReassign = React.useCallback(
+    (newEmail: string) => {
+      updateAttributes({
+        assignedTo: { email: newEmail },
+      });
+    },
+    [updateAttributes],
   );
 
+  const handleChangeType = React.useCallback(
+    (newType: "signature" | "initial") => {
+      updateAttributes({
+        type: newType,
+      });
+    },
+    [updateAttributes],
+  );
+
+  const markContent =
+    isSigned && signature ? (
+      // Signed state - liquid glass style with signature
+      <span
+        className={cn(
+          "mx-1 inline-block bg-muted/40 relative group overflow-hidden",
+          "w-48 h-20 rounded-xl",
+          "border",
+          "hover:shadow-sm hover:bg-muted",
+          "transition-all duration-150 cursor-pointer select-none",
+        )}
+        onClick={handleClick}
+        title={`Signed by ${signature.signedBy.name}`}
+      >
+        {/* Glass reflection effect */}
+        {/* <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50" /> */}
+
+        {/* Signature image */}
+        <div className="relative h-full w-full flex items-center justify-center p-3">
+          <img
+            src={signature.dataUrl}
+            alt="Signature"
+            className="h-full w-full object-contain mix-blend-darken opacity-80"
+          />
+        </div>
+
+        {/* Checkmark indicator */}
+        <div
+          className="absolute top-2 right-2 w-5 h-5 rounded-full backdrop-blur-sm flex items-center justify-center text-white text-xs font-bold"
+          style={{ backgroundColor: "var(--lexa-primary)" }}
+        >
+          ✓
+        </div>
+      </span>
+    ) : (
+      // Pending state - liquid glass style placeholder
+      <span
+        className={cn(
+          "mx-1 border bg-muted/40 inline-block relative group overflow-hidden",
+          "w-48 h-20 rounded-xl hover:bg-muted",
+          // "border border-white/30",
+          "transition-all duration-300 cursor-move select-none",
+          // assignedTo?.email === "unassigned"
+          //   ? "bg-gradient-to-br from-slate-400/20 via-gray-400/15 to-zinc-400/20 shadow-gray-400/20 hover:shadow-xl hover:shadow-gray-400/30"
+          //   : "bg-gradient-to-br from-blue-500/20 via-cyan-400/15 to-sky-500/20 shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 hover:border-white/40"
+        )}
+        onClick={handleClick}
+        title={
+          assignedTo?.email === "unassigned"
+            ? "Unassigned signature"
+            : `Pending signature from ${assignedTo?.email}`
+        }
+      >
+        {/* Glass reflection effect */}
+        {/* <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50" /> */}
+
+        {/* Content */}
+        <div className="relative h-full w-full flex flex-col items-center justify-center p-3 gap-1">
+          {/* Type badge */}
+          <span
+            className={cn(
+              "px-3 py-1 rounded-lg text-xs font-bold border",
+              assignedTo?.email === "unassigned"
+                ? "bg-neutral-600/30 text-foreground"
+                : "text-white",
+            )}
+            style={
+              assignedTo?.email !== "unassigned"
+                ? { backgroundColor: "var(--lexa-primary)" }
+                : {}
+            }
+          >
+            {type === "signature" ? "Signature" : "Initial"}
+          </span>
+
+          {/* Label */}
+          {label && (
+            <span className="text-xs font-semibold text-gray-700">{label}</span>
+          )}
+
+          {/* Email */}
+          {assignedTo?.email !== "unassigned" && (
+            <span className="text-xs opacity-70 font-medium text-gray-600 truncate max-w-full px-2">
+              {assignedTo?.email}
+            </span>
+          )}
+        </div>
+      </span>
+    );
+
   const wrappedContent = (
-    <NodeViewWrapper
-      className="inline"
-      contentEditable={false}
-    >
+    <NodeViewWrapper className="inline" contentEditable={false}>
       <ContextMenu>
         <ContextMenuTrigger asChild disabled={!effectiveCanManageMarks}>
           {markContent}
@@ -236,9 +246,7 @@ const SignatureMarkView = ({
             </ContextMenuSub>
             <ContextMenuSeparator />
             <ContextMenuSub>
-              <ContextMenuSubTrigger>
-                Reassign
-              </ContextMenuSubTrigger>
+              <ContextMenuSubTrigger>Reassign</ContextMenuSubTrigger>
               <ContextMenuSubContent>
                 <ContextMenuItem onClick={() => handleReassign("unassigned")}>
                   Unassigned
@@ -314,7 +322,8 @@ export const SignatureMark = Node.create<SignatureMarkOptions>({
       assignedTo: {
         default: { email: "unassigned" },
         parseHTML: (element) => {
-          const email = element.getAttribute("data-assigned-email") || "unassigned";
+          const email =
+            element.getAttribute("data-assigned-email") || "unassigned";
           const name = element.getAttribute("data-assigned-name");
           return { email, name };
         },
@@ -387,59 +396,59 @@ export const SignatureMark = Node.create<SignatureMarkOptions>({
     return {
       insertSignatureMark:
         (attributes) =>
-          ({ commands }) => {
-            return commands.insertContent({
-              type: this.name,
-              attrs: attributes,
-            });
-          },
+        ({ commands }) => {
+          return commands.insertContent({
+            type: this.name,
+            attrs: attributes,
+          });
+        },
 
       updateSignatureMark:
         (id, updates) =>
-          ({ tr, dispatch }) => {
-            const { doc } = tr;
-            let found = false;
+        ({ tr, dispatch }) => {
+          const { doc } = tr;
+          let found = false;
 
-            doc.nodesBetween(0, doc.content.size, (node, pos) => {
-              if (node.type.name === this.name && node.attrs.id === id) {
-                found = true;
+          doc.nodesBetween(0, doc.content.size, (node, pos) => {
+            if (node.type.name === this.name && node.attrs.id === id) {
+              found = true;
 
-                if (dispatch) {
-                  const newAttrs = {
-                    ...node.attrs,
-                    ...updates,
-                  };
+              if (dispatch) {
+                const newAttrs = {
+                  ...node.attrs,
+                  ...updates,
+                };
 
-                  tr.setNodeMarkup(pos, null, newAttrs);
-                }
-
-                return false;
+                tr.setNodeMarkup(pos, null, newAttrs);
               }
-            });
 
-            return found;
-          },
+              return false;
+            }
+          });
+
+          return found;
+        },
 
       removeSignatureMark:
         (id) =>
-          ({ tr, dispatch }) => {
-            const { doc } = tr;
-            let found = false;
+        ({ tr, dispatch }) => {
+          const { doc } = tr;
+          let found = false;
 
-            doc.nodesBetween(0, doc.content.size, (node, pos) => {
-              if (node.type.name === this.name && node.attrs.id === id) {
-                found = true;
+          doc.nodesBetween(0, doc.content.size, (node, pos) => {
+            if (node.type.name === this.name && node.attrs.id === id) {
+              found = true;
 
-                if (dispatch) {
-                  tr.delete(pos, pos + node.nodeSize);
-                }
-
-                return false;
+              if (dispatch) {
+                tr.delete(pos, pos + node.nodeSize);
               }
-            });
 
-            return found;
-          },
+              return false;
+            }
+          });
+
+          return found;
+        },
     };
   },
 

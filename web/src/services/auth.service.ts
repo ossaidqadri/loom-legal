@@ -418,19 +418,16 @@ export class AuthService {
    * Verify email address
    */
   async verifyEmail(token: string): Promise<void> {
-    await this.http.get(`${AUTH_ENDPOINTS.VERIFY_EMAIL}?token=${encodeURIComponent(token)}`);
+    await this.http.get(
+      `${AUTH_ENDPOINTS.VERIFY_EMAIL}?token=${encodeURIComponent(token)}`,
+    );
   }
 
   /**
    * Resend email verification
    */
   async resendEmailVerification(email: string): Promise<void> {
-    await this.http.post(
-      AUTH_ENDPOINTS.RESEND_VERIFICATION,
-      { email },
-      {
-      },
-    );
+    await this.http.post(AUTH_ENDPOINTS.RESEND_VERIFICATION, { email }, {});
   }
 
   /**

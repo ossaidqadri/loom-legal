@@ -75,9 +75,9 @@ export default function FolderPage({
 
     // Subscribe to collections store to get folder updates for page title
     const unsubscribe = $collections.subscribe((collections) => {
-      const folder = collections?.folders?.find(f => f.id === folderId);
+      const folder = collections?.folders?.find((f) => f.id === folderId);
       if (folder) {
-        document.title = `${folder.name || 'Folder'} | Lexa`;
+        document.title = `${folder.name || "Folder"} | Lexa`;
       }
     });
 

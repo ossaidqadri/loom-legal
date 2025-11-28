@@ -8,9 +8,10 @@ export function useChats() {
   const collections = useStore($collections);
 
   // Filter chats by owner if user is authenticated
-  const userChats = authState.user && collections?.chats && Array.isArray(collections.chats)
-    ? collections.chats.filter(chat => chat.owner === authState.user.id)
-    : [];
+  const userChats =
+    authState.user && collections?.chats && Array.isArray(collections.chats)
+      ? collections.chats.filter((chat) => chat.owner === authState.user.id)
+      : [];
 
   // Deduplicate chats by ID (keep the first occurrence)
   const seenIds = new Set<string>();

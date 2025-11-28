@@ -35,8 +35,7 @@ export default function VerifyEmailClient() {
         }, 3000);
       } catch (err: any) {
         setError(
-          err?.message ||
-            "Failed to verify email. The link may have expired.",
+          err?.message || "Failed to verify email. The link may have expired.",
         );
       } finally {
         setIsLoading(false);
@@ -139,9 +138,7 @@ export default function VerifyEmailClient() {
           <div className="flex flex-col gap-4">
             {/* Heading */}
             <div className="text-center">
-              <h1 className="text-3xl tracking-tight">
-                Verification failed
-              </h1>
+              <h1 className="text-3xl tracking-tight">Verification failed</h1>
               <p className="text-sm text-muted-foreground mt-4">{error}</p>
             </div>
 

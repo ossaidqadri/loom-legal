@@ -66,7 +66,7 @@ export function EditorHeaderContent({
 
     // Subscribe to collections store to get document updates
     const unsubscribe = $collections.subscribe((collections) => {
-      const doc = collections?.documents?.find(d => d._id === documentId);
+      const doc = collections?.documents?.find((d) => d._id === documentId);
       if (doc) {
         setDocumentData(doc);
         onDocumentLoad?.(doc);
@@ -119,7 +119,7 @@ export function EditorHeaderContent({
       const newId = await duplicateDocument(documentData._id);
       if (newId) {
         // Open the copy in a new tab/window, keep the original in current tab
-        window.open(`/document/${newId}`, '_blank');
+        window.open(`/document/${newId}`, "_blank");
         showToast.success("Copy created successfully!");
       } else {
         showToast.error("Failed to create copy");
@@ -148,11 +148,13 @@ export function EditorHeaderContent({
         const success = await updateDocument(documentData._id, {
           // @ts-ignore
           isStarred: newStarredStatus,
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
         });
 
         if (success) {
-          showToast.success(newStarredStatus ? "Added to starred" : "Removed from starred");
+          showToast.success(
+            newStarredStatus ? "Added to starred" : "Removed from starred",
+          );
         } else {
           showToast.error("Failed to update document");
         }
@@ -194,7 +196,6 @@ export function EditorHeaderContent({
           onTemplateSelect={handleTemplateSelect}
           canRename={permissions.canRename && !isDocumentLocked}
         />
-
       </div>
       <div className="flex flex-col">
         {/* Mobile: Owner tag and share button below input */}
@@ -204,10 +205,14 @@ export function EditorHeaderContent({
             <span
               className={cn(
                 "text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap",
-                permissions.accessLevel === "owner" && "bg-purple-100 text-purple-800",
-                permissions.accessLevel === "editor" && "bg-blue-100 text-blue-800",
-                permissions.accessLevel === "viewer" && "bg-gray-100 text-gray-800",
-                permissions.accessLevel === "signer" && "bg-signer/10 text-signer/80",
+                permissions.accessLevel === "owner" &&
+                  "bg-purple-100 text-purple-800",
+                permissions.accessLevel === "editor" &&
+                  "bg-blue-100 text-blue-800",
+                permissions.accessLevel === "viewer" &&
+                  "bg-gray-100 text-gray-800",
+                permissions.accessLevel === "signer" &&
+                  "bg-signer/10 text-signer/80",
               )}
             >
               {permissions.accessLevel === "owner" && "Owner"}
@@ -233,7 +238,8 @@ export function EditorHeaderContent({
             <div className="text-xs text-muted-foreground pl-2">
               {saveStatus === "saved" && lastSaved && (
                 <span>
-                  Saved {lastSaved.toLocaleTimeString([], {
+                  Saved{" "}
+                  {lastSaved.toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
@@ -251,7 +257,6 @@ export function EditorHeaderContent({
             </div>
           )}
         </div>
-
       </div>
       {/* Right: Desktop Actions (hidden on mobile) */}
       <div className="hidden md:flex items-center gap-3">
@@ -306,13 +311,13 @@ export function EditorHeaderContent({
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border cursor-help bg-transparent h-8",
                       permissions.accessLevel === "owner" &&
-                      "text-purple-300 border-purple-500/50",
+                        "text-purple-300 border-purple-500/50",
                       permissions.accessLevel === "editor" &&
-                      "text-blue-300 border-blue-500/50",
+                        "text-blue-300 border-blue-500/50",
                       permissions.accessLevel === "viewer" &&
-                      "text-gray-300 border-gray-500/50",
+                        "text-gray-300 border-gray-500/50",
                       permissions.accessLevel === "signer" &&
-                      "text-signer/70 border-signer/50",
+                        "text-signer/70 border-signer/50",
                     )}
                   >
                     <div
@@ -393,7 +398,10 @@ export function EditorHeaderContent({
             >
               <PenTool className="w-4 h-4" />
               {(documentData?.signatures?.length || 0) > 0 && (
-                <span className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" style={{ backgroundColor: "var(--lexa-primary)" }}>
+                <span
+                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                  style={{ backgroundColor: "var(--lexa-primary)" }}
+                >
                   {documentData?.signatures?.length}
                 </span>
               )}
@@ -452,11 +460,11 @@ export function EditorHeaderContent({
                     {documentData.signatureRequests.every(
                       (req) => req.status === "signed",
                     ) && (
-                        <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
-                          <Lock className="h-3 w-3" />
-                          <span>Document Locked</span>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
+                        <Lock className="h-3 w-3" />
+                        <span>Document Locked</span>
+                      </div>
+                    )}
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>

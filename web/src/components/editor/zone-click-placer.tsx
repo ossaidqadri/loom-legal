@@ -12,7 +12,10 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { useStore } from "@nanostores/react";
 import { cn } from "@/lib/utils";
 import { validateZonePosition, isInPageGap } from "@/lib/signature-blockers";
-import { getPageRelativePosition, type PageDimensions } from "@/lib/signature-positioning";
+import {
+  getPageRelativePosition,
+  type PageDimensions,
+} from "@/lib/signature-positioning";
 import { SafeAreaOverlay } from "./safe-area-overlay";
 import { editorUIState } from "@/state/editor";
 import { nanoid } from "nanoid";
@@ -35,7 +38,9 @@ interface ZoneClickPlacerProps {
     };
   };
   pageCount: number;
-  onZoneCreated: (zone: NonNullable<Document["signatureZones"]>[number]) => void;
+  onZoneCreated: (
+    zone: NonNullable<Document["signatureZones"]>[number],
+  ) => void;
 }
 
 interface PlacementPreview {
@@ -55,7 +60,9 @@ export function ZoneClickPlacer({
 }: ZoneClickPlacerProps) {
   const uiState = useStore(editorUIState);
   const [preview, setPreview] = useState<PlacementPreview | null>(null);
-  const [actualPageWidth, setActualPageWidth] = useState<number>(pageSettings.pageWidth);
+  const [actualPageWidth, setActualPageWidth] = useState<number>(
+    pageSettings.pageWidth,
+  );
   const overlayRef = useRef<HTMLDivElement>(null);
   const pageWrapperRef = useRef<HTMLDivElement>(null);
 
@@ -72,12 +79,9 @@ export function ZoneClickPlacer({
   /**
    * Handle mouse move - preview disabled (dots only appear on click)
    */
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      // Removed - preview not needed, only show zone on click
-    },
-    []
-  );
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    // Removed - preview not needed, only show zone on click
+  }, []);
 
   /**
    * Handle click - place zone at clicked position
@@ -118,7 +122,7 @@ export function ZoneClickPlacer({
         zoneY,
         zoneWidth,
         zoneHeight,
-        pageDimensions
+        pageDimensions,
       );
 
       console.log("Page relative result:", pageRelative);
@@ -129,14 +133,14 @@ export function ZoneClickPlacer({
         pageRelative.position,
         pageSettings.pageWidth,
         pageSettings.pageHeight,
-        pageSettings.margins
+        pageSettings.margins,
       );
 
       console.log("Validation result:", validation);
 
       if (!validation.isValid) {
         console.warn(
-          validation.message || "Invalid position for signature zone"
+          validation.message || "Invalid position for signature zone",
         );
         return;
       }
@@ -167,7 +171,7 @@ export function ZoneClickPlacer({
       pageSettings,
       pageCount,
       onZoneCreated,
-    ]
+    ],
   );
 
   if (!isActive) return null;
@@ -189,7 +193,7 @@ export function ZoneClickPlacer({
         className={cn(
           "absolute inset-0",
           isActive && "cursor-crosshair",
-          "z-[45]"
+          "z-[45]",
         )}
         style={{
           pointerEvents: isActive ? "auto" : "none",
@@ -197,7 +201,6 @@ export function ZoneClickPlacer({
         onMouseMove={handleMouseMove}
         onClick={handleClick}
       />
-
     </div>
   );
 }

@@ -141,7 +141,9 @@ function startTokenRefreshTimer(): void {
   if (secondsUntilRefresh > 0) {
     // Schedule refresh for the calculated time
     const minutesUntilRefresh = Math.round(secondsUntilRefresh / 60);
-    console.log(`Auth: Token refresh scheduled in ${minutesUntilRefresh} minutes`);
+    console.log(
+      `Auth: Token refresh scheduled in ${minutesUntilRefresh} minutes`,
+    );
 
     tokenRefreshTimer = setTimeout(async () => {
       console.log("Auth: Proactively refreshing token...");
@@ -205,7 +207,8 @@ export const auth = {
       $loginForm.set(initialLoginForm);
       return true;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Login failed";
+      const errorMessage =
+        error instanceof Error ? error.message : "Login failed";
       console.warn("Auth: Login failed -", errorMessage);
       $auth.set({
         ...$auth.get(),
@@ -247,7 +250,8 @@ export const auth = {
       $onboardForm.set(initialOnboardForm);
       return true;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Sign up failed";
+      const errorMessage =
+        error instanceof Error ? error.message : "Sign up failed";
       console.warn("Auth: Sign up failed -", errorMessage);
       $auth.set({
         ...$auth.get(),
@@ -309,7 +313,11 @@ export const auth = {
       if (!tokens || !user) {
         console.debug("Auth: No auth cookies found");
         clientCookies.clearAuthCookies();
-        $auth.set({ ...initialAuthState, isInitializing: false, isInitialized: true });
+        $auth.set({
+          ...initialAuthState,
+          isInitializing: false,
+          isInitialized: true,
+        });
         return;
       }
 
@@ -321,7 +329,11 @@ export const auth = {
           if (!success) {
             console.warn("Auth: Token refresh failed during init");
             clientCookies.clearAuthCookies();
-            $auth.set({ ...initialAuthState, isInitializing: false, isInitialized: true });
+            $auth.set({
+              ...initialAuthState,
+              isInitializing: false,
+              isInitialized: true,
+            });
           }
           // If success, saveAuth() will set isInitializing: false
         });
@@ -334,7 +346,11 @@ export const auth = {
     } catch (error) {
       console.error("Auth: Failed to initialize from cookies:", error);
       clientCookies.clearAuthCookies();
-      $auth.set({ ...initialAuthState, isInitializing: false, isInitialized: true });
+      $auth.set({
+        ...initialAuthState,
+        isInitializing: false,
+        isInitialized: true,
+      });
     }
   },
 
@@ -409,7 +425,9 @@ export const auth = {
       } else {
         // Network errors, parsing errors, etc. are retryable
         // Don't clear auth, just log and return false for retry on next attempt
-        console.debug("Auth: Token refresh failed (retryable, will retry later)");
+        console.debug(
+          "Auth: Token refresh failed (retryable, will retry later)",
+        );
       }
       return false;
     }

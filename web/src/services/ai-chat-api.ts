@@ -4,25 +4,23 @@ import { API_CONFIG, getCurrentUserId } from "../lib/api-config";
 function ensureSecureWebSocketURL(url: string): string {
   if (!url) return url;
 
-  const isProduction = process.env.NEXT_PUBLIC_ENVIRONMENT === "production" ||
-                       process.env.NEXT_PUBLIC_ENVIRONMENT === "staging";
+  const isProduction =
+    process.env.NEXT_PUBLIC_ENVIRONMENT === "production" ||
+    process.env.NEXT_PUBLIC_ENVIRONMENT === "staging";
   const isLocalhost = url.includes("localhost") || url.includes("127.0.0.1");
 
   // In production, force wss:// for all non-localhost URLs
   if (isProduction && !isLocalhost && url.startsWith("ws://")) {
     console.warn(
       "Security: Converting insecure ws:// to wss:// in production:",
-      url
+      url,
     );
     return url.replace("ws://", "wss://");
   }
 
   // In development, allow ws:// only for localhost
   if (!isProduction && !isLocalhost && url.startsWith("ws://")) {
-    console.warn(
-      "Security: Non-localhost WebSocket should use wss://:",
-      url
-    );
+    console.warn("Security: Non-localhost WebSocket should use wss://:", url);
     return url.replace("ws://", "wss://");
   }
 

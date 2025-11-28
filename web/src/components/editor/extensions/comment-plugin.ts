@@ -3,7 +3,10 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 import { Node } from "prosemirror-model";
 
 // ProseMirror plugin to handle comment mark decorations and interactions
-export function createCommentPlugin(onCommentClick: (commentId: string) => void, onOpenSidebar: () => void) {
+export function createCommentPlugin(
+  onCommentClick: (commentId: string) => void,
+  onOpenSidebar: () => void,
+) {
   return new Plugin({
     key: new PluginKey("comment-marks"),
     state: {
@@ -23,11 +26,11 @@ export function createCommentPlugin(onCommentClick: (commentId: string) => void,
       // Add event handlers to the editor view
       const handleMouseEnter = (e: Event) => {
         const target = e.target as HTMLElement;
-        const commentMark = target.closest('[data-comment-id]');
-        
+        const commentMark = target.closest("[data-comment-id]");
+
         if (commentMark) {
-          const content = commentMark.getAttribute('data-comment-content');
-          const authorName = commentMark.getAttribute('data-author-name');
+          const content = commentMark.getAttribute("data-comment-content");
+          const authorName = commentMark.getAttribute("data-author-name");
           if (content && authorName) {
             commentMark.title = `Comment by ${authorName}: ${content}`;
           }
@@ -36,12 +39,12 @@ export function createCommentPlugin(onCommentClick: (commentId: string) => void,
 
       const handleClick = (e: Event) => {
         const target = e.target as HTMLElement;
-        const commentMark = target.closest('[data-comment-id]');
-        
+        const commentMark = target.closest("[data-comment-id]");
+
         if (commentMark) {
           e.preventDefault();
           e.stopPropagation();
-          const commentId = commentMark.getAttribute('data-comment-id');
+          const commentId = commentMark.getAttribute("data-comment-id");
           if (commentId) {
             onCommentClick(commentId);
             onOpenSidebar();
@@ -49,16 +52,16 @@ export function createCommentPlugin(onCommentClick: (commentId: string) => void,
         }
       };
 
-      editorView.dom.addEventListener('click', handleClick);
-      editorView.dom.addEventListener('mouseenter', handleMouseEnter);
+      editorView.dom.addEventListener("click", handleClick);
+      editorView.dom.addEventListener("mouseenter", handleMouseEnter);
 
       return {
         destroy: () => {
-          editorView.dom.removeEventListener('click', handleClick);
-          editorView.dom.removeEventListener('mouseenter', handleMouseEnter);
-        }
+          editorView.dom.removeEventListener("click", handleClick);
+          editorView.dom.removeEventListener("mouseenter", handleMouseEnter);
+        },
       };
-    }
+    },
   });
 }
 
@@ -66,7 +69,8 @@ function findCommentMarks(doc: Node) {
   const decorations: Decoration[] = [];
 
   doc.descendants((node, pos) => {
-    if (node.isText) { // Only add decorations to text nodes
+    if (node.isText) {
+      // Only add decorations to text nodes
       node.marks.forEach((mark) => {
         if (mark.type.name === "commentMark" && mark.attrs.commentId) {
           // Create a decoration for the comment mark with special class and attributes
@@ -77,9 +81,10 @@ function findCommentMarks(doc: Node) {
             "data-author-name": mark.attrs.authorName,
             "data-author-email": mark.attrs.authorEmail,
             "data-resolved": mark.attrs.resolved,
-            style: "text-decoration: underline dotted #3b82f6; text-underline-position: under;",
+            style:
+              "text-decoration: underline dotted #3b82f6; text-underline-position: under;",
           });
-          
+
           decorations.push(decoration);
         }
       });

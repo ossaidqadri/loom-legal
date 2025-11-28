@@ -3,12 +3,30 @@
  * Renders signature zones using shadcn components - shows intuitive indicators when pending, signature image when signed
  */
 
-import { Trash2, Check, User, CircleCheck, CircleDashed, MoreHorizontal, Lock, Unlock } from "lucide-react";
+import {
+  Trash2,
+  Check,
+  User,
+  CircleCheck,
+  CircleDashed,
+  MoreHorizontal,
+  Lock,
+  Unlock,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Document } from "@/shared-types";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 
 interface SignatureZoneMarkerProps {
@@ -43,7 +61,7 @@ export function SignatureZoneMarker({
     <div
       className={cn(
         "absolute group transition-all",
-        canClick && "cursor-pointer"
+        canClick && "cursor-pointer",
       )}
       style={{
         left: `${absolutePosition.x}px`,
@@ -66,10 +84,10 @@ export function SignatureZoneMarker({
                     isUnassigned
                       ? "border-dashed border-gray-400 bg-gray-50 text-gray-500"
                       : isAssignedToCurrentUser
-                      ? // Assigned to current user: Blue with subtle animation
-                        "border-solid border-blue-500 bg-blue-50 text-blue-500 hover:shadow-lg hover:scale-105"
-                      : // Assigned to someone else: Gray with subtle styling
-                        "border-dashed border-gray-400 bg-gray-50 text-gray-500"
+                        ? // Assigned to current user: Blue with subtle animation
+                          "border-solid border-blue-500 bg-blue-50 text-blue-500 hover:shadow-lg hover:scale-105"
+                        : // Assigned to someone else: Gray with subtle styling
+                          "border-dashed border-gray-400 bg-gray-50 text-gray-500",
                   )}
                 >
                   {isUnassigned ? (
@@ -79,7 +97,10 @@ export function SignatureZoneMarker({
                   )}
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-gray-800 text-white text-xs">
+              <TooltipContent
+                side="top"
+                className="bg-gray-800 text-white text-xs"
+              >
                 <div className="font-medium">
                   {isUnassigned
                     ? "Unassigned signature zone"
@@ -98,9 +119,13 @@ export function SignatureZoneMarker({
               variant="secondary"
               className={cn(
                 "rounded-full h-7 w-7 p-0 flex items-center justify-center text-[12px] font-bold",
-                isAssignedToCurrentUser ? "text-white" : "bg-gray-300"
+                isAssignedToCurrentUser ? "text-white" : "bg-gray-300",
               )}
-              style={isAssignedToCurrentUser ? { backgroundColor: "var(--lexa-primary)" } : {}}
+              style={
+                isAssignedToCurrentUser
+                  ? { backgroundColor: "var(--lexa-primary)" }
+                  : {}
+              }
             >
               {zone.type === "signature" ? "S" : "I"}
             </Badge>
@@ -113,7 +138,9 @@ export function SignatureZoneMarker({
         <div
           className="w-full h-full relative bg-white rounded-lg border overflow-hidden"
           style={{
-            borderColor: isAssignedToCurrentUser ? "var(--lexa-primary)" : "#d1d5db"
+            borderColor: isAssignedToCurrentUser
+              ? "var(--lexa-primary)"
+              : "#d1d5db",
           }}
         >
           {/* Signature image */}
@@ -125,7 +152,11 @@ export function SignatureZoneMarker({
 
           {/* Signed indicator using shadcn badge */}
           <div className="absolute top-1 right-1">
-            <Badge variant="secondary" className="text-white rounded-full p-1" style={{ backgroundColor: "var(--lexa-primary)" }}>
+            <Badge
+              variant="secondary"
+              className="text-white rounded-full p-1"
+              style={{ backgroundColor: "var(--lexa-primary)" }}
+            >
               <Check className="w-3 h-3" />
             </Badge>
           </div>

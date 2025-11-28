@@ -45,7 +45,8 @@ const yDoc = new Y.Doc();
 
 const DocumentEditor = ({
   documentId,
-  hocusPocusHost = process.env.HOCUSPOCUS_URI ?? "https://client5.otherdev.com/hocuspocus/v1/"
+  hocusPocusHost = process.env.HOCUSPOCUS_URI ??
+    "https://client5.otherdev.com/hocuspocus/v1/",
 }: {
   documentId: string;
   hocusPocusHost: string;

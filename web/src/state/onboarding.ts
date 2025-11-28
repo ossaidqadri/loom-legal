@@ -1,70 +1,70 @@
-import { atom, computed } from 'nanostores';
+import { atom, computed } from "nanostores";
 
-const STORAGE_KEY = 'lexa-onboarding-completed';
-const STARTED_KEY = 'lexa-onboarding-started';
-const SKIPPED_KEY = 'lexa-onboarding-skipped';
+const STORAGE_KEY = "lexa-onboarding-completed";
+const STARTED_KEY = "lexa-onboarding-started";
+const SKIPPED_KEY = "lexa-onboarding-skipped";
 
 export const onboardingState = atom({
-	isActive: false,
-	currentStep: 'welcome',
-	completedSteps: [] as string[],
-	hasCompletedOnboarding: false,
+  isActive: false,
+  currentStep: "welcome",
+  completedSteps: [] as string[],
+  hasCompletedOnboarding: false,
 });
 
 export const isOnboardingActive = computed(
-	onboardingState,
-	(s) => s.isActive && !s.hasCompletedOnboarding,
+  onboardingState,
+  (s) => s.isActive && !s.hasCompletedOnboarding,
 );
 
 export const onboardingActions = {
-	start: () => {
-		onboardingState.set({ ...onboardingState.get(), isActive: true });
-		if (typeof window !== 'undefined') {
-			localStorage.setItem(STARTED_KEY, 'true');
-		}
-	},
+  start: () => {
+    onboardingState.set({ ...onboardingState.get(), isActive: true });
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STARTED_KEY, "true");
+    }
+  },
 
-	complete: () => {
-		onboardingState.set({
-			...onboardingState.get(),
-			isActive: false,
-			hasCompletedOnboarding: true,
-		});
-		if (typeof window !== 'undefined') {
-			localStorage.setItem(STORAGE_KEY, 'true');
-		}
-	},
+  complete: () => {
+    onboardingState.set({
+      ...onboardingState.get(),
+      isActive: false,
+      hasCompletedOnboarding: true,
+    });
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, "true");
+    }
+  },
 
-	skip: () => {
-		onboardingState.set({
-			...onboardingState.get(),
-			isActive: false,
-			hasCompletedOnboarding: true,
-		});
-		if (typeof window !== 'undefined') {
-			localStorage.setItem(STORAGE_KEY, 'true');
-			localStorage.setItem(SKIPPED_KEY, 'true');
-		}
-	},
+  skip: () => {
+    onboardingState.set({
+      ...onboardingState.get(),
+      isActive: false,
+      hasCompletedOnboarding: true,
+    });
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, "true");
+      localStorage.setItem(SKIPPED_KEY, "true");
+    }
+  },
 
-	restart: () => {
-		if (typeof window !== 'undefined') {
-			localStorage.removeItem(STORAGE_KEY);
-			localStorage.removeItem(STARTED_KEY);
-			localStorage.removeItem(SKIPPED_KEY);
-		}
-		onboardingState.set({
-			isActive: true,
-			currentStep: 'welcome',
-			completedSteps: [],
-			hasCompletedOnboarding: false,
-		});
-	},
+  restart: () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STARTED_KEY);
+      localStorage.removeItem(SKIPPED_KEY);
+    }
+    onboardingState.set({
+      isActive: true,
+      currentStep: "welcome",
+      completedSteps: [],
+      hasCompletedOnboarding: false,
+    });
+  },
 
-	hasCompleted: (): boolean => {
-		if (typeof window !== 'undefined') {
-			return localStorage.getItem(STORAGE_KEY) === 'true';
-		}
-		return false;
-	},
+  hasCompleted: (): boolean => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem(STORAGE_KEY) === "true";
+    }
+    return false;
+  },
 };

@@ -133,8 +133,8 @@ export function TemplatePreviewDialog({
 
         <ScrollArea className="flex-1 overflow-y-auto">
           <div className="p-6 min-h-full flex items-start justify-center">
-            <EditorContent 
-              editor={previewEditor} 
+            <EditorContent
+              editor={previewEditor}
               className="tiptap-pagination-container"
             />
           </div>

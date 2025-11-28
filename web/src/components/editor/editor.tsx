@@ -36,7 +36,14 @@ import { SignatureNode } from "./extensions/signature-node";
 import { SignatureMark } from "./extensions/signature-mark";
 import * as Y from "yjs";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import { useComments } from "@/hooks/use-comments";
@@ -254,7 +261,7 @@ const DocumentEditor = ({
 
   // Load document from unified collections store
   useEffect(() => {
-    console.log(currentUser)
+    console.log(currentUser);
     if (!documentId || !currentUser) {
       setIsLoadingDocument(false);
       return;
@@ -264,7 +271,7 @@ const DocumentEditor = ({
 
     // Subscribe to collections store to get document updates
     const unsubscribe = $collections.subscribe((collections) => {
-      const doc = collections?.documents?.find(d => d._id === documentId);
+      const doc = collections?.documents?.find((d) => d._id === documentId);
 
       if (doc) {
         // Check access: owner OR shared with user (active status only)
@@ -280,10 +287,7 @@ const DocumentEditor = ({
           setDocumentError(
             "You do not have permission to access this document",
           );
-          console.error(
-            "[Editor] Access denied for document:",
-            documentId,
-          );
+          console.error("[Editor] Access denied for document:", documentId);
           setTimeout(() => {
             router.push("/home");
           }, 2000);
@@ -355,9 +359,9 @@ const DocumentEditor = ({
     const hasSignatures = (documentData.signatures?.length ?? 0) > 0;
 
     // Or if any signature marks have been signed
-    const hasSignedMarks = documentData.signatureMarks?.some(
-      (mark) => mark.status === "signed"
-    ) ?? false;
+    const hasSignedMarks =
+      documentData.signatureMarks?.some((mark) => mark.status === "signed") ??
+      false;
 
     return hasSignatures || hasSignedMarks;
   }, [documentData?.signatures, documentData?.signatureMarks]);
@@ -566,7 +570,12 @@ const DocumentEditor = ({
     const dbMarks = documentData.signatureMarks;
     const editorMarks = extractSignatureMarksFromEditor(editor);
 
-    debug("[SyncMarks] DB has", dbMarks.length, "marks, editor has", editorMarks.length);
+    debug(
+      "[SyncMarks] DB has",
+      dbMarks.length,
+      "marks, editor has",
+      editorMarks.length,
+    );
 
     // Create a Map for O(1) lookup instead of O(n) find
     const editorMarkMap = new Map(editorMarks.map((m) => [m.id, m]));
@@ -577,7 +586,14 @@ const DocumentEditor = ({
 
       // If mark status changed (pending->signed), update it
       if (editorMark && editorMark.status !== dbMark.status) {
-        debug("[SyncMarks] Syncing mark", dbMark.id, "from", editorMark.status, "to", dbMark.status);
+        debug(
+          "[SyncMarks] Syncing mark",
+          dbMark.id,
+          "from",
+          editorMark.status,
+          "to",
+          dbMark.status,
+        );
         editor.commands.updateSignatureMark(dbMark.id, {
           status: dbMark.status,
           signature: dbMark.signature,
@@ -591,13 +607,14 @@ const DocumentEditor = ({
   useEffect(() => {
     if (typeof window !== "undefined" && documentData?.signatureRequests) {
       const pendingSigners = documentData.signatureRequests.filter(
-        (req) => req.status === "pending"
+        (req) => req.status === "pending",
       );
       (window as any).__lexaPendingSigners = pendingSigners;
     }
     // Expose whether current user can manage marks (editors/owners when document unlocked)
     if (typeof window !== "undefined") {
-      (window as any).__lexaCanManageMarks = permissions.canEdit && !isDocumentLocked;
+      (window as any).__lexaCanManageMarks =
+        permissions.canEdit && !isDocumentLocked;
     }
   }, [documentData?.signatureRequests, permissions.canEdit, isDocumentLocked]);
 
@@ -1019,7 +1036,12 @@ const DocumentEditor = ({
         mark.assignedTo?.email === "unassigned";
 
       if (!isAssigned) {
-        console.warn("[HandleMarkClick] Mark not assigned to user:", mark.assignedTo?.email, "vs", currentUser.email);
+        console.warn(
+          "[HandleMarkClick] Mark not assigned to user:",
+          mark.assignedTo?.email,
+          "vs",
+          currentUser.email,
+        );
         return;
       }
 
@@ -1029,7 +1051,10 @@ const DocumentEditor = ({
         return;
       }
 
-      debug("[HandleMarkClick] Opening panel for mark:", { markId, type: mark.type });
+      debug("[HandleMarkClick] Opening panel for mark:", {
+        markId,
+        type: mark.type,
+      });
 
       // Open signature panel
       if (currentUser?.email) {
@@ -1042,7 +1067,7 @@ const DocumentEditor = ({
         setIsSignaturePanelOpen(true);
       }
     },
-    [signatureMarks, currentUser, editor]
+    [signatureMarks, currentUser, editor],
   );
 
   // Set up event listener for signature mark clicks
@@ -1052,10 +1077,13 @@ const DocumentEditor = ({
       handleMarkClick(markId);
     };
 
-    window.addEventListener('signature-mark-click', handleSignatureMarkClick);
+    window.addEventListener("signature-mark-click", handleSignatureMarkClick);
 
     return () => {
-      window.removeEventListener('signature-mark-click', handleSignatureMarkClick);
+      window.removeEventListener(
+        "signature-mark-click",
+        handleSignatureMarkClick,
+      );
     };
   }, [handleMarkClick]);
 
@@ -1084,10 +1112,15 @@ const DocumentEditor = ({
       // Determine which marks to sign
       // If bulkSign is true and we have pendingMarkIds, sign all of them
       // Otherwise, sign just the single mark that was clicked
-      const marksToSign = bulkSign && pendingMarkIds ? pendingMarkIds : [markId];
+      const marksToSign =
+        bulkSign && pendingMarkIds ? pendingMarkIds : [markId];
 
       // Update all applicable marks in editor
-      console.log("[SignatureComplete] Updating marks:", marksToSign, newSignature);
+      console.log(
+        "[SignatureComplete] Updating marks:",
+        marksToSign,
+        newSignature,
+      );
       let updateCount = 0;
       for (const mId of marksToSign) {
         const updateSuccess = editor.commands.updateSignatureMark(mId, {
@@ -1101,11 +1134,17 @@ const DocumentEditor = ({
       }
 
       if (updateCount === 0) {
-        console.error("[SignatureComplete] Failed to update any signature marks in editor");
+        console.error(
+          "[SignatureComplete] Failed to update any signature marks in editor",
+        );
         setSignatureContext(null);
         return;
       }
-      console.log("[SignatureComplete]", updateCount, "mark(s) updated successfully in editor");
+      console.log(
+        "[SignatureComplete]",
+        updateCount,
+        "mark(s) updated successfully in editor",
+      );
 
       // Add signature to document signatures array (only once, used for all marks)
       const updatedSignatures = [
@@ -1114,11 +1153,12 @@ const DocumentEditor = ({
       ];
 
       // Update signature request status if applicable (mark entire request as signed)
-      const updatedSignatureRequests = documentData.signatureRequests?.map((req) =>
-        (req.userId === currentUser.id || req.email === currentUser.email) &&
-        req.status === "pending"
-          ? { ...req, status: "signed" as const }
-          : req
+      const updatedSignatureRequests = documentData.signatureRequests?.map(
+        (req) =>
+          (req.userId === currentUser.id || req.email === currentUser.email) &&
+          req.status === "pending"
+            ? { ...req, status: "signed" as const }
+            : req,
       );
 
       // Extract all current marks from editor (after update)
@@ -1137,7 +1177,7 @@ const DocumentEditor = ({
 
       setSignatureContext(null);
     },
-    [documentData, currentUser, editor, updateDocument, signatureContext]
+    [documentData, currentUser, editor, updateDocument, signatureContext],
   );
 
   const handleUnlockDocument = useCallback(async () => {
@@ -1152,10 +1192,11 @@ const DocumentEditor = ({
     }));
 
     // Reset signature requests to 'pending' status
-    const resetRequests = documentData.signatureRequests?.map((request) => ({
-      ...request,
-      status: "pending" as const,
-    })) || [];
+    const resetRequests =
+      documentData.signatureRequests?.map((request) => ({
+        ...request,
+        status: "pending" as const,
+      })) || [];
 
     // Update marks in editor
     currentMarks.forEach((mark: any) => {
@@ -1333,9 +1374,7 @@ const DocumentEditor = ({
           getSidebarMargin,
         )}
       >
-        <div
-          className="w-full"
-        >
+        <div className="w-full">
           <div className="flex items-center w-full py-1 gap-2">
             <div className="flex-1 min-w-0">
               {permissions.canEdit && !isDocumentLocked && (
@@ -1344,13 +1383,19 @@ const DocumentEditor = ({
                     <div className="h-12 bg-neutral-200 animate-pulse" />
                   }
                 >
-                  <EditorControls canEdit={permissions.canEdit} forceSave={forceSave} saveStatus={saveStatus} />
+                  <EditorControls
+                    canEdit={permissions.canEdit}
+                    forceSave={forceSave}
+                    saveStatus={saveStatus}
+                  />
                 </Suspense>
               )}
               {isDocumentLocked && (
                 <div className="flex items-center gap-2 px-4 py-2 text-sm">
                   <Lock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Document is locked - Signature(s) applied</span>
+                  <span className="text-muted-foreground">
+                    Document is locked - Signature(s) applied
+                  </span>
                   {canUnlockDocument && (
                     <>
                       <Button
@@ -1363,13 +1408,17 @@ const DocumentEditor = ({
                       </Button>
 
                       {/* Confirmation Dialog for Unlocking */}
-                      <Dialog open={showUnlockDialog} onOpenChange={setShowUnlockDialog}>
+                      <Dialog
+                        open={showUnlockDialog}
+                        onOpenChange={setShowUnlockDialog}
+                      >
                         <DialogContent className="bg-background border border-border shadow-lg">
                           <DialogHeader>
                             <DialogTitle>Confirm Document Unlock</DialogTitle>
                             <DialogDescription>
-                              This action will clear all signatures and revert the document to its unsigned state.
-                              All signature marks will be converted back to pending status.
+                              This action will clear all signatures and revert
+                              the document to its unsigned state. All signature
+                              marks will be converted back to pending status.
                             </DialogDescription>
                           </DialogHeader>
                           <DialogFooter>
@@ -1429,7 +1478,10 @@ const DocumentEditor = ({
         <AIFab />
       </Suspense>
       <Suspense fallback={null}>
-        <EditorAIChatPanel canEdit={permissions.canEdit} isDocumentLocked={isDocumentLocked} />
+        <EditorAIChatPanel
+          canEdit={permissions.canEdit}
+          isDocumentLocked={isDocumentLocked}
+        />
       </Suspense>
 
       {/* Floating Sign Button for Signers */}
@@ -1440,7 +1492,7 @@ const DocumentEditor = ({
             const myPendingMarks = signatureMarks.filter(
               (mark) =>
                 mark.status === "pending" &&
-                mark.assignedTo?.email === currentUser?.email
+                mark.assignedTo?.email === currentUser?.email,
             );
 
             // If user has pending marks, set context for bulk signing
@@ -1488,7 +1540,11 @@ const DocumentEditor = ({
         // @ts-ignore
         onExplain={permissions.canEdit ? handleExplainClick : undefined}
         // @ts-ignore
-        onAskLexa={permissions.canEdit && !isDocumentLocked ? handleAskLexaClick : undefined}
+        onAskLexa={
+          permissions.canEdit && !isDocumentLocked
+            ? handleAskLexaClick
+            : undefined
+        }
         onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
         onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
       />

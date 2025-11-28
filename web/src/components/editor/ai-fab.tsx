@@ -38,7 +38,6 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
         )}
         style={{ backgroundColor: "var(--lexa-primary)" }}
       >
-
         <div className="relative z-10 flex items-center justify-center">
           {isOpen ? (
             <X

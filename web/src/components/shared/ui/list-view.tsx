@@ -208,7 +208,8 @@ export const ListView = React.memo(function ListView({
   }, []);
 
   const [sortField, setSortField] = useState<SortField>(defaultSortField);
-  const [sortDirection, setSortDirection] = useState<SortDirection>(defaultSortDirection);
+  const [sortDirection, setSortDirection] =
+    useState<SortDirection>(defaultSortDirection);
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const isMobile = useIsMobile();
@@ -226,134 +227,273 @@ export const ListView = React.memo(function ListView({
     if (selectedItems.size > 0) {
       const validIds = new Set(items.map((item) => item.id));
       setSelectedItems((prev) => {
-        const filtered = new Set([...prev].filter(id => validIds.has(id)));
+        const filtered = new Set([...prev].filter((id) => validIds.has(id)));
         return filtered.size === prev.size ? prev : filtered;
       });
     }
   }, [items]);
 
-  const menuActions: IMenuAction[] = useMemo(() => [
-    ...(enableOpen ? [{ id: "open", label: "Open", icon: ExternalLink, onClick: (item: IListItem) => {
-      router.push(item.itemType === "folder" ? `/folder/${item.id}` : `/document/${item.id}`);
-    } }] : []),
-    ...(enableOpenNewTab ? [{ id: "openInNewTab", label: "Open in new tab", icon: ExternalLink, onClick: (item: IListItem) => {
-      window.open(item.itemType === "folder" ? `/folder/${item.id}` : `/document/${item.id}`, "_blank");
-    } }] : []),
-    ...(enableDetails ? [{ id: "showDetails", label: (item: any) => item?.itemType === "folder" ? "Show folder details" : "Show details", icon: PiInfo, onClick: () => {} }] : []),
-    ...(enableRename ? [{ id: "rename", label: "Rename", icon: Edit, separator: "before" as const, onClick: (item: IListItem) => setRenameDialog({ open: true, item }) }] : []),
-    ...(enableShare ? [{ id: "share", label: "Share", icon: Share, onClick: async (item: IListItem) => {
-      setIsProcessing(p => new Set(p).add(item.id));
-      try {
-        if (item.itemType === "folder") {
-          const success = await updateFolder(item.id, {
-            // @ts-ignore
-            permissions: { ...item.permissions, sharedWith: [{ userId: "public", access: "read" }] }
-          });
-          if (success && navigator.clipboard) {
-            await navigator.clipboard.writeText(`${window.location.origin}/folder/${item.id}/share`);
-            alert(`Share link for ${item.name} copied!`);
-          }
-        } else {
-          const docs = cloudStore.collection("documents");
-          const res = await docs.get(cloudStore.query.where("_id", "EQUAL", item.id).limit(1)) as Document[];
-          if (res.length) setShareDialog({ open: true, document: res[0] });
-        }
-      } finally {
-        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
-      }
-    } }] : []),
-    ...(enableCopy ? [{ id: "copy", label: "Make a copy", icon: Copy, onClick: async (item: IListItem) => {
-      setIsProcessing(p => new Set(p).add(item.id));
-      try {
-        const newId = item.itemType === "folder" ? await duplicateFolder(item.id) : await duplicateDocument(item.id);
-        if (!newId) alert(`Failed to copy ${item.name}`);
-      } finally {
-        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
-      }
-    } }] : []),
-    ...(enableDownload ? [{ id: "download", label: "Download", icon: Download, onClick: async (item: IListItem) => {
-      if (item.itemType === "folder") {
-        window.open(`/api/folders/${item.id}/download`, "_blank");
-        return;
-      }
+  const menuActions: IMenuAction[] = useMemo(
+    () => [
+      ...(enableOpen
+        ? [
+            {
+              id: "open",
+              label: "Open",
+              icon: ExternalLink,
+              onClick: (item: IListItem) => {
+                router.push(
+                  item.itemType === "folder"
+                    ? `/folder/${item.id}`
+                    : `/document/${item.id}`,
+                );
+              },
+            },
+          ]
+        : []),
+      ...(enableOpenNewTab
+        ? [
+            {
+              id: "openInNewTab",
+              label: "Open in new tab",
+              icon: ExternalLink,
+              onClick: (item: IListItem) => {
+                window.open(
+                  item.itemType === "folder"
+                    ? `/folder/${item.id}`
+                    : `/document/${item.id}`,
+                  "_blank",
+                );
+              },
+            },
+          ]
+        : []),
+      ...(enableDetails
+        ? [
+            {
+              id: "showDetails",
+              label: (item: any) =>
+                item?.itemType === "folder"
+                  ? "Show folder details"
+                  : "Show details",
+              icon: PiInfo,
+              onClick: () => {},
+            },
+          ]
+        : []),
+      ...(enableRename
+        ? [
+            {
+              id: "rename",
+              label: "Rename",
+              icon: Edit,
+              separator: "before" as const,
+              onClick: (item: IListItem) =>
+                setRenameDialog({ open: true, item }),
+            },
+          ]
+        : []),
+      ...(enableShare
+        ? [
+            {
+              id: "share",
+              label: "Share",
+              icon: Share,
+              onClick: async (item: IListItem) => {
+                setIsProcessing((p) => new Set(p).add(item.id));
+                try {
+                  if (item.itemType === "folder") {
+                    const success = await updateFolder(item.id, {
+                      // @ts-ignore
+                      permissions: {
+                        ...item.permissions,
+                        sharedWith: [{ userId: "public", access: "read" }],
+                      },
+                    });
+                    if (success && navigator.clipboard) {
+                      await navigator.clipboard.writeText(
+                        `${window.location.origin}/folder/${item.id}/share`,
+                      );
+                      alert(`Share link for ${item.name} copied!`);
+                    }
+                  } else {
+                    const docs = cloudStore.collection("documents");
+                    const res = (await docs.get(
+                      cloudStore.query.where("_id", "EQUAL", item.id).limit(1),
+                    )) as Document[];
+                    if (res.length)
+                      setShareDialog({ open: true, document: res[0] });
+                  }
+                } finally {
+                  setIsProcessing((p) => {
+                    const n = new Set(p);
+                    n.delete(item.id);
+                    return n;
+                  });
+                }
+              },
+            },
+          ]
+        : []),
+      ...(enableCopy
+        ? [
+            {
+              id: "copy",
+              label: "Make a copy",
+              icon: Copy,
+              onClick: async (item: IListItem) => {
+                setIsProcessing((p) => new Set(p).add(item.id));
+                try {
+                  const newId =
+                    item.itemType === "folder"
+                      ? await duplicateFolder(item.id)
+                      : await duplicateDocument(item.id);
+                  if (!newId) alert(`Failed to copy ${item.name}`);
+                } finally {
+                  setIsProcessing((p) => {
+                    const n = new Set(p);
+                    n.delete(item.id);
+                    return n;
+                  });
+                }
+              },
+            },
+          ]
+        : []),
+      ...(enableDownload
+        ? [
+            {
+              id: "download",
+              label: "Download",
+              icon: Download,
+              onClick: async (item: IListItem) => {
+                if (item.itemType === "folder") {
+                  window.open(`/api/folders/${item.id}/download`, "_blank");
+                  return;
+                }
 
-      setIsProcessing(p => new Set(p).add(item.id));
-      try {
-        // Fetch document from CloudStore
-        const docs = cloudStore.collection("documents");
-        const results = await docs.get(cloudStore.query.where("_id", "EQUAL", item.id).limit(1)) as Document[];
-        if (!results.length) {
-          throw new Error("Document not found");
-        }
-        const doc = results[0];
-        const htmlContent = doc.pages?.[0]?.content || "";
+                setIsProcessing((p) => new Set(p).add(item.id));
+                try {
+                  // Fetch document from CloudStore
+                  const docs = cloudStore.collection("documents");
+                  const results = (await docs.get(
+                    cloudStore.query.where("_id", "EQUAL", item.id).limit(1),
+                  )) as Document[];
+                  if (!results.length) {
+                    throw new Error("Document not found");
+                  }
+                  const doc = results[0];
+                  const htmlContent = doc.pages?.[0]?.content || "";
 
-        // Convert stored pageSettings to API format
-        const storedSettings = doc.pageSettings || {};
-        const pageSizeKey = (storedSettings.pageSize?.toLowerCase() || "letter") as PageSizeId;
-        const pageSize = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
-        const isLandscape = storedSettings.orientation === "landscape";
+                  // Convert stored pageSettings to API format
+                  const storedSettings = doc.pageSettings || {};
+                  const pageSizeKey = (storedSettings.pageSize?.toLowerCase() ||
+                    "letter") as PageSizeId;
+                  const pageSize = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
+                  const isLandscape =
+                    storedSettings.orientation === "landscape";
 
-        const pageSettings = {
-          width: isLandscape ? pageSize.height : pageSize.width,
-          height: isLandscape ? pageSize.width : pageSize.height,
-          marginTop: (storedSettings.marginTop || 72) / 72,
-          marginRight: (storedSettings.marginRight || 72) / 72,
-          marginBottom: (storedSettings.marginBottom || 72) / 72,
-          marginLeft: (storedSettings.marginLeft || 72) / 72,
-        };
+                  const pageSettings = {
+                    width: isLandscape ? pageSize.height : pageSize.width,
+                    height: isLandscape ? pageSize.width : pageSize.height,
+                    marginTop: (storedSettings.marginTop || 72) / 72,
+                    marginRight: (storedSettings.marginRight || 72) / 72,
+                    marginBottom: (storedSettings.marginBottom || 72) / 72,
+                    marginLeft: (storedSettings.marginLeft || 72) / 72,
+                  };
 
-        // Generate PDF
-        const response = await fetch("/api/generate-pdf", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            htmlContent,
-            pageSettings,
-            documentTitle: doc.title || item.name,
-          }),
-        });
+                  // Generate PDF
+                  const response = await fetch("/api/generate-pdf", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      htmlContent,
+                      pageSettings,
+                      documentTitle: doc.title || item.name,
+                    }),
+                  });
 
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || "Failed to generate PDF");
-        }
+                  if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || "Failed to generate PDF");
+                  }
 
-        // Download blob
-        const blob = await response.blob();
-        const contentDisposition = response.headers.get("Content-Disposition");
-        let filename = `${doc.title || "document"}.pdf`;
-        if (contentDisposition) {
-          const matches = /filename="([^"]+)"/.exec(contentDisposition);
-          if (matches?.[1]) filename = matches[1];
-        }
+                  // Download blob
+                  const blob = await response.blob();
+                  const contentDisposition = response.headers.get(
+                    "Content-Disposition",
+                  );
+                  let filename = `${doc.title || "document"}.pdf`;
+                  if (contentDisposition) {
+                    const matches = /filename="([^"]+)"/.exec(
+                      contentDisposition,
+                    );
+                    if (matches?.[1]) filename = matches[1];
+                  }
 
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      } catch (error) {
-        console.error("PDF download error:", error);
-        alert(`Failed to download: ${error instanceof Error ? error.message : "Unknown error"}`);
-      } finally {
-        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
-      }
-    } }] : []),
-    ...(enableDelete ? [{ id: "delete", label: "Delete", icon: Trash, variant: "destructive" as const, separator: "before" as const, onClick: (item: IListItem) => setDeleteDialog({ open: true, item }) }] : []),
-  ], [
-    enableOpen, enableOpenNewTab, enableDetails, enableRename, enableShare,
-    enableCopy, enableDownload, enableDelete, updateFolder, duplicateDocument, duplicateFolder
-  ]);
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = filename;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
+                } catch (error) {
+                  console.error("PDF download error:", error);
+                  alert(
+                    `Failed to download: ${error instanceof Error ? error.message : "Unknown error"}`,
+                  );
+                } finally {
+                  setIsProcessing((p) => {
+                    const n = new Set(p);
+                    n.delete(item.id);
+                    return n;
+                  });
+                }
+              },
+            },
+          ]
+        : []),
+      ...(enableDelete
+        ? [
+            {
+              id: "delete",
+              label: "Delete",
+              icon: Trash,
+              variant: "destructive" as const,
+              separator: "before" as const,
+              onClick: (item: IListItem) =>
+                setDeleteDialog({ open: true, item }),
+            },
+          ]
+        : []),
+    ],
+    [
+      enableOpen,
+      enableOpenNewTab,
+      enableDetails,
+      enableRename,
+      enableShare,
+      enableCopy,
+      enableDownload,
+      enableDelete,
+      updateFolder,
+      duplicateDocument,
+      duplicateFolder,
+    ],
+  );
 
-  const itemsWithFormattedDates = useMemo(() =>
-    items.map(item => ({
-      ...item,
-      formattedDate: formatDistanceToNow(new Date(item.timestamp.updatedAt), { addSuffix: true }),
-    })), [items]);
+  const itemsWithFormattedDates = useMemo(
+    () =>
+      items.map((item) => ({
+        ...item,
+        formattedDate: formatDistanceToNow(new Date(item.timestamp.updatedAt), {
+          addSuffix: true,
+        }),
+      })),
+    [items],
+  );
 
   const sortedItems = useMemo(() => {
     if (!enableSorting) return itemsWithFormattedDates;
@@ -361,96 +501,187 @@ export const ListView = React.memo(function ListView({
       let aValue: any, bValue: any;
       switch (sortField) {
         case "name":
-          aValue = a.name.toLowerCase(); bValue = b.name.toLowerCase(); break;
+          aValue = a.name.toLowerCase();
+          bValue = b.name.toLowerCase();
+          break;
         case "modified":
-          aValue = new Date(a.timestamp.createdAt).getTime(); bValue = new Date(b.timestamp.createdAt).getTime(); break;
+          aValue = new Date(a.timestamp.createdAt).getTime();
+          bValue = new Date(b.timestamp.createdAt).getTime();
+          break;
         case "owner":
-          aValue = getUserName(a.owner); bValue = getUserName(b.owner); break;
+          aValue = getUserName(a.owner);
+          bValue = getUserName(b.owner);
+          break;
         case "location":
-          aValue = a.sharing?.isShared && a.owner !== user?.id ? "Shared with me" : getLocationName(a.location);
-          bValue = b.sharing?.isShared && b.owner !== user?.id ? "Shared with me" : getLocationName(b.location); break;
-        default: return 0;
+          aValue =
+            a.sharing?.isShared && a.owner !== user?.id
+              ? "Shared with me"
+              : getLocationName(a.location);
+          bValue =
+            b.sharing?.isShared && b.owner !== user?.id
+              ? "Shared with me"
+              : getLocationName(b.location);
+          break;
+        default:
+          return 0;
       }
       if (typeof aValue === "string" && typeof bValue === "string") {
-        return sortDirection === "asc" ? aValue.localeCompare(bValue) : -aValue.localeCompare(bValue);
+        return sortDirection === "asc"
+          ? aValue.localeCompare(bValue)
+          : -aValue.localeCompare(bValue);
       }
-      return sortDirection === "asc" ? (aValue < bValue ? -1 : 1) : (aValue > bValue ? -1 : 1);
+      return sortDirection === "asc"
+        ? aValue < bValue
+          ? -1
+          : 1
+        : aValue > bValue
+          ? -1
+          : 1;
     });
-    return sorted.sort((a, b) => (a.itemType === "folder" && b.itemType !== "folder") ? -1 : (b.itemType === "folder" && a.itemType !== "folder") ? 1 : 0);
-  }, [itemsWithFormattedDates, sortField, sortDirection, enableSorting, getLocationName, getUserName]);
+    return sorted.sort((a, b) =>
+      a.itemType === "folder" && b.itemType !== "folder"
+        ? -1
+        : b.itemType === "folder" && a.itemType !== "folder"
+          ? 1
+          : 0,
+    );
+  }, [
+    itemsWithFormattedDates,
+    sortField,
+    sortDirection,
+    enableSorting,
+    getLocationName,
+    getUserName,
+  ]);
 
-  const handleSort = useCallback((field: SortField) => {
-    if (!enableSorting) return;
-    if (sortField === field) {
-      setSortDirection(prev => prev === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("asc");
-    }
-  }, [enableSorting, sortField]);
+  const handleSort = useCallback(
+    (field: SortField) => {
+      if (!enableSorting) return;
+      if (sortField === field) {
+        setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+      } else {
+        setSortField(field);
+        setSortDirection("asc");
+      }
+    },
+    [enableSorting, sortField],
+  );
 
-  const getSortIcon = useCallback((field: SortField) => {
-    if (!enableSorting || sortField !== field) return <ArrowUpDown className="h-4 w-4 opacity-50" />;
-    return sortDirection === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />;
-  }, [enableSorting, sortField, sortDirection]);
+  const getSortIcon = useCallback(
+    (field: SortField) => {
+      if (!enableSorting || sortField !== field)
+        return <ArrowUpDown className="h-4 w-4 opacity-50" />;
+      return sortDirection === "asc" ? (
+        <ArrowUp className="h-4 w-4" />
+      ) : (
+        <ArrowDown className="h-4 w-4" />
+      );
+    },
+    [enableSorting, sortField, sortDirection],
+  );
 
-  const handleItemAction = useCallback((action: IMenuAction, item: IListItem, event?: React.MouseEvent) => {
-    event?.preventDefault();
-    event?.stopPropagation();
-    if (sheetOpen.open) setSheetOpen({ open: false });
-    setOpenDropdowns(prev => { const n = new Set(prev); n.delete(item.id); return n; });
-    action.onClick(item);
-  }, [sheetOpen.open]);
+  const handleItemAction = useCallback(
+    (action: IMenuAction, item: IListItem, event?: React.MouseEvent) => {
+      event?.preventDefault();
+      event?.stopPropagation();
+      if (sheetOpen.open) setSheetOpen({ open: false });
+      setOpenDropdowns((prev) => {
+        const n = new Set(prev);
+        n.delete(item.id);
+        return n;
+      });
+      action.onClick(item);
+    },
+    [sheetOpen.open],
+  );
 
-  const handleDotsClick = useCallback((item: IListItem, event: React.MouseEvent) => {
-    event.preventDefault(); event.stopPropagation();
-    if (isMobile) setSheetOpen({ open: true, item });
-  }, [isMobile]);
+  const handleDotsClick = useCallback(
+    (item: IListItem, event: React.MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (isMobile) setSheetOpen({ open: true, item });
+    },
+    [isMobile],
+  );
 
   const handleDeleteConfirm = useCallback(async () => {
     if (deleteDialog.isBulk) {
-      const list = sortedItems.filter(i => selectedItems.has(i.id));
+      const list = sortedItems.filter((i) => selectedItems.has(i.id));
       if (!list.length) return;
-      setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.add(i.id)); return n; });
+      setIsProcessing((p) => {
+        const n = new Set(p);
+        list.forEach((i) => n.add(i.id));
+        return n;
+      });
       try {
-        await Promise.all(list.map(i => i.itemType === "folder" ? deleteFolder(i.id) : deleteDocument(i.id)));
+        await Promise.all(
+          list.map((i) =>
+            i.itemType === "folder" ? deleteFolder(i.id) : deleteDocument(i.id),
+          ),
+        );
         setSelectedItems(new Set());
         setDeleteDialog({ open: false });
       } finally {
-        setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.delete(i.id)); return n; });
+        setIsProcessing((p) => {
+          const n = new Set(p);
+          list.forEach((i) => n.delete(i.id));
+          return n;
+        });
       }
     } else if (deleteDialog.item) {
       const item = deleteDialog.item;
-      setIsProcessing(p => new Set(p).add(item.id));
+      setIsProcessing((p) => new Set(p).add(item.id));
       try {
-        const success = item.itemType === "folder" ? await deleteFolder(item.id) : await deleteDocument(item.id);
+        const success =
+          item.itemType === "folder"
+            ? await deleteFolder(item.id)
+            : await deleteDocument(item.id);
         if (success) setDeleteDialog({ open: false });
       } finally {
-        setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
+        setIsProcessing((p) => {
+          const n = new Set(p);
+          n.delete(item.id);
+          return n;
+        });
       }
     }
   }, [deleteDialog, selectedItems, sortedItems, deleteFolder, deleteDocument]);
 
-  const handleRename = useCallback(async (newName: string) => {
-    if (!renameDialog.item) return;
-    const item = renameDialog.item;
-    setIsProcessing(p => new Set(p).add(item.id));
-    try {
-      const success = item.itemType === "folder"
-        ? await updateFolder(item.id, { name: newName })
-        : await updateDocument(item.id, { title: newName });
-      if (success) setRenameDialog({ open: false });
-    } finally {
-      setIsProcessing(p => { const n = new Set(p); n.delete(item.id); return n; });
-    }
-  }, [renameDialog.item, updateFolder, updateDocument]);
+  const handleRename = useCallback(
+    async (newName: string) => {
+      if (!renameDialog.item) return;
+      const item = renameDialog.item;
+      setIsProcessing((p) => new Set(p).add(item.id));
+      try {
+        const success =
+          item.itemType === "folder"
+            ? await updateFolder(item.id, { name: newName })
+            : await updateDocument(item.id, { title: newName });
+        if (success) setRenameDialog({ open: false });
+      } finally {
+        setIsProcessing((p) => {
+          const n = new Set(p);
+          n.delete(item.id);
+          return n;
+        });
+      }
+    },
+    [renameDialog.item, updateFolder, updateDocument],
+  );
 
-  const handleItemClick = useCallback((item: IListItem) => {
-    router.push(item.itemType === "folder" ? `/folder/${item.id}` : `/document/${item.id}`);
-  }, [router]);
+  const handleItemClick = useCallback(
+    (item: IListItem) => {
+      router.push(
+        item.itemType === "folder"
+          ? `/folder/${item.id}`
+          : `/document/${item.id}`,
+      );
+    },
+    [router],
+  );
 
   const toggleItemSelection = useCallback((id: string) => {
-    setSelectedItems(prev => {
+    setSelectedItems((prev) => {
       const n = new Set(prev);
       n.has(id) ? n.delete(id) : n.add(id);
       return n;
@@ -458,21 +689,29 @@ export const ListView = React.memo(function ListView({
   }, []);
 
   const toggleSelectAll = useCallback(() => {
-    setSelectedItems(prev => prev.size === sortedItems.length ? new Set() : new Set(sortedItems.map(i => i.id)));
+    setSelectedItems((prev) =>
+      prev.size === sortedItems.length
+        ? new Set()
+        : new Set(sortedItems.map((i) => i.id)),
+    );
   }, [sortedItems]);
 
   const clearSelection = useCallback(() => setSelectedItems(new Set()), []);
 
   const handleBulkDelete = useCallback(() => {
-    const list = sortedItems.filter(i => selectedItems.has(i.id));
+    const list = sortedItems.filter((i) => selectedItems.has(i.id));
     if (list.length) setDeleteDialog({ open: true, isBulk: true });
   }, [selectedItems, sortedItems]);
 
   const handleBulkDownload = useCallback(async () => {
-    const list = sortedItems.filter(i => selectedItems.has(i.id));
+    const list = sortedItems.filter((i) => selectedItems.has(i.id));
     if (!list.length) return;
 
-    setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.add(i.id)); return n; });
+    setIsProcessing((p) => {
+      const n = new Set(p);
+      list.forEach((i) => n.add(i.id));
+      return n;
+    });
 
     try {
       for (const item of list) {
@@ -483,7 +722,9 @@ export const ListView = React.memo(function ListView({
 
         // Fetch and generate PDF for documents
         const docs = cloudStore.collection("documents");
-        const results = await docs.get(cloudStore.query.where("_id", "EQUAL", item.id).limit(1)) as Document[];
+        const results = (await docs.get(
+          cloudStore.query.where("_id", "EQUAL", item.id).limit(1),
+        )) as Document[];
         if (!results.length) continue;
 
         const doc = results[0];
@@ -491,7 +732,8 @@ export const ListView = React.memo(function ListView({
 
         // Convert stored pageSettings to API format
         const storedSettings = doc.pageSettings || {};
-        const pageSizeKey = (storedSettings.pageSize?.toLowerCase() || "letter") as PageSizeId;
+        const pageSizeKey = (storedSettings.pageSize?.toLowerCase() ||
+          "letter") as PageSizeId;
         const pageSize = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
         const isLandscape = storedSettings.orientation === "landscape";
 
@@ -507,7 +749,11 @@ export const ListView = React.memo(function ListView({
         const response = await fetch("/api/generate-pdf", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ htmlContent, pageSettings, documentTitle: doc.title || item.name }),
+          body: JSON.stringify({
+            htmlContent,
+            pageSettings,
+            documentTitle: doc.title || item.name,
+          }),
         });
 
         if (response.ok) {
@@ -523,62 +769,136 @@ export const ListView = React.memo(function ListView({
         }
       }
     } finally {
-      setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.delete(i.id)); return n; });
+      setIsProcessing((p) => {
+        const n = new Set(p);
+        list.forEach((i) => n.delete(i.id));
+        return n;
+      });
     }
   }, [selectedItems, sortedItems]);
 
   const handleBulkShare = useCallback(async () => {
-    const list = sortedItems.filter(i => selectedItems.has(i.id));
+    const list = sortedItems.filter((i) => selectedItems.has(i.id));
     if (!list.length) return;
-    setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.add(i.id)); return n; });
+    setIsProcessing((p) => {
+      const n = new Set(p);
+      list.forEach((i) => n.add(i.id));
+      return n;
+    });
     try {
-      await Promise.all(list.map(i => {
-        const updates = i.itemType === "folder"
-          ? { permissions: { ...i.permissions, sharedWith: [{ userId: "public", access: "read" }] } }
-          : { sharing: { isShared: true, sharedWith: [{ userId: "public", access: "read" }] } };
-        // @ts-expect-error - type mismatch in permissions
-        return i.itemType === "folder" ? updateFolder(i.id, updates) : updateDocument(i.id, updates);
-      }));
+      await Promise.all(
+        list.map((i) => {
+          const updates =
+            i.itemType === "folder"
+              ? {
+                  permissions: {
+                    ...i.permissions,
+                    sharedWith: [{ userId: "public", access: "read" }],
+                  },
+                }
+              : {
+                  sharing: {
+                    isShared: true,
+                    sharedWith: [{ userId: "public", access: "read" }],
+                  },
+                };
+          // @ts-expect-error - type mismatch in permissions
+          return i.itemType === "folder"
+            ? updateFolder(i.id, updates)
+            : updateDocument(i.id, updates);
+        }),
+      );
       setSelectedItems(new Set());
     } finally {
-      setIsProcessing(p => { const n = new Set(p); list.forEach(i => n.delete(i.id)); return n; });
+      setIsProcessing((p) => {
+        const n = new Set(p);
+        list.forEach((i) => n.delete(i.id));
+        return n;
+      });
     }
   }, [selectedItems, sortedItems, updateFolder, updateDocument]);
 
-  const renderMenuItems = useCallback((item: IListItem, isContextMenu: boolean) => {
-    const MenuItem = isContextMenu ? ContextMenuItem : DropdownMenuItem;
-    const Separator = isContextMenu ? ContextMenuSeparator : DropdownMenuSeparator;
-    return menuActions.map(action => (
-      <Fragment key={action.id}>
-        {(action.separator === "before" || action.separator === "both") && <Separator />}
-        <MenuItem
-          onClick={e => handleItemAction(action, item, e)}
-          className={action.variant === "destructive" ? "text-destructive focus:text-destructive" : ""}
-        >
-          <action.icon className="mr-2 h-4 w-4" />
-          {typeof action.label === "function" ? action.label(item) : action.label}
-        </MenuItem>
-        {(action.separator === "after" || action.separator === "both") && <Separator />}
-      </Fragment>
-    ));
-  }, [menuActions, handleItemAction]);
+  const renderMenuItems = useCallback(
+    (item: IListItem, isContextMenu: boolean) => {
+      const MenuItem = isContextMenu ? ContextMenuItem : DropdownMenuItem;
+      const Separator = isContextMenu
+        ? ContextMenuSeparator
+        : DropdownMenuSeparator;
+      return menuActions.map((action) => (
+        <Fragment key={action.id}>
+          {(action.separator === "before" || action.separator === "both") && (
+            <Separator />
+          )}
+          <MenuItem
+            onClick={(e) => handleItemAction(action, item, e)}
+            className={
+              action.variant === "destructive"
+                ? "text-destructive focus:text-destructive"
+                : ""
+            }
+          >
+            <action.icon className="mr-2 h-4 w-4" />
+            {typeof action.label === "function"
+              ? action.label(item)
+              : action.label}
+          </MenuItem>
+          {(action.separator === "after" || action.separator === "both") && (
+            <Separator />
+          )}
+        </Fragment>
+      ));
+    },
+    [menuActions, handleItemAction],
+  );
 
   const ItemRowSkeleton = () => (
     <TableRow className="h-20 border-b">
-      {enableBulkSelection && <TableCell className="py-4"><Skeleton className="h-4 w-4 rounded" /></TableCell>}
-      <TableCell className="py-4"><Skeleton className="h-5 w-40 rounded" /></TableCell>
-      <TableCell className="hidden sm:table-cell py-4"><Skeleton className="h-4 w-28 rounded" /></TableCell>
-      <TableCell className="hidden md:table-cell py-4"><Skeleton className="h-8 w-20 rounded-full" /></TableCell>
-      <TableCell className="hidden lg:table-cell py-4"><Skeleton className="h-4 w-24 rounded" /></TableCell>
-      <TableCell className="py-4"><Skeleton className="h-5 w-5 rounded mx-auto" /></TableCell>
+      {enableBulkSelection && (
+        <TableCell className="py-4">
+          <Skeleton className="h-4 w-4 rounded" />
+        </TableCell>
+      )}
+      <TableCell className="py-4">
+        <Skeleton className="h-5 w-40 rounded" />
+      </TableCell>
+      <TableCell className="hidden sm:table-cell py-4">
+        <Skeleton className="h-4 w-28 rounded" />
+      </TableCell>
+      <TableCell className="hidden md:table-cell py-4">
+        <Skeleton className="h-8 w-20 rounded-full" />
+      </TableCell>
+      <TableCell className="hidden lg:table-cell py-4">
+        <Skeleton className="h-4 w-24 rounded" />
+      </TableCell>
+      <TableCell className="py-4">
+        <Skeleton className="h-5 w-5 rounded mx-auto" />
+      </TableCell>
     </TableRow>
   );
 
   const EmptyState = () => {
     const folderId = parent || user?.id;
-    const { icon: Icon, title, description, action, actionLink } = mode === "recent-files"
-      ? { icon: FileText, title: "No recent files", description: "Create your first document", action: "Create Document", actionLink: `/document/new/templates?folderId=${folderId}` }
-      : { icon: FileText, title: "This folder is empty", description: "Create your first document", action: "Create Document", actionLink: `/document/new/templates?folderId=${folderId}` };
+    const {
+      icon: Icon,
+      title,
+      description,
+      action,
+      actionLink,
+    } = mode === "recent-files"
+      ? {
+          icon: FileText,
+          title: "No recent files",
+          description: "Create your first document",
+          action: "Create Document",
+          actionLink: `/document/new/templates?folderId=${folderId}`,
+        }
+      : {
+          icon: FileText,
+          title: "This folder is empty",
+          description: "Create your first document",
+          action: "Create Document",
+          actionLink: `/document/new/templates?folderId=${folderId}`,
+        };
     return (
       <TableRow>
         <TableCell colSpan={enableBulkSelection ? 6 : 5} className="h-64">
@@ -587,7 +907,9 @@ export const ListView = React.memo(function ListView({
               <Icon className="h-8 w-8 " />
             </div>
             <h3 className="text-lg font-medium mb-1">{title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 max-w-xs">{description}</p>
+            <p className="text-sm text-muted-foreground mb-4 max-w-xs">
+              {description}
+            </p>
             <Button asChild size="sm">
               <a href={actionLink}>{action}</a>
             </Button>
@@ -597,108 +919,190 @@ export const ListView = React.memo(function ListView({
     );
   };
 
-  const renderItem = useCallback((item: IListItem) => {
-    const _isProcessing = isProcessing.has(item.id);
-    const isSelected = selectedItems.has(item.id);
-    const row = (
-      <TableRow
-        className={`cursor-pointer h-20 border-b transition-colors hover:bg-secondary/50 ${isSelected ? "bg-primary/5 dark:bg-primary/10" : ""} ${_isProcessing ? "opacity-50 pointer-events-none" : ""}`}
-
-        onClick={() => handleItemClick(item)}
-      >
-        {enableBulkSelection && (
-          <TableCell onClick={e => e.stopPropagation()} className="py-4">
-            <Checkbox checked={isSelected} className="border border-border" onCheckedChange={() => toggleItemSelection(item.id)} />
+  const renderItem = useCallback(
+    (item: IListItem) => {
+      const _isProcessing = isProcessing.has(item.id);
+      const isSelected = selectedItems.has(item.id);
+      const row = (
+        <TableRow
+          className={`cursor-pointer h-20 border-b transition-colors hover:bg-secondary/50 ${isSelected ? "bg-primary/5 dark:bg-primary/10" : ""} ${_isProcessing ? "opacity-50 pointer-events-none" : ""}`}
+          onClick={() => handleItemClick(item)}
+        >
+          {enableBulkSelection && (
+            <TableCell onClick={(e) => e.stopPropagation()} className="py-4">
+              <Checkbox
+                checked={isSelected}
+                className="border border-border"
+                onCheckedChange={() => toggleItemSelection(item.id)}
+              />
+            </TableCell>
+          )}
+          <TableCell className="font-medium py-4">
+            <div className="flex items-center gap-3">
+              {item.itemType === "folder" ? (
+                <FolderIcon
+                  folder={item as unknown as IFolderItem}
+                  className="h-5 w-5 flex-shrink-0"
+                />
+              ) : (
+                React.createElement(getFileIcon(item.name), {
+                  className: "h-5 w-5 flex-shrink-0",
+                })
+              )}
+              <span className="truncate">{item.name}</span>
+              {item.sharing?.isShared && (
+                <Users className="h-4 w-4 flex-shrink-0" />
+              )}
+            </div>
           </TableCell>
-        )}
-        <TableCell className="font-medium py-4">
-          <div className="flex items-center gap-3">
-            {item.itemType === "folder" ? (
-              <FolderIcon folder={item as unknown as IFolderItem} className="h-5 w-5 flex-shrink-0" />
-            ) : (
-              React.createElement(getFileIcon(item.name), { className: "h-5 w-5 flex-shrink-0" })
-            )}
-            <span className="truncate">{item.name}</span>
-            {item.sharing?.isShared && <Users className="h-4 w-4 flex-shrink-0" />}
-          </div>
-        </TableCell>
-        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground py-4">
-          {item.itemType === "folder"
-            ? `${item.category} • ${item.meta?.fileCount || 0} Files`
-            : `You edited • ${(item as any).formattedDate}`}
-        </TableCell>
-        <TableCell className="hidden md:table-cell py-4">
-          <div className="flex items-center gap-2">
-            <UserAvatar user={{ id: item.owner }} seed={settings.avatarSeed} size={32} />
-            <span className="text-sm text-muted-foreground truncate">{getUserName(item.owner)}</span>
-          </div>
-        </TableCell>
-        <TableCell className="hidden lg:table-cell py-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
+          <TableCell className="hidden sm:table-cell text-sm text-muted-foreground py-4">
+            {item.itemType === "folder"
+              ? `${item.category} • ${item.meta?.fileCount || 0} Files`
+              : `You edited • ${(item as any).formattedDate}`}
+          </TableCell>
+          <TableCell className="hidden md:table-cell py-4">
+            <div className="flex items-center gap-2">
+              <UserAvatar
+                user={{ id: item.owner }}
+                seed={settings.avatarSeed}
+                size={32}
+              />
+              <span className="text-sm text-muted-foreground truncate">
+                {getUserName(item.owner)}
+              </span>
+            </div>
+          </TableCell>
+          <TableCell className="hidden lg:table-cell py-4">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto p-0 hover:bg-transparent"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(
+                      item.location && item.location !== "root"
+                        ? `/folder/${item.location}`
+                        : "/vault",
+                    );
+                  }}
+                >
+                  <Folder className="h-4 w-4 mr-1 flex-shrink-0" />
+                  <span className="text-sm text-muted-foreground truncate">
+                    {item.sharing?.isShared && item.owner !== user?.id
+                      ? "Shared with me"
+                      : getLocationName(item.location)}
+                  </span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Go to{" "}
+                {item.sharing?.isShared && item.owner !== user?.id
+                  ? "Shared with me"
+                  : getLocationName(item.location)}
+              </TooltipContent>
+            </Tooltip>
+          </TableCell>
+          <TableCell className="text-right py-4">
+            {isMobile ? (
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-auto p-0 hover:bg-transparent"
-                onClick={e => {
-                  e.stopPropagation();
-                  router.push(item.location && item.location !== "root" ? `/folder/${item.location}` : "/vault");
-                }}
+                size="icon"
+                onClick={(e) => handleDotsClick(item, e)}
               >
-                <Folder className="h-4 w-4 mr-1 flex-shrink-0" />
-                <span className="text-sm text-muted-foreground truncate">
-                  {item.sharing?.isShared && item.owner !== user?.id ? "Shared with me" : getLocationName(item.location)}
-                </span>
+                <MoreVertical className="h-4 w-4" />
               </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              Go to {item.sharing?.isShared && item.owner !== user?.id ? "Shared with me" : getLocationName(item.location)}
-            </TooltipContent>
-          </Tooltip>
-        </TableCell>
-        <TableCell className="text-right py-4">
-          {isMobile ? (
-            <Button variant="ghost" size="icon" onClick={e => handleDotsClick(item, e)}>
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          ) : enableDropdownMenu ? (
-            <DropdownMenu open={openDropdowns.has(item.id)} onOpenChange={open => toggleDropdown(item.id, open)}>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={e => e.stopPropagation()}>
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {renderMenuItems(item, false)}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-        </TableCell>
-      </TableRow>
-    );
+            ) : enableDropdownMenu ? (
+              <DropdownMenu
+                open={openDropdowns.has(item.id)}
+                onOpenChange={(open) => toggleDropdown(item.id, open)}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {renderMenuItems(item, false)}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </TableCell>
+        </TableRow>
+      );
 
-    return enableContextMenu ? (
-      <ContextMenu key={item.id}>
-        <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
-        <ContextMenuContent>{renderMenuItems(item, true)}</ContextMenuContent>
-      </ContextMenu>
-    ) : row;
-  }, [
-    isProcessing, selectedItems, enableBulkSelection, enableDropdownMenu, enableContextMenu,
-    isMobile, openDropdowns, handleItemClick, toggleItemSelection, handleDotsClick,
-    toggleDropdown, renderMenuItems, settings.avatarSeed, getUserName, getLocationName
-  ]);
+      return enableContextMenu ? (
+        <ContextMenu key={item.id}>
+          <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
+          <ContextMenuContent>{renderMenuItems(item, true)}</ContextMenuContent>
+        </ContextMenu>
+      ) : (
+        row
+      );
+    },
+    [
+      isProcessing,
+      selectedItems,
+      enableBulkSelection,
+      enableDropdownMenu,
+      enableContextMenu,
+      isMobile,
+      openDropdowns,
+      handleItemClick,
+      toggleItemSelection,
+      handleDotsClick,
+      toggleDropdown,
+      renderMenuItems,
+      settings.avatarSeed,
+      getUserName,
+      getLocationName,
+    ],
+  );
 
   const bulkActionToolbar = enableBulkSelection && selectedItems.size > 0 && (
     <div className="flex items-center justify-between pr-2 py-1 rounded-xl">
       <div className="flex items-center gap-2">
-        <Button variant="link" size="icon" className="rounded-full" onClick={clearSelection}><X className="h-4 w-4" /></Button>
+        <Button
+          variant="link"
+          size="icon"
+          className="rounded-full"
+          onClick={clearSelection}
+        >
+          <X className="h-4 w-4" />
+        </Button>
         <span className="font-medium">{selectedItems.size} selected</span>
       </div>
       <div className="flex items-center gap-2">
-        {enableShare && <Button variant="outline" className="rounded-full" size="sm" onClick={handleBulkShare}><Share className="h-4 w-4 mr-1" /> Share</Button>}
-        {enableDownload && <Button variant="outline" size="sm" onClick={handleBulkDownload}><Download className="h-4 w-4" /> </Button>}
-        {enableDelete && <Button variant="destructive" className="rounded-full" size="sm" onClick={handleBulkDelete}><Trash className="h-4 w-4" /></Button>}
+        {enableShare && (
+          <Button
+            variant="outline"
+            className="rounded-full"
+            size="sm"
+            onClick={handleBulkShare}
+          >
+            <Share className="h-4 w-4 mr-1" /> Share
+          </Button>
+        )}
+        {enableDownload && (
+          <Button variant="outline" size="sm" onClick={handleBulkDownload}>
+            <Download className="h-4 w-4" />{" "}
+          </Button>
+        )}
+        {enableDelete && (
+          <Button
+            variant="destructive"
+            className="rounded-full"
+            size="sm"
+            onClick={handleBulkDelete}
+          >
+            <Trash className="h-4 w-4" />
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -712,40 +1116,77 @@ export const ListView = React.memo(function ListView({
             {enableBulkSelection && (
               <TableHead className="w-12 py-3">
                 <Checkbox
-                  checked={selectedItems.size > 0 && selectedItems.size === sortedItems.length}
-                  onCheckedChange={toggleSelectAll} className="border border-border"
+                  checked={
+                    selectedItems.size > 0 &&
+                    selectedItems.size === sortedItems.length
+                  }
+                  onCheckedChange={toggleSelectAll}
+                  className="border border-border"
                   // @ts-expect-error - indeterminate prop not in types
-                  indeterminate={selectedItems.size > 0 && selectedItems.size < sortedItems.length ? true : undefined}
+                  indeterminate={
+                    selectedItems.size > 0 &&
+                    selectedItems.size < sortedItems.length
+                      ? true
+                      : undefined
+                  }
                 />
               </TableHead>
             )}
             <TableHead className="py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("name")} className="gap-2 font-semibold">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleSort("name")}
+                  className="gap-2 font-semibold"
+                >
                   Name {getSortIcon("name")}
                 </Button>
-              ) : <span className="font-semibold">Name</span>}
+              ) : (
+                <span className="font-semibold">Name</span>
+              )}
             </TableHead>
             <TableHead className="hidden sm:table-cell py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("modified")} className="gap-2 font-semibold">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleSort("modified")}
+                  className="gap-2 font-semibold"
+                >
                   Details {getSortIcon("modified")}
                 </Button>
-              ) : <span className="font-semibold">Details</span>}
+              ) : (
+                <span className="font-semibold">Details</span>
+              )}
             </TableHead>
             <TableHead className="hidden md:table-cell py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("owner")} className="gap-2 font-semibold">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleSort("owner")}
+                  className="gap-2 font-semibold"
+                >
                   Owner {getSortIcon("owner")}
                 </Button>
-              ) : <span className="font-semibold">Owner</span>}
+              ) : (
+                <span className="font-semibold">Owner</span>
+              )}
             </TableHead>
             <TableHead className="hidden lg:table-cell py-3">
               {enableSorting ? (
-                <Button variant="ghost" size="sm" onClick={() => handleSort("location")} className="gap-2 font-semibold">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleSort("location")}
+                  className="gap-2 font-semibold"
+                >
                   Location {getSortIcon("location")}
                 </Button>
-              ) : <span className="font-semibold">Location</span>}
+              ) : (
+                <span className="font-semibold">Location</span>
+              )}
             </TableHead>
             <TableHead className="w-12 py-3"></TableHead>
           </TableRow>
@@ -768,48 +1209,61 @@ export const ListView = React.memo(function ListView({
       {enableDelete && (
         <DeleteConfirmationDialog
           open={deleteDialog.open}
-          onOpenChange={open => setDeleteDialog({ open })}
+          onOpenChange={(open) => setDeleteDialog({ open })}
           itemName={deleteDialog.item?.name || ""}
           itemType={deleteDialog.item?.itemType || "file"}
           onConfirm={handleDeleteConfirm}
-          isLoading={deleteDialog.isBulk
-            ? Array.from(selectedItems).some(id => isProcessing.has(id))
-            : deleteDialog.item ? isProcessing.has(deleteDialog.item.id) : false}
+          isLoading={
+            deleteDialog.isBulk
+              ? Array.from(selectedItems).some((id) => isProcessing.has(id))
+              : deleteDialog.item
+                ? isProcessing.has(deleteDialog.item.id)
+                : false
+          }
           count={deleteDialog.isBulk ? selectedItems.size : undefined}
         />
       )}
       {enableRename && (
         <RenameDialog
           open={renameDialog.open}
-          onOpenChange={open => setRenameDialog({ open })}
+          onOpenChange={(open) => setRenameDialog({ open })}
           itemName={renameDialog.item?.name || ""}
           itemType={renameDialog.item?.itemType || "file"}
           onConfirm={handleRename}
-          isLoading={renameDialog.item ? isProcessing.has(renameDialog.item.id) : false}
+          isLoading={
+            renameDialog.item ? isProcessing.has(renameDialog.item.id) : false
+          }
         />
       )}
       {enableShare && shareDialog.document && (
         <ShareDialog
           open={shareDialog.open}
-          onOpenChange={open => setShareDialog({ open })}
+          onOpenChange={(open) => setShareDialog({ open })}
           document={shareDialog.document}
         />
       )}
-      <Sheet open={sheetOpen.open} onOpenChange={open => setSheetOpen({ open })}>
+      <Sheet
+        open={sheetOpen.open}
+        onOpenChange={(open) => setSheetOpen({ open })}
+      >
         <SheetContent side="bottom" className="bg-sidebar h-auto rounded-t-lg">
           <SheetHeader>
             <SheetTitle>Actions for {sheetOpen.item?.name}</SheetTitle>
           </SheetHeader>
           <div className="grid gap-2 py-4">
-            {menuActions.map(action => (
+            {menuActions.map((action) => (
               <Button
                 key={action.id}
                 variant="ghost"
                 className={`justify-start ${action.variant === "destructive" ? "text-destructive" : ""}`}
-                onClick={e => sheetOpen.item && handleItemAction(action, sheetOpen.item, e)}
+                onClick={(e) =>
+                  sheetOpen.item && handleItemAction(action, sheetOpen.item, e)
+                }
               >
                 <action.icon className="mr-2 h-4 w-4" />
-                {typeof action.label === "function" ? action.label(sheetOpen.item!) : action.label}
+                {typeof action.label === "function"
+                  ? action.label(sheetOpen.item!)
+                  : action.label}
               </Button>
             ))}
           </div>
@@ -821,7 +1275,9 @@ export const ListView = React.memo(function ListView({
   if (!collapsible) {
     return (
       <TooltipProvider>
-        {showHeadline && <h2 className="text-lg font-semibold mb-4">{headlineText}</h2>}
+        {showHeadline && (
+          <h2 className="text-lg font-semibold mb-4">{headlineText}</h2>
+        )}
         {table}
         {dialogs}
       </TooltipProvider>
@@ -834,9 +1290,14 @@ export const ListView = React.memo(function ListView({
         {showHeadline && (
           <div className="mb-4 z-20 sticky top-0">
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" className="backdrop-blur-sm- -shadow-sm border gap-2 pl-0">
+              <Button
+                variant="ghost"
+                className="backdrop-blur-sm- -shadow-sm border gap-2 pl-0"
+              >
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
-                <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                />
               </Button>
             </CollapsibleTrigger>
           </div>

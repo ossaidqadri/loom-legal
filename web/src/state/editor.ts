@@ -342,7 +342,9 @@ export const editorActions = {
       ...current,
       isSignatureSidebarOpen: isOpen,
       // When closing the sidebar, also disable placement mode to avoid leaving editor in signing state
-      isSignaturePlacementMode: isOpen ? current.isSignaturePlacementMode : false,
+      isSignaturePlacementMode: isOpen
+        ? current.isSignaturePlacementMode
+        : false,
     });
   },
 
@@ -428,7 +430,7 @@ export const editorActions = {
         signedBy: { userId: string; email: string; name: string };
         signedAt: string;
       };
-    }>
+    }>,
   ) => {
     const editor = editorInstance.get();
     if (editor && !editor.isDestroyed) {
@@ -444,7 +446,11 @@ export const editorActions = {
   },
 
   // Insert signature at cursor position (legacy support)
-  insertSignature: (attributes: { signatureId: string; type: "signature" | "initial"; dataUrl: string }) => {
+  insertSignature: (attributes: {
+    signatureId: string;
+    type: "signature" | "initial";
+    dataUrl: string;
+  }) => {
     const editor = editorInstance.get();
     if (editor && !editor.isDestroyed) {
       editor.commands.setSignature(attributes);

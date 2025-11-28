@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Lexa - Legal Document Management',
-  description: 'Professional legal document management and collaboration platform',
+  title: "Lexa - Legal Document Management",
+  description:
+    "Professional legal document management and collaboration platform",
 };
 
 export default function RootPage() {

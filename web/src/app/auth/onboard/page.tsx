@@ -1,4 +1,4 @@
-import { OnboardFormContent } from './onboard-content';
+import { OnboardFormContent } from "./onboard-content";
 
 export default function OnboardPage() {
   return (

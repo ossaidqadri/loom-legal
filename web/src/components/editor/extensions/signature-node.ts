@@ -18,11 +18,14 @@ declare module "@tiptap/core" {
       /**
        * Update a signature node
        */
-      updateSignature: (id: string, attributes: Partial<{
-        signatureId: string;
-        type: "signature" | "initial";
-        dataUrl: string;
-      }>) => ReturnType;
+      updateSignature: (
+        id: string,
+        attributes: Partial<{
+          signatureId: string;
+          type: "signature" | "initial";
+          dataUrl: string;
+        }>,
+      ) => ReturnType;
     };
   }
 }
@@ -53,7 +56,8 @@ export const SignatureNode = Node.create<SignatureNodeOptions>({
       },
       type: {
         default: "signature",
-        parseHTML: (element) => element.getAttribute("data-type") || "signature",
+        parseHTML: (element) =>
+          element.getAttribute("data-type") || "signature",
         renderHTML: (attributes) => {
           return {
             "data-type": attributes.type,
@@ -94,13 +98,16 @@ export const SignatureNode = Node.create<SignatureNodeOptions>({
       "span",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
         "data-signature-node": "true",
-        class: "signature-node inline-block border border-gray-300 rounded bg-white shadow-sm mx-0.5 align-middle",
+        class:
+          "signature-node inline-block border border-gray-300 rounded bg-white shadow-sm mx-0.5 align-middle",
         style: "display: inline-block; line-height: 1; padding: 2px 4px;",
       }),
       [
         "img",
         {
-          src: HTMLAttributes.dataUrl || "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjQwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSI1MCIgeT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk5OSI+U2lnbmF0dXJlPC90ZXh0Pjwvc3ZnPg==",
+          src:
+            HTMLAttributes.dataUrl ||
+            "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjQwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSI1MCIgeT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk5OSI+U2lnbmF0dXJlPC90ZXh0Pjwvc3ZnPg==",
           alt: "Signature",
           class: "signature-image max-h-6 object-contain align-middle",
         },
@@ -136,7 +143,7 @@ export const SignatureNode = Node.create<SignatureNodeOptions>({
                   node.type.createAttributes({
                     ...node.attrs,
                     ...attributes,
-                  })
+                  }),
                 );
                 tr.replaceWith(pos, pos + node.nodeSize, updatedNode);
               }

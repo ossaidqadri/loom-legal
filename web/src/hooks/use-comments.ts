@@ -36,37 +36,46 @@ export function useComments(documentId: string) {
           .where("documentId", "EQUAL", documentId)
           .orderBy("timestamp.createdAt", "DESCENDING");
 
-        watcher = commentsCollection.watch(query, (result: { collection: IComment[]; error?: string }) => {
-          if (result.error) {
-            setError(result.error);
-            setIsLoading(false);
-            return;
-          }
-
-          // Process the comments: remove duplicates and sort
-          const uniqueComments = (result.collection || []).reduce((acc: IComment[], current: IComment) => {
-            const exists = acc.find((c) => c.id === current.id);
-            if (!exists) {
-              acc.push(current);
+        watcher = commentsCollection.watch(
+          query,
+          (result: { collection: IComment[]; error?: string }) => {
+            if (result.error) {
+              setError(result.error);
+              setIsLoading(false);
+              return;
             }
-            return acc;
-          }, []);
 
-          // Sort by createdAt timestamp (newest first)
-          const sortedComments = uniqueComments.sort((a, b) => {
-            const dateA = new Date(a.timestamp.createdAt).getTime();
-            const dateB = new Date(b.timestamp.createdAt).getTime();
-            return dateB - dateA;
-          });
+            // Process the comments: remove duplicates and sort
+            const uniqueComments = (result.collection || []).reduce(
+              (acc: IComment[], current: IComment) => {
+                const exists = acc.find((c) => c.id === current.id);
+                if (!exists) {
+                  acc.push(current);
+                }
+                return acc;
+              },
+              [],
+            );
 
-          setComments(sortedComments);
-          setIsLoading(false);
-        });
+            // Sort by createdAt timestamp (newest first)
+            const sortedComments = uniqueComments.sort((a, b) => {
+              const dateA = new Date(a.timestamp.createdAt).getTime();
+              const dateB = new Date(b.timestamp.createdAt).getTime();
+              return dateB - dateA;
+            });
+
+            setComments(sortedComments);
+            setIsLoading(false);
+          },
+        );
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to initialize comments watcher';
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : "Failed to initialize comments watcher";
         setError(errorMessage);
         setIsLoading(false);
-        console.error('Failed to initialize comments watcher:', err);
+        console.error("Failed to initialize comments watcher:", err);
       }
     };
 
@@ -137,10 +146,7 @@ export function useComments(documentId: string) {
         const commentsCollection = cloudStore.collection("comments");
         await commentsCollection.insert(newComment);
 
-        console.log(
-          "[useComments] Comment created:",
-          commentId,
-        );
+        console.log("[useComments] Comment created:", commentId);
         return commentId;
       } catch (error) {
         console.error("Failed to create comment:", error);
@@ -221,7 +227,8 @@ export function useComments(documentId: string) {
         const query = cloudStore.query.where("id", "EQUAL", commentId);
 
         const existingComment = comments.find((c) => c.id === commentId);
-        const createdAtTimestamp = existingComment?.timestamp.createdAt || new Date().toISOString();
+        const createdAtTimestamp =
+          existingComment?.timestamp.createdAt || new Date().toISOString();
 
         await commentsCollection.update(query, {
           content,
@@ -267,10 +274,7 @@ export function useComments(documentId: string) {
           },
         });
 
-        console.log(
-          "[useComments] Comment resolved:",
-          commentId,
-        );
+        console.log("[useComments] Comment resolved:", commentId);
         return true;
       } catch (error) {
         console.error("Failed to resolve comment:", error);
@@ -294,10 +298,7 @@ export function useComments(documentId: string) {
 
         await commentsCollection.remove(query);
 
-        console.log(
-          "[useComments] Comment deleted:",
-          commentId,
-        );
+        console.log("[useComments] Comment deleted:", commentId);
         return true;
       } catch (error) {
         console.error("Failed to delete comment:", error);

@@ -53,14 +53,23 @@ export function LiveFoldersView({
 
       if (folderId) {
         setShowCreateFolderDialog(false);
-        showToast.success("Folder created", `"${name}" has been created successfully`);
+        showToast.success(
+          "Folder created",
+          `"${name}" has been created successfully`,
+        );
         // Navigate to the newly created folder
         router.push(`/folder/${folderId}`);
       } else {
-        showToast.error("Failed to create folder", "Please check your connection and try again");
+        showToast.error(
+          "Failed to create folder",
+          "Please check your connection and try again",
+        );
       }
     } catch (error) {
-      showToast.error("Failed to create folder", "An unexpected error occurred");
+      showToast.error(
+        "Failed to create folder",
+        "An unexpected error occurred",
+      );
     } finally {
       setIsCreating(false);
     }

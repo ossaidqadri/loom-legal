@@ -65,8 +65,7 @@ export default function ResetPasswordClient() {
       }, 2000);
     } catch (err: any) {
       setError(
-        err?.message ||
-          "Failed to reset password. The link may have expired.",
+        err?.message || "Failed to reset password. The link may have expired.",
       );
     } finally {
       setIsLoading(false);
@@ -102,10 +101,7 @@ export default function ResetPasswordClient() {
 
               {/* Manual link */}
               <div className="text-center text-sm mt-2">
-                <a
-                  href="/auth/login"
-                  className="underline underline-offset-4"
-                >
+                <a href="/auth/login" className="underline underline-offset-4">
                   Go to login now
                 </a>
               </div>
@@ -231,10 +227,7 @@ export default function ResetPasswordClient() {
                   type="submit"
                   className="w-full h-12 text-base rounded-full"
                   disabled={
-                    isLoading ||
-                    !token ||
-                    !newPassword ||
-                    !confirmPassword
+                    isLoading || !token || !newPassword || !confirmPassword
                   }
                 >
                   {isLoading ? (

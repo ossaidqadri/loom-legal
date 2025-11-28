@@ -12,7 +12,10 @@ import { useState, useRef, useCallback } from "react";
 import { useStore } from "@nanostores/react";
 import { cn } from "@/lib/utils";
 import { validateZonePosition, isInPageGap } from "@/lib/signature-blockers";
-import { getPageRelativePosition, type PageDimensions } from "@/lib/signature-positioning";
+import {
+  getPageRelativePosition,
+  type PageDimensions,
+} from "@/lib/signature-positioning";
 import { SafeAreaOverlay } from "./safe-area-overlay";
 import { editorUIState } from "@/state/editor";
 import { nanoid } from "nanoid";
@@ -43,7 +46,9 @@ interface ZoneDragCreatorProps {
     };
   };
   pageCount: number;
-  onZoneCreated: (zone: NonNullable<Document["signatureZones"]>[number]) => void;
+  onZoneCreated: (
+    zone: NonNullable<Document["signatureZones"]>[number],
+  ) => void;
 }
 
 export function ZoneDragCreator({
@@ -86,7 +91,7 @@ export function ZoneDragCreator({
         currentY: y,
       });
     },
-    [isActive, containerRef]
+    [isActive, containerRef],
   );
 
   const handleMouseMove = useCallback(
@@ -105,7 +110,7 @@ export function ZoneDragCreator({
         currentY: y,
       }));
     },
-    [dragState.isDrawing, containerRef]
+    [dragState.isDrawing, containerRef],
   );
 
   const handleMouseUp = useCallback(() => {
@@ -135,7 +140,7 @@ export function ZoneDragCreator({
       top,
       width,
       height,
-      pageDimensions
+      pageDimensions,
     );
 
     // Check if in page gap
@@ -158,14 +163,12 @@ export function ZoneDragCreator({
       pageRelative.position,
       pageSettings.pageWidth,
       pageSettings.pageHeight,
-      pageSettings.margins
+      pageSettings.margins,
     );
 
     if (!validation.isValid) {
       // Log validation error instead of alert (can integrate with toast later)
-      console.warn(
-        validation.message || "Invalid position for signature zone"
-      );
+      console.warn(validation.message || "Invalid position for signature zone");
       setDragState({
         isDrawing: false,
         startX: 0,
@@ -225,14 +228,14 @@ export function ZoneDragCreator({
       top,
       width,
       height,
-      pageDimensions
+      pageDimensions,
     );
     const validation = validateZonePosition(
       pageRelative.pageNumber,
       pageRelative.position,
       pageSettings.pageWidth,
       pageSettings.pageHeight,
-      pageSettings.margins
+      pageSettings.margins,
     );
     const inPageGap = isInPageGap(top, height, pageCount, pageDimensions);
     isValidPosition = validation.isValid && !inPageGap;
@@ -254,7 +257,7 @@ export function ZoneDragCreator({
         className={cn(
           "absolute inset-0",
           isActive && "cursor-crosshair",
-          "z-[45]" // Above safe area overlay, below drag preview
+          "z-[45]", // Above safe area overlay, below drag preview
         )}
         style={{
           pointerEvents: isActive ? "auto" : "none",
@@ -274,7 +277,9 @@ export function ZoneDragCreator({
             width: `${width}px`,
             height: `${height}px`,
             borderColor: isValidPosition ? "var(--lexa-primary)" : "#3b82f6",
-            backgroundColor: isValidPosition ? "var(--lexa-primary)" : "#3b82f6",
+            backgroundColor: isValidPosition
+              ? "var(--lexa-primary)"
+              : "#3b82f6",
           }}
         >
           {/* Size indicator badge */}
@@ -286,7 +291,10 @@ export function ZoneDragCreator({
           {width >= 48 && height >= 48 && (
             <div className="absolute bottom-2 right-2 text-xs font-medium">
               {isValidPosition ? (
-                <span className="text-white px-2 py-0.5 rounded-sm" style={{ backgroundColor: "var(--lexa-primary)" }}>
+                <span
+                  className="text-white px-2 py-0.5 rounded-sm"
+                  style={{ backgroundColor: "var(--lexa-primary)" }}
+                >
                   ✓ Valid
                 </span>
               ) : (

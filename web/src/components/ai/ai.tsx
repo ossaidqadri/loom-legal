@@ -290,7 +290,11 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
       // Redirect to chat URL after first response is complete
       // This ensures WebSocket stays alive until AI response arrives
-      if (typeof window !== 'undefined' && window.location.pathname === '/chat' && actualChatId) {
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname === "/chat" &&
+        actualChatId
+      ) {
         router.push(`/chat/${actualChatId}`);
       }
     };
@@ -734,7 +738,13 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
       {/* Messages Area - flex-1 to take remaining space, with proper scrolling */}
       <ScrollArea className="flex-1 h-0">
-        <div className={messages.length > 0 ? "max-w-3xl mx-auto px-4 py-4 pb-32 min-h-full" : "h-full"}>
+        <div
+          className={
+            messages.length > 0
+              ? "max-w-3xl mx-auto px-4 py-4 pb-32 min-h-full"
+              : "h-full"
+          }
+        >
           {isLoadingChat && previousMessages.length > 0 ? (
             // Show previous messages with fade while loading new chat
             <div className="opacity-30 transition-opacity duration-200">
@@ -763,7 +773,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
               <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
                 <div className="text-center">
                   <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-                    {getTimeBasedGreeting()}, {currentUser?.displayName?.split(" ")[0] || "there"}
+                    {getTimeBasedGreeting()},{" "}
+                    {currentUser?.displayName?.split(" ")[0] || "there"}
                   </h1>
                 </div>
 
@@ -787,7 +798,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                           className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg border border-border text-sm"
                         >
                           <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate max-w-[200px]">{file.name}</span>
+                          <span className="truncate max-w-[200px]">
+                            {file.name}
+                          </span>
                           <span className="text-xs text-muted-foreground">
                             ({(file.size / 1024).toFixed(1)} KB)
                           </span>
@@ -795,7 +808,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            onClick={() => aiChatActions.removeUploadedFile(file.id)}
+                            onClick={() =>
+                              aiChatActions.removeUploadedFile(file.id)
+                            }
                             className="h-5 w-5 rounded-full hover:bg-accent ml-1"
                           >
                             <X className="w-3 h-3" />
@@ -811,7 +826,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   >
                     <PromptInputTextarea
                       value={inputValue}
-                      onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                      onChange={(e) =>
+                        aiChatActions.setInputValue(e.target.value)
+                      }
                       placeholder="Message Lexa AI..."
                       disabled={isTyping || isStreaming || isLoadingChat}
                       className="transition-colors duration-200"
@@ -835,14 +852,16 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                       </Button>
                       <PromptInputSubmit
                         disabled={
-                          !inputValue.trim() || isTyping || isStreaming || isLoadingChat
+                          !inputValue.trim() ||
+                          isTyping ||
+                          isStreaming ||
+                          isLoadingChat
                         }
                         variant={"ghost"}
                         status={isTyping || isStreaming ? "streaming" : "ready"}
                       />
                     </div>
                   </PromptInput>
-
                 </div>
 
                 {/* Suggested Prompts - Simplified buttons */}
@@ -958,7 +977,10 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                 </Button>
                 <PromptInputSubmit
                   disabled={
-                    !inputValue.trim() || isTyping || isStreaming || isLoadingChat
+                    !inputValue.trim() ||
+                    isTyping ||
+                    isStreaming ||
+                    isLoadingChat
                   }
                   variant={"ghost"}
                   status={isTyping || isStreaming ? "streaming" : "ready"}

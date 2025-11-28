@@ -1,7 +1,7 @@
-import { map, computed, onMount } from 'nanostores';
-import type { Document, IFolderItem, ChatConversation } from '@shared-types';
-import cloudStore from '@/lib/cloudstore';
-import { $auth, registerLogoutCleanup } from './auth';
+import { map, computed, onMount } from "nanostores";
+import type { Document, IFolderItem, ChatConversation } from "@shared-types";
+import cloudStore from "@/lib/cloudstore";
+import { $auth, registerLogoutCleanup } from "./auth";
 
 // Define collection types
 export interface Comment {
@@ -86,7 +86,7 @@ export const $collections = map<CollectionsState>({
     analyses: null,
     sharedWithMe: null,
     breadcrumbs: null,
-  }
+  },
 });
 
 // Watcher references for cleanup
@@ -104,7 +104,7 @@ function initializeDocumentsWatcher(userId: string) {
     documentsUnsubscribe();
     documentsUnsubscribe = null;
   }
-  
+
   try {
     const documentsCollection = cloudStore.collection("documents");
     const query = cloudStore.query
@@ -112,15 +112,33 @@ function initializeDocumentsWatcher(userId: string) {
       .where("owner", "EQUAL", userId)
       .limit(1000);
 
-    documentsUnsubscribe = documentsCollection.watch(query, (result: { collection: Document[]; }) => {
-      $collections.setKey('documents', result.collection as Document[]);
-      $collections.setKey('isLoading', { ...$collections.get().isLoading, documents: false });
-      $collections.setKey('errors', { ...$collections.get().errors, documents: null });
-    });
+    documentsUnsubscribe = documentsCollection.watch(
+      query,
+      (result: { collection: Document[] }) => {
+        $collections.setKey("documents", result.collection as Document[]);
+        $collections.setKey("isLoading", {
+          ...$collections.get().isLoading,
+          documents: false,
+        });
+        $collections.setKey("errors", {
+          ...$collections.get().errors,
+          documents: null,
+        });
+      },
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize documents watcher';
-    $collections.setKey('errors', { ...$collections.get().errors, documents: errorMessage });
-    $collections.setKey('isLoading', { ...$collections.get().isLoading, documents: false });
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Failed to initialize documents watcher";
+    $collections.setKey("errors", {
+      ...$collections.get().errors,
+      documents: errorMessage,
+    });
+    $collections.setKey("isLoading", {
+      ...$collections.get().isLoading,
+      documents: false,
+    });
   }
 }
 
@@ -129,7 +147,7 @@ function initializeFoldersWatcher(userId: string) {
     foldersUnsubscribe();
     foldersUnsubscribe = null;
   }
-  
+
   try {
     const foldersCollection = cloudStore.collection("folders");
     const query = cloudStore.query
@@ -137,15 +155,33 @@ function initializeFoldersWatcher(userId: string) {
       .where("permissions.owner", "EQUAL", userId)
       .limit(999);
 
-    foldersUnsubscribe = foldersCollection.watch(query, (result: { collection: IFolderItem[]; }) => {
-      $collections.setKey('folders', result.collection as IFolderItem[]);
-      $collections.setKey('isLoading', { ...$collections.get().isLoading, folders: false });
-      $collections.setKey('errors', { ...$collections.get().errors, folders: null });
-    });
+    foldersUnsubscribe = foldersCollection.watch(
+      query,
+      (result: { collection: IFolderItem[] }) => {
+        $collections.setKey("folders", result.collection as IFolderItem[]);
+        $collections.setKey("isLoading", {
+          ...$collections.get().isLoading,
+          folders: false,
+        });
+        $collections.setKey("errors", {
+          ...$collections.get().errors,
+          folders: null,
+        });
+      },
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize folders watcher';
-    $collections.setKey('errors', { ...$collections.get().errors, folders: errorMessage });
-    $collections.setKey('isLoading', { ...$collections.get().isLoading, folders: false });
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Failed to initialize folders watcher";
+    $collections.setKey("errors", {
+      ...$collections.get().errors,
+      folders: errorMessage,
+    });
+    $collections.setKey("isLoading", {
+      ...$collections.get().isLoading,
+      folders: false,
+    });
   }
 }
 
@@ -154,7 +190,7 @@ function initializeChatsWatcher(userId: string) {
     chatsUnsubscribe();
     chatsUnsubscribe = null;
   }
-  
+
   try {
     const chatsCollection = cloudStore.collection("chats");
     const query = cloudStore.query
@@ -162,15 +198,33 @@ function initializeChatsWatcher(userId: string) {
       .where("owner", "EQUAL", userId)
       .limit(998);
 
-    chatsUnsubscribe = chatsCollection.watch(query, (result: { collection: ChatConversation[]; }) => {
-      $collections.setKey('chats', result.collection as ChatConversation[]);
-      $collections.setKey('isLoading', { ...$collections.get().isLoading, chats: false });
-      $collections.setKey('errors', { ...$collections.get().errors, chats: null });
-    });
+    chatsUnsubscribe = chatsCollection.watch(
+      query,
+      (result: { collection: ChatConversation[] }) => {
+        $collections.setKey("chats", result.collection as ChatConversation[]);
+        $collections.setKey("isLoading", {
+          ...$collections.get().isLoading,
+          chats: false,
+        });
+        $collections.setKey("errors", {
+          ...$collections.get().errors,
+          chats: null,
+        });
+      },
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize chats watcher';
-    $collections.setKey('errors', { ...$collections.get().errors, chats: errorMessage });
-    $collections.setKey('isLoading', { ...$collections.get().isLoading, chats: false });
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Failed to initialize chats watcher";
+    $collections.setKey("errors", {
+      ...$collections.get().errors,
+      chats: errorMessage,
+    });
+    $collections.setKey("isLoading", {
+      ...$collections.get().isLoading,
+      chats: false,
+    });
   }
 }
 
@@ -179,7 +233,7 @@ function initializeCommentsWatcher(userId: string) {
     commentsUnsubscribe();
     commentsUnsubscribe = null;
   }
-  
+
   try {
     const commentsCollection = cloudStore.collection("comments");
     // For comments, we want all comments for documents the user has access to
@@ -198,23 +252,45 @@ function initializeCommentsWatcher(userId: string) {
       .orderBy("timestamp.createdAt", "DESCENDING")
       .limit(997);
 
-    commentsUnsubscribe = commentsCollection.watch(query, (result: { collection: Comment[]; }) => {
-      // Filter client-side to only include comments the user should see
-      const filteredComments = (result.collection as Comment[]).filter(comment => {
-        // User should see: their own comments OR comments they're mentioned in OR comments in documents they have access to
-        return comment.author === userId ||
-               comment.mentions?.includes(userId) ||
-               /* check if user has access to document */ true; // Simplified for now
-      });
+    commentsUnsubscribe = commentsCollection.watch(
+      query,
+      (result: { collection: Comment[] }) => {
+        // Filter client-side to only include comments the user should see
+        const filteredComments = (result.collection as Comment[]).filter(
+          (comment) => {
+            // User should see: their own comments OR comments they're mentioned in OR comments in documents they have access to
+            return (
+              comment.author === userId ||
+              comment.mentions?.includes(userId) ||
+              /* check if user has access to document */ true
+            ); // Simplified for now
+          },
+        );
 
-      $collections.setKey('comments', filteredComments);
-      $collections.setKey('isLoading', { ...$collections.get().isLoading, comments: false });
-      $collections.setKey('errors', { ...$collections.get().errors, comments: null });
-    });
+        $collections.setKey("comments", filteredComments);
+        $collections.setKey("isLoading", {
+          ...$collections.get().isLoading,
+          comments: false,
+        });
+        $collections.setKey("errors", {
+          ...$collections.get().errors,
+          comments: null,
+        });
+      },
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize comments watcher';
-    $collections.setKey('errors', { ...$collections.get().errors, comments: errorMessage });
-    $collections.setKey('isLoading', { ...$collections.get().isLoading, comments: false });
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Failed to initialize comments watcher";
+    $collections.setKey("errors", {
+      ...$collections.get().errors,
+      comments: errorMessage,
+    });
+    $collections.setKey("isLoading", {
+      ...$collections.get().isLoading,
+      comments: false,
+    });
   }
 }
 
@@ -223,7 +299,7 @@ function initializeAnalysesWatcher(userId: string) {
     analysesUnsubscribe();
     analysesUnsubscribe = null;
   }
-  
+
   try {
     const analysesCollection = cloudStore.collection("analyses");
     const query = cloudStore.query
@@ -231,15 +307,33 @@ function initializeAnalysesWatcher(userId: string) {
       .where("owner", "EQUAL", userId)
       .limit(996);
 
-    analysesUnsubscribe = analysesCollection.watch(query, (result: { collection: Analysis[]; }) => {
-      $collections.setKey('analyses', result.collection as Analysis[]);
-      $collections.setKey('isLoading', { ...$collections.get().isLoading, analyses: false });
-      $collections.setKey('errors', { ...$collections.get().errors, analyses: null });
-    });
+    analysesUnsubscribe = analysesCollection.watch(
+      query,
+      (result: { collection: Analysis[] }) => {
+        $collections.setKey("analyses", result.collection as Analysis[]);
+        $collections.setKey("isLoading", {
+          ...$collections.get().isLoading,
+          analyses: false,
+        });
+        $collections.setKey("errors", {
+          ...$collections.get().errors,
+          analyses: null,
+        });
+      },
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize analyses watcher';
-    $collections.setKey('errors', { ...$collections.get().errors, analyses: errorMessage });
-    $collections.setKey('isLoading', { ...$collections.get().isLoading, analyses: false });
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Failed to initialize analyses watcher";
+    $collections.setKey("errors", {
+      ...$collections.get().errors,
+      analyses: errorMessage,
+    });
+    $collections.setKey("isLoading", {
+      ...$collections.get().isLoading,
+      analyses: false,
+    });
   }
 }
 
@@ -248,7 +342,7 @@ function initializeSharedWithMeWatcher(userEmail: string) {
     sharedWithMeUnsubscribe();
     sharedWithMeUnsubscribe = null;
   }
-  
+
   try {
     const documentsCollection = cloudStore.collection("documents");
     const query = cloudStore.query
@@ -256,47 +350,75 @@ function initializeSharedWithMeWatcher(userEmail: string) {
       .orderBy("updatedAt", "DESCENDING")
       .limit(995);
 
-    sharedWithMeUnsubscribe = documentsCollection.watch(query, (result: { collection: Document[]; }) => {
-      const sharedWithMe = (result.collection as Document[]).filter((doc: Document) => {
-        // Only include documents where user is explicitly shared with
-        return doc.sharing?.sharedWith?.some(
-          (shared: any) =>
-            shared.status === "active" &&
-            ((shared.userId && shared.userId === userEmail) ||
-              (shared.email && shared.email === userEmail))
-        ) && doc.owner !== userEmail;
-      });
+    sharedWithMeUnsubscribe = documentsCollection.watch(
+      query,
+      (result: { collection: Document[] }) => {
+        const sharedWithMe = (result.collection as Document[]).filter(
+          (doc: Document) => {
+            // Only include documents where user is explicitly shared with
+            return (
+              doc.sharing?.sharedWith?.some(
+                (shared: any) =>
+                  shared.status === "active" &&
+                  ((shared.userId && shared.userId === userEmail) ||
+                    (shared.email && shared.email === userEmail)),
+              ) && doc.owner !== userEmail
+            );
+          },
+        );
 
-      $collections.setKey('sharedWithMe', sharedWithMe as SharedWithMeDocument[]);
-      $collections.setKey('isLoading', { ...$collections.get().isLoading, sharedWithMe: false });
-      $collections.setKey('errors', { ...$collections.get().errors, sharedWithMe: null });
-    });
+        $collections.setKey(
+          "sharedWithMe",
+          sharedWithMe as SharedWithMeDocument[],
+        );
+        $collections.setKey("isLoading", {
+          ...$collections.get().isLoading,
+          sharedWithMe: false,
+        });
+        $collections.setKey("errors", {
+          ...$collections.get().errors,
+          sharedWithMe: null,
+        });
+      },
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to initialize sharedWithMe watcher';
-    $collections.setKey('errors', { ...$collections.get().errors, sharedWithMe: errorMessage });
-    $collections.setKey('isLoading', { ...$collections.get().isLoading, sharedWithMe: false });
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Failed to initialize sharedWithMe watcher";
+    $collections.setKey("errors", {
+      ...$collections.get().errors,
+      sharedWithMe: errorMessage,
+    });
+    $collections.setKey("isLoading", {
+      ...$collections.get().isLoading,
+      sharedWithMe: false,
+    });
   }
 }
 
 function initializeBreadcrumbsWatcher() {
   // This is special - breadcrumbs are dynamic based on folder path
   // We'll handle this separately when needed
-  $collections.setKey('isLoading', { ...$collections.get().isLoading, breadcrumbs: false });
+  $collections.setKey("isLoading", {
+    ...$collections.get().isLoading,
+    breadcrumbs: false,
+  });
 }
 
 // Main initialization function
 export function initializeCollectionWatchers() {
   const authState = $auth.get();
-  
+
   if (!authState.user || authState.isLoading || !cloudStore) {
     // Reset state when not authenticated
     resetCollections();
     return;
   }
-  
+
   const userId = authState.user.id;
-  const userEmail = authState.user.email || '';
-  
+  const userEmail = authState.user.email || "";
+
   // Initialize all watchers
   initializeDocumentsWatcher(userId);
   initializeFoldersWatcher(userId);
@@ -310,14 +432,14 @@ export function initializeCollectionWatchers() {
 // Cleanup function
 export function cleanupCollectionWatchers() {
   // Stop all watchers - check typeof since watch() may return non-function values
-  if (typeof documentsUnsubscribe === 'function') documentsUnsubscribe();
-  if (typeof foldersUnsubscribe === 'function') foldersUnsubscribe();
-  if (typeof chatsUnsubscribe === 'function') chatsUnsubscribe();
-  if (typeof commentsUnsubscribe === 'function') commentsUnsubscribe();
-  if (typeof analysesUnsubscribe === 'function') analysesUnsubscribe();
-  if (typeof sharedWithMeUnsubscribe === 'function') sharedWithMeUnsubscribe();
-  if (typeof breadcrumbsUnsubscribe === 'function') breadcrumbsUnsubscribe();
-  
+  if (typeof documentsUnsubscribe === "function") documentsUnsubscribe();
+  if (typeof foldersUnsubscribe === "function") foldersUnsubscribe();
+  if (typeof chatsUnsubscribe === "function") chatsUnsubscribe();
+  if (typeof commentsUnsubscribe === "function") commentsUnsubscribe();
+  if (typeof analysesUnsubscribe === "function") analysesUnsubscribe();
+  if (typeof sharedWithMeUnsubscribe === "function") sharedWithMeUnsubscribe();
+  if (typeof breadcrumbsUnsubscribe === "function") breadcrumbsUnsubscribe();
+
   // Clear references
   documentsUnsubscribe = null;
   foldersUnsubscribe = null;
@@ -326,7 +448,7 @@ export function cleanupCollectionWatchers() {
   analysesUnsubscribe = null;
   sharedWithMeUnsubscribe = null;
   breadcrumbsUnsubscribe = null;
-  
+
   // Reset state
   resetCollections();
 }
@@ -357,7 +479,7 @@ function resetCollections() {
       analyses: null,
       sharedWithMe: null,
       breadcrumbs: null,
-    }
+    },
   });
 }
 
@@ -369,7 +491,9 @@ $auth.subscribe((authState) => {
     if (cloudStore) {
       initializeCollectionWatchers();
     } else {
-      console.warn('CloudStore not available, skipping watchers initialization');
+      console.warn(
+        "CloudStore not available, skipping watchers initialization",
+      );
     }
   }
 });
@@ -390,7 +514,10 @@ export const $recentDocuments = computed($collections, (collections) => {
   return collections?.documents && Array.isArray(collections.documents)
     ? collections.documents
         .slice()
-        .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        )
         .slice(0, 10)
     : [];
 });
@@ -399,7 +526,11 @@ export const $recentFolders = computed($collections, (collections) => {
   return collections?.folders && Array.isArray(collections.folders)
     ? collections.folders
         .slice()
-        .sort((a, b) => new Date(b.timestamp.updatedAt).getTime() - new Date(a.timestamp.updatedAt).getTime())
+        .sort(
+          (a, b) =>
+            new Date(b.timestamp.updatedAt).getTime() -
+            new Date(a.timestamp.updatedAt).getTime(),
+        )
         .slice(0, 10)
     : [];
 });
@@ -408,8 +539,8 @@ export const $recentFolders = computed($collections, (collections) => {
 export const getDocumentsInFolder = (folderId: string) =>
   computed($collections, (collections) => {
     return collections?.documents && Array.isArray(collections.documents)
-      ? collections.documents.filter(doc =>
-          doc.location === folderId || doc.parents?.includes(folderId)
+      ? collections.documents.filter(
+          (doc) => doc.location === folderId || doc.parents?.includes(folderId),
         )
       : [];
   });
@@ -418,10 +549,11 @@ export const getDocumentsInFolder = (folderId: string) =>
 export const getSharedWithMeForUser = (userEmail: string) =>
   computed($collections, (collections) => {
     return collections?.sharedWithMe && Array.isArray(collections.sharedWithMe)
-      ? collections.sharedWithMe.filter(doc =>
+      ? collections.sharedWithMe.filter((doc) =>
           doc.sharing?.sharedWith?.some(
-            (shared: any) => shared.email === userEmail || shared.userId === userEmail
-          )
+            (shared: any) =>
+              shared.email === userEmail || shared.userId === userEmail,
+          ),
         )
       : [];
   });

@@ -12,9 +12,12 @@ export function useAnalyses(documentId: string) {
 
   // Get analyses for this document from the unified store
   const { analyses, isLoading } = useMemo(() => {
-    const documentAnalyses = collections?.analyses && Array.isArray(collections.analyses)
-      ? collections.analyses.filter(analysis => analysis.documentId === documentId)
-      : [];
+    const documentAnalyses =
+      collections?.analyses && Array.isArray(collections.analyses)
+        ? collections.analyses.filter(
+            (analysis) => analysis.documentId === documentId,
+          )
+        : [];
 
     // Sort by createdAt timestamp (newest first)
     const sortedAnalyses = documentAnalyses.sort((a, b) => {
@@ -25,7 +28,7 @@ export function useAnalyses(documentId: string) {
 
     return {
       analyses: sortedAnalyses,
-      isLoading: collections?.isLoading?.analyses ?? true
+      isLoading: collections?.isLoading?.analyses ?? true,
     };
   }, [collections, documentId]);
 

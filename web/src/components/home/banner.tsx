@@ -12,7 +12,9 @@ export function Banner() {
   const authState = useStore($auth);
 
   const displayName = authState.user?.displayName;
-  const welcomeText = displayName ? `Welcome back, ${displayName}` : "Welcome to Lexa";
+  const welcomeText = displayName
+    ? `Welcome back, ${displayName}`
+    : "Welcome to Lexa";
 
   return (
     <div
@@ -38,12 +40,21 @@ export function Banner() {
         {/* Animated gradient background */}
         <div className="pointer-events-none absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-br from-primary to-teal-950" />
-          <figure className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-800/60 to-teal-800/60 blur-[120px] animate-spin" style={{ animationDuration: '20s' }} />
+          <figure
+            className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-800/60 to-teal-800/60 blur-[120px] animate-spin"
+            style={{ animationDuration: "20s" }}
+          />
         </div>
 
         {/* Accent blur for depth */}
-        <figure className="pointer-events-none absolute left-[5%] top-[20%] z-1 aspect-square w-[200px] rounded-full bg-primary/50 blur-[100px] animate-pulse" style={{ animationDuration: '8s' }} />
-        <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-1 aspect-square w-[180px] rounded-full bg-teal-700/50 blur-[80px] animate-pulse" style={{ animationDuration: '10s' }} />
+        <figure
+          className="pointer-events-none absolute left-[5%] top-[20%] z-1 aspect-square w-[200px] rounded-full bg-primary/50 blur-[100px] animate-pulse"
+          style={{ animationDuration: "8s" }}
+        />
+        <figure
+          className="pointer-events-none absolute right-[5%] bottom-[20%] z-1 aspect-square w-[180px] rounded-full bg-teal-700/50 blur-[80px] animate-pulse"
+          style={{ animationDuration: "10s" }}
+        />
       </div>
     </div>
   );

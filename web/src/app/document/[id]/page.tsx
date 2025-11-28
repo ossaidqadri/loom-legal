@@ -67,7 +67,7 @@ export default function DocumentPage({
 
     // Subscribe to collections store to get document updates for page title
     const unsubscribe = $collections.subscribe((collections) => {
-      const doc = collections?.documents?.find(d => d._id === documentId);
+      const doc = collections?.documents?.find((d) => d._id === documentId);
       if (doc) {
         document.title = `${doc.title} | Lexa Document Editor`;
       }
@@ -103,7 +103,10 @@ export default function DocumentPage({
 
       // Only apply padding on desktop (md breakpoint = 768px)
       const isDesktop = window.innerWidth >= 768;
-      const totalSidebarWidth = isDesktop ? (state.isAIPanelOpen ? 320 : 0) + (state.isCommentsSidebarOpen ? 320 : 0) : 0;
+      const totalSidebarWidth = isDesktop
+        ? (state.isAIPanelOpen ? 320 : 0) +
+          (state.isCommentsSidebarOpen ? 320 : 0)
+        : 0;
 
       if (header) {
         header.style.paddingRight = `${totalSidebarWidth}px`;
@@ -149,7 +152,10 @@ export default function DocumentPage({
     >
       <Editor
         documentId={documentId}
-        hocusPocusHost={process.env.HOCUSPOCUS_URI ?? "https://client5.otherdev.com/hocuspocus/v1/"}
+        hocusPocusHost={
+          process.env.HOCUSPOCUS_URI ??
+          "https://client5.otherdev.com/hocuspocus/v1/"
+        }
       />
     </ReactHome>
   );

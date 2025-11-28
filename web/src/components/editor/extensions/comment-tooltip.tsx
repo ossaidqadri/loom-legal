@@ -79,7 +79,9 @@ export const CommentTooltip: React.FC<CommentTooltipProps> = ({
     >
       <div className="flex items-start gap-2">
         <div className="flex-shrink-0">
-          <div className={`w-3 h-3 rounded-full mt-2 ${resolved ? "bg-green-500" : "bg-blue-500"}`}></div>
+          <div
+            className={`w-3 h-3 rounded-full mt-2 ${resolved ? "bg-green-500" : "bg-blue-500"}`}
+          ></div>
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
@@ -90,9 +92,7 @@ export const CommentTooltip: React.FC<CommentTooltipProps> = ({
               {resolved ? "Resolved" : "Pending"}
             </span>
           </div>
-          <p className="text-sm text-gray-700 break-words">
-            {content}
-          </p>
+          <p className="text-sm text-gray-700 break-words">{content}</p>
         </div>
       </div>
       <div className="flex items-center justify-end gap-2 mt-3">

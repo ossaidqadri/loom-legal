@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useStore } from "@nanostores/react";
 import { useMemo } from "react";
@@ -46,18 +46,25 @@ export function SiteHeader({
 
     if (totalOpen === 0) return "mr-0";
     if (totalOpen > 1) return "mr-80"; // 320px
-  }, [isEditorPage, editorUI.isSignatureSidebarOpen, editorUI.isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
+  }, [
+    isEditorPage,
+    editorUI.isSignatureSidebarOpen,
+    editorUI.isCommentsSidebarOpen,
+    editorUI.isAIPanelOpen,
+  ]);
 
   // Hide sidebar trigger on mobile when searching
   const shouldHideSidebarTrigger = (searchOpen || isSearching) && isMobile;
 
   return (
-    <header className={cn(
-      "w-full justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-all duration-300 ease-in-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
-      isScrolled && "shadow-sm",
-      isEditorPage && "bg-sidebar",
-      sidebarMargin
-    )}>
+    <header
+      className={cn(
+        "w-full justify-between flex h-(--header-height) shrink-0 items-center gap-2 transition-all duration-300 ease-in-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
+        isScrolled && "shadow-sm",
+        isEditorPage && "bg-sidebar",
+        sidebarMargin,
+      )}
+    >
       <div
         className={cn(
           "px-4 lg:px-4 py-3 flex w-full  items-center gap-2",
@@ -66,7 +73,10 @@ export function SiteHeader({
       >
         {!shouldHideSidebarTrigger && (
           <SidebarTrigger
-            className={cn("h-6 w-6 p-4 rounded-full transition-opacity duration-200", "opacity-100")}
+            className={cn(
+              "h-6 w-6 p-4 rounded-full transition-opacity duration-200",
+              "opacity-100",
+            )}
           />
         )}
 

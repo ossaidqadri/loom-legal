@@ -12,12 +12,10 @@ export const API = {
     process.env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL ?? "ws://localhost:1235",
 
   // AI Service
-  AI_URL:
-    process.env.NEXT_PUBLIC_AI_BASE_URL ?? "http://localhost:8000",
+  AI_URL: process.env.NEXT_PUBLIC_AI_BASE_URL ?? "http://localhost:8000",
   AI_WS:
     process.env.NEXT_PUBLIC_AI_WEBSOCKET_URL ?? "ws://localhost:8000/ws/chat",
-  AI_UPLIFT_ASSISTANT_ID:
-    process.env.NEXT_PUBLIC_UPLIFT_ASSISTANT_ID ?? "",
+  AI_UPLIFT_ASSISTANT_ID: process.env.NEXT_PUBLIC_UPLIFT_ASSISTANT_ID ?? "",
 
   // CloudStore
   CLOUDSTORE_URL:
@@ -25,18 +23,22 @@ export const API = {
 
   // Auth Service
   AUTH_URL:
-    process.env.NEXT_PUBLIC_AUTH_BASE_URL ?? "https://lxauthentication.deployments.otherdev.com",
+    process.env.NEXT_PUBLIC_AUTH_BASE_URL ??
+    "https://lxauthentication.deployments.otherdev.com",
 } as const;
 
 export const SECURITY = {
   ALLOWED_ORIGINS:
-    process.env.NEXT_PUBLIC_ALLOWED_ORIGINS ?? "http://localhost:4321,http://localhost:3000",
+    process.env.NEXT_PUBLIC_ALLOWED_ORIGINS ??
+    "http://localhost:4321,http://localhost:3000",
 } as const;
 
 export const FEATURES = {
   AI_CHAT: (process.env.NEXT_PUBLIC_ENABLE_AI_CHAT ?? "true") === "true",
-  COLLABORATION: (process.env.NEXT_PUBLIC_ENABLE_COLLABORATION ?? "true") === "true",
-  FILE_UPLOAD: (process.env.NEXT_PUBLIC_ENABLE_FILE_UPLOAD ?? "true") === "true",
+  COLLABORATION:
+    (process.env.NEXT_PUBLIC_ENABLE_COLLABORATION ?? "true") === "true",
+  FILE_UPLOAD:
+    (process.env.NEXT_PUBLIC_ENABLE_FILE_UPLOAD ?? "true") === "true",
   DEBUG_MODE: (process.env.NEXT_PUBLIC_DEBUG_MODE ?? "false") === "true",
   REACT_SCAN: (process.env.NEXT_PUBLIC_ENABLE_REACT_SCAN ?? "false") === "true",
 } as const;

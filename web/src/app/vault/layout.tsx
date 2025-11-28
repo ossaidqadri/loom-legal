@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'My Vault | Lexa',
-  description: 'Securely store and manage all your legal documents in your personal vault',
+  title: "My Vault | Lexa",
+  description:
+    "Securely store and manage all your legal documents in your personal vault",
 };
 
 export default function VaultLayout({

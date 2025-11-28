@@ -112,8 +112,12 @@ export function ShareDialog({
     useState<GeneralAccess>("restricted");
   const [showPeopleWithAccess, setShowPeopleWithAccess] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [selectedZonesToAssign, setSelectedZonesToAssign] = useState<string[]>([]);
-  const [zoneAssignments, setZoneAssignments] = useState<Record<string, string[]>>({});
+  const [selectedZonesToAssign, setSelectedZonesToAssign] = useState<string[]>(
+    [],
+  );
+  const [zoneAssignments, setZoneAssignments] = useState<
+    Record<string, string[]>
+  >({});
 
   // Settings state
   const [allowEditorsShare, setAllowEditorsShare] = useState(true);
@@ -125,7 +129,9 @@ export function ShareDialog({
 
   // Get unassigned signature zones
   const unassignedZones =
-    document?.signatureZones?.filter((z) => z.assignedTo.email === "unassigned") || [];
+    document?.signatureZones?.filter(
+      (z) => z.assignedTo.email === "unassigned",
+    ) || [];
   const unassignedZonesCount = unassignedZones.length;
 
   const isOwner = user && document.owner === user.id;
@@ -157,7 +163,11 @@ export function ShareDialog({
 
   // Auto-select unassigned zones when permission changes to "signer" in send-invitation view
   useEffect(() => {
-    if (viewState === "send-invitation" && permission === "signer" && unassignedZones.length > 0) {
+    if (
+      viewState === "send-invitation" &&
+      permission === "signer" &&
+      unassignedZones.length > 0
+    ) {
       // Only pre-select if no zones are currently selected
       if (selectedZonesToAssign.length === 0) {
         setSelectedZonesToAssign(unassignedZones.map((z) => z.id));
@@ -166,91 +176,103 @@ export function ShareDialog({
   }, [permission, viewState, unassignedZones, selectedZonesToAssign.length]);
 
   // Search users - improved to include already shared users
-  const searchUsers = useCallback(async (query: string) => {
-    if (!query.trim() || query.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-
-    try {
-      const searchLower = query.toLowerCase();
-      const results: UserSearchResult[] = [];
-
-      // First, search in already shared users (local state)
-      const localMatches = sharedUsers
-        .filter((u) =>
-          u.email.toLowerCase().includes(searchLower) ||
-          u.displayName?.toLowerCase().includes(searchLower)
-        )
-        .map((u) => ({
-          id: u.userId || u.email,
-          email: u.email,
-          displayName: u.displayName,
-        }));
-
-      results.push(...localMatches);
-
-      // Then search via API endpoint with auth header
-      try {
-        const response = await fetch(`/api/v1/users/search?q=${encodeURIComponent(query)}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${user?.id || ""}`,
-          },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const apiUsers: UserSearchResult[] = (data?.users || []).map(
-            (u: any) => ({
-              id: u.id || u._id,
-              email: u.email,
-              displayName: u.displayName || u.name,
-            }),
-          );
-
-          // Merge and deduplicate by email
-          const uniqueEmails = new Set(results.map(r => r.email.toLowerCase()));
-          const newUsers = apiUsers.filter(
-            u => !uniqueEmails.has(u.email.toLowerCase())
-          );
-
-          results.push(...newUsers);
-        }
-      } catch (apiError) {
-        console.error("API user search failed:", apiError);
-        // Fall back to CloudStore if API fails
-        if (cloudStore) {
-          const usersCollection = cloudStore.collection("users");
-          const emailQuery = cloudStore.query
-            .where("email", "CONTAINS", searchLower)
-            .limit(10);
-          const result = await usersCollection.get(emailQuery);
-
-          const dbUsers: UserSearchResult[] = (result?.collection || []).map(
-            (u: any) => ({
-              id: u._id || u._id,
-              email: u.email,
-              displayName: u.displayName || u.name,
-            }),
-          );
-
-          const uniqueEmails = new Set(results.map(r => r.email.toLowerCase()));
-          const newUsers = dbUsers.filter(
-            u => !uniqueEmails.has(u.email.toLowerCase())
-          );
-
-          results.push(...newUsers);
-        }
+  const searchUsers = useCallback(
+    async (query: string) => {
+      if (!query.trim() || query.length < 2) {
+        setSearchResults([]);
+        return;
       }
 
-      setSearchResults(results.slice(0, 5)); // Limit to 5 total results
-    } catch (error) {
-      console.error("User search failed:", error);
-      setSearchResults([]);
-    }
-  }, [sharedUsers, user]);
+      try {
+        const searchLower = query.toLowerCase();
+        const results: UserSearchResult[] = [];
+
+        // First, search in already shared users (local state)
+        const localMatches = sharedUsers
+          .filter(
+            (u) =>
+              u.email.toLowerCase().includes(searchLower) ||
+              u.displayName?.toLowerCase().includes(searchLower),
+          )
+          .map((u) => ({
+            id: u.userId || u.email,
+            email: u.email,
+            displayName: u.displayName,
+          }));
+
+        results.push(...localMatches);
+
+        // Then search via API endpoint with auth header
+        try {
+          const response = await fetch(
+            process.env.NEXT_PUBLIC_AUTH_BASE_URL +
+              `/api/v1/users/search?q=${encodeURIComponent(query)}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${user?.id || ""}`,
+              },
+            },
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            const apiUsers: UserSearchResult[] = (data?.users || []).map(
+              (u: any) => ({
+                id: u.id || u._id,
+                email: u.email,
+                displayName: u.displayName || u.name,
+              }),
+            );
+
+            // Merge and deduplicate by email
+            const uniqueEmails = new Set(
+              results.map((r) => r.email.toLowerCase()),
+            );
+            const newUsers = apiUsers.filter(
+              (u) => !uniqueEmails.has(u.email.toLowerCase()),
+            );
+
+            results.push(...newUsers);
+          }
+        } catch (apiError) {
+          console.error("API user search failed:", apiError);
+          // Fall back to CloudStore if API fails
+          if (cloudStore) {
+            const usersCollection = cloudStore.collection("users");
+            const emailQuery = cloudStore.query
+              .where("email", "CONTAINS", searchLower)
+              .limit(10);
+            const result = await usersCollection.get(emailQuery);
+
+            const dbUsers: UserSearchResult[] = (result?.collection || []).map(
+              (u: any) => ({
+                id: u._id || u._id,
+                email: u.email,
+                displayName: u.displayName || u.name,
+              }),
+            );
+
+            const uniqueEmails = new Set(
+              results.map((r) => r.email.toLowerCase()),
+            );
+            const newUsers = dbUsers.filter(
+              (u) => !uniqueEmails.has(u.email.toLowerCase()),
+            );
+
+            results.push(...newUsers);
+          }
+        }
+
+        setSearchResults(results.slice(0, 5)); // Limit to 5 total results
+      } catch (error) {
+        console.error("User search failed:", error);
+        setSearchResults([]);
+      }
+    },
+    [sharedUsers, user],
+  );
 
   // Debounced search
   useEffect(() => {
@@ -435,7 +457,10 @@ export function ShareDialog({
         updatedZones = document.signatureZones?.map((zone) => {
           // Find which email this zone should be assigned to
           for (const [email, zoneIds] of Object.entries(zoneAssignments)) {
-            if (zoneIds.includes(zone.id) && zone.assignedTo.email === "unassigned") {
+            if (
+              zoneIds.includes(zone.id) &&
+              zone.assignedTo.email === "unassigned"
+            ) {
               return {
                 ...zone,
                 assignedTo: {
@@ -475,7 +500,18 @@ export function ShareDialog({
     } finally {
       setIsSaving(false);
     }
-  }, [document, sharedUsers, zoneAssignments, updateDocument, onOpenChange, user, isOwner, allowEditorsShare, editorsCanDownload, viewersCanDownload]);
+  }, [
+    document,
+    sharedUsers,
+    zoneAssignments,
+    updateDocument,
+    onOpenChange,
+    user,
+    isOwner,
+    allowEditorsShare,
+    editorsCanDownload,
+    viewersCanDownload,
+  ]);
 
   const getInitials = (name?: string | null, email?: string | null) => {
     const displayName = name || email || "?";
@@ -486,7 +522,10 @@ export function ShareDialog({
   if (viewState === "main") {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent showCloseButton={false} className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none md:max-w-4xl md:max-h-[90vh] md:w-auto md:h-auto md:top-[50%] md:left-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:rounded-lg">
+        <DialogContent
+          showCloseButton={false}
+          className="p-0 bg-background w-full h-full max-w-full max-h-full top-0 left-0 translate-x-0 translate-y-0 rounded-none md:max-w-4xl md:max-h-[90vh] md:w-auto md:h-auto md:top-[50%] md:left-[50%] md:translate-x-[-50%] md:translate-y-[-50%] md:rounded-lg"
+        >
           <DialogHeader className="px-6 pt-6 pb-4">
             <div className="flex items-center justify-between gap-x-4">
               <DialogTitle className="text-lg md:text-xl text-left">
@@ -519,14 +558,13 @@ export function ShareDialog({
                   </TooltipContent>
                 </Tooltip>
                 <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => onOpenChange(false)}
-                    >
-                      <XIcon className="h-4 w-4" />
-                    </Button>
-
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => onOpenChange(false)}
+                >
+                  <XIcon className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           </DialogHeader>
@@ -538,7 +576,8 @@ export function ShareDialog({
                 <div className="relative">
                   <Input
                     placeholder="Add people, groups, spaces, and calendar events"
-                    value={searchQuery} autoFocus={true}
+                    value={searchQuery}
+                    autoFocus={true}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setSearchOpen(true);
@@ -672,7 +711,10 @@ export function ShareDialog({
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <Avatar className="h-10 w-10">
-                          <AvatarFallback className="text-white" style={{ backgroundColor: "var(--lexa-primary)" }}>
+                          <AvatarFallback
+                            className="text-white"
+                            style={{ backgroundColor: "var(--lexa-primary)" }}
+                          >
                             {getInitials(
                               sharedUser.displayName,
                               sharedUser.email,
@@ -855,7 +897,8 @@ export function ShareDialog({
             {permission === "signer" && unassignedZones.length > 0 && (
               <div className="space-y-2">
                 <Label className="text-sm font-medium">
-                  Assign Signature Zones ({selectedZonesToAssign.length}/{unassignedZones.length} selected)
+                  Assign Signature Zones ({selectedZonesToAssign.length}/
+                  {unassignedZones.length} selected)
                 </Label>
                 <div className="max-h-[25vh] overflow-y-auto border border-border rounded-md bg-muted/30">
                   <div className="space-y-2 p-3">
@@ -863,16 +906,24 @@ export function ShareDialog({
                     <div className="flex items-center gap-3 p-4 bg-card rounded-lg border border-border hover:bg-muted/50 hover:border-primary/50 transition-colors">
                       <Checkbox
                         id="select-all-zones"
-                        checked={selectedZonesToAssign.length === unassignedZones.length}
+                        checked={
+                          selectedZonesToAssign.length ===
+                          unassignedZones.length
+                        }
                         onCheckedChange={(checked) => {
                           if (checked) {
-                            setSelectedZonesToAssign(unassignedZones.map((z) => z.id));
+                            setSelectedZonesToAssign(
+                              unassignedZones.map((z) => z.id),
+                            );
                           } else {
                             setSelectedZonesToAssign([]);
                           }
                         }}
                       />
-                      <Label htmlFor="select-all-zones" className="text-sm font-semibold cursor-pointer">
+                      <Label
+                        htmlFor="select-all-zones"
+                        className="text-sm font-semibold cursor-pointer"
+                      >
                         Select All
                       </Label>
                     </div>
@@ -888,10 +939,13 @@ export function ShareDialog({
                           checked={selectedZonesToAssign.includes(zone.id)}
                           onCheckedChange={(checked) => {
                             if (checked) {
-                              setSelectedZonesToAssign((prev) => [...prev, zone.id]);
+                              setSelectedZonesToAssign((prev) => [
+                                ...prev,
+                                zone.id,
+                              ]);
                             } else {
                               setSelectedZonesToAssign((prev) =>
-                                prev.filter((id) => id !== zone.id)
+                                prev.filter((id) => id !== zone.id),
                               );
                             }
                           }}
@@ -901,7 +955,9 @@ export function ShareDialog({
                           className="flex-1 text-sm cursor-pointer"
                         >
                           <span className="font-semibold block">
-                            {zone.type === "signature" ? "Signature" : "Initial"}
+                            {zone.type === "signature"
+                              ? "Signature"
+                              : "Initial"}
                           </span>
                           <span className="text-muted-foreground text-xs">
                             Page {zone.pageNumber}
@@ -1003,7 +1059,9 @@ export function ShareDialog({
                 <Checkbox
                   id="editors-share"
                   checked={allowEditorsShare}
-                  onCheckedChange={(checked) => setAllowEditorsShare(checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    setAllowEditorsShare(checked as boolean)
+                  }
                 />
                 <div className="flex-1">
                   <Label
@@ -1028,7 +1086,9 @@ export function ShareDialog({
                 <Checkbox
                   id="editors-download"
                   checked={editorsCanDownload}
-                  onCheckedChange={(checked) => setEditorsCanDownload(checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    setEditorsCanDownload(checked as boolean)
+                  }
                 />
                 <Label
                   htmlFor="editors-download"
@@ -1041,7 +1101,9 @@ export function ShareDialog({
                 <Checkbox
                   id="viewers-download"
                   checked={viewersCanDownload}
-                  onCheckedChange={(checked) => setViewersCanDownload(checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    setViewersCanDownload(checked as boolean)
+                  }
                 />
                 <Label
                   htmlFor="viewers-download"

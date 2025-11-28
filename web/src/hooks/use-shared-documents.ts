@@ -10,21 +10,22 @@ export function useSharedDocuments() {
 
   // Filter shared documents for current user
   const { sharedDocuments, isLoading } = useMemo(() => {
-    const docs = collections?.sharedWithMe && Array.isArray(collections.sharedWithMe)
-      ? collections.sharedWithMe.filter((doc: any) => {
-          // Filter based on current user being in sharedWith list and not being owner
-          if (!authState.user?.email) return false;
+    const docs =
+      collections?.sharedWithMe && Array.isArray(collections.sharedWithMe)
+        ? collections.sharedWithMe.filter((doc: any) => {
+            // Filter based on current user being in sharedWith list and not being owner
+            if (!authState.user?.email) return false;
 
-          const isSharedWithUser = doc.sharing?.sharedWith?.some(
-            (shared: any) =>
-              shared.status === "active" &&
-              ((shared.userId && shared.userId === authState.user.id) ||
-                (shared.email && shared.email === authState.user.email))
-          );
+            const isSharedWithUser = doc.sharing?.sharedWith?.some(
+              (shared: any) =>
+                shared.status === "active" &&
+                ((shared.userId && shared.userId === authState.user.id) ||
+                  (shared.email && shared.email === authState.user.email)),
+            );
 
-          return isSharedWithUser && doc.owner !== authState.user.id;
-        })
-      : [];
+            return isSharedWithUser && doc.owner !== authState.user.id;
+          })
+        : [];
 
     return {
       sharedDocuments: docs,

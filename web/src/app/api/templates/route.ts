@@ -80,9 +80,9 @@ export async function GET(request: NextRequest) {
       {
         // Opt out of caching with Cache-Control header
         headers: {
-          'Cache-Control': 'no-store, max-age=0',
+          "Cache-Control": "no-store, max-age=0",
         },
-      }
+      },
     );
   } catch (error) {
     console.error("Error fetching templates:", error);
@@ -91,12 +91,12 @@ export async function GET(request: NextRequest) {
         success: false,
         error: "Failed to fetch templates",
       },
-      { 
+      {
         status: 500,
         headers: {
-          'Cache-Control': 'no-store, max-age=0',
+          "Cache-Control": "no-store, max-age=0",
         },
-      }
+      },
     );
   }
 }

@@ -54,7 +54,11 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
             ? "text-white"
             : "bg-slate-400/20 hover:bg-slate-400/30"
         }`}
-        style={formatState.isBulletList ? { backgroundColor: "var(--lexa-primary)" } : {}}
+        style={
+          formatState.isBulletList
+            ? { backgroundColor: "var(--lexa-primary)" }
+            : {}
+        }
         aria-label="Bullet list"
       >
         <List className="h-4 w-4" />
@@ -71,7 +75,11 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
             ? "text-white"
             : "bg-slate-400/20 hover:bg-slate-400/30"
         }`}
-        style={formatState.isOrderedList ? { backgroundColor: "var(--lexa-primary)" } : {}}
+        style={
+          formatState.isOrderedList
+            ? { backgroundColor: "var(--lexa-primary)" }
+            : {}
+        }
         aria-label="Numbered list"
       >
         <ListOrdered className="h-4 w-4" />

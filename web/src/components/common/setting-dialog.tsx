@@ -323,7 +323,9 @@ function SecuritySettings() {
                             await auth.logout();
                           } catch (error) {
                             console.error("Error deleting account:", error);
-                            alert("Failed to delete account. Please try again.");
+                            alert(
+                              "Failed to delete account. Please try again.",
+                            );
                           }
                         }}
                       >

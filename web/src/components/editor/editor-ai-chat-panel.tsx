@@ -283,18 +283,15 @@ export function EditorAIChatPanel({
     }
   }, []);
 
-  const handleSuggestedQuestion = useCallback(
-    (question: string) => {
-      aiChatActions.setInputValue(question);
-      // Auto-focus textarea
-      if (textareaRef.current) {
-        setTimeout(() => {
-          textareaRef.current?.focus();
-        }, 0);
-      }
-    },
-    [],
-  );
+  const handleSuggestedQuestion = useCallback((question: string) => {
+    aiChatActions.setInputValue(question);
+    // Auto-focus textarea
+    if (textareaRef.current) {
+      setTimeout(() => {
+        textareaRef.current?.focus();
+      }, 0);
+    }
+  }, []);
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -326,167 +323,170 @@ export function EditorAIChatPanel({
           isOpen ? "right-0 translate-x-0" : "right-[-320px]",
         )}
       >
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center">
-            {/* <img
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full flex items-center justify-center">
+              {/* <img
               src="/assets/ai-button-bg.png"
               className="flex-1 group-hover:scale-110"
               loading="lazy"
               alt="AI Assistant"
             /> */}
-            <Sparkles className="h-4 w-4 text-foreground absolute" />
+              <Sparkles className="h-4 w-4 text-foreground absolute" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold">Ask Lexa</h3>
+              <p className="text-xs text-muted-foreground">Ready to help!</p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold">Ask Lexa</h3>
-            <p className="text-xs text-muted-foreground">Ready to help!</p>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCloseAIPanel}
+              className="h-8 w-8 p-0"
+              aria-label="Close AI Assistant"
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
         </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleCloseAIPanel}
-            className="h-8 w-8 p-0"
-            aria-label="Close AI Assistant"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
 
-      {/* Messages Area */}
-      <div className="flex-1 overflow-hidden">
-        <ScrollArea className="h-full">
-          <div
-            className="px-4 py-4 space-y-6"
-            role="log"
-            aria-live="polite"
-            aria-label="Chat conversation"
-          >
-            {messages.length === 0 ? (
-              <div className="h-full flex items-center justify-center">
-                <div className="text-center space-y-4 px-4 max-w-xs">
-                  <div className="w-14 h-14 bg-primary text-white rounded-lg flex items-center justify-center mx-auto">
-                    <Sparkles className="w-7 h-7" />
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-sm text-foreground">
-                      Ask Lexa
-                    </h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Get help with writing, editing, and improving your document
-                    </p>
-                  </div>
-                  <div className="space-y-3 pt-2">
-                    <p className="text-xs font-medium text-muted-foreground">Try asking about:</p>
+        {/* Messages Area */}
+        <div className="flex-1 overflow-hidden">
+          <ScrollArea className="h-full">
+            <div
+              className="px-4 py-4 space-y-6"
+              role="log"
+              aria-live="polite"
+              aria-label="Chat conversation"
+            >
+              {messages.length === 0 ? (
+                <div className="h-full flex items-center justify-center">
+                  <div className="text-center space-y-4 px-4 max-w-xs">
+                    <div className="w-14 h-14 bg-primary text-white rounded-lg flex items-center justify-center mx-auto">
+                      <Sparkles className="w-7 h-7" />
+                    </div>
                     <div className="space-y-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          handleSuggestedQuestion(
-                            "How can I improve the clarity and tone of this document?"
-                          )
-                        }
-                        className="w-full justify-start text-left text-xs h-auto py-2 px-3"
-                      >
-                        Improve content
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          handleSuggestedQuestion(
-                            "Check my grammar and suggest any improvements to the tone"
-                          )
-                        }
-                        className="w-full justify-start text-left text-xs h-auto py-2 px-3"
-                      >
-                        Grammar & tone
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          handleSuggestedQuestion(
-                            "How can I improve the structure and organization of this document?"
-                          )
-                        }
-                        className="w-full justify-start text-left text-xs h-auto py-2 px-3"
-                      >
-                        Structure advice
-                      </Button>
+                      <h4 className="font-semibold text-sm text-foreground">
+                        Ask Lexa
+                      </h4>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Get help with writing, editing, and improving your
+                        document
+                      </p>
+                    </div>
+                    <div className="space-y-3 pt-2">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Try asking about:
+                      </p>
+                      <div className="space-y-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            handleSuggestedQuestion(
+                              "How can I improve the clarity and tone of this document?",
+                            )
+                          }
+                          className="w-full justify-start text-left text-xs h-auto py-2 px-3"
+                        >
+                          Improve content
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            handleSuggestedQuestion(
+                              "Check my grammar and suggest any improvements to the tone",
+                            )
+                          }
+                          className="w-full justify-start text-left text-xs h-auto py-2 px-3"
+                        >
+                          Grammar & tone
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            handleSuggestedQuestion(
+                              "How can I improve the structure and organization of this document?",
+                            )
+                          }
+                          className="w-full justify-start text-left text-xs h-auto py-2 px-3"
+                        >
+                          Structure advice
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <>
-                {messages.map((message) => (
-                  <div key={message.id} className="text-sm">
-                    <MessageItem message={message} onInsert={handleInsert} />
-                  </div>
-                ))}
-                <div ref={messagesEndRef} />
-              </>
-            )}
-          </div>
-        </ScrollArea>
-      </div>
-
-      <Separator />
-
-      {/* Input Area */}
-      <div className="px-4 py-4 bg-muted/10">
-        {!canAccessAI ? (
-          <div className="text-center py-4 px-4 text-muted-foreground space-y-2">
-            <p className="text-xs font-medium text-foreground">
-              {isDocumentLocked
-                ? "Document is locked"
-                : "Editor access required"}
-            </p>
-            <p className="text-xs">
-              {isDocumentLocked
-                ? "You cannot use AI Chat while the document is locked."
-                : "You need editor permissions to use AI Chat."}
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-2">
-            <div className="relative flex items-end gap-2">
-              <Textarea
-                ref={textareaRef}
-                value={inputValue}
-                onChange={(e) => aiChatActions.setInputValue(e.target.value)}
-                placeholder="Ask about your document..."
-                disabled={isTyping || isStreaming}
-                className="min-h-[44px] max-h-32 resize-none flex-1 text-sm focus:ring-2 focus:ring-primary/20 border-border/50 glass-button-primitive"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSubmit(e as any);
-                  }
-                }}
-                aria-label="Type your message to AI Assistant"
-              />
-              <Button
-                type="submit"
-                size="icon"
-                disabled={!inputValue.trim() || isTyping || isStreaming}
-                className="h-10 w-10 flex-shrink-0"
-                aria-label="Send message"
-              >
-                <Send className="h-6 w-6" />
-              </Button>
+              ) : (
+                <>
+                  {messages.map((message) => (
+                    <div key={message.id} className="text-sm">
+                      <MessageItem message={message} onInsert={handleInsert} />
+                    </div>
+                  ))}
+                  <div ref={messagesEndRef} />
+                </>
+              )}
             </div>
-            <p className="text-xs text-muted-foreground text-center">
-              Press Enter to send, Shift+Enter for new line
-            </p>
-          </form>
-        )}
-      </div>
+          </ScrollArea>
+        </div>
+
+        <Separator />
+
+        {/* Input Area */}
+        <div className="px-4 py-4 bg-muted/10">
+          {!canAccessAI ? (
+            <div className="text-center py-4 px-4 text-muted-foreground space-y-2">
+              <p className="text-xs font-medium text-foreground">
+                {isDocumentLocked
+                  ? "Document is locked"
+                  : "Editor access required"}
+              </p>
+              <p className="text-xs">
+                {isDocumentLocked
+                  ? "You cannot use AI Chat while the document is locked."
+                  : "You need editor permissions to use AI Chat."}
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-2">
+              <div className="relative flex items-end gap-2">
+                <Textarea
+                  ref={textareaRef}
+                  value={inputValue}
+                  onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                  placeholder="Ask about your document..."
+                  disabled={isTyping || isStreaming}
+                  className="min-h-[44px] max-h-32 resize-none flex-1 text-sm focus:ring-2 focus:ring-primary/20 border-border/50 glass-button-primitive"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSubmit(e as any);
+                    }
+                  }}
+                  aria-label="Type your message to AI Assistant"
+                />
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={!inputValue.trim() || isTyping || isStreaming}
+                  className="h-10 w-10 flex-shrink-0"
+                  aria-label="Send message"
+                >
+                  <Send className="h-6 w-6" />
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground text-center">
+                Press Enter to send, Shift+Enter for new line
+              </p>
+            </form>
+          )}
+        </div>
       </div>
     </>
   );

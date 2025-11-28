@@ -32,9 +32,13 @@ export default function RootLayout({
               type="turbulence"
               baseFrequency="0.02"
               numOctaves="3"
-              result="turb"></feTurbulence>
+              result="turb"
+            ></feTurbulence>
 
-            <feGaussianBlur in="turb" stdDeviation="2" result="blurredTurb"
+            <feGaussianBlur
+              in="turb"
+              stdDeviation="2"
+              result="blurredTurb"
             ></feGaussianBlur>
 
             <feDisplacementMap
@@ -43,12 +47,14 @@ export default function RootLayout({
               scale="30"
               xChannelSelector="R"
               yChannelSelector="G"
-              result="distorted"></feDisplacementMap>
+              result="distorted"
+            ></feDisplacementMap>
 
             <feGaussianBlur
               in="distorted"
               stdDeviation="1.5"
-              result="glassy"></feGaussianBlur>
+              result="glassy"
+            ></feGaussianBlur>
 
             <feSpecularLighting
               in="blurredTurb"

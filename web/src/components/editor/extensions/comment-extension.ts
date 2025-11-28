@@ -26,33 +26,35 @@ export const CommentExtension = Extension.create<CommentExtensionOptions>({
 
   addProseMirrorPlugins() {
     return [
-      createCommentPlugin(this.options.onCommentClick, this.options.onOpenSidebar),
+      createCommentPlugin(
+        this.options.onCommentClick,
+        this.options.onOpenSidebar,
+      ),
     ];
   },
 });
 
 // Helper function to add a comment mark to the current selection
-export const addCommentMarkToSelection = (editor: any, commentData: {
-  commentId: string;
-  content: string;
-  authorName: string;
-  authorEmail: string;
-  resolved: boolean;
-}) => {
+export const addCommentMarkToSelection = (
+  editor: any,
+  commentData: {
+    commentId: string;
+    content: string;
+    authorName: string;
+    authorEmail: string;
+    resolved: boolean;
+  },
+) => {
   const { from, to } = editor.state.selection;
-  
+
   if (from === to) return false; // Nothing selected
-  
-  editor.chain()
-    .setCommentMark(commentData)
-    .run();
-  
+
+  editor.chain().setCommentMark(commentData).run();
+
   return true;
 };
 
 // Helper function to remove a comment mark
 export const removeCommentMark = (editor: any) => {
-  editor.chain()
-    .unsetCommentMark()
-    .run();
+  editor.chain().unsetCommentMark().run();
 };

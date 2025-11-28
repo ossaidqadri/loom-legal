@@ -28,9 +28,9 @@ export function LoginFormContent() {
 
   const handleInputChange =
     (field: keyof typeof loginForm) =>
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-        auth.handleLoginFormChange(field, e.target.value);
-      };
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      auth.handleLoginFormChange(field, e.target.value);
+    };
 
   return (
     <>
@@ -99,9 +99,7 @@ export function LoginFormContent() {
             type="submit"
             className="w-full h-12"
             disabled={
-              authState.isLoading ||
-              !loginForm.email ||
-              !loginForm.password
+              authState.isLoading || !loginForm.email || !loginForm.password
             }
           >
             {authState.isLoading ? (
@@ -115,10 +113,7 @@ export function LoginFormContent() {
           </Button>
           <div className="text-center text-sm mt-2">
             Don&apos;t have an account?{" "}
-            <Link
-              href="/auth/onboard"
-              className="underline underline-offset-4"
-            >
+            <Link href="/auth/onboard" className="underline underline-offset-4">
               Sign up
             </Link>
           </div>

@@ -3,7 +3,13 @@ import VerifyEmailClient from "./verify-email-client";
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-svh items-center justify-center">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-svh items-center justify-center">
+          Loading...
+        </div>
+      }
+    >
       <VerifyEmailClient />
     </Suspense>
   );

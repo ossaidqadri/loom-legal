@@ -23,10 +23,12 @@ export function useFolderBreadcrumbs(folderId?: string) {
     }
 
     // Find the current folder in the global collection
-    const currentFolder = collections?.folders?.find(f => f.id === folderId);
+    const currentFolder = collections?.folders?.find((f) => f.id === folderId);
 
     if (currentFolder) {
-      const folderMap = new Map(collections?.folders?.map((f) => [f.id, f]) || []);
+      const folderMap = new Map(
+        collections?.folders?.map((f) => [f.id, f]) || [],
+      );
 
       const breadcrumbChain: BreadcrumbItem[] = [];
 
@@ -70,9 +72,10 @@ export function useFolderBreadcrumbs(folderId?: string) {
       const currentFolderQuery = cloudStore.query.where(
         "id",
         "EQUAL",
-        folderId
+        folderId,
       );
-      const currentFolderResults = await foldersCollection.get(currentFolderQuery);
+      const currentFolderResults =
+        await foldersCollection.get(currentFolderQuery);
 
       if (currentFolderResults.length === 0) {
         setBreadcrumbs([]);
