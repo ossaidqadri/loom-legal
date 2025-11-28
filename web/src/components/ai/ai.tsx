@@ -287,6 +287,12 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       aiChatActions.setIsTyping(false);
       aiChatActions.setIsStreaming(false);
       setCurrentAssistantMessageId(null);
+
+      // Redirect to chat URL after first response is complete
+      // This ensures WebSocket stays alive until AI response arrives
+      if (typeof window !== 'undefined' && window.location.pathname === '/chat' && actualChatId) {
+        router.push(`/chat/${actualChatId}`);
+      }
     };
 
     adapter.addEventListener("onstreamdelta", handleStreamDelta);
@@ -296,7 +302,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       adapter.removeEventListener("onstreamdelta", handleStreamDelta);
       adapter.removeEventListener("onmessage", handleMessage);
     };
-  }, [adapter, currentAssistantMessageId, actualChatId, updateChat]);
+  }, [adapter, currentAssistantMessageId, actualChatId, updateChat, router]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
@@ -337,6 +343,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       let currentChatId = actualChatId;
       let isChatJustCreated = false;
 
+      // Determine which adapter to use - either existing or create new one
+      let effectiveAdapter = adapter;
+
       if (!currentChatId) {
         const newChatId = nanoid();
         currentChatId = newChatId;
@@ -353,18 +362,12 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           const newAdapter = new AIAdapter(userId, newChatId);
           await newAdapter.connect();
           setAdapter(newAdapter);
-
-          // Wait briefly to ensure the adapter is fully connected
-          await new Promise(resolve => setTimeout(resolve, 150));
+          effectiveAdapter = newAdapter; // Use the new adapter immediately
         } catch (error) {
           console.error("Failed to create new chat:", error);
           return;
         }
       }
-
-      // Wait for adapter to be available (or create it if needed)
-      // We'll use the adapter that was either already available or just created
-      let effectiveAdapter = adapter;
 
       // If we still don't have an adapter, try creating one (fallback)
       if (!effectiveAdapter && currentChatId) {
@@ -374,9 +377,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         await newAdapter.connect();
         setAdapter(newAdapter);
         effectiveAdapter = newAdapter;
-
-        // Wait briefly to ensure the adapter is fully connected
-        await new Promise(resolve => setTimeout(resolve, 150));
       }
 
       if (!effectiveAdapter) {
@@ -489,11 +489,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         }
       }
 
-      // If this is the first message and we just created the chat, redirect now
-      if (isChatJustCreated) {
-        // Redirect after the message has been sent
-        router.push(`/chat/${currentChatId}`);
-      }
+      // Note: Redirect happens in handleMessage after AI response is received
+      // This keeps the WebSocket connection alive until the response arrives
     },
     [
       isTyping,
@@ -874,9 +871,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   ].map((suggestion, index) => (
                     <Button
                       key={index}
-                      onClick={() =>
-                        aiChatActions.setInputValue(suggestion.prompt)
-                      }
+                      onClick={() => sendMessage(suggestion.prompt)}
                     >
                       {suggestion.title}
                     </Button>
