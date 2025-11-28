@@ -32,5 +32,16 @@ steps:
       - 'NEXT_PUBLIC_ENVIRONMENT=production'
       - '.'
 
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'lexa-frontend'
+      - '--image=asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'
+      - '--region=asia-south1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+
 images:
   - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'
