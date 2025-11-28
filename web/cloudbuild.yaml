@@ -20,7 +20,7 @@ steps:
       - '--build-arg'
       - 'NEXT_PUBLIC_AUTH_BASE_URL=https://lexa-auth-service-970345417081.asia-south1.run.app'
       - '--build-arg'
-      - 'NEXT_PUBLIC_ALLOWED_ORIGINS=https://lexa-frontend-970345417081.asia-south1.run.app,http://localhost:4321,http://localhost:3000'
+      - 'NEXT_PUBLIC_ALLOWED_ORIGINS=https://*.run.app,http://localhost:4321,http://localhost:3000'
       - '--build-arg'
       - 'NEXT_PUBLIC_ENABLE_AI_CHAT=true'
       - '--build-arg'
