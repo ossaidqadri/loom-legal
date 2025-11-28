@@ -1,7 +1,5 @@
 options:
   logging: CLOUD_LOGGING_ONLY
-  pool:
-    name: 'projects/kn-cl-prod-473719-c6/locations/asia-south1/workerPools/lexa'
 
 steps:
   - name: 'gcr.io/cloud-builders/docker'
