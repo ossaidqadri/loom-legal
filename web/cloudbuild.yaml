@@ -44,6 +44,8 @@ steps:
       - '--build-arg'
       - 'NEXT_PUBLIC_ENABLE_REACT_SCAN=false'
       - '--build-arg'
+      - 'NEXT_PUBLIC_ENABLE_PWA=true'
+      - '--build-arg'
       - 'NEXT_PUBLIC_ENVIRONMENT=production'
       - '-f'
       - 'web/Dockerfile'

@@ -3,6 +3,9 @@ import type { Document } from "@shared-types";
 import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCloudStore } from "./use-cloudstore";
+import { useOnlineStatus } from "./use-online-status";
+import { offlineQueue } from "@/lib/offline-queue";
+import { toast } from "sonner";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -32,6 +35,7 @@ export function useCloudStoreSaver(
     retryDelay = 2000, // 2 seconds
   } = options;
 
+  const isOnline = useOnlineStatus();
   const { updateDocument } = useCloudStore();
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -79,6 +83,17 @@ export function useCloudStoreSaver(
           updatedAt: now,
         };
 
+        // Check online status before attempting save
+        if (!isOnline) {
+          // Queue for later sync
+          await offlineQueue.add("document_update", { documentId, updates });
+          setSaveStatus("saved"); // Show as saved (queued)
+          setLastSaved(now);
+          toast.info("Changes saved offline - will sync when online");
+          console.log("Document queued for offline sync", { documentId, wordCount });
+          return true;
+        }
+
         const success = await updateDocument(documentId, updates);
 
         if (success) {
@@ -99,7 +114,7 @@ export function useCloudStoreSaver(
         return false;
       }
     },
-    [document, documentId, updateDocument, getWordCount],
+    [document, documentId, updateDocument, getWordCount, isOnline],
   );
 
   // Retry mechanism for failed saves
