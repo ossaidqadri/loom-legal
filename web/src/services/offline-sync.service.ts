@@ -1,7 +1,7 @@
 import { offlineQueue } from "@/lib/offline-queue";
-import { documentApi } from "./document-api";
-import { fileManagementApi } from "./file-management-api";
-import { aiChatApi } from "./ai-chat-api";
+import { documentAPI } from "./document-api";
+import { fileManagementAPI } from "./file-management-api";
+import { aiChatAPI } from "./ai-chat-api";
 import { toast } from "sonner";
 
 interface QueuedOperation {
@@ -60,16 +60,16 @@ export const offlineSyncService = {
 
   async syncDocumentUpdate(operation: QueuedOperation) {
     const { documentId, updates } = operation.payload;
-    await documentApi.update(documentId, updates);
+    await documentAPI.update(documentId, updates);
   },
 
   async syncFileUpload(operation: QueuedOperation) {
     const { file, documentId } = operation.payload;
-    await fileManagementApi.upload(file, documentId);
+    await fileManagementAPI.upload(file, documentId);
   },
 
   async syncAiMessage(operation: QueuedOperation) {
     const { message, conversationId } = operation.payload;
-    await aiChatApi.sendMessage(message, conversationId);
+    await aiChatAPI.sendMessage(message, conversationId);
   }
 };
