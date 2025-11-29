@@ -7,12 +7,15 @@ steps:
   - name: 'gcr.io/cloud-builders/docker'
     env:
       - 'DOCKER_BUILDKIT=1'
+      - 'BUILDKIT_PROGRESS=plain'
     args:
       - 'build'
       - '-t'
       - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'
       - '--cache-from'
       - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:cache'
+      - '--cache-from'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'
       - '--build-arg'
       - 'BUILDKIT_INLINE_CACHE=1'
       - '--build-arg'
