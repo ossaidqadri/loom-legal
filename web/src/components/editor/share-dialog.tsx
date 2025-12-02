@@ -62,7 +62,8 @@ import {
 } from "@/components/ui/tooltip";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import cloudStore from "@/lib/cloudstore";
-import { $auth } from "@/state/auth";
+import { $auth, getAuthHeader } from "@/state/auth";
+import { BASE_URLS } from "@/lib/endpoints";
 
 interface ShareDialogProps {
   open: boolean;
@@ -112,6 +113,8 @@ export function ShareDialog({
     useState<GeneralAccess>("restricted");
   const [showPeopleWithAccess, setShowPeopleWithAccess] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [selectedZonesToAssign, setSelectedZonesToAssign] = useState<string[]>(
     [],
   );
@@ -180,8 +183,13 @@ export function ShareDialog({
     async (query: string) => {
       if (!query.trim() || query.length < 2) {
         setSearchResults([]);
+        setSearchError(null);
+        setIsSearching(false);
         return;
       }
+
+      setIsSearching(true);
+      setSearchError(null);
 
       try {
         const searchLower = query.toLowerCase();
@@ -204,14 +212,46 @@ export function ShareDialog({
 
         // Then search via API endpoint with auth header
         try {
+          const authHeader = getAuthHeader();
+          if (!authHeader) {
+            console.warn("ShareDialog: No auth token available for user search");
+            // If no auth token, use CloudStore fallback only
+            setSearchResults([]);
+            if (cloudStore) {
+              const usersCollection = cloudStore.collection("users");
+              const emailQuery = cloudStore.query
+                .where("email", "CONTAINS", searchLower)
+                .limit(10);
+              const result = await usersCollection.get(emailQuery);
+
+              const dbUsers: UserSearchResult[] = (result?.collection || []).map(
+                (u: any) => ({
+                  id: u._id || u._id,
+                  email: u.email,
+                  displayName: u.displayName || u.name,
+                }),
+              );
+
+              const uniqueEmails = new Set(
+                results.map((r) => r.email.toLowerCase()),
+              );
+              const newUsers = dbUsers.filter(
+                (u) => !uniqueEmails.has(u.email.toLowerCase()),
+              );
+
+              results.push(...newUsers);
+              setSearchResults(results.slice(0, 5));
+            }
+            return;
+          }
+
           const response = await fetch(
-            process.env.NEXT_PUBLIC_AUTH_BASE_URL +
-              `/api/v1/users/search?q=${encodeURIComponent(query)}`,
+            `${BASE_URLS.AUTH}/api/v1/users/search?q=${encodeURIComponent(query)}`,
             {
               method: "GET",
               headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${user?.id || ""}`,
+                Authorization: authHeader,
               },
             },
           );
@@ -235,43 +275,88 @@ export function ShareDialog({
             );
 
             results.push(...newUsers);
+            setSearchError(null);
+          } else {
+            console.error("API user search failed:", response.status, response.statusText);
+            setSearchError(
+              response.status === 401
+                ? "Authentication expired. Please refresh the page."
+                : response.status === 404
+                ? "User search not available"
+                : `Search failed: ${response.statusText}`
+            );
+            // Fall back to CloudStore if API fails with error
+            if (cloudStore) {
+              const usersCollection = cloudStore.collection("users");
+              const emailQuery = cloudStore.query
+                .where("email", "CONTAINS", searchLower)
+                .limit(10);
+              const result = await usersCollection.get(emailQuery);
+
+              const dbUsers: UserSearchResult[] = (result?.collection || []).map(
+                (u: any) => ({
+                  id: u._id || u._id,
+                  email: u.email,
+                  displayName: u.displayName || u.name,
+                }),
+              );
+
+              const uniqueEmails = new Set(
+                results.map((r) => r.email.toLowerCase()),
+              );
+              const newUsers = dbUsers.filter(
+                (u) => !uniqueEmails.has(u.email.toLowerCase()),
+              );
+
+              results.push(...newUsers);
+              setSearchError(null); // Clear error if fallback succeeds
+            }
           }
         } catch (apiError) {
           console.error("API user search failed:", apiError);
-          // Fall back to CloudStore if API fails
+          setSearchError("Network error. Please check your connection.");
+          // Fall back to CloudStore if network fails
           if (cloudStore) {
-            const usersCollection = cloudStore.collection("users");
-            const emailQuery = cloudStore.query
-              .where("email", "CONTAINS", searchLower)
-              .limit(10);
-            const result = await usersCollection.get(emailQuery);
+            try {
+              const usersCollection = cloudStore.collection("users");
+              const emailQuery = cloudStore.query
+                .where("email", "CONTAINS", searchLower)
+                .limit(10);
+              const result = await usersCollection.get(emailQuery);
 
-            const dbUsers: UserSearchResult[] = (result?.collection || []).map(
-              (u: any) => ({
-                id: u._id || u._id,
-                email: u.email,
-                displayName: u.displayName || u.name,
-              }),
-            );
+              const dbUsers: UserSearchResult[] = (result?.collection || []).map(
+                (u: any) => ({
+                  id: u._id || u._id,
+                  email: u.email,
+                  displayName: u.displayName || u.name,
+                }),
+              );
 
-            const uniqueEmails = new Set(
-              results.map((r) => r.email.toLowerCase()),
-            );
-            const newUsers = dbUsers.filter(
-              (u) => !uniqueEmails.has(u.email.toLowerCase()),
-            );
+              const uniqueEmails = new Set(
+                results.map((r) => r.email.toLowerCase()),
+              );
+              const newUsers = dbUsers.filter(
+                (u) => !uniqueEmails.has(u.email.toLowerCase()),
+              );
 
-            results.push(...newUsers);
+              results.push(...newUsers);
+              setSearchError(null); // Clear error if fallback succeeds
+            } catch (cloudStoreError) {
+              console.error("CloudStore fallback failed:", cloudStoreError);
+            }
           }
         }
 
         setSearchResults(results.slice(0, 5)); // Limit to 5 total results
       } catch (error) {
         console.error("User search failed:", error);
+        setSearchError("Search failed. Please try again.");
         setSearchResults([]);
+      } finally {
+        setIsSearching(false);
       }
     },
-    [sharedUsers, user],
+    [sharedUsers],
   );
 
   // Debounced search
@@ -586,43 +671,59 @@ export function ShareDialog({
                     onKeyDown={handleSearchKeyDown}
                     className="w-full"
                   />
+                  {isSearching && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    </div>
+                  )}
                 </div>
               </PopoverTrigger>
-              {searchResults.length > 0 && (
+              {(searchResults.length > 0 || searchError || isSearching) && (
                 <PopoverContent
                   className="w-[var(--radix-popover-trigger-width)] p-0"
                   align="start"
                 >
-                  <Command>
-                    <CommandList>
-                      <CommandEmpty>No users found</CommandEmpty>
-                      <CommandGroup>
-                        {searchResults.map((result) => (
-                          <CommandItem
-                            key={result.id}
-                            onSelect={() => selectUser(result)}
-                            className="flex items-center gap-3 px-3 py-2"
-                          >
-                            <Avatar className="h-8 w-8">
-                              <AvatarFallback className="bg-primary -foreground text-sm">
-                                {getInitials(result.displayName, result.email)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-medium truncate">
-                                {result.displayName || result.email}
-                              </div>
-                              {result.displayName && (
-                                <div className="text-xs text-muted-foreground truncate">
-                                  {result.email}
+                  {searchError ? (
+                    <div className="p-4 text-sm text-destructive">
+                      {searchError}
+                    </div>
+                  ) : isSearching ? (
+                    <div className="p-4 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Searching...
+                    </div>
+                  ) : searchResults.length > 0 ? (
+                    <Command>
+                      <CommandList>
+                        <CommandEmpty>No users found</CommandEmpty>
+                        <CommandGroup>
+                          {searchResults.map((result) => (
+                            <CommandItem
+                              key={result.id}
+                              onSelect={() => selectUser(result)}
+                              className="flex items-center gap-3 px-3 py-2"
+                            >
+                              <Avatar className="h-8 w-8">
+                                <AvatarFallback className="bg-primary -foreground text-sm">
+                                  {getInitials(result.displayName, result.email)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium truncate">
+                                  {result.displayName || result.email}
                                 </div>
-                              )}
-                            </div>
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
+                                {result.displayName && (
+                                  <div className="text-xs text-muted-foreground truncate">
+                                    {result.email}
+                                  </div>
+                                )}
+                              </div>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  ) : null}
                 </PopoverContent>
               )}
             </Popover>
