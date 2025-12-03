@@ -26,10 +26,15 @@ export function LogoCarousel({ logos, speed = 40 }: LogoCarouselProps) {
 
   return (
     <div ref={scrollerRef} className="scroller relative overflow-hidden">
-      <div className="scroller-inner flex gap-8 w-max animate-scroll">
+      <div className="scroller-inner flex gap-12 w-max animate-scroll">
         {logos.map((logo, index) => (
-          <div key={index} className="flex items-center justify-center h-9 w-28 grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all">
-            <img src={logo} alt={`Client logo ${index + 1}`} className="h-full w-full object-contain" />
+          <div key={index} className="flex items-center justify-center h-12 min-w-[120px] grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+            <img
+              src={logo}
+              alt={`Client ${index + 1}`}
+              className="h-full w-auto object-contain"
+              loading="lazy"
+            />
           </div>
         ))}
       </div>
