@@ -35,23 +35,23 @@ export function FloatingElement({ iconSrc, toolbarSrc }: FloatingElementProps) {
     <div ref={containerRef} className="relative w-full h-full flex items-center justify-center p-8">
       <div
         data-animate
-        className="absolute top-1/4 left-1/4 opacity-0 transition-opacity duration-700 delay-100 animate-float-slow"
-      >
-        <img
-          src={iconSrc}
-          alt="Floating icon"
-          className="w-16 h-16 drop-shadow-lg"
-        />
-      </div>
-
-      <div
-        data-animate
-        className="opacity-0 transition-opacity duration-700 delay-300 animate-float-medium"
+        className="opacity-0 transition-opacity duration-700 delay-100 relative"
       >
         <img
           src={toolbarSrc}
           alt="Toolbar interface"
           className="max-w-full h-auto drop-shadow-2xl rounded-lg"
+        />
+      </div>
+
+      <div
+        data-animate
+        className="absolute top-1/3 left-1/4 opacity-0 transition-opacity duration-700 delay-500 animate-drag-drop"
+      >
+        <img
+          src={iconSrc}
+          alt="Dragging Word icon"
+          className="w-12 h-12 md:w-16 md:h-16 drop-shadow-xl"
         />
       </div>
     </div>

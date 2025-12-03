@@ -14,6 +14,7 @@
   --animate-float-slow: float-slow 4s ease-in-out infinite;
   --animate-float-medium: float-medium 3s ease-in-out infinite;
   --animate-float-fast: float-fast 2.5s ease-in-out infinite;
+  --animate-drag-drop: drag-drop 3s ease-in-out infinite;
   --animate-avatar-float-1: avatar-float-1 3s ease-in-out infinite;
   --animate-avatar-float-2: avatar-float-2 3.5s ease-in-out infinite;
   --animate-avatar-float-3: avatar-float-3 4s ease-in-out infinite;
@@ -91,6 +92,29 @@
     }
     50% {
       transform: translateY(-20px) rotate(2deg);
+    }
+  }
+
+  @keyframes drag-drop {
+    0% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
+    }
+    25% {
+      transform: translate(20px, 15px) scale(1.05);
+      opacity: 0.95;
+    }
+    50% {
+      transform: translate(40px, 30px) scale(1.1);
+      opacity: 0.9;
+    }
+    75% {
+      transform: translate(20px, 15px) scale(1.05);
+      opacity: 0.95;
+    }
+    100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
     }
   }
 
