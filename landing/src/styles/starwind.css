@@ -4,6 +4,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* GT America Font Family */
+
+/* 100 - Thin */
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Thin-Trial.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Thin-Italic-Trial.otf") format("opentype");
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 200 - Ultra Light */
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Ultra-Light-Trial.otf") format("opentype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Ultra-Light-Italic-Trial.otf") format("opentype");
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 300 - Light */
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Light-Trial.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Light-Italic-Trial.otf") format("opentype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 400 - Regular */
 @font-face {
   font-family: "GT America";
   src: url("/fonts/GT-America-Standard-Regular-Trial.otf") format("opentype");
@@ -11,7 +61,15 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Regular-Italic-Trial.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
 
+/* 500 - Medium */
 @font-face {
   font-family: "GT America";
   src: url("/fonts/GT-America-Standard-Medium-Trial.otf") format("opentype");
@@ -19,7 +77,15 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Medium-Italic-Trial.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
 
+/* 700 - Bold */
 @font-face {
   font-family: "GT America";
   src: url("/fonts/GT-America-Standard-Bold-Trial.otf") format("opentype");
@@ -27,11 +93,26 @@
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Regular-Italic-Trial.otf") format("opentype");
-  font-weight: 400;
+  src: url("/fonts/GT-America-Standard-Bold-Italic-Trial.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 900 - Black */
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Black-Trial.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GT America";
+  src: url("/fonts/GT-America-Standard-Black-Italic-Trial.otf") format("opentype");
+  font-weight: 900;
   font-style: italic;
   font-display: swap;
 }
