@@ -1,55 +1,57 @@
 ---
-import { Button } from '../starwind/button';
-import { Badge } from '../starwind/badge';
 ---
 
-<section class="relative min-h-screen flex items-center justify-center bg-gradient-dark text-white overflow-hidden pt-20">
-  <div class="container-wide py-24">
-    <div class="max-w-4xl mx-auto text-center">
-      <div class="inline-flex items-center gap-2 mb-8 animate-fade-in">
-        <Badge variant="primary" size="sm">New</Badge>
-        <span class="text-sm text-muted-foreground">Revolutionize your Legal workflow</span>
+<section class="relative bg-[#042625] flex items-center justify-center text-white overflow-hidden pt-[95px] pb-[41px]">
+  <div class="container-wide max-w-[1350px] py-2">
+    <div class="max-w-[840px] mx-auto text-center flex flex-col gap-[30px] items-center">
+      <div class="inline-flex items-center gap-[10px] bg-[#e9f0ef] rounded-[30px] px-[4px] py-[4px] pr-[15px] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.05)]">
+        <div class="bg-[#101011] rounded-[30px] px-[10px] py-[1.335px] pb-[2px]">
+          <span class="text-[13.5px] text-white font-medium tracking-[-0.28px] leading-[19.6px]">New</span>
+        </div>
+        <span class="text-[13.3px] text-[#013b38] font-medium tracking-[-0.28px] leading-[19.6px]">Revolutionize your Legal workflow</span>
       </div>
 
-      <h1 class="text-6xl md:text-8xl lg:text-9xl font-bold mb-8 leading-tight animate-blur-in">
-        <span class="blur-text">Your</span>
-        <span class="blur-text text-gradient"> AI</span>
-        <span class="blur-text"> Chief</span>
-        <span class="blur-text text-gradient"> Legal</span>
-        <br />
-        <span class="blur-text">Officer</span>
-      </h1>
+      <div class="relative h-[180px] w-full">
+        <h1 class="text-[82px] md:text-[83px] font-semibold leading-[90px] tracking-[-3.6px] text-[#ebeded] text-center">
+          <span class="blur-text">Your</span>
+          <span class="blur-text"> AI</span>
+          <span class="blur-text"> Chief</span>
+          <span class="blur-text"> Legal</span>
+          <br />
+          <span class="blur-text">Officer</span>
+        </h1>
+      </div>
 
-      <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-12 animate-slide-up">
-        First Self-Aware AI-legal Agent- which helps you create, store,<br />
-        Share your Legal Contracts autonomously.
-      </p>
+      <div class="w-[552px] max-w-full">
+        <p class="text-[18.9px] text-[#fcfcfc] font-medium tracking-[-0.4px] leading-[28px] text-center">
+          First Self-Aware AI-legal Agent- which helps you create, store, <br class="hidden sm:block" />
+          Share your Legal Contracts autonomously.
+        </p>
+      </div>
 
-      <div class="flex items-center justify-center gap-4 animate-slide-up">
-        <Button variant="primary" size="lg" class="relative group">
-          Get Started • it's free
-          <svg class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 15 10" xmlns="http://www.w3.org/2000/svg">
-            <path d="M1 5H14M14 5L10 1M14 5L10 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </Button>
+      <div class="flex items-center justify-center shadow-[0px_1px_2px_0px_rgba(29,99,96,0.25)]">
+        <a
+          href="#"
+          class="bg-[#1d6360] rounded-[30px] px-[28px] pl-[28px] pr-[10px] py-[12px] flex items-center gap-[10px] shadow-[0px_6px_20px_0px_rgba(70,69,71,0.6)] hover:bg-[#1a5754] transition-colors group relative border border-[#1d6360]"
+        >
+          <span class="text-[16.5px] text-white font-medium tracking-[-0.36px] leading-[25.2px]">Get Started • it's free</span>
+          <div class="w-[30px] h-[30px] bg-white rounded-[30px] flex items-center justify-center">
+            <svg class="w-[15px] h-[10px] text-[#1d6360]" fill="none" viewBox="0 0 15 10" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1 5H14M14 5L10 1M14 5L10 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </a>
       </div>
     </div>
 
-    <div class="mt-20 relative">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div class="lg:col-span-2 relative rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 0.2s;">
-          <img src="/assets/hero/hero-main.png" alt="Lexa Dashboard" class="w-full h-auto rounded-2xl shadow-2xl" />
-          <div class="absolute bottom-8 left-8 animate-float">
-            <div class="bg-white text-foreground rounded-lg p-4 shadow-lg">
-              <svg class="w-12 h-12" viewBox="0 0 60 30" fill="none">
-                <rect width="60" height="30" rx="4" fill="currentColor"/>
-              </svg>
-            </div>
-          </div>
+    <div class="mt-[100px] relative">
+      <div class="flex flex-col lg:flex-row gap-[40px] items-center justify-center">
+        <div class="relative rounded-[30px] overflow-hidden shadow-[0px_10px_50px_0px_rgba(82,53,239,0.1)] animate-slide-up max-w-full" style="animation-delay: 0.2s;">
+          <img src="/assets/hero/hero-main.png" alt="Lexa Dashboard" class="w-full h-auto rounded-[30px]" />
         </div>
 
-        <div class="lg:col-span-1 relative rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 0.4s;">
-          <img src="/assets/hero/hero-side.png" alt="Mobile View" class="w-full h-auto rounded-2xl shadow-2xl" />
+        <div class="relative rounded-[30px] overflow-hidden shadow-[0px_10px_50px_0px_rgba(82,53,239,0.1)] animate-slide-up w-full lg:w-[388px] max-w-full" style="animation-delay: 0.4s;">
+          <img src="/assets/hero/hero-side.png" alt="Mobile View" class="w-full h-auto rounded-[30px]" />
         </div>
       </div>
     </div>
