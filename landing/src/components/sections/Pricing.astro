@@ -1,13 +1,13 @@
 ---
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../starwind/card';
 import { Button } from '../starwind/button';
-import { PricingToggle } from '../interactive/PricingToggle';
 
 const pricingPlans = [
   {
     name: 'Founder plan',
     subtitle: 'For 1 Users',
-    price: '$19',
+    monthlyPrice: '$19',
+    yearlyPrice: '$15.20', // 20% discount
     features: [
       '150 Active Contracts',
       '350 AI Credits',
@@ -16,12 +16,13 @@ const pricingPlans = [
       'Import data from Google Drive',
       'Access to diamond Templates',
     ],
-    variant: 'outline' as const,
+    variant: 'outline',
   },
   {
     name: 'Pro plan',
     subtitle: 'For freelancers & small teams',
-    price: '$49',
+    monthlyPrice: '$49',
+    yearlyPrice: '$39.20', // 20% discount
     features: [
       '300 contracts',
       'Unlimited AI credits',
@@ -30,13 +31,14 @@ const pricingPlans = [
       'Import data from Google Drive',
       'Access to diamond Templates',
     ],
-    variant: 'primary' as const,
+    variant: 'primary',
     featured: true,
   },
   {
     name: 'Business plan',
     subtitle: 'For growing teams & agencies',
-    price: '$79',
+    monthlyPrice: '$79',
+    yearlyPrice: '$63.20', // 20% discount
     features: [
       'Everything in Pro +',
       'Team management & permissions',
@@ -45,7 +47,7 @@ const pricingPlans = [
       'Private cloud storage System',
       '24/7 priority support',
     ],
-    variant: 'outline' as const,
+    variant: 'outline',
   },
 ];
 ---
@@ -63,7 +65,36 @@ const pricingPlans = [
         anytime for more features and support
       </p>
 
-      <PricingToggle client:load />
+      <div id="pricing-toggle" class="flex items-center gap-4 justify-center">
+        <button
+          type="button"
+          id="monthly-btn"
+          class="text-sm font-medium transition-colors text-foreground"
+        >
+          Monthly
+        </button>
+
+        <button
+          type="button"
+          id="pricing-toggle-btn"
+          class="relative inline-flex h-7 w-14 items-center rounded-full bg-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          role="switch"
+          aria-checked="false"
+        >
+          <span
+            class="inline-block h-5 w-5 transform rounded-full bg-white transition-transform translate-x-1"
+            id="pricing-toggle-thumb"
+          />
+        </button>
+
+        <button
+          type="button"
+          id="yearly-btn"
+          class="text-sm font-medium transition-colors text-muted-foreground"
+        >
+          Yearly <span class="text-success">20% off</span>
+        </button>
+      </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
@@ -73,7 +104,13 @@ const pricingPlans = [
             <CardTitle>{plan.name}</CardTitle>
             <CardDescription class="mt-2">{plan.subtitle}</CardDescription>
             <div class="mt-6">
-              <span class="text-5xl font-bold">{plan.price}</span>
+              <span
+                class="text-5xl font-bold"
+                data-monthly-price={plan.monthlyPrice}
+                data-yearly-price={plan.yearlyPrice}
+              >
+                {plan.monthlyPrice}
+              </span>
               <span class="text-muted-foreground">/month</span>
             </div>
           </CardHeader>
@@ -95,4 +132,74 @@ const pricingPlans = [
       ))}
     </div>
   </div>
+
+  <script>
+    // Set initial state
+    let isYearly = false;
+
+    // Update prices based on billing cycle
+    function updatePrices() {
+      // Update each pricing card
+      document.querySelectorAll('[data-monthly-price][data-yearly-price]').forEach(priceElement => {
+        if (isYearly) {
+          priceElement.textContent = priceElement.getAttribute('data-yearly-price');
+        } else {
+          priceElement.textContent = priceElement.getAttribute('data-monthly-price');
+        }
+      });
+    }
+
+    // Update toggle UI based on state
+    function updateToggleUI() {
+      const monthlyBtn = document.getElementById('monthly-btn');
+      const yearlyBtn = document.getElementById('yearly-btn');
+      const toggleThumb = document.getElementById('pricing-toggle-thumb');
+      const toggleBtn = document.getElementById('pricing-toggle-btn');
+
+      if (isYearly) {
+        monthlyBtn.classList.remove('text-foreground');
+        monthlyBtn.classList.add('text-muted-foreground');
+        yearlyBtn.classList.remove('text-muted-foreground');
+        yearlyBtn.classList.add('text-foreground');
+        toggleThumb.classList.remove('translate-x-1');
+        toggleThumb.classList.add('translate-x-8');
+        toggleBtn.setAttribute('aria-checked', 'true');
+      } else {
+        monthlyBtn.classList.remove('text-muted-foreground');
+        monthlyBtn.classList.add('text-foreground');
+        yearlyBtn.classList.remove('text-foreground');
+        yearlyBtn.classList.add('text-muted-foreground');
+        toggleThumb.classList.remove('translate-x-8');
+        toggleThumb.classList.add('translate-x-1');
+        toggleBtn.setAttribute('aria-checked', 'false');
+      }
+    }
+
+    // Add event listeners
+    const toggleBtn = document.getElementById('pricing-toggle-btn');
+    const monthlyBtn = document.getElementById('monthly-btn');
+    const yearlyBtn = document.getElementById('yearly-btn');
+
+    toggleBtn.addEventListener('click', () => {
+      isYearly = !isYearly;
+      updateToggleUI();
+      updatePrices();
+    });
+
+    monthlyBtn.addEventListener('click', () => {
+      if (isYearly) {
+        isYearly = false;
+        updateToggleUI();
+        updatePrices();
+      }
+    });
+
+    yearlyBtn.addEventListener('click', () => {
+      if (!isYearly) {
+        isYearly = true;
+        updateToggleUI();
+        updatePrices();
+      }
+    });
+  </script>
 </section>
