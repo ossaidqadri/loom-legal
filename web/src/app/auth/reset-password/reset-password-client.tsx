@@ -78,7 +78,7 @@ export default function ResetPasswordClient() {
         {/* Top navigation bar */}
         <div className="flex items-center h-16 px-6 md:px-10 bg-white">
           <a href="/" className="flex items-center gap-2">
-            <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
+            <img src="/logo-new.svg" alt="Lexa" className="h-6 w-auto" />
           </a>
         </div>
 

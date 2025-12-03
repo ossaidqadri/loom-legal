@@ -3,7 +3,7 @@ import { readFileSync, mkdirSync } from "fs";
 import { join } from "path";
 
 const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
-const sourceLogo = join(process.cwd(), "public/logo.svg");
+const sourceLogo = join(process.cwd(), "public/logo-new.svg");
 const outputDir = join(process.cwd(), "public/icons");
 
 async function generateIcons() {

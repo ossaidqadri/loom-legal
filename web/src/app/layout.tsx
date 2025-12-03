@@ -6,6 +6,17 @@ export const metadata: Metadata = {
   title: "Lexa - Legal Document Management",
   description:
     "Professional legal document management and collaboration platform",
+  openGraph: {
+    title: "Lexa - Legal Document Management",
+    description: "Professional legal document management and collaboration platform",
+    images: ["/logo-new.svg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Lexa - Legal Document Management",
+    description: "Professional legal document management and collaboration platform",
+    images: ["/logo-new.svg"],
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -17,6 +28,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/logo-new.svg", sizes: "any", type: "image/svg+xml" },
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" }
     ],
