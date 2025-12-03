@@ -1,6 +1,4 @@
 ---
-import { Card, CardHeader, CardTitle, CardDescription } from '../starwind/card';
-
 const mainFeatures = [
   {
     title: 'Cloud-based accessibility',
@@ -33,51 +31,75 @@ const iconFeatures = [
 ];
 ---
 
-<section class="section-spacing bg-gradient-dark text-white">
-  <div class="container-wide">
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <h2 class="text-4xl md:text-5xl font-bold mb-6">
+<section class="flex items-center justify-center px-[100px] py-0 text-white">
+  <div class="bg-black rounded-[30px] px-0 py-[130px] w-full flex items-center justify-center overflow-clip relative border border-[#030303]">
+    <div class="container-wide max-w-[1350px]">
+    <div class="text-center max-w-[600px] mx-auto mb-[60px]">
+      <h2 class="text-[44px] font-bold leading-[52.8px] tracking-[-1.92px]">
         <span class="blur-text">Power</span>
         <span class="blur-text"> up</span>
         <span class="blur-text"> your</span>
         <span class="blur-text"> workflow</span>
         <span class="blur-text"> with</span>
         <br />
-        <span class="blur-text text-gradient">next-gen</span>
+        <span class="blur-text">next-gen</span>
         <span class="blur-text"> features</span>
       </h2>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-      {mainFeatures.map((feature) => (
-        <Card variant="elevated" class="bg-card/10 backdrop-blur-sm border-white/10">
-          <div class="aspect-video overflow-hidden rounded-t-2xl bg-muted/20">
-            <img
-              src={feature.image}
-              alt={feature.title}
-              class="w-full h-full object-cover"
-            />
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[60px]">
+      {mainFeatures.map((feature, index) => (
+        <div class="bg-[#2b2b2c] rounded-[30px] p-[6px] flex-1">
+          <div class={`${index === 0 ? 'bg-[#101011]' : 'bg-[#050505]'} rounded-[25px] overflow-clip`}>
+            <div class={`flex items-center justify-center ${index === 0 ? 'px-[40px] py-0' : 'px-[40px] py-[124px]'}`}>
+              <img
+                src={feature.image}
+                alt={feature.title}
+                class={`${index === 0 ? 'w-[445px] h-[504px]' : 'w-[225px] h-[264px]'} object-cover`}
+              />
+            </div>
+            <div class="px-[30px] py-[30px] flex flex-col gap-[9.36px]">
+              <h3 class="text-[20.6px] font-semibold leading-[24.2px] tracking-[-0.44px] text-white">{feature.title}</h3>
+              <p class="text-[15.3px] font-medium leading-[22.4px] tracking-[-0.32px] text-[#a7a7a7]">{feature.description}</p>
+            </div>
           </div>
-          <CardHeader>
-            <CardTitle class="text-white">{feature.title}</CardTitle>
-            <CardDescription class="text-white/70">{feature.description}</CardDescription>
-          </CardHeader>
-        </Card>
+        </div>
       ))}
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {iconFeatures.map((feature) => (
-        <div class="text-center">
-          <div class="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center mx-auto mb-6">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-[50px]">
+      {iconFeatures.map((feature, index) => (
+        <div class="flex flex-col gap-[30px]">
+          <div class="bg-[#2b2b2c] rounded-[10px] size-[50px] flex items-center justify-center">
+            <div class="size-[22px] overflow-clip relative">
+              {index === 0 && (
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7.56249 0.754821L0.754822 7.56249C0.274608 8.04271 0 8.69678 0 9.37917V19.9375C0 21.0758 0.924244 22 2.0625 22H19.9375C21.0758 22 22 21.0758 22 19.9375V9.37917C22 8.69678 21.7254 8.04271 21.2452 7.56249L14.4375 0.754821C13.4322 -0.250557 11.8178 -0.250557 10.8125 0.754821H7.56249Z" fill="white"/>
+                  <path d="M7.56249 0.754821L0.754822 7.56249C0.274608 8.04271 0 8.69678 0 9.37917V19.9375C0 21.0758 0.924244 22 2.0625 22H19.9375C21.0758 22 22 21.0758 22 19.9375V9.37917C22 8.69678 21.7254 8.04271 21.2452 7.56249L14.4375 0.754821C13.4322 -0.250557 11.8178 -0.250557 10.8125 0.754821H7.56249Z" fill="white"/>
+                  <path d="M11 2.0625L2.0625 11V19.9375H19.9375V11L11 2.0625Z" fill="white"/>
+                </svg>
+              )}
+              {index === 1 && (
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M19.9375 2.0625H2.0625C0.924244 2.0625 0 2.98674 0 4.125V17.875C0 19.0133 0.924244 19.9375 2.0625 19.9375H19.9375C21.0758 19.9375 22 19.0133 22 17.875V4.125C22 2.98674 21.0758 2.0625 19.9375 2.0625Z" fill="white"/>
+                  <path d="M2.75 6.1875H19.25V15.8125H2.75V6.1875Z" fill="black" fill-opacity="0.2"/>
+                </svg>
+              )}
+              {index === 2 && (
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="11" cy="11" r="11" fill="white"/>
+                  <path d="M11 7.5625V11L13.75 13.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              )}
+            </div>
           </div>
-          <h3 class="text-xl font-semibold mb-3 text-white">{feature.title}</h3>
-          <p class="text-white/70">{feature.description}</p>
+          <div class="flex flex-col gap-[9.36px]">
+            <h3 class="text-[20.5px] font-semibold leading-[24.2px] tracking-[-0.44px] text-white">{feature.title}</h3>
+            <p class="text-[15px] font-medium leading-[22.4px] tracking-[-0.32px] text-[#a7a7a7]">{feature.description}</p>
+          </div>
         </div>
       ))}
+    </div>
     </div>
   </div>
 </section>
