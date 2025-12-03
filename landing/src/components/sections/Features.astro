@@ -1,22 +1,37 @@
 ---
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../starwind/card';
+import { FloatingElement } from '../interactive/FloatingElement';
+import { CollaborationAvatars } from '../interactive/CollaborationAvatars';
 
 const features = [
   {
     title: 'Intuitive drag & drop editor',
     description: 'Create legally binding contracts effortlessly with a user-friendly interface.',
     image: '/assets/features/feature-1.png',
+    animated: true,
+    type: 'floating',
   },
   {
     title: 'Advanced e-signing',
     description: 'Only e-signing platform that can save you in legal courts as a solid evidence.',
     image: '/assets/features/feature-2.gif',
+    animated: false,
   },
   {
     title: 'Real-time collaboration',
     description: 'Work seamlessly with your team, get instant feedback.',
     image: '/assets/features/feature-3.png',
+    animated: true,
+    type: 'collaboration',
   },
+];
+
+const avatars = [
+  { src: '/assets/features/avatar-1.jpg', alt: 'Team member 1' },
+  { src: '/assets/features/avatar-2.jpg', alt: 'Team member 2' },
+  { src: '/assets/features/avatar-3.jpg', alt: 'Team member 3' },
+  { src: '/assets/features/avatar-4.jpg', alt: 'Team member 4' },
+  { src: '/assets/features/avatar-5.jpg', alt: 'Team member 5' },
 ];
 ---
 
@@ -41,14 +56,28 @@ const features = [
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {features.map((feature) => (
+      {features.map((feature, index) => (
         <Card variant="feature" class="group">
-          <div class="aspect-[4/3] overflow-hidden rounded-t-2xl">
-            <img
-              src={feature.image}
-              alt={feature.title}
-              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
+          <div class="aspect-[4/3] overflow-hidden rounded-t-2xl bg-muted relative">
+            {feature.animated && feature.type === 'floating' ? (
+              <FloatingElement
+                client:visible
+                iconSrc="/assets/features/feature-1-word-icon.png"
+                toolbarSrc="/assets/features/feature-1-toolbar-image.png"
+              />
+            ) : feature.animated && feature.type === 'collaboration' ? (
+              <CollaborationAvatars
+                client:visible
+                avatars={avatars}
+                backgroundSrc="/assets/features/feature-3.png"
+              />
+            ) : (
+              <img
+                src={feature.image}
+                alt={feature.title}
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            )}
           </div>
           <CardHeader>
             <CardTitle>{feature.title}</CardTitle>
