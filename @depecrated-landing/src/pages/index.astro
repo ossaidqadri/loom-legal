@@ -1,0 +1,42 @@
+---
+// Changed names, to avoid ambiguity
+import LandingLayout from "@/layouts/landing-layout.astro";
+import Hero from "@/components/landing/hero.astro";
+import FeaturesList from "@/components/landing/features-list.astro";
+import Companies from "@/components/landing/companies.astro";
+import BigFeature from "@/components/landing/big-feature.astro";
+import SideFeatures from "@/components/landing/side-features.astro";
+import TestimonialsGrid from "@/components/landing/testimonials-grid.astro";
+import FAQ from "@/components/landing/faq.astro";
+import MagicBentoCards from "@/components/landing/magic-bento-cards.astro";
+import BlogPreview from "@/components/landing/blog-preview.astro";
+---
+
+<LandingLayout title="Lexa">
+  <!-- 1. hero Section -->
+  <Hero />
+  
+  <!-- 2. companies Section -->
+  <Companies />
+  
+  <!-- 3. Communication Features Section -->
+  <!--FeaturesList -->
+  
+  <!-- 6. Collaboration Section -->
+  <BigFeature />
+  
+  <!-- 6.5. Magic Bento Cards Section -->
+  <MagicBentoCards />
+
+  <!-- 6.75. Blog Preview Section -->
+  <BlogPreview />
+
+  <!-- 7. Productivity Section -->
+  <SideFeatures />
+  
+  <!-- 9. Testimonials Slider Section -->
+  <TestimonialsGrid />
+  
+  <!-- 11. f-a-q Section -->
+  <FAQ />
+</LandingLayout>
