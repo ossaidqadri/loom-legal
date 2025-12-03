@@ -1,0 +1,189 @@
+---
+import { Button } from '../starwind/button';
+import { Input } from '../starwind/input';
+import { Label } from '../starwind/label';
+import { Textarea } from '../starwind/textarea';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '../starwind/accordion';
+import { Headset, Handshake } from 'lucide-astro';
+
+const faqs = [
+  {
+    question: "What is Lexa?",
+    answer: "Lexa is an AI-powered contract drafting and review platform designed to help lawyers and legal professionals save time and improve accuracy."
+  },
+  {
+    question: "How does Lexa contract drafting works?",
+    answer: "Lexa uses advanced natural language processing to analyze your requirements and generate tailored contract clauses, or review existing contracts for potential risks."
+  },
+  {
+    question: "Can I collaborate with others in real time?",
+    answer: "Yes, Lexa supports real-time collaboration, allowing multiple users to edit, comment, and review documents simultaneously."
+  },
+  {
+    question: "Is my data secure with Lexa?",
+    answer: "Security is our top priority. We use enterprise-grade encryption and strictly adhere to data privacy regulations to ensure your confidential information remains secure."
+  },
+  {
+    question: "Only lawyers can use Lexa?",
+    answer: "While designed with lawyers in mind, Lexa is intuitive enough for business professionals, HR managers, and anyone who deals with contracts regularly."
+  }
+];
+---
+
+<section class="flex flex-col">
+  <!-- Hero & Form Section -->
+  <div class="bg-[#1d6360] pt-32 pb-24 px-4 md:px-8">
+    <div class="max-w-[840px] mx-auto text-center space-y-6 mb-16">
+      <h1 class="text-4xl md:text-[70px] font-semibold leading-[1.1] md:leading-[70px] tracking-tight md:tracking-[-2.8px] text-[#fcf5f5]">
+        Get in touch with us
+      </h1>
+      <p class="text-lg md:text-[20px] leading-relaxed md:leading-[28px] tracking-[-0.4px] font-medium text-[#edeff2] max-w-2xl mx-auto">
+        Have questions, need help, or want to discover more about Lexa? We're here to support you every step of the way.
+      </p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="w-full max-w-[600px] mx-auto bg-white rounded-[30px] p-8 md:p-10 shadow-2xl">
+      <form class="space-y-12">
+        <div class="space-y-1.5">
+          <Label htmlFor="name" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Name*</Label>
+          <Input 
+            id="name" 
+            name="name" 
+            placeholder="Enter your name" 
+            required 
+            class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <Label htmlFor="email" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Email*</Label>
+          <Input 
+            id="email" 
+            name="email" 
+            type="email" 
+            placeholder="Enter your email" 
+            required 
+            class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <Label htmlFor="company" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Company*</Label>
+          <Input 
+            id="company" 
+            name="company" 
+            placeholder="Enter your company name" 
+            required 
+            class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <Label htmlFor="phone" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Phone*</Label>
+          <Input 
+            id="phone" 
+            name="phone" 
+            type="tel" 
+            placeholder="Enter your phone number" 
+            required 
+            class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <Label htmlFor="message" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Message*</Label>
+          <Textarea 
+            id="message" 
+            name="message" 
+            placeholder="How can we help you?" 
+            class="bg-[#f0f2f6] border-0 rounded-[30px] py-3 px-6 h-24 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360] resize-none" 
+            required 
+          />
+        </div>
+
+        <div>
+          <Button type="submit" class="w-full bg-[#1d6360] hover:bg-[#1a5754] text-white rounded-[30px] h-12 text-xs font-normal shadow-[0px_6px_20px_0px_rgba(82,53,239,0.6)] transition-all hover:shadow-xl">
+            Send message
+          </Button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Questions Text -->
+    <div class="flex items-center justify-center gap-2 mt-8 mb-16 text-[#edeff2]">
+      <p class="text-xs font-normal">
+        Questions, feedback, or support? Our team’s just a message away.
+      </p>
+    </div>
+
+    <!-- Support & Sales Grid -->
+    <div class="max-w-[600px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-x-[50px] gap-y-12">
+      
+      <!-- Support -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+            <Headset class="size-5 text-white" />
+            <h2 class="text-xl leading-snug tracking-[-0.44px] font-semibold text-white">Support</h2>
+        </div>
+        
+        <div class="space-y-2">
+          <a href="mailto:admin@lexa.lawyer" class="group flex items-center justify-center sm:justify-start gap-2 text-white hover:text-white/90 hover:underline text-base leading-snug font-medium">
+            <span>admin@lexa.lawyer</span>
+          </a>
+          
+          <div class="flex items-start justify-center sm:justify-start gap-2 text-[#edeff2] text-base leading-snug font-medium">
+            <p>Need help? Our team’s here 24/7 to assist you.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+             <Handshake class="size-5 text-white" />
+            <h2 class="text-xl leading-snug tracking-[-0.44px] font-semibold text-white">Sales</h2>
+        </div>
+
+        <div class="space-y-2">
+           <a href="mailto:Rabeet.ali@lexa.lawyer" class="group flex items-center justify-center sm:justify-start gap-2 text-white hover:text-white/90 hover:underline text-base leading-snug font-medium">
+            <span>Rabeet.ali@lexa.lawyer</span>
+          </a>
+
+           <div class="flex items-start justify-center sm:justify-start gap-2 text-[#edeff2] text-base leading-snug font-medium">
+            <p>Interested in Lexa for your team? Let’s talk pricing and solutions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ Section -->
+  <div class="bg-white py-24 px-4 md:px-8">
+    <div class="max-w-[600px] mx-auto">
+      <div class="space-y-8">
+        <div class="space-y-2 text-center">
+          <h2 class="text-3xl md:text-5xl leading-tight tracking-[-1.92px] font-bold text-[#101011]">Frequently asked questions</h2>
+          <p class="text-muted-foreground text-base md:text-lg">
+            Find quick answers to common questions about Lexa.
+          </p>
+        </div>
+
+        <Accordion type="single" defaultValue="item-0" class="w-full space-y-4">
+          {faqs.map((faq, index) => (
+            <AccordionItem value={`item-${index}`} class="bg-[#f0f2f6] rounded-[24px] px-6 md:px-8 border-0">
+              <AccordionTrigger class="text-left text-lg leading-normal tracking-[-0.36px] font-medium text-[#101011] hover:no-underline py-6 hover:text-[#1d6360] transition-colors">
+                {faq.question}
+              </AccordionTrigger>
+              <AccordionContent>
+                <p class="text-muted-foreground pb-6 leading-relaxed">
+                  {faq.answer}
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+    </div>
+  </div>
+</section>
