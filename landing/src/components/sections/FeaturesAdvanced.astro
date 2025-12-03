@@ -1,4 +1,6 @@
 ---
+import { FileText,NotebookText, Share } from 'lucide-astro';
+
 const mainFeatures = [
   {
     title: 'Cloud-based accessibility',
@@ -72,25 +74,9 @@ const iconFeatures = [
         <div class="flex flex-col gap-[30px]">
           <div class="bg-[#2b2b2c] rounded-[10px] size-[50px] flex items-center justify-center">
             <div class="size-[22px] overflow-clip relative">
-              {index === 0 && (
-                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M7.56249 0.754821L0.754822 7.56249C0.274608 8.04271 0 8.69678 0 9.37917V19.9375C0 21.0758 0.924244 22 2.0625 22H19.9375C21.0758 22 22 21.0758 22 19.9375V9.37917C22 8.69678 21.7254 8.04271 21.2452 7.56249L14.4375 0.754821C13.4322 -0.250557 11.8178 -0.250557 10.8125 0.754821H7.56249Z" fill="white"/>
-                  <path d="M7.56249 0.754821L0.754822 7.56249C0.274608 8.04271 0 8.69678 0 9.37917V19.9375C0 21.0758 0.924244 22 2.0625 22H19.9375C21.0758 22 22 21.0758 22 19.9375V9.37917C22 8.69678 21.7254 8.04271 21.2452 7.56249L14.4375 0.754821C13.4322 -0.250557 11.8178 -0.250557 10.8125 0.754821H7.56249Z" fill="white"/>
-                  <path d="M11 2.0625L2.0625 11V19.9375H19.9375V11L11 2.0625Z" fill="white"/>
-                </svg>
-              )}
-              {index === 1 && (
-                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M19.9375 2.0625H2.0625C0.924244 2.0625 0 2.98674 0 4.125V17.875C0 19.0133 0.924244 19.9375 2.0625 19.9375H19.9375C21.0758 19.9375 22 19.0133 22 17.875V4.125C22 2.98674 21.0758 2.0625 19.9375 2.0625Z" fill="white"/>
-                  <path d="M2.75 6.1875H19.25V15.8125H2.75V6.1875Z" fill="black" fill-opacity="0.2"/>
-                </svg>
-              )}
-              {index === 2 && (
-                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="11" cy="11" r="11" fill="white"/>
-                  <path d="M11 7.5625V11L13.75 13.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              )}
+              {index === 0 && <FileText size={22} color="white" />}
+              {index === 1 && <NotebookText size={22} color="white" />}
+              {index === 2 && <Share size={22} color="white" />}
             </div>
           </div>
           <div class="flex flex-col gap-[9.36px]">
