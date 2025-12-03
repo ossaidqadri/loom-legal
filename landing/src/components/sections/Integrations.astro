@@ -1,0 +1,57 @@
+---
+import { Button } from '../starwind/button';
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div class="relative">
+        <div class="grid grid-cols-5 gap-8 mb-16">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div class="flex items-center justify-center">
+              <img
+                src={`/assets/integrations/icon-${i + 1}.png`}
+                alt={`Integration ${i + 1}`}
+                class="w-16 h-16 object-contain opacity-70 hover:opacity-100 transition-opacity"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div class="flex justify-center my-12">
+          <div class="w-24 h-24 rounded-full bg-gradient-primary flex items-center justify-center shadow-2xl">
+            <img src="/assets/integrations/logo-center.png" alt="Lexa" class="w-16 h-16" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-4xl md:text-5xl font-bold mb-4">
+          <span class="blur-text">One</span>
+          <span class="blur-text"> platform,</span>
+          <span class="blur-text"> unlimited</span>
+          <br />
+          <span class="blur-text text-gradient">integrations</span>
+        </h2>
+
+        <div class="mt-12">
+          <Button variant="outline" size="lg">
+            View all integrations
+          </Button>
+        </div>
+
+        <div class="mt-16">
+          <blockquote class="text-lg text-muted-foreground mb-6">
+            "Our platform empowers teams to collaborate, innovate, and bring Legal Contracts to life—seamlessly and effortlessly."
+          </blockquote>
+          <div class="flex items-center gap-4">
+            <img src="/assets/integrations/ceo.png" alt="Rabeet Ali" class="w-10 h-10 rounded-full" />
+            <div>
+              <p class="font-medium text-foreground">Rabeet Ali, Co-Founder & CEO</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

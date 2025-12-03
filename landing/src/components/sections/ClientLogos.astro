@@ -1,0 +1,21 @@
+---
+import { LogoCarousel } from '../interactive/LogoCarousel';
+
+const logos = [
+  '/assets/clients/logo-1.png',
+  '/assets/clients/logo-2.png',
+  '/assets/clients/logo-3.png',
+  '/assets/clients/logo-4.png',
+  '/assets/clients/logo-5.png',
+  '/assets/clients/logo-6.png',
+  '/assets/clients/logo-7.png',
+  '/assets/clients/logo-8.png',
+  '/assets/clients/logo-9.png',
+];
+---
+
+<section class="py-16 bg-muted/30 overflow-hidden">
+  <div class="container-wide">
+    <LogoCarousel logos={logos} client:visible />
+  </div>
+</section>

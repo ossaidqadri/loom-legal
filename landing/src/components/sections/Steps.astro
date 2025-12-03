@@ -1,0 +1,57 @@
+---
+const steps = [
+  {
+    number: '01',
+    title: 'Choose your Template',
+    description: 'Choose a new template or import files with just a click. Make your contracts effortlessly.',
+  },
+  {
+    number: '02',
+    title: 'Make your contract with ease',
+    description: 'Use our intuitive drag-and-drop editor, smart tools for legal contracts.',
+  },
+  {
+    number: '03',
+    title: 'Export & Share',
+    description: 'Easily share and export your contracts effortlessly.',
+  },
+];
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div>
+        <h2 class="text-4xl md:text-5xl font-bold mb-4">
+          <span class="blur-text">Simplify</span>
+          <span class="blur-text"> your</span>
+          <span class="blur-text text-gradient"> legal</span>
+          <br />
+          <span class="blur-text">workflow</span>
+        </h2>
+
+        <div class="mt-12 space-y-12">
+          {steps.map((step) => (
+            <div class="flex gap-6">
+              <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                {step.number}
+              </div>
+              <div>
+                <h3 class="text-xl font-semibold mb-2">{step.title}</h3>
+                <p class="text-muted-foreground">{step.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="relative">
+        <img
+          src="/assets/steps/step-image.png"
+          alt="Steps visualization"
+          class="w-full h-auto rounded-2xl shadow-2xl"
+        />
+      </div>
+    </div>
+  </div>
+</section>

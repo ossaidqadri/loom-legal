@@ -1,0 +1,83 @@
+---
+import { Card, CardHeader, CardTitle, CardDescription } from '../starwind/card';
+
+const mainFeatures = [
+  {
+    title: 'Cloud-based accessibility',
+    description: 'Access your projects anytime, anywhere—no downloads or installations needed.',
+    image: '/assets/features/cloud.png',
+  },
+  {
+    title: 'E-signing with Face Recognition',
+    description: 'Experience lightning-fast speed with enterprise-level security and version control.',
+    image: '/assets/features/face-recognition.png',
+  },
+];
+
+const iconFeatures = [
+  {
+    icon: 'file-text',
+    title: 'Effortless Contract Drafting',
+    description: 'Intuitive interface and smart tools to speed up your contract drafting.',
+  },
+  {
+    icon: 'template',
+    title: 'Professional Templates',
+    description: 'Professional Templates of Contracts into legally binding contracts in just a few clicks.',
+  },
+  {
+    icon: 'share',
+    title: 'One-click export & handoff',
+    description: 'Generate contracts, export assets, and collaborate with team effortlessly.',
+  },
+];
+---
+
+<section class="section-spacing bg-gradient-dark text-white">
+  <div class="container-wide">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-4xl md:text-5xl font-bold mb-6">
+        <span class="blur-text">Power</span>
+        <span class="blur-text"> up</span>
+        <span class="blur-text"> your</span>
+        <span class="blur-text"> workflow</span>
+        <span class="blur-text"> with</span>
+        <br />
+        <span class="blur-text text-gradient">next-gen</span>
+        <span class="blur-text"> features</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+      {mainFeatures.map((feature) => (
+        <Card variant="elevated" class="bg-card/10 backdrop-blur-sm border-white/10">
+          <div class="aspect-video overflow-hidden rounded-t-2xl bg-muted/20">
+            <img
+              src={feature.image}
+              alt={feature.title}
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <CardHeader>
+            <CardTitle class="text-white">{feature.title}</CardTitle>
+            <CardDescription class="text-white/70">{feature.description}</CardDescription>
+          </CardHeader>
+        </Card>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {iconFeatures.map((feature) => (
+        <div class="text-center">
+          <div class="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3 text-white">{feature.title}</h3>
+          <p class="text-white/70">{feature.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+---
+const stats = [
+  { number: '500K+', label: 'Judgements & Legal Papers' },
+  { number: '15+', label: 'Legal Partnerships' },
+  { number: '7.5K', label: 'Users.' },
+];
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+      {stats.map((stat) => (
+        <div class="text-center">
+          <h3 class="text-5xl md:text-6xl font-bold text-foreground mb-4">{stat.number}</h3>
+          <p class="text-lg text-muted-foreground">{stat.label}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

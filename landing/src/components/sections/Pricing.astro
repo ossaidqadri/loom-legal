@@ -1,0 +1,98 @@
+---
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../starwind/card';
+import { Button } from '../starwind/button';
+import { PricingToggle } from '../interactive/PricingToggle';
+
+const pricingPlans = [
+  {
+    name: 'Founder plan',
+    subtitle: 'For 1 Users',
+    price: '$19',
+    features: [
+      '150 Active Contracts',
+      '350 AI Credits',
+      '10 Gold Templates',
+      'Lexa Mail',
+      'Import data from Google Drive',
+      'Access to diamond Templates',
+    ],
+    variant: 'outline' as const,
+  },
+  {
+    name: 'Pro plan',
+    subtitle: 'For freelancers & small teams',
+    price: '$49',
+    features: [
+      '300 contracts',
+      'Unlimited AI credits',
+      '15 Gold Templates',
+      'Lexa Mail + version history',
+      'Import data from Google Drive',
+      'Access to diamond Templates',
+    ],
+    variant: 'primary' as const,
+    featured: true,
+  },
+  {
+    name: 'Business plan',
+    subtitle: 'For growing teams & agencies',
+    price: '$79',
+    features: [
+      'Everything in Pro +',
+      'Team management & permissions',
+      'Enhanced security controls',
+      'Perosnalized data Training',
+      'Private cloud storage System',
+      '24/7 priority support',
+    ],
+    variant: 'outline' as const,
+  },
+];
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-4xl md:text-5xl font-bold mb-6">
+        <span class="blur-text">Flexible</span>
+        <span class="blur-text text-gradient"> pricing</span>
+        <span class="blur-text"> plans</span>
+      </h2>
+      <p class="text-lg text-muted-foreground mb-8">
+        Choose a plan that grows with you. Start for free and upgrade<br />
+        anytime for more features and support
+      </p>
+
+      <PricingToggle client:load />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+      {pricingPlans.map((plan) => (
+        <Card variant="pricing" class={plan.featured ? 'border-primary shadow-primary/20' : ''}>
+          <CardHeader>
+            <CardTitle>{plan.name}</CardTitle>
+            <CardDescription class="mt-2">{plan.subtitle}</CardDescription>
+            <div class="mt-6">
+              <span class="text-5xl font-bold">{plan.price}</span>
+              <span class="text-muted-foreground">/month</span>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Button variant={plan.variant} class="w-full mb-6">
+              Get Started
+            </Button>
+            <ul class="space-y-3">
+              <li class="text-sm text-muted-foreground mb-2">Included features:</li>
+              {plan.features.map((feature) => (
+                <li class="flex items-start gap-2 text-sm">
+                  <span class="text-primary mt-0.5">•</span>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  </div>
+</section>
