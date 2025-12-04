@@ -30,6 +30,21 @@ steps:
       - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
       - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
 
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
+
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
     args:
