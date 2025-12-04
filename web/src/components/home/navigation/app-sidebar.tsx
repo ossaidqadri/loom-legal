@@ -341,15 +341,15 @@ export function AppSidebar({
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="/home#pricing">
+              <a href="https://lexa-landing-970345417081.asia-south1.run.app/" target="_blank" rel="noopener noreferrer">
                 <ArrowUpRight className="w-4 h-4 " />
                 <span>Lexa Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
-                {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
+                {/* <GradientText className="font-bold" text="Lexa Pro" */} />
               </a>
             </SidebarMenuButton>
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="/about">
+              <a href="https://lexa-landing-970345417081.asia-south1.run.app/about" target="_blank" rel="noopener noreferrer">
                 <InfoIcon className="w-4 h-4 " />
                 <span>About Lexa Pro</span>
               </a>
