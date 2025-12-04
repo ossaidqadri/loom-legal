@@ -1,22 +1,34 @@
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_32'
+  diskSizeGb: 100
+
 steps:
   - name: 'gcr.io/cloud-builders/docker'
+    env:
+      - 'DOCKER_BUILDKIT=1'
+      - 'BUILDKIT_PROGRESS=plain'
     args:
       - 'build'
       - '-t'
       - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
       - '-t'
       - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
-      - '.'
-
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'push'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
-
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'push'
+      - '--cache-from'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
+      - '--cache-from'
       - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
+      - '--build-arg'
+      - 'BUILDKIT_INLINE_CACHE=1'
+      - '-f'
+      - 'landing/Dockerfile'
+      - 'landing'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'tag'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
 
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
@@ -41,9 +53,5 @@ steps:
       - '10'
 
 images:
-  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
   - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
-
-options:
-  machineType: 'E2_HIGHCPU_8'
-  logging: CLOUD_LOGGING_ONLY
+  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
