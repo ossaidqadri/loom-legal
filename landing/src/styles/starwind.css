@@ -3,118 +3,41 @@
 @plugin "@tailwindcss/forms";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* GT America Font Family */
-
-/* 100 - Thin */
 @font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Thin-Trial.otf") format("opentype");
-  font-weight: 100;
+  font-family: 'Inter';
   font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Thin-Italic-Trial.otf") format("opentype");
-  font-weight: 100;
-  font-style: italic;
-  font-display: swap;
+  src: url('/fonts/Inter-VariableFont_opsz,wght.ttf') format('truetype');
 }
 
-/* 200 - Ultra Light */
 @font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Ultra-Light-Trial.otf") format("opentype");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Ultra-Light-Italic-Trial.otf") format("opentype");
-  font-weight: 200;
+  font-family: 'Inter';
   font-style: italic;
+  font-weight: 100 900;
   font-display: swap;
+  src: url('/fonts/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
 }
 
-/* 300 - Light */
+/* Switzer Variable Font */
 @font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Light-Trial.otf") format("opentype");
-  font-weight: 300;
+  font-family: 'Switzer';
   font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Light-Italic-Trial.otf") format("opentype");
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
+  src: url('/fonts/Switzer-Variable.woff2') format('woff2'),
+       url('/fonts/Switzer-Variable.woff') format('woff'),
+       url('/fonts/Switzer-Variable.ttf') format('truetype');
 }
 
-/* 400 - Regular */
 @font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Regular-Trial.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Regular-Italic-Trial.otf") format("opentype");
-  font-weight: 400;
+  font-family: 'Switzer';
   font-style: italic;
+  font-weight: 100 900;
   font-display: swap;
-}
-
-/* 500 - Medium */
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Medium-Trial.otf") format("opentype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Medium-Italic-Trial.otf") format("opentype");
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* 700 - Bold */
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Bold-Trial.otf") format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Bold-Italic-Trial.otf") format("opentype");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* 900 - Black */
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Black-Trial.otf") format("opentype");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "GT America";
-  src: url("/fonts/GT-America-Standard-Black-Italic-Trial.otf") format("opentype");
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
+  src: url('/fonts/Switzer-VariableItalic.woff2') format('woff2'),
+       url('/fonts/Switzer-VariableItalic.woff') format('woff'),
+       url('/fonts/Switzer-VariableItalic.ttf') format('truetype');
 }
 
 @theme {
@@ -315,9 +238,10 @@
   --radius-2xl: calc(var(--radius) + 0.5rem);
   --radius-3xl: calc(var(--radius) + 1rem);
 
-  --font-sans: "GT America", system-ui, sans-serif;
+  --font-sans: "Switzer";
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-display: "Inter";
 }
 
 :root {
@@ -390,6 +314,10 @@
   }
   button {
     @apply cursor-pointer;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+    font-feature-settings: "cv08", "cv11", "ss01";
   }
 }
 
