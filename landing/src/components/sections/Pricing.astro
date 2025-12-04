@@ -16,7 +16,7 @@ const pricingPlans = [
       'Import data from Google Drive',
       'Access to diamond Templates',
     ],
-    variant: 'outline',
+    variant: 'secondary',
   },
   {
     name: 'Pro plan',
@@ -47,7 +47,7 @@ const pricingPlans = [
       'Private cloud storage System',
       '24/7 priority support',
     ],
-    variant: 'outline',
+    variant: 'secondary',
   },
 ];
 ---
@@ -119,8 +119,8 @@ const pricingPlans = [
           </CardHeader>
           <CardContent>
             <Button
-              variant="primary"
-              class="w-full mb-6 bg-[#1d6360] hover:bg-[#1a5754] border-[#1d6360]"
+              variant={plan.variant}
+              class="w-full mb-6"
             >
               Get Started
             </Button>
