@@ -3,13 +3,14 @@ import { useStore } from "@nanostores/react";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import type { Document } from "@shared-types";
 import { Collaboration } from "@tiptap/extension-collaboration";
-import Color from "@tiptap/extension-color";
+import { Color } from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
-import TextAlign from "@tiptap/extension-text-align";
+import { TextAlign } from "@tiptap/extension-text-align";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
-import Underline from "@tiptap/extension-underline";
+import { Image } from "@tiptap/extension-image";
+import { TableOfContents } from "@tiptap/extension-table-of-contents";
 import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import { StarterKit } from "@tiptap/starter-kit";
 import { Lock, PenTool, X as XIcon } from "lucide-react";
 import { nanoid } from "nanoid";
 import { computed } from "nanostores";
@@ -173,6 +174,7 @@ const DocumentEditor = ({
     position: { x: number; y: number };
   } | null>(null);
   const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const notFoundTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Signature mark state
@@ -311,18 +313,36 @@ const DocumentEditor = ({
           documentId,
           signatures: doc.signatures?.length || 0,
         });
+        
+        // Clear any pending "not found" timeout since we found it
+        if (notFoundTimeoutRef.current) {
+          clearTimeout(notFoundTimeoutRef.current);
+          notFoundTimeoutRef.current = null;
+        }
+        
         setIsLoadingDocument(false);
       } else {
-        // Only set error if collections are loaded but document not found
-        if (!collections?.isLoading?.documents) {
-          setDocumentError("Document not found");
-          setIsLoadingDocument(false);
+        // Document not found yet. It might be syncing.
+        // Don't fail immediately. Wait for a grace period.
+        if (!notFoundTimeoutRef.current) {
+           console.log("[Editor] Document not found in store, waiting for grace period...");
+           notFoundTimeoutRef.current = setTimeout(() => {
+             // Double check if it was found in the meantime (though the subscription would handle it)
+             // But since we are inside the timeout, we can just set the error now.
+             console.warn("[Editor] Document lookup timed out.");
+             setDocumentError("Document not found");
+             setIsLoadingDocument(false);
+             notFoundTimeoutRef.current = null;
+           }, 4000); // 4 second grace period for fresh uploads
         }
       }
     });
 
     return () => {
       unsubscribe();
+      if (notFoundTimeoutRef.current) {
+        clearTimeout(notFoundTimeoutRef.current);
+      }
     };
   }, [documentId, currentUser]);
 
@@ -402,7 +422,6 @@ const DocumentEditor = ({
         CustomHeading.configure({
           levels: [1, 2],
         }),
-        Underline,
         TextStyle,
         FontSize,
         FontFamily,
@@ -413,6 +432,11 @@ const DocumentEditor = ({
           alignments: ["left", "center", "right", "justify"],
           defaultAlignment: "left",
         }),
+        Image.configure({
+          inline: true,
+          allowBase64: true,
+        }),
+        TableOfContents,
         RedFlag,
         GreenFlag,
         TablePlus,

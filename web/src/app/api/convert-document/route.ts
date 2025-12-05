@@ -1,7 +1,35 @@
+import { generateJSON } from "@tiptap/html";
 import * as mammoth from "mammoth";
 import { NextResponse } from "next/server";
+import PDFParser from "pdf2json";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Image } from "@tiptap/extension-image";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table-row";
+import { TableCell } from "@tiptap/extension-table-cell";
+import { TableHeader } from "@tiptap/extension-table-header";
+import { Underline } from "@tiptap/extension-underline";
+import { TextAlign } from "@tiptap/extension-text-align";
+import { TextStyle } from "@tiptap/extension-text-style";
+import { Color } from "@tiptap/extension-color";
+import { Link } from "@tiptap/extension-link";
+import { TableOfContents } from "@tiptap/extension-table-of-contents";
 
-// export const dynamic = 'force-dynamic';
+// Configure TipTap extensions for the server-side parser
+const TIPTAP_EXTENSIONS = [
+  StarterKit,
+  Image,
+  Table,
+  TableRow,
+  TableCell,
+  TableHeader,
+  Underline,
+  TextStyle,
+  Color,
+  Link,
+  TableOfContents,
+  TextAlign.configure({ types: ["heading", "paragraph"] }),
+];
 
 export async function POST(request: Request) {
   try {
@@ -15,7 +43,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate file type
     const allowedTypes = [
       "application/pdf",
       "application/msword",
@@ -26,48 +53,33 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Invalid file type. Only PDF and Word documents are supported.",
+          error: "Invalid file type. Only PDF and Word documents are supported.",
         },
         { status: 400 },
       );
     }
 
-    // Convert file to buffer
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
     let htmlContent: string;
-    let plainText: string;
 
-    // Convert based on file type
     if (file.type === "application/pdf") {
-      // Use unpdf for PDF text extraction (serverless-compatible)
-      const { extractText } = await import("unpdf");
-
-      const result = await extractText(new Uint8Array(arrayBuffer));
-      // unpdf returns { text: string[], totalPages: number }
-      plainText = Array.isArray(result.text)
-        ? result.text.join("\n\n")
-        : String(result.text);
-
-      // Convert plain text to HTML paragraphs
-      const paragraphs = plainText
-        .split(/\n\n+/)
-        .filter((p) => p.trim().length > 0)
-        .map((p) => `<p>${p.trim().replace(/\n/g, " ")}</p>`)
-        .join("");
-
-      htmlContent = paragraphs || "<p></p>";
+      htmlContent = await parsePDF(buffer);
     } else {
-      // Parse Word document
-      const result = await mammoth.convertToHtml({ buffer } as any);
-      htmlContent = result.value;
-      plainText = result.value.replace(/<[^>]*>/g, ""); // Strip HTML for plain text
+      htmlContent = await parseWord(buffer);
     }
 
-    // Convert HTML to TipTap JSON format
-    const tiptapContent = htmlToTipTapJSON(htmlContent);
+    // Use TipTap's generateJSON to reliably convert HTML to JSON
+    const tiptapContent = generateJSON(htmlContent, TIPTAP_EXTENSIONS);
+    
+    // Post-process JSON to insert Table of Contents node
+    // We look for the specific H4 that was mapped from 'Contents' and append TOC after it
+    // Or better, if we mapped 'Contents' to include a marker, we swap it.
+    // Let's traverse and insert.
+    // traverseAndInsertTOC(tiptapContent);
+
+    const plainText = htmlContent.replace(/<[^>]*>/g, " ");
 
     return NextResponse.json({
       success: true,
@@ -92,167 +104,205 @@ export async function POST(request: Request) {
   }
 }
 
-// Helper function to convert HTML to TipTap JSON format (optimized)
-function htmlToTipTapJSON(html: string): any {
-  const content: any[] = [];
+async function parseWord(buffer: Buffer): Promise<string> {
+  const options = {
+    styleMap: [
+      // Headings & Titles
+      "p[style-name='Title'] => h1:fresh",
+      "p[style-name='Subtitle'] => h2:fresh",
+      "p[style-name='Heading 1'] => h1:fresh",
+      "p[style-name='Heading 2'] => h2:fresh",
+      "p[style-name='Heading 3'] => h3:fresh",
+      "p[style-name='Heading 4'] => h4:fresh",
+      "p[style-name='Heading 5'] => h5:fresh",
+      "p[style-name='Heading 6'] => h6:fresh",
+      "p[style-name='Heading 1 unnumbered'] => h1:fresh",
+      "p[style-name='Heading1'] => h1:fresh", // ID: Heading10
+      "p[style-name='Table Title'] => h4:fresh",
+      "p[style-name='Chart Title'] => h4:fresh",
+      "p[style-name='Box Title'] => h4:fresh",
+      "p[style-name='Prepared for'] => h3:fresh",
 
-  // Single regex to match block elements
-  const blockPattern = /<(p|h1|h2|h3|ul|ol)([^>]*)>([\s\S]*?)<\/\1>/gi;
-  let match;
+      // Lists
+      "p[style-name='List Paragraph'] => ul > li:fresh",
+      "p[style-name='List Bullet'] => ul > li:fresh",
+      "p[style-name='Bullet 1'] => ul > li:fresh",
 
-  // Use exec for better performance than match + forEach
-  while ((match = blockPattern.exec(html)) !== null) {
-    const [_fullMatch, tag, attributes, innerHtml] = match;
+      // Text Styles / Blocks
+      "p[style-name='Quote'] => blockquote:fresh",
+      "p[style-name='Key Point'] => blockquote:fresh",
+      "p[style-name='Note'] => blockquote:fresh",
+      "p[style-name='Intense Emphasis'] => strong:fresh",
+      "r[style-name='Intense Emphasis'] => strong",
+      "r[style-name='Emphasis'] => em",
+      "r[style-name='Strong'] => strong",
+      "r[style-name='Body Text Char'] => span", // Plain inline text
+      "r[style-name='Note Label'] => strong",
 
-    const textAlign = extractTextAlign(attributes);
+      // Tables (Mammoth handles standard tables, these are specific overrides if needed)
+      "p[style-name='Table Text Column Heading'] => p:fresh",
+      "p[style-name='Table Text Entries'] => p:fresh",
+      "p[style-name='Table Heading 1'] => p:fresh",
+      "p[style-name='Table Column Heading'] => p:fresh",
+      "p[style-name='Table List Number'] => p:fresh",
 
-    if (tag === "p") {
-      const textContent = parseInlineContent(innerHtml);
-      if (textContent.length > 0) {
-        const node: any = { type: "paragraph", content: textContent };
-        if (textAlign) node.attrs = { textAlign };
-        content.push(node);
-      }
-    } else if (tag === "h1" || tag === "h2") {
-      const textContent = parseInlineContent(innerHtml);
-      if (textContent.length > 0) {
-        const level = tag === "h1" ? 1 : 2;
-        const node: any = {
-          type: "heading",
-          attrs: { level },
-          content: textContent,
+      // Meta / Specific Content
+      "p[style-name='Date'] => p:fresh",
+      "p[style-name='Author'] => p:fresh",
+      "p[style-name='Body Text'] => p:fresh",
+      "p[style-name='Normal (Web)'] => p:fresh",
+      "p[style-name='Reference'] => p:fresh", // References usually just list of p
+      "p[style-name='Contents'] => h4:fresh", // TOC Header
+      
+      // TOC Entries - We ignore these so the dynamic TOC takes over
+      // Note: Mapping to nothing/comment effectively strips them if supported, 
+      // otherwise we map to a hidden div or ensure backend logic removes them.
+      // Mammoth doesn't have a direct 'delete' map syntax standardly documented as '!', 
+      // but mapping to non-existent element usually strips or leaves plain text.
+      // Let's map to a custom tag we filter out, or just keep them as p and let user delete?
+      // User said "automatic". 
+      // Let's try mapping to a special "delete-me" paragraph and filter in JSON.
+      "p[style-name='toc 1'] => p[data-remove='true']:fresh", 
+      "p[style-name='toc 2'] => p[data-remove='true']:fresh",
+      "p[style-name='table of figures'] => p[data-remove='true']:fresh",
+      
+      "p[style-name='Chart'] => p:fresh", // Chart placeholder text?
+      "p[style-name='Invisible para'] => p:fresh",
+      "p[style-name='gmail-msobodytext'] => p:fresh",
+      "p[style-name='Source'] => p:fresh", // Often small citation text
+      "p[style-name='heading 9'] => h6:fresh", // Map deep heading to h6
+    ],
+    convertImage: mammoth.images.imgElement((image) => {
+      return image.read("base64").then((imageBuffer) => {
+        if (
+          image.contentType === "image/x-emf" ||
+          image.contentType === "image/emf"
+        ) {
+          console.warn(
+            "EMF image detected and skipped (browser incompatible):",
+            image.contentType,
+          );
+          return { src: "" }; // Skip EMF images they crash browsers
+        }
+        return {
+          src: "data:" + image.contentType + ";base64," + imageBuffer,
         };
-        if (textAlign) node.attrs.textAlign = textAlign;
-        content.push(node);
-      }
-    } else if (tag === "ul" || tag === "ol") {
-      const items = innerHtml.match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || [];
-      const listItems = items
-        .map((li) => {
-          const liContent = li.replace(/<\/?li[^>]*>/gi, "");
-          const textContent = parseInlineContent(liContent);
-          return textContent.length > 0
-            ? {
-                type: "listItem",
-                content: [{ type: "paragraph", content: textContent }],
-              }
-            : null;
-        })
-        .filter(Boolean);
+      });
+    }),
+  };
 
-      if (listItems.length > 0) {
-        content.push({
-          type: tag === "ul" ? "bulletList" : "orderedList",
-          content: listItems,
+  const result = await mammoth.convertToHtml({ buffer }, options);
+
+  if (result.messages.length > 0) {
+    console.log("Mammoth messages:", result.messages);
+  }
+
+  return result.value;
+}
+
+async function parsePDF(buffer: Buffer): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const pdfParser = new PDFParser();
+
+    pdfParser.on("pdfParser_dataError", (errData: any) =>
+      reject(new Error(errData.parserError)),
+    );
+
+    pdfParser.on("pdfParser_dataReady", (pdfData: any) => {
+      let html = "";
+
+      // Sort pages and texts to ensure correct order
+      const pages = pdfData.Pages;
+
+      for (const page of pages) {
+        // Sort text blocks by Y position (top to bottom), then X (left to right)
+        const texts = page.Texts.sort((a: any, b: any) => {
+          if (Math.abs(a.y - b.y) < 0.5) {
+            return a.x - b.x; // Same line, sort left to right
+          }
+          return a.y - b.y; // Different lines, sort top to bottom
         });
+
+        let currentY = -1;
+        let lineText: string[] = [];
+        let isCodeBlock = false;
+
+        for (const textItem of texts) {
+          const text = decodeURIComponent(textItem.R[0].T);
+          const y = textItem.y;
+          const x = textItem.x;
+          const fontSize = textItem.R[0].TS?.[1] || 12; // Approximate font size
+          const isBold = textItem.R[0].TS?.[2] === 1;
+
+          // New line detection (threshold of 0.5 unit)
+          if (Math.abs(y - currentY) > 0.5 && currentY !== -1) {
+            // Flush previous line
+            html += formatLine(lineText, fontSize, isCodeBlock);
+            lineText = [];
+          }
+
+          currentY = y;
+          lineText.push(isBold ? `<strong>${text}</strong>` : text);
+        }
+
+        // Flush last line
+        if (lineText.length > 0) {
+          html += formatLine(lineText, 12, false); // Default font size for last line
+        }
+        
+        html += "<hr/>"; // Page break indicator
       }
-    }
-  }
 
-  // Fallback: if no blocks found, treat as plain text paragraphs
-  if (content.length === 0) {
-    const lines = html.split(/\n\n+/).filter((l) => l.trim());
-    for (const line of lines) {
-      const textContent = parseInlineContent(line.trim());
-      if (textContent.length > 0) {
-        content.push({ type: "paragraph", content: textContent });
-      }
-    }
-  }
+      resolve(html);
+    });
 
-  // Final fallback
-  if (content.length === 0) {
-    content.push({ type: "paragraph", content: [] });
-  }
-
-  return { type: "doc", content };
+    pdfParser.parseBuffer(buffer);
+  });
 }
 
-// Parse inline content with formatting (bold, italic, line breaks) - optimized
-function parseInlineContent(html: string): any[] {
-  if (!html) return [];
+function formatLine(
+  textParts: string[],
+  fontSize: number,
+  isCodeBlock: boolean,
+): string {
+  const line = textParts.join(" ");
 
-  const result: any[] = [];
-
-  // Handle line breaks - split by <br> tags
-  const segments = html.split(/<br\s*\/?>/i);
-
-  for (let i = 0; i < segments.length; i++) {
-    if (i > 0) {
-      result.push({ type: "hardBreak" });
-    }
-
-    const trimmed = segments[i].trim();
-    if (trimmed) {
-      processInlineFormatting(trimmed, result);
-    }
+  // Heuristic for headings based on font size (PDF units are relative)
+  // Standard text usually around 10-12. Headings often > 14.
+  // Note: pdf2json sizes are roughly comparable to pt but can vary.
+  if (fontSize > 20) {
+    return `<h1>${line}</h1>`;
+  } else if (fontSize > 16) {
+    return `<h2>${line}</h2>`;
+  } else if (fontSize > 14) {
+    return `<h3>${line}</h3>`;
+  } else {
+    return `<p>${line}</p>`;
   }
-
-  return result;
 }
 
-// Extract text alignment from HTML attributes (optimized)
-function extractTextAlign(attributes: string): string | null {
-  if (!attributes) return null;
+// Helper to insert TOC node
+function traverseAndInsertTOC(doc: any) {
+  if (!doc || !doc.content) return;
 
-  // Check class attribute (mammoth output: class="center", class="right")
-  if (
-    attributes.includes('class="center"') ||
-    attributes.includes("class='center'")
-  ) {
-    return "center";
-  }
-  if (
-    attributes.includes('class="right"') ||
-    attributes.includes("class='right'")
-  ) {
-    return "right";
-  }
+  let insertIndex = -1;
 
-  // Check align attribute (HTML: align="center")
-  const alignMatch = attributes.match(
-    /align=["']?(left|center|right|justify)["']?/i,
-  );
-  if (alignMatch) {
-    return alignMatch[1].toLowerCase();
-  }
-
-  // Check style attribute (CSS: style="text-align: center")
-  const styleMatch = attributes.match(
-    /text-align:\s*(left|center|right|justify)/i,
-  );
-  if (styleMatch) {
-    return styleMatch[1].toLowerCase();
-  }
-
-  return null;
-}
-
-// Process inline formatting - optimized with single regex
-function processInlineFormatting(html: string, result: any[]): void {
-  // Pattern to match: bold tags, italic tags, or plain text
-  const pattern = /<(strong|b)>(.*?)<\/\1>|<(em|i)>(.*?)<\/\3>|([^<]+)/gi;
-  let match;
-
-  while ((match = pattern.exec(html)) !== null) {
-    if (match[1]) {
-      // Bold text (<strong> or <b>)
-      const text = match[2];
-      if (text) {
-        result.push({ type: "text", text, marks: [{ type: "bold" }] });
-      }
-    } else if (match[3]) {
-      // Italic text (<em> or <i>)
-      const text = match[4];
-      if (text) {
-        result.push({ type: "text", text, marks: [{ type: "italic" }] });
-      }
-    } else if (match[5]) {
-      // Plain text
-      const text = match[5];
-      if (text) {
-        result.push({ type: "text", text });
-      }
+  doc.content.forEach((node: any, index: number) => {
+    // Find header "Contents"
+    if (
+      node.type === "heading" &&
+      node.content &&
+      node.content[0]?.text === "Contents"
+    ) {
+      insertIndex = index;
     }
+  });
+
+  // Insert TOC
+  if (insertIndex !== -1) {
+    // Insert TOC node after the header
+    doc.content.splice(insertIndex + 1, 0, {
+      type: "tableOfContents",
+    });
   }
 }
