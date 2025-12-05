@@ -8,6 +8,8 @@ import ListItem from "@tiptap/extension-list-item";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Image } from "@tiptap/extension-image";
+import { Link } from "@tiptap/extension-link";
+import { Underline } from "@tiptap/extension-underline";
 import { TableOfContents } from "@tiptap/extension-table-of-contents";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
@@ -436,6 +438,11 @@ const DocumentEditor = ({
           inline: true,
           allowBase64: true,
         }),
+        Link.configure({
+          openOnClick: false,
+          autolink: true,
+        }),
+        Underline,
         TableOfContents,
         RedFlag,
         GreenFlag,

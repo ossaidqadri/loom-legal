@@ -215,8 +215,26 @@ async function parsePDF(buffer: Buffer): Promise<string> {
       const pages = pdfData.Pages;
 
       for (const page of pages) {
-        // Sort text blocks by Y position (top to bottom), then X (left to right)
-        const texts = page.Texts.sort((a: any, b: any) => {
+        // Extract Texts
+        const texts = page.Texts.map((t: any) => ({ ...t, type: "text" }));
+
+        // Extract Horizontal Lines from Fills
+        // Fills are typically rectangles. A horizontal line has large W and small H.
+        // pdf2json units: roughly 1 unit ~ ? px. Adjust thresholds as needed.
+        const lines = (page.Fills || [])
+          .filter((f: any) => {
+            return f.h < 1 && f.w > 5; // Thresholds for "Horizontal Line"
+          })
+          .map((f: any) => ({
+            x: f.x,
+            y: f.y,
+            w: f.w,
+            h: f.h,
+            type: "line",
+          }));
+
+        // Merge and Sort by Y position
+        const elements = [...texts, ...lines].sort((a: any, b: any) => {
           if (Math.abs(a.y - b.y) < 0.5) {
             return a.x - b.x; // Same line, sort left to right
           }
@@ -226,28 +244,50 @@ async function parsePDF(buffer: Buffer): Promise<string> {
         let currentY = -1;
         let lineText: string[] = [];
         let isCodeBlock = false;
+        let currentFontSize = 0;
 
-        for (const textItem of texts) {
-          const text = decodeURIComponent(textItem.R[0].T);
+        for (const item of elements) {
+          // Handle Horizontal Line
+          if (item.type === "line") {
+            // Flush pending text before inserting HR
+            if (lineText.length > 0) {
+              html += formatLine(lineText, currentFontSize, isCodeBlock);
+              lineText = [];
+            }
+            html += "<hr />";
+            currentY = item.y; // Update Y to keep flow
+            continue;
+          }
+
+          // Handle Text
+          const textItem = item;
+          let text = "";
+          try {
+            text = decodeURIComponent(textItem.R[0].T);
+          } catch (e) {
+            // Fallback for malformed URI sequences
+            text = textItem.R[0].T;
+          }
           const y = textItem.y;
           const x = textItem.x;
-          const fontSize = textItem.R[0].TS?.[1] || 12; // Approximate font size
+          const fontSize = textItem.R[0].TS?.[1] || 12;
           const isBold = textItem.R[0].TS?.[2] === 1;
 
           // New line detection (threshold of 0.5 unit)
           if (Math.abs(y - currentY) > 0.5 && currentY !== -1) {
             // Flush previous line
-            html += formatLine(lineText, fontSize, isCodeBlock);
+            html += formatLine(lineText, currentFontSize, isCodeBlock);
             lineText = [];
           }
 
           currentY = y;
+          currentFontSize = fontSize;
           lineText.push(isBold ? `<strong>${text}</strong>` : text);
         }
 
         // Flush last line
         if (lineText.length > 0) {
-          html += formatLine(lineText, 12, false); // Default font size for last line
+          html += formatLine(lineText, currentFontSize || 12, false);
         }
         
         html += "<hr/>"; // Page break indicator
@@ -274,8 +314,10 @@ function formatLine(
     return `<h1>${line}</h1>`;
   } else if (fontSize > 16) {
     return `<h2>${line}</h2>`;
-  } else if (fontSize > 14) {
+  } else if (fontSize > 14.5) {
     return `<h3>${line}</h3>`;
+  } else if (fontSize >= 14) {
+    return `<h4>${line}</h4>`;
   } else {
     return `<p>${line}</p>`;
   }
