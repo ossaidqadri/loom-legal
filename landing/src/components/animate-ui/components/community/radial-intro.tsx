@@ -124,19 +124,23 @@ function RadialIntro({
             data-angle={i * step}
             layoutId={`arm-${item.id}`}
           >
-            <motion.img
+            <motion.div
               data-arm-image
-              className="rounded-full object-fill absolute left-1/2 top-1/2 aspect-square translate -translate-x-1/2"
+              className="rounded-full absolute left-1/2 top-1/2 aspect-square translate -translate-x-1/2 flex items-center justify-center bg-white"
               style={{
                 width: imageSize,
                 height: imageSize,
                 opacity: i === 0 ? 1 : 0,
               }}
-              src={item.src}
-              alt={item.name}
-              draggable={false}
               layoutId={`arm-img-${item.id}`}
-            />
+            >
+              <motion.img
+                className="w-2/3 h-2/3 object-contain"
+                src={item.src}
+                alt={item.name}
+                draggable={false}
+              />
+            </motion.div>
           </motion.div>
         ))}
       </motion.div>
