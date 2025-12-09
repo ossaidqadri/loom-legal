@@ -54,18 +54,18 @@ const pricingPlans = [
 
 <section class="section-spacing bg-background">
   <div class="container-wide">
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <h2 class="text-4xl md:text-5xl font-bold mb-6">
+    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12 md:mb-16">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-5 md:mb-6">
         <span class="blur-text">Flexible</span>
         <span class="blur-text text-gradient"> pricing</span>
         <span class="blur-text"> plans</span>
       </h2>
-      <p class="text-lg text-muted-foreground mb-8">
+      <p class="text-sm sm:text-base md:text-lg text-muted-foreground mb-6 sm:mb-7 md:mb-8">
         Choose a plan that grows with you. Start for free and upgrade<br />
         anytime for more features and support
       </p>
 
-      <div id="pricing-toggle" class="flex items-center gap-4 justify-center">
+      <div id="pricing-toggle" class="flex items-center gap-3 sm:gap-4 justify-center">
         <button
           type="button"
           id="monthly-btn"
@@ -97,7 +97,7 @@ const pricingPlans = [
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 md:gap-8 mt-8 sm:mt-10 md:mt-12">
       {pricingPlans.map((plan) => (
         <Card
           variant="pricing"
@@ -106,28 +106,28 @@ const pricingPlans = [
           <CardHeader>
             <CardTitle>{plan.name}</CardTitle>
             <CardDescription class="mt-2">{plan.subtitle}</CardDescription>
-            <div class="mt-6">
+            <div class="mt-4 sm:mt-5 md:mt-6">
               <span
-                class="text-5xl font-bold"
+                class="text-3xl sm:text-4xl md:text-5xl font-bold"
                 data-monthly-price={plan.monthlyPrice}
                 data-yearly-price={plan.yearlyPrice}
               >
                 {plan.monthlyPrice}
               </span>
-              <span class="text-muted-foreground">/month</span>
+              <span class="text-xs sm:text-sm md:text-base text-muted-foreground">/month</span>
             </div>
           </CardHeader>
           <CardContent>
             <Button
               variant={plan.variant}
-              class="w-full mb-6"
+              class="w-full mb-4 sm:mb-5 md:mb-6"
             >
               Get Started
             </Button>
-            <ul class="space-y-3">
-              <li class="text-sm text-muted-foreground mb-2">Included features:</li>
+            <ul class="space-y-2 sm:space-y-2.5 md:space-y-3">
+              <li class="text-xs sm:text-sm text-muted-foreground mb-2">Included features:</li>
               {plan.features.map((feature) => (
-                <li class="flex items-start gap-2 text-sm">
+                <li class="flex items-start gap-2 text-xs sm:text-sm">
                   <span class="text-primary mt-0.5">•</span>
                   <span>{feature}</span>
                 </li>

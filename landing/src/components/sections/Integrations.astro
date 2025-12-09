@@ -18,8 +18,8 @@ const orbitItems = [
 
 <section class="section-spacing bg-background">
   <div class="container-wide">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-      <div class="relative bg-[#f0f2f6] rounded-[30px] p-20 flex items-center justify-center min-h-96">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+      <div class="relative bg-[#f0f2f6] rounded-2xl md:rounded-[30px] p-4 sm:p-8 md:p-20 flex items-center justify-center min-h-64 sm:min-h-80 md:min-h-96">
         <div class="relative w-full flex items-center justify-center">
           <RadialIntro client:load orbitItems={orbitItems} stageSize={400} imageSize={60} />
 
@@ -27,7 +27,7 @@ const orbitItems = [
             <img
               src="/assets/integrations/logo.svg"
               alt="Lexa"
-              class="w-[100px] h-[100px] rounded-[15px]"
+              class="w-16 h-16 sm:w-20 sm:h-20 md:w-[100px] md:h-[100px] rounded-2xl md:rounded-[15px]"
               style="filter: drop-shadow(0px -5px 16px rgba(82, 53, 239, 0.6));"
             />
           </div>
@@ -35,7 +35,7 @@ const orbitItems = [
       </div>
 
       <div>
-        <h2 class="text-4xl md:text-5xl font-bold mb-4">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 md:mb-4">
           <span class="blur-text">One</span>
           <span class="blur-text"> platform,</span>
           <span class="blur-text"> unlimited</span>
@@ -43,20 +43,20 @@ const orbitItems = [
           <span class="blur-text text-gradient">integrations</span>
         </h2>
 
-        <div class="mt-12">
+        <div class="mt-6 sm:mt-8 md:mt-12">
           <Button variant="secondary" size="lg">
             View all integrations
           </Button>
         </div>
 
-        <div class="mt-16">
-          <blockquote class="text-lg text-muted-foreground mb-6">
+        <div class="mt-8 sm:mt-12 md:mt-16">
+          <blockquote class="text-sm sm:text-base md:text-lg text-muted-foreground mb-4 sm:mb-5 md:mb-6">
             "Our platform empowers teams to collaborate, innovate, and bring Legal Contracts to life—seamlessly and effortlessly."
           </blockquote>
-          <div class="flex items-center gap-4">
-            <img src="/assets/integrations/ceo.jpg" alt="Rabeet Ali" class="w-10 h-10 rounded-full" />
+          <div class="flex items-center gap-3 sm:gap-4">
+            <img src="/assets/integrations/ceo.jpg" alt="Rabeet Ali" class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full" />
             <div>
-              <p class="font-medium text-foreground">Rabeet Ali, Co-Founder & CEO</p>
+              <p class="text-xs sm:text-sm md:text-base font-medium text-foreground">Rabeet Ali, Co-Founder & CEO</p>
             </div>
           </div>
         </div>
