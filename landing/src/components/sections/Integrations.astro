@@ -1,33 +1,36 @@
 ---
 import { Button } from '../starwind/button';
-import { IntegrationWires } from '../interactive/IntegrationWires';
+import { RadialIntro } from '@/components/animate-ui/components/community/radial-intro';
+
+const orbitItems = [
+  { id: 1, name: 'Integration 1', src: '/assets/integrations/icon-1.svg' },
+  { id: 2, name: 'Integration 2', src: '/assets/integrations/icon-2.svg' },
+  { id: 3, name: 'Integration 3', src: '/assets/integrations/icon-3.svg' },
+  { id: 4, name: 'Integration 4', src: '/assets/integrations/icon-4.svg' },
+  { id: 5, name: 'Integration 5', src: '/assets/integrations/icon-5.svg' },
+  { id: 6, name: 'Integration 6', src: '/assets/integrations/icon-6.svg' },
+  { id: 7, name: 'Integration 7', src: '/assets/integrations/icon-7.svg' },
+  { id: 8, name: 'Integration 8', src: '/assets/integrations/icon-8.svg' },
+  { id: 9, name: 'Integration 9', src: '/assets/integrations/icon-9.svg' },
+  { id: 10, name: 'Integration 10', src: '/assets/integrations/icon-10.svg' },
+];
 ---
 
 <section class="section-spacing bg-background">
   <div class="container-wide">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-      <div class="relative bg-[#f0f2f6] rounded-[30px] p-20">
-        <IntegrationWires client:load />
+      <div class="relative bg-[#f0f2f6] rounded-[30px] p-20 flex items-center justify-center min-h-96">
+        <div class="relative w-full flex items-center justify-center">
+          <RadialIntro client:load orbitItems={orbitItems} stageSize={400} imageSize={60} />
 
-        <div class="grid grid-cols-5 gap-8 mb-16 relative" data-icon-grid style="z-index: 2;">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div class="flex items-center justify-center" data-icon-index={i}>
-              <img
-                src={`/assets/integrations/icon-${i + 1}.svg`}
-                alt={`Integration ${i + 1}`}
-                class="w-16 h-16 object-contain opacity-70 hover:opacity-100 transition-opacity rounded-lg"
-              />
-            </div>
-          ))}
-        </div>
-
-        <div class="flex justify-center mt-20 mb-8 relative" data-logo style="z-index: 2;">
-          <img
-            src="/assets/integrations/logo.svg"
-            alt="Lexa"
-            class="w-[100px] h-[100px] rounded-[15px]"
-            style="filter: drop-shadow(0px -5px 16px rgba(82, 53, 239, 0.6));"
-          />
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+            <img
+              src="/assets/integrations/logo.svg"
+              alt="Lexa"
+              class="w-[100px] h-[100px] rounded-[15px]"
+              style="filter: drop-shadow(0px -5px 16px rgba(82, 53, 239, 0.6));"
+            />
+          </div>
         </div>
       </div>
 
