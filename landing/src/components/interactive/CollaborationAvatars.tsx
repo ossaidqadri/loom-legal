@@ -73,9 +73,9 @@ export function CollaborationAvatars({ avatars, backgroundSrc }: CollaborationAv
               <img
                 src={avatar.src}
                 alt={avatar.alt}
-                className="w-12 h-12 md:w-16 md:h-16 rounded-full border-2 border-white shadow-lg object-cover"
+                className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded-full border-2 border-white shadow-lg object-cover"
               />
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+              <div className="absolute -bottom-1 -right-1 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 border-2 border-white rounded-full"></div>
             </div>
           </div>
         );

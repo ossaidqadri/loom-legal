@@ -32,7 +32,7 @@ export function FloatingElement({ iconSrc, toolbarSrc }: FloatingElementProps) {
   }, []);
 
   return (
-    <div ref={containerRef} className="relative w-full h-full flex items-center justify-center p-8">
+    <div ref={containerRef} className="relative w-full h-full flex items-center justify-center p-4 sm:p-6 md:p-8">
       <div
         data-animate
         className="opacity-0 transition-opacity duration-700 delay-100 relative"
@@ -51,7 +51,7 @@ export function FloatingElement({ iconSrc, toolbarSrc }: FloatingElementProps) {
         <img
           src={iconSrc}
           alt="Dragging Word icon"
-          className="w-12 h-12 md:w-16 md:h-16 drop-shadow-xl"
+          className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 drop-shadow-xl"
         />
       </div>
     </div>
