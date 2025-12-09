@@ -19,9 +19,9 @@ const orbitItems = [
 <section class="section-spacing bg-background">
   <div class="container-wide">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
-      <div class="relative bg-[#f0f2f6] rounded-2xl md:rounded-[30px] p-4 sm:p-8 md:p-20 flex items-center justify-center min-h-64 sm:min-h-80 md:min-h-96">
-        <div class="relative w-full flex items-center justify-center">
-          <RadialIntro client:load orbitItems={orbitItems} stageSize={400} imageSize={60} />
+      <div class="relative bg-[#f0f2f6] rounded-2xl md:rounded-[30px] p-4 sm:p-8 md:p-20 flex items-center justify-center min-h-64 sm:min-h-80 md:min-h-96 overflow-hidden">
+        <div class="relative w-full flex items-center justify-center max-w-sm sm:max-w-md md:max-w-2xl mx-auto">
+          <RadialIntro client:load orbitItems={orbitItems} stageSize={280} imageSize={50} />
 
           <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
             <img

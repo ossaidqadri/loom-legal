@@ -111,7 +111,7 @@ function RadialIntro({
     <LayoutGroup>
       <motion.div
         ref={scope}
-        className="relative overflow-visible"
+        className="relative overflow-hidden"
         style={{ width: stageSize, height: stageSize }}
         initial={false}
       >
