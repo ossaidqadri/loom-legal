@@ -1,5 +1,11 @@
 ---
 import { Button } from '../starwind/button';
+
+export interface Props {
+  showImage?: boolean;
+}
+
+const { showImage = true }: Props = Astro.props;
 ---
 
 <section class="section-spacing bg-gradient-dark text-white">
@@ -35,12 +41,14 @@ import { Button } from '../starwind/button';
       </div>
     </div>
 
-    <div class="relative max-w-5xl mx-auto px-4 sm:px-0">
-      <img
-        src="/assets/cta/dashboard.png"
-        alt="Dashboard Preview"
-        class="w-full h-auto rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl"
-      />
-    </div>
+    {showImage && (
+      <div class="relative max-w-5xl mx-auto px-4 sm:px-0">
+        <img
+          src="/assets/cta/dashboard.png"
+          alt="Dashboard Preview"
+          class="w-full h-auto rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl"
+        />
+      </div>
+    )}
   </div>
 </section>
