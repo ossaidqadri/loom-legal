@@ -3,6 +3,8 @@ FROM oven/bun:1-alpine AS base
 FROM base AS deps
 WORKDIR /app
 
+RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev
+
 COPY package.json bun.lockb ./
 
 RUN --mount=type=cache,target=/root/.bun/install/cache \
@@ -10,6 +12,8 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 
 FROM base AS builder
 WORKDIR /app
+
+RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
