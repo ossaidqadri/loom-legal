@@ -553,8 +553,8 @@ const DocumentEditor = ({
       editable: permissions.canEdit && !isDocumentLocked,
       editorProps,
     },
-    [provider?.isAttached, permissions.canEdit, isDocumentLocked],
-  ); // Only recreate when provider changes, not documentData
+    [provider, permissions.canEdit, isDocumentLocked],
+  ); // Recreate when provider becomes available for CollaborationCaret
 
   // Update collaboration user info when currentUser changes
   useEffect(() => {
