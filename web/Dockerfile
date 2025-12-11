@@ -16,6 +16,10 @@ WORKDIR /app
 RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev
 
 COPY --from=deps /app/node_modules ./node_modules
+
+ARG CACHE_BUST
+RUN echo "Source cache bust: $CACHE_BUST"
+
 COPY . .
 
 ARG NEXT_PUBLIC_BACKEND_BASE_URL
@@ -32,7 +36,6 @@ ARG NEXT_PUBLIC_DEBUG_MODE
 ARG NEXT_PUBLIC_ENABLE_REACT_SCAN
 ARG NEXT_PUBLIC_ENABLE_PWA
 ARG NEXT_PUBLIC_ENVIRONMENT
-ARG CACHE_BUST
 
 ENV NEXT_PUBLIC_BACKEND_BASE_URL=$NEXT_PUBLIC_BACKEND_BASE_URL
 ENV NEXT_PUBLIC_BACKEND_WEBSOCKET_URL=$NEXT_PUBLIC_BACKEND_WEBSOCKET_URL
@@ -51,11 +54,7 @@ ENV NEXT_PUBLIC_ENVIRONMENT=$NEXT_PUBLIC_ENVIRONMENT
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-RUN echo "Build cache bust: $CACHE_BUST"
-
-RUN --mount=type=cache,target=/root/.bun/install/cache \
-    --mount=type=cache,target=/app/.next/cache \
-    bun run build:dependencies && bun run build
+RUN bun run build:dependencies && bun run build
 
 FROM base AS runner
 WORKDIR /app
