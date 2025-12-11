@@ -2,6 +2,35 @@ import { NextRequest, NextResponse } from "next/server";
 import puppeteer from "puppeteer-core";
 import chromium from "@sparticuz/chromium";
 
+async function getChromiumConfig() {
+  // Check for system Chromium (GCP Cloud Run with Alpine)
+  const systemChromiumPath = process.env.CHROMIUM_PATH;
+
+  if (systemChromiumPath) {
+    return {
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--no-first-run",
+        "--no-zygote",
+        "--single-process",
+      ],
+      executablePath: systemChromiumPath,
+      headless: true,
+    };
+  }
+
+  // Fall back to @sparticuz/chromium (Vercel/local)
+  return {
+    args: chromium.args,
+    defaultViewport: chromium.defaultViewport,
+    executablePath: await chromium.executablePath(),
+    headless: chromium.headless,
+  };
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -14,13 +43,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Launch Puppeteer with serverless Chromium
-    const browser = await puppeteer.launch({
-      args: chromium.args,
-      defaultViewport: chromium.defaultViewport,
-      executablePath: await chromium.executablePath(),
-      headless: chromium.headless,
-    });
+    // Launch Puppeteer with appropriate Chromium config
+    const chromiumConfig = await getChromiumConfig();
+    const browser = await puppeteer.launch(chromiumConfig);
 
     try {
       const page = await browser.newPage();
