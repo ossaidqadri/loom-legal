@@ -62,6 +62,13 @@ export async function POST(request: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
+    console.log("[convert-document] Processing file:", {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      bufferLength: buffer.length,
+    });
+
     let htmlContent: string;
 
     if (file.type === "application/pdf") {
@@ -69,6 +76,11 @@ export async function POST(request: Request) {
     } else {
       htmlContent = await parseWord(buffer);
     }
+
+    console.log("[convert-document] Conversion result:", {
+      htmlLength: htmlContent.length,
+      htmlPreview: htmlContent.substring(0, 200),
+    });
 
     // Use TipTap's generateJSON to reliably convert HTML to JSON
     const tiptapContent = generateJSON(htmlContent, TIPTAP_EXTENSIONS);
@@ -105,6 +117,8 @@ export async function POST(request: Request) {
 }
 
 async function parseWord(buffer: Buffer): Promise<string> {
+  console.log("[parseWord] Starting mammoth conversion, buffer size:", buffer.length);
+
   const options = {
     styleMap: [
       // Headings & Titles
@@ -191,13 +205,24 @@ async function parseWord(buffer: Buffer): Promise<string> {
     }),
   };
 
-  const result = await mammoth.convertToHtml({ buffer }, options);
+  try {
+    const result = await mammoth.convertToHtml({ buffer }, options);
 
-  if (result.messages.length > 0) {
-    console.log("Mammoth messages:", result.messages);
+    console.log("[parseWord] Mammoth conversion complete:", {
+      resultValueLength: result.value?.length,
+      messagesCount: result.messages?.length,
+      valuePreview: result.value?.substring(0, 100),
+    });
+
+    if (result.messages.length > 0) {
+      console.log("[parseWord] Mammoth messages:", result.messages);
+    }
+
+    return result.value;
+  } catch (mammothError) {
+    console.error("[parseWord] Mammoth error:", mammothError);
+    throw mammothError;
   }
-
-  return result.value;
 }
 
 async function parsePDF(buffer: Buffer): Promise<string> {
