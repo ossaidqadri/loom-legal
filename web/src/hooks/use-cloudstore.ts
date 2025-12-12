@@ -92,12 +92,12 @@ export function useCloudStore() {
       try {
         const docId = input._id || nanoid();
         const defaultPageSettings = {
-          pageSize: "Letter" as const,
+          pageSize: "A4" as const,
           orientation: "portrait" as const,
-          marginTop: 72,
-          marginBottom: 72,
-          marginLeft: 72,
-          marginRight: 72,
+          marginTop: 96,
+          marginBottom: 96,
+          marginLeft: 96,
+          marginRight: 96,
         };
 
         // Default to user.id as parent (same pattern as folders)
@@ -110,7 +110,7 @@ export function useCloudStore() {
             {
               id: nanoid(),
               content: input.initialContent || { type: "doc", content: [] },
-              format: input.format || "Letter",
+              format: input.format || "A4",
               pageNumber: 1,
             },
           ],
