@@ -72,6 +72,7 @@ steps:
       - '--region=asia-south1'
       - '--platform=managed'
       - '--allow-unauthenticated'
+      - '--revision-suffix=$SHORT_SHA'
 
 images:
   - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'
