@@ -52,9 +52,15 @@ export async function POST(request: NextRequest) {
       const page = await browser.newPage();
 
       // Set viewport to match page dimensions (convert inches to pixels at 96 DPI)
+      // Explicitly disable touch events to prevent Emulation.setTouchEmulationEnabled crash
       const width = Math.floor(pageSettings.width * 96);
       const height = Math.floor(pageSettings.height * 96);
-      await page.setViewport({ width, height });
+      await page.setViewport({
+        width,
+        height,
+        hasTouch: false,
+        isMobile: false,
+      });
 
       // Create full HTML document with proper styling
       const fullHTML = `
