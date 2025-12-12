@@ -66,6 +66,8 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const file = formData.get("file") as File;
 
+    console.log("[convert-document] Processing file:", file?.name, file?.type);
+
     if (!file) {
       return NextResponse.json(
         { success: false, error: "No file provided" },
