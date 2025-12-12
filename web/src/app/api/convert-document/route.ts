@@ -203,8 +203,7 @@ async function parseWord(buffer: Buffer): Promise<string> {
       "p[style-name='heading 9'] => h6:fresh", // Map deep heading to h6
     ],
     convertImage: mammoth.images.imgElement(async (image) => {
-      const rawBuffer = await image.read("uint8array");
-      const buffer = Buffer.from(rawBuffer);
+      const buffer = await image.readAsBuffer();
 
       console.log(`[Image] Detected: ${image.contentType}, size: ${buffer.length} bytes`);
 
