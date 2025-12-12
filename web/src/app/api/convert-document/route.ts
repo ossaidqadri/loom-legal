@@ -16,17 +16,25 @@ import { Link } from "@tiptap/extension-link";
 import { TableOfContents } from "@tiptap/extension-table-of-contents";
 
 // Configure TipTap extensions for the server-side parser
+// Must match editor.tsx extensions for proper JSON parsing
 const TIPTAP_EXTENSIONS = [
   StarterKit,
-  Image,
-  Table,
+  Image.configure({
+    inline: true,
+    allowBase64: true,
+  }),
+  Table.configure({
+    resizable: false,
+  }),
   TableRow,
   TableCell,
   TableHeader,
   Underline,
   TextStyle,
   Color,
-  Link,
+  Link.configure({
+    openOnClick: false,
+  }),
   TableOfContents,
   TextAlign.configure({ types: ["heading", "paragraph"] }),
 ];
