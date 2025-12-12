@@ -2,6 +2,7 @@ import { generateJSON } from "@tiptap/html";
 import * as mammoth from "mammoth";
 import { NextResponse } from "next/server";
 import PDFParser from "pdf2json";
+import sharp from "sharp";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Image } from "@tiptap/extension-image";
 import { Table } from "@tiptap/extension-table";
@@ -14,6 +15,27 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
 import { Link } from "@tiptap/extension-link";
 import { TableOfContents } from "@tiptap/extension-table-of-contents";
+
+// Image formats that need conversion to PNG
+const UNSUPPORTED_IMAGE_FORMATS = [
+  "image/x-emf",
+  "image/emf",
+  "image/x-wmf",
+  "image/wmf",
+];
+
+async function convertImageToPng(
+  imageBuffer: Buffer,
+  contentType: string,
+): Promise<{ buffer: Buffer; contentType: string } | null> {
+  try {
+    const pngBuffer = await sharp(imageBuffer).png().toBuffer();
+    return { buffer: pngBuffer, contentType: "image/png" };
+  } catch (error) {
+    console.warn(`Failed to convert ${contentType} to PNG:`, error);
+    return null;
+  }
+}
 
 // Configure TipTap extensions for the server-side parser
 // Must match editor.tsx extensions for proper JSON parsing
@@ -180,22 +202,25 @@ async function parseWord(buffer: Buffer): Promise<string> {
       "p[style-name='Source'] => p:fresh", // Often small citation text
       "p[style-name='heading 9'] => h6:fresh", // Map deep heading to h6
     ],
-    convertImage: mammoth.images.imgElement((image) => {
-      return image.read("base64").then((imageBuffer) => {
-        if (
-          image.contentType === "image/x-emf" ||
-          image.contentType === "image/emf"
-        ) {
-          console.warn(
-            "EMF image detected and skipped (browser incompatible):",
-            image.contentType,
-          );
-          return { src: "" }; // Skip EMF images they crash browsers
+    convertImage: mammoth.images.imgElement(async (image) => {
+      const rawBuffer = await image.read("uint8array");
+      const buffer = Buffer.from(rawBuffer);
+
+      // Check if format needs conversion
+      if (UNSUPPORTED_IMAGE_FORMATS.includes(image.contentType)) {
+        const converted = await convertImageToPng(buffer, image.contentType);
+        if (converted) {
+          const base64 = converted.buffer.toString("base64");
+          return { src: `data:${converted.contentType};base64,${base64}` };
         }
-        return {
-          src: "data:" + image.contentType + ";base64," + imageBuffer,
-        };
-      });
+        // Conversion failed, skip image
+        console.warn(`Skipping unsupported image format: ${image.contentType}`);
+        return { src: "" };
+      }
+
+      // Standard image formats - convert to base64
+      const base64 = buffer.toString("base64");
+      return { src: `data:${image.contentType};base64,${base64}` };
     }),
   };
 

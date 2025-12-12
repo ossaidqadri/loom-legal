@@ -3,7 +3,7 @@ FROM oven/bun:1-alpine AS base
 FROM base AS deps
 WORKDIR /app
 
-RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev
+RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev vips-dev
 
 COPY package.json bun.lockb ./
 
@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 FROM base AS builder
 WORKDIR /app
 
-RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev
+RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev vips-dev
 
 COPY --from=deps /app/node_modules ./node_modules
 
@@ -63,7 +63,7 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_ENABLE_PWA=true
 
-# Runtime dependencies for Chromium (PDF generation) and native modules (canvas/pdf parsing)
+# Runtime dependencies for Chromium (PDF generation), Sharp (image conversion), and native modules
 RUN apk add --no-cache \
     chromium \
     nss \
@@ -74,7 +74,8 @@ RUN apk add --no-cache \
     cairo \
     jpeg \
     giflib \
-    pixman
+    pixman \
+    vips
 
 # Tell @sparticuz/chromium to use system chromium
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
