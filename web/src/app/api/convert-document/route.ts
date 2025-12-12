@@ -206,28 +206,33 @@ async function parseWord(buffer: Buffer): Promise<string> {
       const rawBuffer = await image.read("uint8array");
       const buffer = Buffer.from(rawBuffer);
 
+      console.log(`[Image] Detected: ${image.contentType}, size: ${buffer.length} bytes`);
+
       // Check if format needs conversion
       if (UNSUPPORTED_IMAGE_FORMATS.includes(image.contentType)) {
+        console.log(`[Image] Converting ${image.contentType} to PNG via Sharp`);
         const converted = await convertImageToPng(buffer, image.contentType);
         if (converted) {
           const base64 = converted.buffer.toString("base64");
+          console.log(`[Image] Converted successfully, base64 length: ${base64.length}`);
           return { src: `data:${converted.contentType};base64,${base64}` };
         }
-        // Conversion failed, skip image
-        console.warn(`Skipping unsupported image format: ${image.contentType}`);
+        console.warn(`[Image] Conversion failed for ${image.contentType}, skipping`);
         return { src: "" };
       }
 
       // Standard image formats - convert to base64
       const base64 = buffer.toString("base64");
+      console.log(`[Image] Standard format processed, base64 length: ${base64.length}`);
       return { src: `data:${image.contentType};base64,${base64}` };
     }),
   };
 
   const result = await mammoth.convertToHtml({ buffer }, options);
 
+  console.log(`[parseWord] Conversion complete, HTML length: ${result.value.length}`);
   if (result.messages.length > 0) {
-    console.log("Mammoth messages:", result.messages);
+    console.log(`[parseWord] Mammoth messages:`, result.messages);
   }
 
   return result.value;
