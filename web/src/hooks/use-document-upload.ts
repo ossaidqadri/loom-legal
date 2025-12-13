@@ -95,6 +95,14 @@ export function useDocumentUpload() {
           throw new Error(convertResult.error || "Document conversion failed");
         }
 
+        // Log additional information from enhanced response if available
+        if (convertResult.data.details) {
+          console.log('Conversion details:', convertResult.data.details);
+        }
+        if (convertResult.data.piiDetections) {
+          console.log('PII detections found:', convertResult.data.piiDetections);
+        }
+
         // Update progress
         setUploadState((prev) => {
           const newUploadingFiles = new Map(prev.uploadingFiles);
@@ -106,9 +114,10 @@ export function useDocumentUpload() {
         });
 
         // Step 2: Create document in CloudStore with converted content
+        // Updated to use new response field name 'content' instead of 'tiptapContent'
         const documentId = await createDocument({
           title: fileName,
-          initialContent: convertResult.data.tiptapContent,
+          initialContent: convertResult.data.content,
           folderId: folderId || undefined,
         });
 

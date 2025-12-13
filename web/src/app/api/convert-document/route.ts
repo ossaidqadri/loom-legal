@@ -50,7 +50,21 @@ export async function POST(request: Request) {
             file: base64,
             filename: file.name,
             mimetype: file.type,
-            options: { extract_images: true }
+            options: {
+              extract_images: true,
+              ocr_enabled: false, // Default to false, could be configurable
+              ocr_lang: "en",
+              enable_formula_enrichment: true,
+              enable_code_enrichment: true,
+              picture_classification: false,
+              picture_description: false,
+              max_pages: 500,
+              max_file_size_mb: 100,
+              document_timeout_sec: 300,
+              detect_pii: false,
+              redact_pii: false,
+              export_format: "tiptap_json" // Default remains tiptap_json
+            }
           }),
           signal: controller.signal
         });
@@ -79,13 +93,15 @@ export async function POST(request: Request) {
         return NextResponse.json({
           success: true,
           data: {
-            tiptapContent: result.data.tiptapContent,
+            content: result.data.content, // Changed from tiptapContent to content to match new API
             wordCount: result.data.metadata.wordCount,
             fileName: file.name,
             metadata: result.data.metadata,
+            details: result.data.details, // New field with processing details
+            piiDetections: result.data.piiDetections, // New optional field for PII detections when enabled
             // Legacy fields - kept empty as we've moved to direct TipTap JSON
-            html: "", 
-            plainText: "", 
+            html: "",
+            plainText: "",
           },
         });
     } catch (fetchError: any) {
