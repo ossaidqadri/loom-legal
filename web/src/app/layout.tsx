@@ -6,7 +6,6 @@ import {
   Open_Sans,
   Lato,
   Montserrat,
-  Source_Sans_Pro,
   Playfair_Display,
   Roboto_Mono,
   Merriweather,
@@ -14,7 +13,6 @@ import {
   Noto_Sans,
   Noto_Serif,
   Inter,
-  Crimson_Text,
   Libre_Baskerville,
   Inconsolata,
 } from "next/font/google";
@@ -42,13 +40,6 @@ const lato = Lato({
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
-  display: "swap",
-});
-
-const sourceSansPro = Source_Sans_Pro({
-  weight: ["300", "400", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-source-sans-pro",
   display: "swap",
 });
 
@@ -93,13 +84,6 @@ const notoSerif = Noto_Serif({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap",
-});
-
-const crimsonText = Crimson_Text({
-  weight: ["400", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-crimson-text",
   display: "swap",
 });
 
@@ -171,7 +155,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${roboto.variable} ${openSans.variable} ${lato.variable} ${montserrat.variable} ${sourceSansPro.variable} ${playfairDisplay.variable} ${robotoMono.variable} ${merriweather.variable} ${ptSerif.variable} ${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${crimsonText.variable} ${libreBaskerville.variable} ${inconsolata.variable}`}
+      className={`${roboto.variable} ${openSans.variable} ${lato.variable} ${montserrat.variable} ${playfairDisplay.variable} ${robotoMono.variable} ${merriweather.variable} ${ptSerif.variable} ${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${libreBaskerville.variable} ${inconsolata.variable}`}
     >
       <head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
