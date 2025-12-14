@@ -61,9 +61,12 @@ RUN bun run build:dependencies && bun run build
 FROM base AS runner
 WORKDIR /app
 
+ARG DOCLING_SERVICE_URL
+
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_ENABLE_PWA=true
+ENV DOCLING_SERVICE_URL=$DOCLING_SERVICE_URL
 
 # Runtime dependencies for Chromium (PDF generation), Sharp (image conversion), and native modules
 RUN apk add --no-cache \
