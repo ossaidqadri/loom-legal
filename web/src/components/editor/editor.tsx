@@ -435,7 +435,7 @@ const DocumentEditor = ({
           defaultAlignment: "left",
         }),
         Image.configure({
-          inline: true,
+          inline: false,
           allowBase64: true,
         }),
         Link.configure({
