@@ -52,6 +52,8 @@ steps:
       - 'NEXT_PUBLIC_ENABLE_PWA=true'
       - '--build-arg'
       - 'NEXT_PUBLIC_ENVIRONMENT=production'
+      - '--build-arg'
+      - 'DOCLING_SERVICE_URL=https://lexa-docling-service-ksfuphfiuq-as.a.run.app'
       - '-f'
       - 'web/Dockerfile'
       - 'web'
