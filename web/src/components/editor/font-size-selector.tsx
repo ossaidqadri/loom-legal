@@ -1,6 +1,6 @@
 "use client";
 import { Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { editorInstance } from "@/state/editor";
@@ -14,6 +14,47 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
   const [currentSize, setCurrentSize] = useState(16);
   const [isCustomInput, setIsCustomInput] = useState(false);
 
+  useEffect(() => {
+    const editor = editorInstance.get();
+    if (!editor) return;
+
+    const updateSize = () => {
+      const attrs = editor.getAttributes("textStyle");
+      const fontSize = attrs.fontSize;
+
+      if (fontSize) {
+        let size = 16;
+
+        if (typeof fontSize === "string") {
+          const match = fontSize.match(/^(\d+(?:\.\d+)?)/);
+          if (match) {
+            size = Math.round(parseFloat(match[1]));
+          }
+        } else if (typeof fontSize === "number") {
+          size = Math.round(fontSize);
+        }
+
+        size = Math.max(8, Math.min(72, size));
+        setCurrentSize(size);
+      } else {
+        const isEmpty = editor.state.selection.empty && !editor.state.doc.textContent;
+        if (isEmpty) {
+          setCurrentSize(16);
+        }
+      }
+    };
+
+    editor.on("selectionUpdate", updateSize);
+    editor.on("update", updateSize);
+
+    updateSize();
+
+    return () => {
+      editor.off("selectionUpdate", updateSize);
+      editor.off("update", updateSize);
+    };
+  }, []);
+
   const handleSizeChange = (size: number) => {
     const editor = editorInstance.get();
     if (!editor) return;
@@ -21,32 +62,7 @@ export function FontSizeSelector({ disabled = false }: { disabled?: boolean }) {
     setCurrentSize(size);
 
     try {
-      // Check if editor view is available
-      if (!editor.view) {
-        console.warn("Editor view not ready yet");
-        return;
-      }
-
-      // Check if DOM is available - Tiptap may throw errors if not mounted
-      let editorElement: HTMLElement;
-      try {
-        if (!editor.view.dom) {
-          console.warn("Editor DOM not mounted yet");
-          return;
-        }
-        editorElement = editor.view.dom as HTMLElement;
-      } catch (_domError) {
-        console.warn("Editor DOM not accessible yet");
-        return;
-      }
-
-      // Apply font size to selection or entire document
-      editorElement.style.fontSize = `${size}px`;
-
-      // For future: implement proper font size extension for TipTap
-      // editor.chain().focus().setFontSize(`${size}px`).run();
-
-      editor.commands.focus();
+      editor.chain().focus().setFontSize(`${size}px`).run();
     } catch (error) {
       console.warn("Error setting font size:", error);
     }

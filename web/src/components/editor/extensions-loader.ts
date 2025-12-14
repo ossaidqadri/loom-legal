@@ -9,7 +9,7 @@ export async function loadEssentialExtensions() {
   const [
     { default: StarterKit },
     { default: Underline },
-    { TextStyle, FontSize },
+    { TextStyle },
     { default: Color },
     { default: ListItem },
   ] = await Promise.all([
@@ -24,7 +24,6 @@ export async function loadEssentialExtensions() {
     StarterKit,
     Underline,
     TextStyle,
-    FontSize,
     Color,
     ListItem,
   };
@@ -75,10 +74,11 @@ export async function loadTableExtensions() {
  * These are project-specific extensions
  */
 export async function loadCustomExtensions() {
-  const [{ RedFlag, GreenFlag }, { FontFamily }, { CustomHeading }] =
+  const [{ RedFlag, GreenFlag }, { FontFamily }, { FontSize }, { CustomHeading }] =
     await Promise.all([
       import("./extensions/flag-mark"),
       import("./extensions/font-family"),
+      import("./extensions/font-size"),
       import("./extensions/custom-heading"),
     ]);
 
@@ -86,6 +86,7 @@ export async function loadCustomExtensions() {
     RedFlag,
     GreenFlag,
     FontFamily,
+    FontSize,
     CustomHeading,
   };
 }
