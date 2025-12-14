@@ -75,6 +75,7 @@ steps:
       - '--platform=managed'
       - '--allow-unauthenticated'
       - '--revision-suffix=$SHORT_SHA'
+      - '--set-env-vars=DOCLING_SERVICE_URL=https://lexa-docling-service-970345417081.asia-southeast1.run.app'
 
 images:
   - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'
