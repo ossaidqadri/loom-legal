@@ -7,7 +7,6 @@ import { Color } from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
-import { Image } from "@tiptap/extension-image";
 import { Link } from "@tiptap/extension-link";
 import { Underline } from "@tiptap/extension-underline";
 import { TableOfContents } from "@tiptap/extension-table-of-contents";
@@ -66,6 +65,7 @@ import { EditorControls } from "./editor-controls";
 import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
+import { CustomImage } from "./extensions/custom-image";
 import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
@@ -434,8 +434,8 @@ const DocumentEditor = ({
           alignments: ["left", "center", "right", "justify"],
           defaultAlignment: "left",
         }),
-        Image.configure({
-          inline: false,
+        CustomImage.configure({
+          inline: true,
           allowBase64: true,
         }),
         Link.configure({
