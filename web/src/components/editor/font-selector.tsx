@@ -56,8 +56,6 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
       const attrs = editor.getAttributes("textStyle");
       const fontFamily = attrs.fontFamily;
 
-      console.log("Font selector update - fontFamily:", fontFamily);
-
       if (fontFamily) {
         setCurrentFont(fontFamily);
       } else {
@@ -72,7 +70,6 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
     editor.on("selectionUpdate", updateFont);
     editor.on("update", updateFont);
 
-    // Initial update
     updateFont();
 
     return () => {
@@ -106,7 +103,8 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
     {} as Record<string, typeof fontFamilies>,
   );
 
-  const currentFontLabel = fontFamilies.find((f) => f.value === currentFont)?.label || "Inter";
+  // Find the matching font to display its label
+  const currentFontLabel = fontFamilies.find((f) => f.value === currentFont)?.label || currentFont || "Arial";
 
   return (
     <Select
@@ -118,7 +116,7 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
         className="w-32 sm:w-36 h-7 sm:h-8 text-xs sm:text-sm border-input bg-background hover:bg-muted/50 transition-colors"
         disabled={disabled}
       >
-        <SelectValue>
+        <SelectValue placeholder="Select font">
           <span className="truncate">{currentFontLabel}</span>
         </SelectValue>
       </SelectTrigger>
