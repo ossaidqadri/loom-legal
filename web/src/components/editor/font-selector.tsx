@@ -53,18 +53,26 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
     if (!editor) return;
 
     const updateFont = () => {
-      const fontFamily = editor.getAttributes("textStyle").fontFamily;
+      const attrs = editor.getAttributes("textStyle");
+      const fontFamily = attrs.fontFamily;
+
+      console.log("Font selector update - fontFamily:", fontFamily);
+
       if (fontFamily) {
         setCurrentFont(fontFamily);
       } else {
-        // Reset to default when no font is set
-        setCurrentFont("Arial");
+        // Only reset to Arial if we're in an empty paragraph with no formatting
+        const isEmpty = editor.state.selection.empty && !editor.state.doc.textContent;
+        if (isEmpty) {
+          setCurrentFont("Arial");
+        }
       }
     };
 
     editor.on("selectionUpdate", updateFont);
     editor.on("update", updateFont);
 
+    // Initial update
     updateFont();
 
     return () => {
