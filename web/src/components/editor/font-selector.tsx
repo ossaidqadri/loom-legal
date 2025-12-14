@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Select,
   SelectContent,
@@ -47,6 +47,28 @@ const fontFamilies = [
 
 export function FontSelector({ disabled = false }: { disabled?: boolean }) {
   const [currentFont, setCurrentFont] = useState("var(--font-inter)");
+
+  useEffect(() => {
+    const editor = editorInstance.get();
+    if (!editor) return;
+
+    const updateFont = () => {
+      const fontFamily = editor.getAttributes("textStyle").fontFamily;
+      if (fontFamily) {
+        setCurrentFont(fontFamily);
+      }
+    };
+
+    editor.on("selectionUpdate", updateFont);
+    editor.on("update", updateFont);
+
+    updateFont();
+
+    return () => {
+      editor.off("selectionUpdate", updateFont);
+      editor.off("update", updateFont);
+    };
+  }, []);
 
   const handleFontChange = (fontFamily: string) => {
     const editor = editorInstance.get();
