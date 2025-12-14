@@ -53,7 +53,7 @@ steps:
       - '--build-arg'
       - 'NEXT_PUBLIC_ENVIRONMENT=production'
       - '--build-arg'
-      - 'DOCLING_SERVICE_URL=https://lexa-docling-service-ksfuphfiuq-as.a.run.app'
+      - 'DOCLING_SERVICE_URL=https://lexa-docling-service-970345417081.asia-southeast1.run.app'
       - '-f'
       - 'web/Dockerfile'
       - 'web'
