@@ -56,6 +56,9 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
       const fontFamily = editor.getAttributes("textStyle").fontFamily;
       if (fontFamily) {
         setCurrentFont(fontFamily);
+      } else {
+        // Reset to default when no font is set
+        setCurrentFont("Arial");
       }
     };
 
