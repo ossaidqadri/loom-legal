@@ -46,14 +46,10 @@ steps:
       - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
 
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: gcloud
+    entrypoint: sh
     args:
-      - 'run'
-      - 'services'
-      - 'replace'
-      - 'landing/service.yaml'
-      - '--region'
-      - 'asia-south1'
+      - '-c'
+      - 'sed "s/\$PROJECT_ID/$PROJECT_ID/g" landing/service.yaml | gcloud run services replace - --region asia-south1'
 
 images:
   - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
