@@ -51,7 +51,7 @@ steps:
       - 'run'
       - 'services'
       - 'replace'
-      - 'service.yaml'
+      - 'landing/service.yaml'
       - '--region'
       - 'asia-south1'
 

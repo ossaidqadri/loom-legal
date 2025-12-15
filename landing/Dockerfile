@@ -1,7 +1,6 @@
-FROM node:20-slim AS builder
+FROM oven/bun:1-alpine AS base
 
-RUN npm install -g bun
-
+FROM base AS builder
 WORKDIR /build
 
 COPY package.json bun.lock ./
@@ -15,19 +14,22 @@ COPY starwind.config.json ./
 
 RUN bun run build
 
-FROM node:20-slim
-
-RUN npm install -g bun
-
+FROM base AS runtime
 WORKDIR /app
+
+RUN addgroup --system --gid 1001 app
+RUN adduser --system --uid 1001 app
 
 COPY --from=builder /build/dist ./dist
 COPY --from=builder /build/node_modules ./node_modules
 COPY --from=builder /build/package.json ./
+COPY --from=builder /build/public ./public
+
+USER app
 
 ENV HOST=0.0.0.0
 ENV PORT=8080
 
 EXPOSE 8080
 
-CMD ["node", "dist/server/entry.mjs"]
+CMD ["bun", "dist/server/entry.mjs"]
