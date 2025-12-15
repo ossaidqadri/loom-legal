@@ -25,14 +25,14 @@ spec:
           requests:
             memory: "256Mi"
             cpu: "100m"
+      containerConcurrency: 80
+      timeoutSeconds: 300
     metadata:
       annotations:
         autoscaling.knative.dev/minScale: "0"
         autoscaling.knative.dev/maxScale: "10"
         run.googleapis.com/execution-environment: gen2
         run.googleapis.com/ingress: all
-    containerConcurrency: 80
-    timeoutSeconds: 300
   traffic:
   - percent: 100
     latestRevision: true
