@@ -11,13 +11,13 @@ steps:
     args:
       - 'build'
       - '-t'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:$BUILD_ID'
       - '-t'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:latest'
       - '--cache-from'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:cache'
       - '--cache-from'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:latest'
       - '--build-arg'
       - 'BUILDKIT_INLINE_CACHE=1'
       - '-f'
@@ -27,30 +27,40 @@ steps:
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'tag'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:latest'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:cache'
 
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:$BUILD_ID'
 
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:latest'
 
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
+      - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:cache'
 
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: sh
+    entrypoint: gcloud
     args:
-      - '-c'
-      - 'sed "s/\$PROJECT_ID/$PROJECT_ID/g" landing/service.yaml | gcloud run services replace - --region asia-south1'
+      - 'run'
+      - 'deploy'
+      - 'lexa-landing'
+      - '--image=asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:latest'
+      - '--region=asia-south1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars=GOOGLE_SHEET_ID=1BufdY_sSFEL-Yfv6yDxlwXy7VUI_guXC1ph5ShFhFD4,GMAIL_USER=admin@lexa.lawyer,GMAIL_APP_PASSWORD=cmwhhdlxikvlisxl,GMAIL_RECIPIENTS=Rabeet.ali@lexa.lawyer'
+      - '--memory=512Mi'
+      - '--cpu=1'
+      - '--max-instances=10'
+      - '--min-instances=0'
 
 images:
-  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
-  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:cache'
+  - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:latest'
+  - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-landing/lexa-landing:cache'
