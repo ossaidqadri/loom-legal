@@ -421,6 +421,8 @@ const DocumentEditor = ({
           history: false,
           heading: false, // Disable default heading, we'll use CustomHeading
           undoRedo: false,
+          listItem: false, // Disable to avoid duplicates with explicit ListItem below
+          link: false, // Disable to avoid duplicates with explicit Link below
         }),
         CustomHeading.configure({
           levels: [1, 2],
@@ -443,7 +445,6 @@ const DocumentEditor = ({
           openOnClick: false,
           autolink: true,
         }),
-        Underline,
         TableOfContents,
         RedFlag,
         GreenFlag,
@@ -681,7 +682,9 @@ const DocumentEditor = ({
 
     if (isEmpty) {
       console.log("[Editor] Loading initial content from CloudStore", {
-        contentLength: typeof content === "string" ? content.length : 0,
+        contentType: typeof content,
+        hasContent: !!content,
+        contentKeys: typeof content === "object" ? Object.keys(content || {}) : "n/a",
         providerSynced: provider?.isSynced,
       });
       // Use setTimeout to ensure view is fully mounted
@@ -702,7 +705,10 @@ const DocumentEditor = ({
 
         try {
           editor.commands.setContent(content);
-          console.log("[Editor] Content loaded into editor successfully");
+          console.log("[Editor] Content loaded into editor successfully", {
+            currentHTML: editor.getHTML().substring(0, 100),
+            currentText: editor.getText().substring(0, 50),
+          });
         } catch (error) {
           console.error("[Editor] Failed to set content:", error);
         }

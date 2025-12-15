@@ -103,13 +103,29 @@ export function useCloudStore() {
         // Default to user.id as parent (same pattern as folders)
         const parentLocation = input.folderId || user.id;
 
+        // Validate and ensure content is a valid TipTap structure
+        let content = input.initialContent || { type: "doc", content: [] };
+
+        // If content is a string, try to parse it as JSON
+        if (typeof content === "string") {
+          try {
+            content = JSON.parse(content);
+          } catch {
+            // If parsing fails, wrap it as plain text
+            content = {
+              type: "doc",
+              content: [{ type: "paragraph", content: [{ type: "text", text: content }] }],
+            };
+          }
+        }
+
         const newDocument: Document = {
           _id: docId,
           title: input.title || "Untitled Document",
           pages: [
             {
               id: nanoid(),
-              content: input.initialContent || { type: "doc", content: [] },
+              content: content,
               format: input.format || "A4",
               pageNumber: 1,
             },
@@ -157,8 +173,21 @@ export function useCloudStore() {
           lastSaved: new Date(),
         };
 
+        console.log("CloudStore: Creating document", {
+          docId,
+          title: newDocument.title,
+          contentType: typeof content,
+          hasContent: !!content,
+        });
+
         const documentsCollection = cloudStore.collection("documents");
         await documentsCollection.insert(newDocument);
+
+        console.log("CloudStore: Document created successfully", {
+          docId,
+          title: newDocument.title,
+        });
+
         return docId;
       } catch (error) {
         console.error("Failed to create document:", error);
