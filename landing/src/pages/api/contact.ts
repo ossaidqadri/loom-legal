@@ -35,7 +35,7 @@ async function appendToSheet(data: {
   ];
 
   await sheets.spreadsheets.values.append({
-    spreadsheetId: import.meta.env.GOOGLE_SHEET_ID,
+    spreadsheetId: process.env.GOOGLE_SHEET_ID,
     range: 'Sheet1!A:F',
     valueInputOption: 'RAW',
     requestBody: {
@@ -54,8 +54,8 @@ async function sendEmail(data: {
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-      user: import.meta.env.GMAIL_USER,
-      pass: import.meta.env.GMAIL_APP_PASSWORD,
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_APP_PASSWORD,
     },
   });
 
@@ -71,10 +71,10 @@ Message:
 ${data.message}
   `.trim();
 
-  const recipients = import.meta.env.GMAIL_RECIPIENTS || import.meta.env.GMAIL_USER;
+  const recipients = process.env.GMAIL_RECIPIENTS || process.env.GMAIL_USER;
 
   await transporter.sendMail({
-    from: import.meta.env.GMAIL_USER,
+    from: process.env.GMAIL_USER,
     to: recipients,
     subject: 'New Contact Form Submission',
     text: emailContent,
