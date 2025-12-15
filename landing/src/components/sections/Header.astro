@@ -10,22 +10,24 @@ import MenuButton from '../interactive/MenuButton';
         <img src="assets/logo.svg" alt="Lexa" class="h-8 sm:h-10 w-auto" />
       </a>
 
-      <!-- Desktop Navigation -->
-      <div class="hidden md:flex items-center gap-6 lg:gap-8">
-        <a href="/about" class="text-sm font-medium text-foreground hover:text-primary transition-colors">
-          About
-        </a>
-        <a href="/contact" class="text-sm font-medium text-foreground hover:text-primary transition-colors">
-          Waitlist
-        </a>
-        <a href="/contact" class="text-sm font-medium text-foreground hover:text-primary transition-colors">
-          Contact
-        </a>
+      <div class="flex-1 flex justify-center">
+        <!-- Desktop Navigation -->
+        <div class="hidden md:flex items-center gap-6 lg:gap-8">
+          <a href="/about" class="text-sm font-medium text-foreground hover:text-primary transition-colors">
+            About
+          </a>
+          <a href="/contact" class="text-sm font-medium text-foreground hover:text-primary transition-colors">
+            Waitlist
+          </a>
+          <a href="/contact" class="text-sm font-medium text-foreground hover:text-primary transition-colors">
+            Contact
+          </a>
+        </div>
       </div>
 
-      <Button variant="primary" size="md" class="hidden md:inline-flex bg-[#1d6360] hover:bg-[#1a5754] border-[#1d6360]">
+      <!-- <Button variant="primary" size="md" class="hidden md:inline-flex bg-[#1d6360] hover:bg-[#1a5754] border-[#1d6360]">
         Get Started
-      </Button>
+      </Button> -->
 
       <!-- Mobile Menu Button -->
       <MenuButton client:load />
