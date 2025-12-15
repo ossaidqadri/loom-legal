@@ -44,70 +44,124 @@ const faqs = [
 
     <!-- Form Card -->
     <div class="w-full max-w-[600px] mx-auto bg-white rounded-[30px] p-8 md:p-10 shadow-2xl">
-      <form class="space-y-12">
+      <form class="space-y-12" id="contactForm">
         <div class="space-y-1.5">
           <Label htmlFor="name" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Name*</Label>
-          <Input 
-            id="name" 
-            name="name" 
-            placeholder="Enter your name" 
-            required 
+          <Input
+            id="name"
+            name="name"
+            placeholder="Enter your name"
+            required
             class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
           />
         </div>
 
         <div class="space-y-1.5">
           <Label htmlFor="email" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Email*</Label>
-          <Input 
-            id="email" 
-            name="email" 
-            type="email" 
-            placeholder="Enter your email" 
-            required 
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="Enter your email"
+            required
             class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
           />
         </div>
 
         <div class="space-y-1.5">
           <Label htmlFor="company" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Company*</Label>
-          <Input 
-            id="company" 
-            name="company" 
-            placeholder="Enter your company name" 
-            required 
+          <Input
+            id="company"
+            name="company"
+            placeholder="Enter your company name"
+            required
             class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
           />
         </div>
 
         <div class="space-y-1.5">
           <Label htmlFor="phone" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Phone*</Label>
-          <Input 
-            id="phone" 
-            name="phone" 
-            type="tel" 
-            placeholder="Enter your phone number" 
-            required 
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            placeholder="Enter your phone number"
+            required
             class="bg-[#f0f2f6] border-0 rounded-[30px] h-12 px-6 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360]"
           />
         </div>
 
         <div class="space-y-1.5">
           <Label htmlFor="message" class="text-sm leading-snug font-medium text-[#2b2b2c] pl-1">Message*</Label>
-          <Textarea 
-            id="message" 
-            name="message" 
-            placeholder="How can we help you?" 
-            class="bg-[#f0f2f6] border-0 rounded-[30px] py-3 px-6 h-24 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360] resize-none" 
-            required 
+          <Textarea
+            id="message"
+            name="message"
+            placeholder="How can we help you?"
+            class="bg-[#f0f2f6] border-0 rounded-[30px] py-3 px-6 h-24 text-base leading-tight text-[#101011] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#1d6360] resize-none"
+            required
           />
         </div>
 
         <div>
-          <Button type="submit" class="w-full bg-[#1d6360] hover:bg-[#1a5754] text-white rounded-[30px] h-12 text-xs font-normal shadow-[0px_6px_20px_0px_rgba(82,53,239,0.6)] transition-all hover:shadow-xl">
+          <Button type="submit" class="w-full bg-[#1d6360] hover:bg-[#1a5754] text-white rounded-[30px] h-12 text-xs font-normal shadow-[0px_6px_20px_0px_rgba(82,53,239,0.6)] transition-all hover:shadow-xl" id="submitBtn">
             Send message
           </Button>
+          <div id="formStatus" class="mt-3 text-center text-sm hidden"></div>
         </div>
       </form>
+
+      <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const submitBtn = document.getElementById('submitBtn');
+          const formStatus = document.getElementById('formStatus');
+
+          // Get form data
+          const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            company: document.getElementById('company').value,
+            phone: document.getElementById('phone').value,
+            message: document.getElementById('message').value
+          };
+
+          // Disable button and show loading state
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending...';
+          formStatus.classList.add('hidden');
+
+          try {
+            const response = await fetch('/api/contact', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              formStatus.className = 'mt-3 text-center text-sm text-green-600';
+              formStatus.textContent = 'Message sent successfully!';
+
+              // Reset form
+              document.getElementById('contactForm').reset();
+            } else {
+              formStatus.className = 'mt-3 text-center text-sm text-red-600';
+              formStatus.textContent = result.error || 'Failed to send message. Please try again.';
+            }
+          } catch (error) {
+            formStatus.className = 'mt-3 text-center text-sm text-red-600';
+            formStatus.textContent = 'An error occurred. Please try again.';
+          } finally {
+            // Re-enable button and reset text
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send message';
+          }
+        });
+      </script>
     </div>
 
     <!-- Questions Text -->

@@ -21,8 +21,8 @@ steps:
       - '--build-arg'
       - 'BUILDKIT_INLINE_CACHE=1'
       - '-f'
-      - 'landing/Dockerfile'
-      - 'landing'
+      - 'Dockerfile'
+      - '.'
 
   - name: 'gcr.io/cloud-builders/docker'
     args:
@@ -49,23 +49,11 @@ steps:
     entrypoint: gcloud
     args:
       - 'run'
-      - 'deploy'
-      - 'lexa-landing'
-      - '--image'
-      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:$BUILD_ID'
+      - 'services'
+      - 'replace'
+      - 'service.yaml'
       - '--region'
       - 'asia-south1'
-      - '--platform'
-      - 'managed'
-      - '--allow-unauthenticated'
-      - '--port'
-      - '8080'
-      - '--memory'
-      - '512Mi'
-      - '--min-instances'
-      - '0'
-      - '--max-instances'
-      - '10'
 
 images:
   - 'asia-south1-docker.pkg.dev/$PROJECT_ID/lexa-landing/lexa-landing:latest'
