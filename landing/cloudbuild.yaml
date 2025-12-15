@@ -21,8 +21,8 @@ steps:
       - '--build-arg'
       - 'BUILDKIT_INLINE_CACHE=1'
       - '-f'
-      - 'Dockerfile'
-      - '.'
+      - 'landing/Dockerfile'
+      - 'landing'
 
   - name: 'gcr.io/cloud-builders/docker'
     args:
