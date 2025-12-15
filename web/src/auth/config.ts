@@ -1,7 +1,7 @@
 /**
  * Centralized authentication configuration
- * All token expiry and refresh timing logic configured here
- * Change these via environment variables in .env
+ * Token expiry timing based on JWT claims, not fixed durations
+ * Only refresh buffer is configurable via environment variable
  */
 
 // Helper to get numeric environment variable
@@ -17,28 +17,19 @@ function getNumEnv(key: string, fallback: number): number {
 }
 
 /**
- * Token expiry times (in seconds)
- * Must match what your backend issues
+ * Token refresh configuration
+ * Expiration times come from JWT tokens, not fixed durations
  */
 export const AUTH_CONFIG = {
-  // How long the access token is valid for (from backend: 25 minutes)
-  ACCESS_TOKEN_EXPIRES_IN: getNumEnv("AUTH_ACCESS_TOKEN_EXPIRES_IN", 25 * 60), // 1500 seconds = 25 minutes
-
-  // How long the refresh token is valid for (from backend: 7 days)
-  REFRESH_TOKEN_EXPIRES_IN: getNumEnv(
-    "AUTH_REFRESH_TOKEN_EXPIRES_IN",
-    7 * 24 * 60 * 60,
-  ), // 604800 seconds = 7 days
-
   // How many seconds before token expires should we refresh it?
   // This is the proactive refresh buffer
   TOKEN_REFRESH_BUFFER: getNumEnv("AUTH_TOKEN_REFRESH_BUFFER", 4 * 60), // 240 seconds = 4 minutes
 
-  // Cookie max age should match refresh token lifetime
-  // This ensures cookies persist as long as refresh token is valid
-  get COOKIE_MAX_AGE(): number {
-    return this.REFRESH_TOKEN_EXPIRES_IN;
-  },
+  // Cookie max age is the maximum time for refresh token persistence
+  // This is a cap, not a guarantee - actual refresh token expiry may be earlier
+  // Should not exceed the backend refresh token lifetime to avoid sending expired tokens
+  // Backend lifetime is the source of truth, this is just a client-side upper bound
+  COOKIE_MAX_AGE: getNumEnv("AUTH_COOKIE_MAX_AGE", 30 * 24 * 60 * 60), // 30 days in seconds
 } as const;
 
 /**
@@ -46,11 +37,14 @@ export const AUTH_CONFIG = {
  */
 export const AUTH_TIMING = {
   // When should we consider a token "near expiry"? (for visibility change checks)
+  // This is derived from the refresh buffer - both use the same timing value
+  // This ensures consistent behavior between refresh scheduling and expiry detection
   get TOKEN_NEAR_EXPIRY_THRESHOLD(): number {
     return AUTH_CONFIG.TOKEN_REFRESH_BUFFER;
   },
 
   // When to schedule the next token refresh (seconds from now)
+  // Based on actual token expiration from JWT claims
   getTokenRefreshDelay(expiresAtSeconds: number): number {
     const now = Date.now() / 1000;
     const secondsUntilRefresh =
@@ -59,6 +53,7 @@ export const AUTH_TIMING = {
   },
 
   // Is this token considered near expiry?
+  // Based on actual token expiration from JWT claims
   isTokenNearExpiry(expiresAtSeconds: number): boolean {
     const now = Date.now() / 1000;
     return expiresAtSeconds - now < this.TOKEN_NEAR_EXPIRY_THRESHOLD;
@@ -74,8 +69,6 @@ export function logAuthConfig(): void {
     process.env.NODE_ENV === "development"
   ) {
     console.log("Auth Configuration:", {
-      accessTokenExpiresIn: `${AUTH_CONFIG.ACCESS_TOKEN_EXPIRES_IN / 60}m`,
-      refreshTokenExpiresIn: `${AUTH_CONFIG.REFRESH_TOKEN_EXPIRES_IN / (24 * 60 * 60)}d`,
       tokenRefreshBuffer: `${AUTH_CONFIG.TOKEN_REFRESH_BUFFER / 60}m`,
       cookieMaxAge: `${AUTH_CONFIG.COOKIE_MAX_AGE / (24 * 60 * 60)}d`,
     });
