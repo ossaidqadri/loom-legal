@@ -29,6 +29,13 @@ export type {
   ILegalDocument,
 } from "./api/document";
 export type {
+  ITemplate,
+  ITemplateAccessResponse,
+  ITemplatesAPIResponse,
+  TemplateTier,
+  UserPlan,
+} from "./api/templates";
+export type {
   IAnalysis,
   IAnalysisCreateInput,
   IGreenFlag,

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import TextAlign from "@tiptap/extension-text-align";
@@ -13,6 +14,7 @@ import {
   TablePlus,
   TableRowPlus,
 } from "tiptap-pagination-plus";
+import { useStore } from "@nanostores/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +26,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { $auth } from "@/state/auth";
+import { canAccessTemplate } from "@/lib/templates/access-control";
+import { TemplateUpgradeModal } from "./template-upgrade-modal";
+import type { TemplateTier, UserPlan } from "@shared-types/api/templates";
 
 interface Template {
   id: string;
@@ -34,6 +40,7 @@ interface Template {
   tags: string[];
   isPublic: boolean;
   createdAt: string;
+  tier?: TemplateTier;
 }
 
 interface TemplatePreviewDialogProps {
@@ -51,6 +58,10 @@ export function TemplatePreviewDialog({
   onUseTemplate,
   isLoading = false,
 }: TemplatePreviewDialogProps) {
+  const authState = useStore($auth);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [upgradeRequired, setUpgradeRequired] = useState<TemplateTier>("pro");
+
   const previewEditor = useEditor(
     {
       immediatelyRender: false,
@@ -106,10 +117,21 @@ export function TemplatePreviewDialog({
   if (!template) return null;
 
   const handleUseTemplate = () => {
+    // Check if user has access to this template
+    const userPlan = (authState.user?.["@meta"]?.plan || "free") as UserPlan;
+    const templateTier = template.tier || ("pro" as TemplateTier);
+
+    if (!canAccessTemplate(userPlan, templateTier)) {
+      setUpgradeRequired(templateTier);
+      setShowUpgradeModal(true);
+      return;
+    }
+
     onUseTemplate(template);
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0 gap-0 bg-background">
         <DialogHeader className="px-6 pt-6 pb-4 border-b space-y-3">
@@ -162,5 +184,16 @@ export function TemplatePreviewDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {template && (
+      <TemplateUpgradeModal
+        open={showUpgradeModal}
+        onOpenChange={setShowUpgradeModal}
+        templateName={template.name}
+        requiredTier={upgradeRequired}
+        currentPlan={(authState.user?.["@meta"]?.plan || "free") as UserPlan}
+      />
+    )}
+  </>
   );
 }

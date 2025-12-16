@@ -72,6 +72,10 @@ export const AUTH_ENDPOINTS = {
   // Account Verification
   VERIFY_EMAIL: `${AUTH_BASE_URL}/api/v1/auth/verify-email`,
   RESEND_VERIFICATION: `${AUTH_BASE_URL}/api/v1/auth/verify-email/resend`,
+
+  // Subscription Management (DEV ONLY)
+  UPDATE_SUBSCRIPTION: (userId: string) =>
+    `${AUTH_BASE_URL}/api/v1/users/${userId}/subscription`,
 } as const;
 
 // =============================================================================

@@ -1,5 +1,11 @@
 import { NextResponse, NextRequest } from "next/server";
 import templatesData from "@/data/templates.json";
+import { getUserPlanFromRequest } from "@/lib/auth/api-middleware";
+import {
+  canAccessTemplate,
+  filterTemplatesByPlan,
+} from "@/lib/templates/access-control";
+import type { TemplateTier, UserPlan } from "@shared-types/api/templates";
 
 export interface Template {
   id: string;
@@ -10,6 +16,7 @@ export interface Template {
   tags: string[];
   isPublic: boolean;
   createdAt: string;
+  tier?: TemplateTier;
 }
 
 // GET /api/templates
@@ -23,7 +30,14 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
 
-    let templates = templatesData as Template[];
+    // Get user plan from cookies (PRIMARY SECURITY LAYER)
+    const userPlan: UserPlan = await getUserPlanFromRequest();
+
+    let templates = (templatesData as Template[]).filter((template) => {
+      // Default to "pro" tier for safety if tier is not specified
+      const templateTier = template.tier || ("pro" as TemplateTier);
+      return canAccessTemplate(userPlan, templateTier);
+    });
 
     // Filter by group if provided
     if (group) {
@@ -76,6 +90,7 @@ export async function GET(request: NextRequest) {
         page: page ? parseInt(page, 10) : 1,
         limit: limit ? parseInt(limit, 10) : totalCount,
         allTags,
+        userPlan, // Include for client-side edge case handling
       },
       {
         // Opt out of caching with Cache-Control header

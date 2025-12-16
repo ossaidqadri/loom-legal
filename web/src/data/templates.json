@@ -9,7 +9,8 @@
       "Ambassador Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.146Z"
+    "createdAt": "2025-10-10T16:32:36.146Z",
+    "tier": "free"
   },
   {
     "id": "mecvfZ_-Lksg",
@@ -21,7 +22,8 @@
       "Ambassador Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.162Z"
+    "createdAt": "2025-10-10T16:32:36.162Z",
+    "tier": "free"
   },
   {
     "id": "WeuMNw3HMcmb",
@@ -33,7 +35,8 @@
       "Share Assignment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.178Z"
+    "createdAt": "2025-10-10T16:32:36.178Z",
+    "tier": "free"
   },
   {
     "id": "bnei6Q8oamne",
@@ -45,7 +48,8 @@
       "Share Assignment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.192Z"
+    "createdAt": "2025-10-10T16:32:36.192Z",
+    "tier": "free"
   },
   {
     "id": "hqkWtcHXZa9k",
@@ -57,7 +61,8 @@
       "Share Assignment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.205Z"
+    "createdAt": "2025-10-10T16:32:36.205Z",
+    "tier": "free"
   },
   {
     "id": "qLG3lok_hWqg",
@@ -69,7 +74,8 @@
       "Publishing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.260Z"
+    "createdAt": "2025-10-10T16:32:36.260Z",
+    "tier": "free"
   },
   {
     "id": "qiGURn07r4bf",
@@ -81,7 +87,8 @@
       "Publishing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.279Z"
+    "createdAt": "2025-10-10T16:32:36.279Z",
+    "tier": "free"
   },
   {
     "id": "Olb42Fip3nO0",
@@ -93,7 +100,8 @@
       "Publishing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.296Z"
+    "createdAt": "2025-10-10T16:32:36.296Z",
+    "tier": "free"
   },
   {
     "id": "xnOn1p8Mf1kv",
@@ -105,7 +113,8 @@
       "Beta Testing"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.314Z"
+    "createdAt": "2025-10-10T16:32:36.314Z",
+    "tier": "free"
   },
   {
     "id": "lQxwIl4O4aLm",
@@ -117,7 +126,8 @@
       "Beta Testing"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.328Z"
+    "createdAt": "2025-10-10T16:32:36.328Z",
+    "tier": "free"
   },
   {
     "id": "IJXr07T4mGZu",
@@ -129,7 +139,8 @@
       "Bill of Sale"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.342Z"
+    "createdAt": "2025-10-10T16:32:36.342Z",
+    "tier": "pro"
   },
   {
     "id": "vsiCMXHeLK1A",
@@ -141,7 +152,8 @@
       "Bill of Sale"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.355Z"
+    "createdAt": "2025-10-10T16:32:36.355Z",
+    "tier": "pro"
   },
   {
     "id": "WfhUa1BbIawb",
@@ -153,7 +165,8 @@
       "Board Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.370Z"
+    "createdAt": "2025-10-10T16:32:36.370Z",
+    "tier": "pro"
   },
   {
     "id": "Tx9e9zxZ0IFo",
@@ -165,7 +178,8 @@
       "Board Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.380Z"
+    "createdAt": "2025-10-10T16:32:36.380Z",
+    "tier": "pro"
   },
   {
     "id": "61RGEdoXAtk8",
@@ -177,7 +191,8 @@
       "Booking Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.399Z"
+    "createdAt": "2025-10-10T16:32:36.399Z",
+    "tier": "pro"
   },
   {
     "id": "ONPhM7JkX327",
@@ -189,7 +204,8 @@
       "Booking Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.422Z"
+    "createdAt": "2025-10-10T16:32:36.422Z",
+    "tier": "pro"
   },
   {
     "id": "HXfnay9vmz46",
@@ -201,7 +217,8 @@
       "Booking Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.447Z"
+    "createdAt": "2025-10-10T16:32:36.447Z",
+    "tier": "pro"
   },
   {
     "id": "CGQSwWYVDy5r",
@@ -213,7 +230,8 @@
       "Bulk Sale"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.476Z"
+    "createdAt": "2025-10-10T16:32:36.476Z",
+    "tier": "pro"
   },
   {
     "id": "h-lhYxlL2vqA",
@@ -225,7 +243,8 @@
       "Bulk Sale"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.503Z"
+    "createdAt": "2025-10-10T16:32:36.503Z",
+    "tier": "pro"
   },
   {
     "id": "3w03_pWa8rW0",
@@ -237,7 +256,8 @@
       "Business Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.532Z"
+    "createdAt": "2025-10-10T16:32:36.532Z",
+    "tier": "pro"
   },
   {
     "id": "Z2IQeF1-6Rwf",
@@ -249,7 +269,8 @@
       "Business Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.563Z"
+    "createdAt": "2025-10-10T16:32:36.563Z",
+    "tier": "pro"
   },
   {
     "id": "RFxoNlfHBcVD",
@@ -261,7 +282,8 @@
       "Business Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.591Z"
+    "createdAt": "2025-10-10T16:32:36.591Z",
+    "tier": "pro"
   },
   {
     "id": "7N433Hak7SvQ",
@@ -273,7 +295,8 @@
       "Buy-Sell Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.623Z"
+    "createdAt": "2025-10-10T16:32:36.623Z",
+    "tier": "pro"
   },
   {
     "id": "OMvuLuwiIE-4",
@@ -285,7 +308,8 @@
       "Buy-Sell Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.651Z"
+    "createdAt": "2025-10-10T16:32:36.651Z",
+    "tier": "pro"
   },
   {
     "id": "xKqwaufGeiAV",
@@ -297,7 +321,8 @@
       "Buy-Sell Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.675Z"
+    "createdAt": "2025-10-10T16:32:36.675Z",
+    "tier": "pro"
   },
   {
     "id": "-uAOz9FSGmn6",
@@ -309,7 +334,8 @@
       "Travel Consent"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.700Z"
+    "createdAt": "2025-10-10T16:32:36.700Z",
+    "tier": "pro"
   },
   {
     "id": "5obM0--MKUZu",
@@ -321,7 +347,8 @@
       "Travel Consent"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.722Z"
+    "createdAt": "2025-10-10T16:32:36.722Z",
+    "tier": "pro"
   },
   {
     "id": "xgO22woD3DX3",
@@ -333,7 +360,8 @@
       "Travel Consent"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.745Z"
+    "createdAt": "2025-10-10T16:32:36.745Z",
+    "tier": "pro"
   },
   {
     "id": "NtdRxsji3GUC",
@@ -345,7 +373,8 @@
       "Commercial Lease"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.772Z"
+    "createdAt": "2025-10-10T16:32:36.772Z",
+    "tier": "pro"
   },
   {
     "id": "j5JG7hl95dHr",
@@ -357,7 +386,8 @@
       "Conditional Sale"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.794Z"
+    "createdAt": "2025-10-10T16:32:36.794Z",
+    "tier": "pro"
   },
   {
     "id": "SJ5aX-1o3DGb",
@@ -369,7 +399,8 @@
       "NDA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.818Z"
+    "createdAt": "2025-10-10T16:32:36.818Z",
+    "tier": "pro"
   },
   {
     "id": "4lAu4VNcC9AT",
@@ -381,7 +412,8 @@
       "NDA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.844Z"
+    "createdAt": "2025-10-10T16:32:36.844Z",
+    "tier": "pro"
   },
   {
     "id": "EZzw93Q1JPru",
@@ -393,7 +425,8 @@
       "NDA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.868Z"
+    "createdAt": "2025-10-10T16:32:36.868Z",
+    "tier": "pro"
   },
   {
     "id": "2Y9JiEmQMUPw",
@@ -405,7 +438,8 @@
       "Consulting Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.893Z"
+    "createdAt": "2025-10-10T16:32:36.893Z",
+    "tier": "pro"
   },
   {
     "id": "RgOXEpS_kRD-",
@@ -417,7 +451,8 @@
       "Consulting Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.920Z"
+    "createdAt": "2025-10-10T16:32:36.920Z",
+    "tier": "pro"
   },
   {
     "id": "eURULRvHJyjT",
@@ -429,7 +464,8 @@
       "Contract Amendment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.946Z"
+    "createdAt": "2025-10-10T16:32:36.946Z",
+    "tier": "pro"
   },
   {
     "id": "QdjQtsUahRTh",
@@ -441,7 +477,8 @@
       "Contract Amendment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.973Z"
+    "createdAt": "2025-10-10T16:32:36.973Z",
+    "tier": "pro"
   },
   {
     "id": "477Mur8B9rVQ",
@@ -453,7 +490,8 @@
       "Contract Amendment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:36.997Z"
+    "createdAt": "2025-10-10T16:32:36.997Z",
+    "tier": "pro"
   },
   {
     "id": "gq9m3GmvzJW9",
@@ -465,7 +503,8 @@
       "Advertising Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.023Z"
+    "createdAt": "2025-10-10T16:32:37.023Z",
+    "tier": "pro"
   },
   {
     "id": "G12u5MMM5rId",
@@ -477,7 +516,8 @@
       "Advertising Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.052Z"
+    "createdAt": "2025-10-10T16:32:37.052Z",
+    "tier": "pro"
   },
   {
     "id": "8JWc7qYRUwwT",
@@ -489,7 +529,8 @@
       "Copyright License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.077Z"
+    "createdAt": "2025-10-10T16:32:37.077Z",
+    "tier": "pro"
   },
   {
     "id": "VccJ-V6bMj63",
@@ -501,7 +542,8 @@
       "Copyright License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.129Z"
+    "createdAt": "2025-10-10T16:32:37.129Z",
+    "tier": "pro"
   },
   {
     "id": "Nvd5jTDa89iA",
@@ -513,7 +555,8 @@
       "Copyright License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.151Z"
+    "createdAt": "2025-10-10T16:32:37.151Z",
+    "tier": "pro"
   },
   {
     "id": "E2d7Tb_Eg0dL",
@@ -525,7 +568,8 @@
       "Coworking Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.176Z"
+    "createdAt": "2025-10-10T16:32:37.176Z",
+    "tier": "pro"
   },
   {
     "id": "vsEg6cDQ4_sI",
@@ -537,7 +581,8 @@
       "Coworking Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.201Z"
+    "createdAt": "2025-10-10T16:32:37.201Z",
+    "tier": "pro"
   },
   {
     "id": "4Q0kDMuTf0qK",
@@ -549,7 +594,8 @@
       "Cybersecurity"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.228Z"
+    "createdAt": "2025-10-10T16:32:37.228Z",
+    "tier": "pro"
   },
   {
     "id": "VWHYxMzwQ9Qn",
@@ -561,7 +607,8 @@
       "Cybersecurity"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.256Z"
+    "createdAt": "2025-10-10T16:32:37.256Z",
+    "tier": "pro"
   },
   {
     "id": "SAEpEg4edDp5",
@@ -573,7 +620,8 @@
       "Deed of Trust"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.295Z"
+    "createdAt": "2025-10-10T16:32:37.295Z",
+    "tier": "pro"
   },
   {
     "id": "QMH_r4nVD3mU",
@@ -585,7 +633,8 @@
       "Deed of Trust"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.362Z"
+    "createdAt": "2025-10-10T16:32:37.362Z",
+    "tier": "pro"
   },
   {
     "id": "2zl5Lu9FqWUw",
@@ -597,7 +646,8 @@
       "Design-Build"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.385Z"
+    "createdAt": "2025-10-10T16:32:37.385Z",
+    "tier": "pro"
   },
   {
     "id": "LgJ1dEinoUjG",
@@ -609,7 +659,8 @@
       "Design-Build"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.414Z"
+    "createdAt": "2025-10-10T16:32:37.414Z",
+    "tier": "pro"
   },
   {
     "id": "9jzkJSo8QqV0",
@@ -621,7 +672,8 @@
       "Design Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.436Z"
+    "createdAt": "2025-10-10T16:32:37.436Z",
+    "tier": "pro"
   },
   {
     "id": "5AjP8BSR_2c6",
@@ -633,7 +685,8 @@
       "Design Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.458Z"
+    "createdAt": "2025-10-10T16:32:37.458Z",
+    "tier": "pro"
   },
   {
     "id": "BmNM3hLVyVO9",
@@ -645,7 +698,8 @@
       "Domain Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.476Z"
+    "createdAt": "2025-10-10T16:32:37.476Z",
+    "tier": "pro"
   },
   {
     "id": "QDFvH26hytdK",
@@ -657,7 +711,8 @@
       "Domain Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.494Z"
+    "createdAt": "2025-10-10T16:32:37.494Z",
+    "tier": "pro"
   },
   {
     "id": "4YRqU_ik_Zle",
@@ -669,7 +724,8 @@
       "Employee Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.544Z"
+    "createdAt": "2025-10-10T16:32:37.544Z",
+    "tier": "pro"
   },
   {
     "id": "xNwAcTfONdsW",
@@ -681,7 +737,8 @@
       "Employee Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.559Z"
+    "createdAt": "2025-10-10T16:32:37.559Z",
+    "tier": "pro"
   },
   {
     "id": "EULlUCuz2wux",
@@ -693,7 +750,8 @@
       "EULA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.578Z"
+    "createdAt": "2025-10-10T16:32:37.578Z",
+    "tier": "pro"
   },
   {
     "id": "siaIzAEFYwzt",
@@ -705,7 +763,8 @@
       "EULA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.594Z"
+    "createdAt": "2025-10-10T16:32:37.594Z",
+    "tier": "pro"
   },
   {
     "id": "_4K3OqDVzmmG",
@@ -717,7 +776,8 @@
       "Equipment Lease"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.612Z"
+    "createdAt": "2025-10-10T16:32:37.612Z",
+    "tier": "pro"
   },
   {
     "id": "aq6xso9yt8eQ",
@@ -729,7 +789,8 @@
       "Equipment Lease"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.628Z"
+    "createdAt": "2025-10-10T16:32:37.628Z",
+    "tier": "pro"
   },
   {
     "id": "DBJVVdEr0EvE",
@@ -741,7 +802,8 @@
       "Equipment Lease"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.643Z"
+    "createdAt": "2025-10-10T16:32:37.643Z",
+    "tier": "pro"
   },
   {
     "id": "JcwfUhdnSKOd",
@@ -753,7 +815,8 @@
       "Exhibition Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.657Z"
+    "createdAt": "2025-10-10T16:32:37.657Z",
+    "tier": "pro"
   },
   {
     "id": "9oD4_fijRIE4",
@@ -765,7 +828,8 @@
       "Fixed Price Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.673Z"
+    "createdAt": "2025-10-10T16:32:37.673Z",
+    "tier": "pro"
   },
   {
     "id": "oXMK86E9MoQ2",
@@ -777,7 +841,8 @@
       "Fixed Price Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.689Z"
+    "createdAt": "2025-10-10T16:32:37.689Z",
+    "tier": "pro"
   },
   {
     "id": "TbcAeI7JcyRL",
@@ -789,7 +854,8 @@
       "Employment Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.705Z"
+    "createdAt": "2025-10-10T16:32:37.705Z",
+    "tier": "pro"
   },
   {
     "id": "YB18bLAjKc6g",
@@ -801,7 +867,8 @@
       "Fleet Maintenance"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.725Z"
+    "createdAt": "2025-10-10T16:32:37.725Z",
+    "tier": "pro"
   },
   {
     "id": "32ZeNfds_pWz",
@@ -813,7 +880,8 @@
       "Fleet Maintenance"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.952Z"
+    "createdAt": "2025-10-10T16:32:37.952Z",
+    "tier": "pro"
   },
   {
     "id": "btS2VH1_Sy0f",
@@ -825,7 +893,8 @@
       "Franchise Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.976Z"
+    "createdAt": "2025-10-10T16:32:37.976Z",
+    "tier": "pro"
   },
   {
     "id": "hmTlm2cvjeQA",
@@ -837,7 +906,8 @@
       "Freelancer Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:37.992Z"
+    "createdAt": "2025-10-10T16:32:37.992Z",
+    "tier": "pro"
   },
   {
     "id": "SkcLplRPDMCg",
@@ -849,7 +919,8 @@
       "Freelancer Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.017Z"
+    "createdAt": "2025-10-10T16:32:38.017Z",
+    "tier": "pro"
   },
   {
     "id": "cwUgeArWPs3-",
@@ -861,7 +932,8 @@
       "Freelancer Contract"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.032Z"
+    "createdAt": "2025-10-10T16:32:38.032Z",
+    "tier": "pro"
   },
   {
     "id": "pjsIDXKRRRO3",
@@ -873,7 +945,8 @@
       "Freight Forwarding"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.047Z"
+    "createdAt": "2025-10-10T16:32:38.047Z",
+    "tier": "pro"
   },
   {
     "id": "fH8UuYu3Fqsd",
@@ -885,7 +958,8 @@
       "Freight Forwarding"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.060Z"
+    "createdAt": "2025-10-10T16:32:38.060Z",
+    "tier": "pro"
   },
   {
     "id": "liLsq63-KA0F",
@@ -897,7 +971,8 @@
       "Freight Forwarding"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.082Z"
+    "createdAt": "2025-10-10T16:32:38.082Z",
+    "tier": "pro"
   },
   {
     "id": "6jM4_0YLOAmw",
@@ -909,7 +984,8 @@
       "Power of Attorney"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.096Z"
+    "createdAt": "2025-10-10T16:32:38.096Z",
+    "tier": "pro"
   },
   {
     "id": "dFuuI0mRKonV",
@@ -921,7 +997,8 @@
       "Power of Attorney"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.111Z"
+    "createdAt": "2025-10-10T16:32:38.111Z",
+    "tier": "pro"
   },
   {
     "id": "qdMf_eT9Vy21",
@@ -933,7 +1010,8 @@
       "Power of Attorney"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.126Z"
+    "createdAt": "2025-10-10T16:32:38.126Z",
+    "tier": "pro"
   },
   {
     "id": "M1IRiXIwR1Ye",
@@ -945,7 +1023,8 @@
       "Guarantee"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.181Z"
+    "createdAt": "2025-10-10T16:32:38.181Z",
+    "tier": "pro"
   },
   {
     "id": "w7EJ3eRmLo8t",
@@ -957,7 +1036,8 @@
       "Guarantee"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.201Z"
+    "createdAt": "2025-10-10T16:32:38.201Z",
+    "tier": "pro"
   },
   {
     "id": "DOypANJS2Iz7",
@@ -969,7 +1049,8 @@
       "Guarantee"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.218Z"
+    "createdAt": "2025-10-10T16:32:38.218Z",
+    "tier": "pro"
   },
   {
     "id": "et4pyI8TdJ7b",
@@ -981,7 +1062,8 @@
       "Handyman Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.232Z"
+    "createdAt": "2025-10-10T16:32:38.232Z",
+    "tier": "pro"
   },
   {
     "id": "hrIVM76kEG4o",
@@ -993,7 +1075,8 @@
       "Indemnity Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.244Z"
+    "createdAt": "2025-10-10T16:32:38.244Z",
+    "tier": "pro"
   },
   {
     "id": "3zTY1WBlqgXq",
@@ -1005,7 +1088,8 @@
       "Indemnity Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.260Z"
+    "createdAt": "2025-10-10T16:32:38.260Z",
+    "tier": "pro"
   },
   {
     "id": "WWtF4jD0fNiT",
@@ -1017,7 +1101,8 @@
       "Indemnity Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.276Z"
+    "createdAt": "2025-10-10T16:32:38.276Z",
+    "tier": "pro"
   },
   {
     "id": "eKRPkJOrgvFj",
@@ -1029,7 +1114,8 @@
       "Investor Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.293Z"
+    "createdAt": "2025-10-10T16:32:38.293Z",
+    "tier": "pro"
   },
   {
     "id": "zPpWMxeNn9DK",
@@ -1041,7 +1127,8 @@
       "Investor Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.310Z"
+    "createdAt": "2025-10-10T16:32:38.310Z",
+    "tier": "pro"
   },
   {
     "id": "KOQIPdRCKZVr",
@@ -1053,7 +1140,8 @@
       "Investor Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.367Z"
+    "createdAt": "2025-10-10T16:32:38.367Z",
+    "tier": "pro"
   },
   {
     "id": "HzSgaE9N9JyK",
@@ -1065,7 +1153,8 @@
       "IP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.388Z"
+    "createdAt": "2025-10-10T16:32:38.388Z",
+    "tier": "pro"
   },
   {
     "id": "aDIvQGZZvWcL",
@@ -1077,7 +1166,8 @@
       "IP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.405Z"
+    "createdAt": "2025-10-10T16:32:38.405Z",
+    "tier": "pro"
   },
   {
     "id": "d0bjvHnP7xvy",
@@ -1089,7 +1179,8 @@
       "IP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.421Z"
+    "createdAt": "2025-10-10T16:32:38.421Z",
+    "tier": "pro"
   },
   {
     "id": "5-TCV3fdQ_w5",
@@ -1101,7 +1192,8 @@
       "Joint Venture"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.439Z"
+    "createdAt": "2025-10-10T16:32:38.439Z",
+    "tier": "pro"
   },
   {
     "id": "hTBSEqpB53Vn",
@@ -1113,7 +1205,8 @@
       "Joint Venture"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.456Z"
+    "createdAt": "2025-10-10T16:32:38.456Z",
+    "tier": "pro"
   },
   {
     "id": "9D6tsl7s8F9K",
@@ -1125,7 +1218,8 @@
       "Joint Venture"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.509Z"
+    "createdAt": "2025-10-10T16:32:38.509Z",
+    "tier": "pro"
   },
   {
     "id": "Gr5OcXGCAbF0",
@@ -1137,7 +1231,8 @@
       "Lease Renewal"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.525Z"
+    "createdAt": "2025-10-10T16:32:38.525Z",
+    "tier": "pro"
   },
   {
     "id": "mqpI1VsAg-Lm",
@@ -1149,7 +1244,8 @@
       "Lease Renewal"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.541Z"
+    "createdAt": "2025-10-10T16:32:38.541Z",
+    "tier": "pro"
   },
   {
     "id": "jWWda6vmVnb-",
@@ -1161,7 +1257,8 @@
       "Lease Renewal"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.556Z"
+    "createdAt": "2025-10-10T16:32:38.556Z",
+    "tier": "pro"
   },
   {
     "id": "EH5qObVGPaPH",
@@ -1173,7 +1270,8 @@
       "License Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.577Z"
+    "createdAt": "2025-10-10T16:32:38.577Z",
+    "tier": "pro"
   },
   {
     "id": "f8uLkjcKtdW9",
@@ -1185,7 +1283,8 @@
       "License Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.596Z"
+    "createdAt": "2025-10-10T16:32:38.596Z",
+    "tier": "pro"
   },
   {
     "id": "_uetd37tv6Ct",
@@ -1197,7 +1296,8 @@
       "License Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.612Z"
+    "createdAt": "2025-10-10T16:32:38.612Z",
+    "tier": "pro"
   },
   {
     "id": "QP3MdiN-qu62",
@@ -1209,7 +1309,8 @@
       "LLC Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.646Z"
+    "createdAt": "2025-10-10T16:32:38.646Z",
+    "tier": "pro"
   },
   {
     "id": "Kc7dLrlDFm8f",
@@ -1221,7 +1322,8 @@
       "LLP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.662Z"
+    "createdAt": "2025-10-10T16:32:38.662Z",
+    "tier": "pro"
   },
   {
     "id": "TbgjVSCAPEdk",
@@ -1233,7 +1335,8 @@
       "LLP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.682Z"
+    "createdAt": "2025-10-10T16:32:38.682Z",
+    "tier": "pro"
   },
   {
     "id": "Yn38FSXZSbbl",
@@ -1245,7 +1348,8 @@
       "Logistics Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.700Z"
+    "createdAt": "2025-10-10T16:32:38.700Z",
+    "tier": "pro"
   },
   {
     "id": "HrPKX6wFSP_z",
@@ -1257,7 +1361,8 @@
       "Manufacturing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.753Z"
+    "createdAt": "2025-10-10T16:32:38.753Z",
+    "tier": "pro"
   },
   {
     "id": "krH_4wkMaMbA",
@@ -1269,7 +1374,8 @@
       "Manufacturing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.801Z"
+    "createdAt": "2025-10-10T16:32:38.801Z",
+    "tier": "pro"
   },
   {
     "id": "-S4DtVTQblVS",
@@ -1281,7 +1387,8 @@
       "Manufacturing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.828Z"
+    "createdAt": "2025-10-10T16:32:38.828Z",
+    "tier": "pro"
   },
   {
     "id": "zrBFyJfolFqb",
@@ -1293,7 +1400,8 @@
       "Master Services"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.845Z"
+    "createdAt": "2025-10-10T16:32:38.845Z",
+    "tier": "pro"
   },
   {
     "id": "n_Buw0y3jHYB",
@@ -1305,7 +1413,8 @@
       "Master Services"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.909Z"
+    "createdAt": "2025-10-10T16:32:38.909Z",
+    "tier": "pro"
   },
   {
     "id": "g7NwCuTdjSvH",
@@ -1317,7 +1426,8 @@
       "Merchandise Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.925Z"
+    "createdAt": "2025-10-10T16:32:38.925Z",
+    "tier": "pro"
   },
   {
     "id": "4pb8s-WAqTEW",
@@ -1329,7 +1439,8 @@
       "Merchandise Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.939Z"
+    "createdAt": "2025-10-10T16:32:38.939Z",
+    "tier": "pro"
   },
   {
     "id": "NFwkiL864IbT",
@@ -1341,7 +1452,8 @@
       "NDA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.939Z"
+    "createdAt": "2025-10-10T16:32:38.939Z",
+    "tier": "pro"
   },
   {
     "id": "8kZ41nVg00Qb",
@@ -1353,7 +1465,8 @@
       "NDA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.940Z"
+    "createdAt": "2025-10-10T16:32:38.940Z",
+    "tier": "pro"
   },
   {
     "id": "VyTQYj3ONTBI",
@@ -1365,7 +1478,8 @@
       "NDA"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.940Z"
+    "createdAt": "2025-10-10T16:32:38.940Z",
+    "tier": "pro"
   },
   {
     "id": "5R1AWoyVDAV2",
@@ -1377,7 +1491,8 @@
       "Non-Exclusive License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.976Z"
+    "createdAt": "2025-10-10T16:32:38.976Z",
+    "tier": "pro"
   },
   {
     "id": "M4r4EfsnHlcW",
@@ -1389,7 +1504,8 @@
       "Non-Exclusive License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:38.995Z"
+    "createdAt": "2025-10-10T16:32:38.995Z",
+    "tier": "pro"
   },
   {
     "id": "XYEnSUfQHg-e",
@@ -1401,7 +1517,8 @@
       "Non-Exclusive License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.012Z"
+    "createdAt": "2025-10-10T16:32:39.012Z",
+    "tier": "pro"
   },
   {
     "id": "SoMFsOTh5-t9",
@@ -1413,7 +1530,8 @@
       "Non-Compete"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.027Z"
+    "createdAt": "2025-10-10T16:32:39.027Z",
+    "tier": "pro"
   },
   {
     "id": "edEwj32cfqFh",
@@ -1425,7 +1543,8 @@
       "Non-Compete"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.042Z"
+    "createdAt": "2025-10-10T16:32:39.042Z",
+    "tier": "pro"
   },
   {
     "id": "GDA3UI9M_5nI",
@@ -1437,7 +1556,8 @@
       "Course Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.055Z"
+    "createdAt": "2025-10-10T16:32:39.055Z",
+    "tier": "pro"
   },
   {
     "id": "4lvI7Fjvw8W9",
@@ -1449,7 +1569,8 @@
       "Course Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.070Z"
+    "createdAt": "2025-10-10T16:32:39.070Z",
+    "tier": "pro"
   },
   {
     "id": "AcLeoASvi496",
@@ -1461,7 +1582,8 @@
       "Part-Time Employment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.119Z"
+    "createdAt": "2025-10-10T16:32:39.119Z",
+    "tier": "pro"
   },
   {
     "id": "GErCvj0fUDlC",
@@ -1473,7 +1595,8 @@
       "Part-Time Employment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.134Z"
+    "createdAt": "2025-10-10T16:32:39.134Z",
+    "tier": "pro"
   },
   {
     "id": "DN6d_VDnSJa4",
@@ -1485,7 +1608,8 @@
       "Partnership"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.149Z"
+    "createdAt": "2025-10-10T16:32:39.149Z",
+    "tier": "pro"
   },
   {
     "id": "GflgIryyng8W",
@@ -1497,7 +1621,8 @@
       "Partnership"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.171Z"
+    "createdAt": "2025-10-10T16:32:39.171Z",
+    "tier": "pro"
   },
   {
     "id": "ZMFQDGmOGLD1",
@@ -1509,7 +1634,8 @@
       "Partnership Dissolution"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.185Z"
+    "createdAt": "2025-10-10T16:32:39.185Z",
+    "tier": "pro"
   },
   {
     "id": "ZZtdETuLEV7y",
@@ -1521,7 +1647,8 @@
       "Partnership Dissolution"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.202Z"
+    "createdAt": "2025-10-10T16:32:39.202Z",
+    "tier": "pro"
   },
   {
     "id": "iYDPXFhxc0SA",
@@ -1533,7 +1660,8 @@
       "Partnership Dissolution"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.217Z"
+    "createdAt": "2025-10-10T16:32:39.217Z",
+    "tier": "pro"
   },
   {
     "id": "6F6sJRv5kukj",
@@ -1545,7 +1673,8 @@
       "Patent License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.246Z"
+    "createdAt": "2025-10-10T16:32:39.246Z",
+    "tier": "pro"
   },
   {
     "id": "LA5k0rMfcfW1",
@@ -1557,7 +1686,8 @@
       "Patent License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.263Z"
+    "createdAt": "2025-10-10T16:32:39.263Z",
+    "tier": "pro"
   },
   {
     "id": "2QVTtjqfvH5j",
@@ -1569,7 +1699,8 @@
       "Patent License"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.281Z"
+    "createdAt": "2025-10-10T16:32:39.281Z",
+    "tier": "pro"
   },
   {
     "id": "6H7IJjQxpTo3",
@@ -1581,7 +1712,8 @@
       "Photography Release"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.293Z"
+    "createdAt": "2025-10-10T16:32:39.293Z",
+    "tier": "pro"
   },
   {
     "id": "2Laeq7eNnz5a",
@@ -1593,7 +1725,8 @@
       "Photography Release"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.307Z"
+    "createdAt": "2025-10-10T16:32:39.307Z",
+    "tier": "pro"
   },
   {
     "id": "KMtIR0H20Jrb",
@@ -1605,7 +1738,8 @@
       "Photography Release"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.318Z"
+    "createdAt": "2025-10-10T16:32:39.318Z",
+    "tier": "pro"
   },
   {
     "id": "CiewLcN50Xzm",
@@ -1617,7 +1751,8 @@
       "PPP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.332Z"
+    "createdAt": "2025-10-10T16:32:39.332Z",
+    "tier": "pro"
   },
   {
     "id": "3nMaoA2m--Ye",
@@ -1629,7 +1764,8 @@
       "PPP Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.344Z"
+    "createdAt": "2025-10-10T16:32:39.344Z",
+    "tier": "pro"
   },
   {
     "id": "o3KRSLelZtLJ",
@@ -1641,7 +1777,8 @@
       "Purchasing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.355Z"
+    "createdAt": "2025-10-10T16:32:39.355Z",
+    "tier": "pro"
   },
   {
     "id": "vqsh78_JfoDm",
@@ -1653,7 +1790,8 @@
       "Purchasing Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.528Z"
+    "createdAt": "2025-10-10T16:32:39.528Z",
+    "tier": "pro"
   },
   {
     "id": "YxnsODtBKnNg",
@@ -1665,7 +1803,8 @@
       "Quality Assurance"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.568Z"
+    "createdAt": "2025-10-10T16:32:39.568Z",
+    "tier": "pro"
   },
   {
     "id": "j3t74wp6IbpX",
@@ -1677,7 +1816,8 @@
       "Quality Assurance"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.587Z"
+    "createdAt": "2025-10-10T16:32:39.587Z",
+    "tier": "pro"
   },
   {
     "id": "vhXn6SSEjiXI",
@@ -1689,7 +1829,8 @@
       "Quality Assurance"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.605Z"
+    "createdAt": "2025-10-10T16:32:39.605Z",
+    "tier": "pro"
   },
   {
     "id": "BXwMPmpUvqRk",
@@ -1701,7 +1842,8 @@
       "Referral Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.619Z"
+    "createdAt": "2025-10-10T16:32:39.619Z",
+    "tier": "pro"
   },
   {
     "id": "KKf7DOOwSkg9",
@@ -1713,7 +1855,8 @@
       "Referral Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.671Z"
+    "createdAt": "2025-10-10T16:32:39.671Z",
+    "tier": "pro"
   },
   {
     "id": "THV2SYK5wC0X",
@@ -1725,7 +1868,8 @@
       "Referral Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.690Z"
+    "createdAt": "2025-10-10T16:32:39.690Z",
+    "tier": "pro"
   },
   {
     "id": "Lrv9u6pdWSpQ",
@@ -1737,7 +1881,8 @@
       "Liability Waiver"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.708Z"
+    "createdAt": "2025-10-10T16:32:39.708Z",
+    "tier": "pro"
   },
   {
     "id": "ew9jkUnN0wUC",
@@ -1749,7 +1894,8 @@
       "Renewal Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.725Z"
+    "createdAt": "2025-10-10T16:32:39.725Z",
+    "tier": "pro"
   },
   {
     "id": "RRPtlygK01vE",
@@ -1761,7 +1907,8 @@
       "Renewal Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.746Z"
+    "createdAt": "2025-10-10T16:32:39.746Z",
+    "tier": "pro"
   },
   {
     "id": "2oIeOc-blKaE",
@@ -1773,7 +1920,8 @@
       "RFP"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.763Z"
+    "createdAt": "2025-10-10T16:32:39.763Z",
+    "tier": "pro"
   },
   {
     "id": "Rn00BjBg_5m8",
@@ -1785,7 +1933,8 @@
       "Power Revocation"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.777Z"
+    "createdAt": "2025-10-10T16:32:39.777Z",
+    "tier": "pro"
   },
   {
     "id": "DVoSJCYGkH6u",
@@ -1797,7 +1946,8 @@
       "Sale Deed"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.791Z"
+    "createdAt": "2025-10-10T16:32:39.791Z",
+    "tier": "pro"
   },
   {
     "id": "0gO4DtIVyL-z",
@@ -1809,7 +1959,8 @@
       "Sale Deed"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.805Z"
+    "createdAt": "2025-10-10T16:32:39.805Z",
+    "tier": "pro"
   },
   {
     "id": "8zfjHgNMPvtR",
@@ -1821,7 +1972,8 @@
       "Sale Deed"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.822Z"
+    "createdAt": "2025-10-10T16:32:39.822Z",
+    "tier": "pro"
   },
   {
     "id": "EOO3uyqfsOkf",
@@ -1833,7 +1985,8 @@
       "Share Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.840Z"
+    "createdAt": "2025-10-10T16:32:39.840Z",
+    "tier": "pro"
   },
   {
     "id": "8cUi4Kyrm2bP",
@@ -1845,7 +1998,8 @@
       "Share Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.854Z"
+    "createdAt": "2025-10-10T16:32:39.854Z",
+    "tier": "pro"
   },
   {
     "id": "1_wskFxom0gD",
@@ -1857,7 +2011,8 @@
       "Share Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.869Z"
+    "createdAt": "2025-10-10T16:32:39.869Z",
+    "tier": "pro"
   },
   {
     "id": "hRzb5KTghUIO",
@@ -1869,7 +2024,8 @@
       "Shareholders"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.887Z"
+    "createdAt": "2025-10-10T16:32:39.887Z",
+    "tier": "pro"
   },
   {
     "id": "HLRGwJ9a2Chl",
@@ -1881,7 +2037,8 @@
       "Shareholders"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.902Z"
+    "createdAt": "2025-10-10T16:32:39.902Z",
+    "tier": "pro"
   },
   {
     "id": "zmTRCdDT62hk",
@@ -1893,7 +2050,8 @@
       "Shareholders"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.925Z"
+    "createdAt": "2025-10-10T16:32:39.925Z",
+    "tier": "pro"
   },
   {
     "id": "bQXlyk7Ht8x6",
@@ -1905,7 +2063,8 @@
       "Software Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.940Z"
+    "createdAt": "2025-10-10T16:32:39.940Z",
+    "tier": "pro"
   },
   {
     "id": "CGVXn7EIDW0y",
@@ -1917,7 +2076,8 @@
       "Software Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:39.961Z"
+    "createdAt": "2025-10-10T16:32:39.961Z",
+    "tier": "pro"
   },
   {
     "id": "FKIyDMy4ACu0",
@@ -1929,7 +2089,8 @@
       "Stunt Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.021Z"
+    "createdAt": "2025-10-10T16:32:40.021Z",
+    "tier": "pro"
   },
   {
     "id": "tW5e1EuefAk0",
@@ -1941,7 +2102,8 @@
       "Stunt Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.039Z"
+    "createdAt": "2025-10-10T16:32:40.039Z",
+    "tier": "pro"
   },
   {
     "id": "GzLRAJi3KOG-",
@@ -1953,7 +2115,8 @@
       "Subcontractor"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.058Z"
+    "createdAt": "2025-10-10T16:32:40.058Z",
+    "tier": "pro"
   },
   {
     "id": "reEnN10TngAi",
@@ -1965,7 +2128,8 @@
       "Subcontractor"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.075Z"
+    "createdAt": "2025-10-10T16:32:40.075Z",
+    "tier": "pro"
   },
   {
     "id": "vYwqG-5tC0uL",
@@ -1977,7 +2141,8 @@
       "Supply Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.091Z"
+    "createdAt": "2025-10-10T16:32:40.091Z",
+    "tier": "pro"
   },
   {
     "id": "Zp8Inkz1hY11",
@@ -1989,7 +2154,8 @@
       "Teacher Employment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.110Z"
+    "createdAt": "2025-10-10T16:32:40.110Z",
+    "tier": "pro"
   },
   {
     "id": "teITqW5_Rqii",
@@ -2001,7 +2167,8 @@
       "Tech Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.124Z"
+    "createdAt": "2025-10-10T16:32:40.124Z",
+    "tier": "pro"
   },
   {
     "id": "hUUPwzQ0QIbX",
@@ -2013,7 +2180,8 @@
       "Tech Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.279Z"
+    "createdAt": "2025-10-10T16:32:40.279Z",
+    "tier": "pro"
   },
   {
     "id": "lEoyKh0wqqEL",
@@ -2025,7 +2193,8 @@
       "Tech Transfer"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.306Z"
+    "createdAt": "2025-10-10T16:32:40.306Z",
+    "tier": "pro"
   },
   {
     "id": "zXXScOZYrZDI",
@@ -2037,7 +2206,8 @@
       "Termination"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.323Z"
+    "createdAt": "2025-10-10T16:32:40.323Z",
+    "tier": "pro"
   },
   {
     "id": "kaaISBCbA-Nb",
@@ -2049,7 +2219,8 @@
       "Terms of Use"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.353Z"
+    "createdAt": "2025-10-10T16:32:40.353Z",
+    "tier": "pro"
   },
   {
     "id": "VtSeeZ-XZNnr",
@@ -2061,7 +2232,8 @@
       "Terms of Use"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.372Z"
+    "createdAt": "2025-10-10T16:32:40.372Z",
+    "tier": "pro"
   },
   {
     "id": "CPQIfi5rLryh",
@@ -2073,7 +2245,8 @@
       "Time & Materials"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.386Z"
+    "createdAt": "2025-10-10T16:32:40.386Z",
+    "tier": "pro"
   },
   {
     "id": "JtAZzbLb3C1G",
@@ -2085,7 +2258,8 @@
       "Trademark Assignment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.401Z"
+    "createdAt": "2025-10-10T16:32:40.401Z",
+    "tier": "pro"
   },
   {
     "id": "j2rDc3R-PH8D",
@@ -2097,7 +2271,8 @@
       "Trademark Assignment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.450Z"
+    "createdAt": "2025-10-10T16:32:40.450Z",
+    "tier": "pro"
   },
   {
     "id": "V7tFWBpJ98pO",
@@ -2109,7 +2284,8 @@
       "Trademark Assignment"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.471Z"
+    "createdAt": "2025-10-10T16:32:40.471Z",
+    "tier": "pro"
   },
   {
     "id": "iSp2Je-jBCM8",
@@ -2121,7 +2297,8 @@
       "Vendor Agreement"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.489Z"
+    "createdAt": "2025-10-10T16:32:40.489Z",
+    "tier": "pro"
   },
   {
     "id": "pTgaElnjbI77",
@@ -2133,7 +2310,8 @@
       "Warehouse Lease"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.507Z"
+    "createdAt": "2025-10-10T16:32:40.507Z",
+    "tier": "pro"
   },
   {
     "id": "gqQJRRfMB5sV",
@@ -2145,7 +2323,8 @@
       "Warehouse Lease"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.521Z"
+    "createdAt": "2025-10-10T16:32:40.521Z",
+    "tier": "pro"
   },
   {
     "id": "ZdEtz62HttW7",
@@ -2157,7 +2336,8 @@
       "Web Development"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.553Z"
+    "createdAt": "2025-10-10T16:32:40.553Z",
+    "tier": "pro"
   },
   {
     "id": "Vuv4Yp3EYdFf",
@@ -2169,7 +2349,8 @@
       "Web Development"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.565Z"
+    "createdAt": "2025-10-10T16:32:40.565Z",
+    "tier": "pro"
   },
   {
     "id": "Jcd7GW2hAxP3",
@@ -2181,7 +2362,8 @@
       "Wedding Planning"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.581Z"
+    "createdAt": "2025-10-10T16:32:40.581Z",
+    "tier": "pro"
   },
   {
     "id": "jUtAEStq-ErO",
@@ -2193,7 +2375,8 @@
       "Wedding Planning"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.598Z"
+    "createdAt": "2025-10-10T16:32:40.598Z",
+    "tier": "pro"
   },
   {
     "id": "r6KmClm7IlqU",
@@ -2205,6 +2388,7 @@
       "Wedding Planning"
     ],
     "isPublic": true,
-    "createdAt": "2025-10-10T16:32:40.615Z"
+    "createdAt": "2025-10-10T16:32:40.615Z",
+    "tier": "pro"
   }
 ]
