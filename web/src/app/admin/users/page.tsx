@@ -41,7 +41,7 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { subscriptionApi } from "@/services/subscription-api";
 import { useStore } from "@nanostores/react";
-import { $auth, getAuthHeader } from "@/state/auth";
+import { $auth, getAuthHeader, auth } from "@/state/auth";
 import { BASE_URLS } from "@/lib/endpoints";
 
 interface User {
@@ -187,9 +187,18 @@ export default function AdminUsersPage() {
 
       if (response.success && response.user) {
         toast.success(
-          response.message || `Subscription updated to ${data.plan}`,
+          `Subscription updated to ${data.plan}`,
         );
+
+        // If we updated the current user, refresh their profile
+        if (authState.user?.id === data.userId) {
+          await auth.refreshProfile();
+          toast.success("Your plan has been updated. Refresh to see new templates!");
+        }
+
         form.reset();
+        setUsers([]);
+        setSearchQuery("");
       } else {
         toast.error(response.error || "Failed to update subscription");
       }

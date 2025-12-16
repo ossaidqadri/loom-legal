@@ -396,6 +396,30 @@ export const auth = {
     }
   },
 
+  async refreshProfile(): Promise<boolean> {
+    const state = $auth.get();
+    if (!state.isAuthenticated || !state.user || !state.tokens) return false;
+
+    try {
+      const updatedUser = await authService.getProfile(state.tokens.accessToken);
+      $auth.set({
+        ...state,
+        user: updatedUser,
+      });
+
+      // Update cookies with new user data
+      if (state.tokens) {
+        clientCookies.setAuthCookies(state.tokens, updatedUser);
+      }
+
+      console.log("Auth: ✓ Profile refreshed successfully");
+      return true;
+    } catch (error) {
+      console.error("Auth: Failed to refresh profile:", error);
+      return false;
+    }
+  },
+
   async refreshToken(): Promise<boolean> {
     const currentState = $auth.get();
     const tokens = currentState.tokens;
