@@ -2,11 +2,19 @@ import { google } from 'googleapis';
 import nodemailer from 'nodemailer';
 import type { APIRoute } from 'astro';
 
+export const prerender = false;
+
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
 
 function getGoogleAuth() {
-  // Use default Google Cloud service account when deployed
+  const credentials = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+
+  if (!credentials) {
+    throw new Error('GOOGLE_SERVICE_ACCOUNT_KEY environment variable is not set');
+  }
+
   const auth = new google.auth.GoogleAuth({
+    credentials: JSON.parse(credentials),
     scopes: SCOPES,
   });
   return auth;
