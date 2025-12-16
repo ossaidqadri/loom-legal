@@ -133,19 +133,19 @@ export function TemplatePreviewDialog({
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0 gap-0 bg-background">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b space-y-3">
-          <div className="space-y-2">
-            <DialogTitle className="text-2xl">{template.name}</DialogTitle>
-            <DialogDescription className="text-base">
+      <DialogContent className="max-w-[95vw] sm:max-w-5xl max-h-[85vh] lg:max-h-[90vh] flex flex-col p-0 gap-0 bg-background">
+        <DialogHeader className="px-3 sm:px-6 pt-3 sm:pt-6 pb-2 sm:pb-4 border-b space-y-2 sm:space-y-3">
+          <div className="space-y-1.5 sm:space-y-2">
+            <DialogTitle className="text-xl sm:text-2xl break-words">{template.name}</DialogTitle>
+            <DialogDescription className="text-sm sm:text-base break-words">
               {template.description}
             </DialogDescription>
           </div>
 
           {template.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {template.tags.slice(0, 5).map((tag) => (
-                <Badge key={tag} variant="outline" className="text-xs">
+                <Badge key={tag} variant="outline" className="text-xs px-2 py-0.5">
                   {tag}
                 </Badge>
               ))}
@@ -153,25 +153,26 @@ export function TemplatePreviewDialog({
           )}
         </DialogHeader>
 
-        <ScrollArea className="flex-1 overflow-y-auto">
-          <div className="p-6 min-h-full flex items-start justify-center">
+        <ScrollArea className="flex-1 overflow-y-auto select-none">
+          <div className="p-3 sm:p-6 min-h-full flex items-start justify-center select-none">
             <EditorContent
               editor={previewEditor}
-              className="tiptap-pagination-container"
+              className="tiptap-pagination-container select-none"
+              data-nosnippet
             />
           </div>
         </ScrollArea>
 
-        <DialogFooter className="px-6 py-4 border-t bg-muted/30">
+        <DialogFooter className="px-3 sm:px-6 py-2 sm:py-4 border-t bg-muted/30 flex-col-reverse sm:flex-row gap-2 sm:gap-0">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
-            className="border-none"
+            className="border-none h-9 text-sm"
           >
             Cancel
           </Button>
-          <Button onClick={handleUseTemplate} disabled={isLoading}>
+          <Button onClick={handleUseTemplate} disabled={isLoading} className="h-9 text-sm">
             {isLoading ? (
               <>
                 <PiSpinner className="h-4 w-4 animate-spin mr-2" />

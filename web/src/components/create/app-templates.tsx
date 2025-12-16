@@ -94,6 +94,7 @@ interface TemplateCardProps {
   category: string;
   tags: string[];
   content: string;
+  tier?: "free" | "pro" | "enterprise";
   onClick?: () => void;
 }
 
@@ -106,6 +107,7 @@ interface Template {
   content: string;
   isPublic: boolean;
   createdAt: string;
+  tier?: "free" | "pro" | "enterprise";
 }
 
 // Map template categories to appropriate icons
@@ -309,6 +311,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   category,
   tags,
   content,
+  tier,
   onClick,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -380,6 +383,17 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
     >
       <CardContent className="p-0">
         <div className="aspect-[3/4] group-hover:shadow-xl group-hover:outline outline-muted bg-transparent group-hover:bg-muted duration-150 transition-all rounded-md mb-3 overflow-hidden relative">
+          {tier && tier !== "free" && (
+            <div className="absolute top-2 right-2 z-10">
+              <Badge
+                variant={tier === "enterprise" ? "default" : "secondary"}
+                className="text-[10px] px-2 py-0.5 font-semibold uppercase"
+              >
+                <PiLock className="w-2.5 h-2.5 mr-1" />
+                {tier}
+              </Badge>
+            </div>
+          )}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             {isInView && previewEditor ? (
               <EditorContent
@@ -713,6 +727,7 @@ export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
               category={template.group}
               tags={template.tags}
               content={template.content}
+              tier={template.tier}
               onClick={() => handleTemplateCardClick(template)}
             />
           ))}

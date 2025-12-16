@@ -30,14 +30,12 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
 
-    // Get user plan from cookies (PRIMARY SECURITY LAYER)
+    // Get user plan from cookies (for client-side reference)
     const userPlan: UserPlan = await getUserPlanFromRequest();
 
-    let templates = (templatesData as Template[]).filter((template) => {
-      // Default to "pro" tier for safety if tier is not specified
-      const templateTier = template.tier || ("pro" as TemplateTier);
-      return canAccessTemplate(userPlan, templateTier);
-    });
+    // Return ALL templates to all users - access control happens when they try to USE them
+    // This allows free users to see premium templates and get prompted to upgrade
+    let templates = templatesData as Template[];
 
     // Filter by group if provided
     if (group) {
