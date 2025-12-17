@@ -1,5 +1,8 @@
 ---
 import { Button } from '@/components/ui/button';
+import WaitlistButton from '@/components/interactive/WaitlistButton';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faAppStore, faGooglePlay } from '@fortawesome/free-brands-svg-icons';
 
 export interface Props {
   showImage?: boolean;
@@ -29,14 +32,20 @@ const { showImage = true }: Props = Astro.props;
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-        <Button client:visible variant="default" size="lg" class="bg-[#1d6360] hover:bg-[#1a5754] border-[#1d6360]">
-          Get Started
+        <WaitlistButton 
+          client:visible 
+          buttonText="Get Started" 
+          showIcon={false}
+        />
+        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0 bg-white hover:bg-gray-100 border-white/10">
+          <span class="flex items-center justify-center w-full h-full text-black" style="color: black">
+            <FontAwesomeIcon icon={faAppStore} className="w-5 h-5 sm:w-6 sm:h-6" />
+          </span>
         </Button>
-        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0">
-          <img src="/assets/cta/apple.svg" alt="Download on App Store" class="w-4 h-4 sm:w-5 sm:h-5" />
-        </Button>
-        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0">
-          <img src="/assets/cta/microsoft.svg" alt="Get it on Microsoft" class="w-4 h-4 sm:w-5 sm:h-5" />
+        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0 bg-white hover:bg-gray-100 border-white/10">
+          <span class="flex items-center justify-center w-full h-full text-[#01875f]" style="color: #01875f">
+            <FontAwesomeIcon icon={faGooglePlay} className="w-5 h-5 sm:w-6 sm:h-6" />
+          </span>
         </Button>
       </div>
     </div>

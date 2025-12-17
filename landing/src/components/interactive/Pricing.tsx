@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import WaitlistButton from '@/components/interactive/WaitlistButton';
 import { cn } from '@/lib/utils';
 
 interface PricingPlan {
@@ -137,12 +138,21 @@ export default function Pricing() {
                 </div>
               </CardHeader>
               <CardContent>
-                <Button
-                  variant={plan.variant}
-                  className="w-full mb-4 sm:mb-5 md:mb-6"
-                >
-                  Get Started
-                </Button>
+                {plan.featured ? (
+                  <WaitlistButton 
+                    className="w-full mb-4 sm:mb-5 md:mb-6 justify-center"
+                    buttonText="Get Started"
+                    size="sm"
+                    showIcon={false}
+                  />
+                ) : (
+                  <Button
+                    variant={plan.variant}
+                    className="w-full mb-4 sm:mb-5 md:mb-6 rounded-full"
+                  >
+                    Get Started
+                  </Button>
+                )}
                 <ul className="space-y-2 sm:space-y-2.5 md:space-y-3">
                   <li className="text-xs sm:text-sm text-muted-foreground mb-2">Included features:</li>
                   {plan.features.map((feature, featureIndex) => (

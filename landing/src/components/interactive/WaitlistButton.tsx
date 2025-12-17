@@ -17,12 +17,14 @@ interface Props {
   className?: string;
   buttonText?: string;
   size?: 'default' | 'sm';
+  showIcon?: boolean;
 }
 
 export default function WaitlistButton({
   className,
   buttonText = 'Join Waitlist',
-  size = 'default'
+  size = 'default',
+  showIcon = true,
 }: Props) {
   const [email, setEmail] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -63,8 +65,12 @@ export default function WaitlistButton({
   };
 
   const sizeClasses = size === 'sm'
-    ? 'px-[20px] pl-[20px] pr-[8px] py-[10px] gap-[8px] min-h-[40px] min-w-[40px]'
-    : 'px-[28px] pl-[28px] pr-[10px] py-[12px] gap-[10px] min-h-[44px] min-w-[44px]';
+    ? (showIcon 
+        ? 'px-[20px] pl-[20px] pr-[8px] py-[10px] gap-[8px] min-h-[40px] min-w-[40px]' 
+        : 'px-[20px] py-[10px] min-h-[40px] min-w-[40px]')
+    : (showIcon 
+        ? 'px-[28px] pl-[28px] pr-[10px] py-[12px] gap-[10px] min-h-[44px] min-w-[44px]'
+        : 'px-[28px] py-[12px] min-h-[44px] min-w-[44px]');
 
   const textClasses = size === 'sm'
     ? 'text-[14px] tracking-[-0.3px] leading-[22px]'
@@ -82,11 +88,13 @@ export default function WaitlistButton({
           <span className={`text-white font-medium ${textClasses}`}>
             {buttonText}
           </span>
-          <div className={`${iconSize} bg-white rounded-full flex items-center justify-center flex-shrink-0`}>
-            <svg className={`${svgSize} text-[#1d6360]`} fill="none" viewBox="0 0 15 10" xmlns="http://www.w3.org/2000/svg">
-              <path d="M1 5H14M14 5L10 1M14 5L10 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
+          {showIcon && (
+            <div className={`${iconSize} bg-white rounded-full flex items-center justify-center flex-shrink-0`}>
+              <svg className={`${svgSize} text-[#1d6360]`} fill="none" viewBox="0 0 15 10" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 5H14M14 5L10 1M14 5L10 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+          )}
         </Button>
       </DialogTrigger>
 
