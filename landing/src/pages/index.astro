@@ -8,7 +8,7 @@ import Features from '@/components/sections/Features.astro';
 import Steps from '@/components/sections/Steps.astro';
 import Integrations from '@/components/sections/Integrations.astro';
 import FeaturesAdvanced from '@/components/sections/FeaturesAdvanced.astro';
-import Pricing from '@/components/sections/Pricing.astro';
+import Pricing from '@/components/interactive/Pricing.tsx';
 import AppShowcase from '@/components/sections/AppShowcase.astro';
 import CTA from '@/components/sections/CTA.astro';
 import Footer from '@/components/sections/Footer.astro';
@@ -34,7 +34,7 @@ import Footer from '@/components/sections/Footer.astro';
       <Steps />
       <Integrations />
       <FeaturesAdvanced />
-      <Pricing />
+      <Pricing client:visible />
       <AppShowcase />
       <CTA />
     </main>
