@@ -1,9 +1,9 @@
 ---
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+import { Button } from '../starwind/button';
+import { Input } from '../starwind/input';
+import { Label } from '../starwind/label';
+import { Textarea } from '../starwind/textarea';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '../starwind/accordion';
 import { Headset, Handshake } from 'lucide-astro';
 
 const faqs = [
@@ -117,6 +117,7 @@ const faqs = [
           const submitBtn = document.getElementById('submitBtn');
           const formStatus = document.getElementById('formStatus');
 
+          // Get form data
           const formData = {
             name: document.getElementById('name').value,
             email: document.getElementById('email').value,
@@ -125,6 +126,7 @@ const faqs = [
             message: document.getElementById('message').value
           };
 
+          // Disable button and show loading state
           submitBtn.disabled = true;
           submitBtn.textContent = 'Sending...';
           formStatus.classList.add('hidden');
@@ -143,6 +145,8 @@ const faqs = [
             if (response.ok) {
               formStatus.className = 'mt-3 text-center text-sm text-green-600';
               formStatus.textContent = 'Message sent successfully!';
+
+              // Reset form
               document.getElementById('contactForm').reset();
             } else {
               formStatus.className = 'mt-3 text-center text-sm text-red-600';
@@ -152,38 +156,43 @@ const faqs = [
             formStatus.className = 'mt-3 text-center text-sm text-red-600';
             formStatus.textContent = 'An error occurred. Please try again.';
           } finally {
+            // Re-enable button and reset text
             submitBtn.disabled = false;
             submitBtn.textContent = 'Send message';
-            formStatus.classList.remove('hidden');
           }
         });
       </script>
     </div>
 
+    <!-- Questions Text -->
     <div class="flex items-center justify-center gap-2 mt-8 mb-16 text-[#edeff2]">
       <p class="text-xs font-normal">
-        Questions, feedback, or support? Our team's just a message away.
+        Questions, feedback, or support? Our team’s just a message away.
       </p>
     </div>
 
+    <!-- Support & Sales Grid -->
     <div class="max-w-[600px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-x-[50px] gap-y-12">
+      
+      <!-- Support -->
       <div class="space-y-4">
         <div class="flex items-center justify-center sm:justify-start gap-2">
             <Headset class="size-5 text-white" />
             <h2 class="text-xl leading-snug tracking-[-0.44px] font-semibold text-white">Support</h2>
         </div>
-
+        
         <div class="space-y-2">
           <a href="mailto:admin@lexa.lawyer" class="group flex items-center justify-center sm:justify-start gap-2 text-white hover:text-white/90 hover:underline text-base leading-snug font-medium">
             <span>admin@lexa.lawyer</span>
           </a>
-
+          
           <div class="flex items-start justify-center sm:justify-start gap-2 text-[#edeff2] text-base leading-snug font-medium">
-            <p>Need help? Our team's here 24/7 to assist you.</p>
+            <p>Need help? Our team’s here 24/7 to assist you.</p>
           </div>
         </div>
       </div>
 
+      <!-- Sales -->
       <div class="space-y-4">
         <div class="flex items-center justify-center sm:justify-start gap-2">
              <Handshake class="size-5 text-white" />
@@ -196,13 +205,14 @@ const faqs = [
           </a>
 
            <div class="flex items-start justify-center sm:justify-start gap-2 text-[#edeff2] text-base leading-snug font-medium">
-            <p>Interested in Lexa for your team? Let's talk pricing and solutions.</p>
+            <p>Interested in Lexa for your team? Let’s talk pricing and solutions.</p>
           </div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- FAQ Section -->
   <div class="bg-white py-24 px-4 md:px-8">
     <div class="max-w-[600px] mx-auto">
       <div class="space-y-8">
@@ -213,7 +223,7 @@ const faqs = [
           </p>
         </div>
 
-        <Accordion type="single" defaultValue="item-0" class="w-full space-y-4" client:visible>
+        <Accordion type="single" defaultValue="item-0" class="w-full space-y-4">
           {faqs.map((faq, index) => (
             <AccordionItem value={`item-${index}`} class="bg-[#f0f2f6] rounded-[24px] px-6 md:px-8 border-0">
               <AccordionTrigger class="text-left text-lg leading-normal tracking-[-0.36px] font-medium text-[#101011] hover:no-underline py-6 hover:text-[#1d6360] transition-colors">

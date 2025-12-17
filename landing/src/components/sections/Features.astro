@@ -1,5 +1,5 @@
 ---
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../starwind/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { FloatingElement } from '../interactive/FloatingElement';
 import { CollaborationAvatars } from '../interactive/CollaborationAvatars';
 
@@ -57,7 +57,7 @@ const avatars = [
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 md:gap-8">
       {features.map((feature, index) => (
-        <Card variant="feature" class="group">
+        <Card client:visible class="group">
           <div class="aspect-[4/3] overflow-hidden rounded-t-2xl bg-muted relative">
             {feature.animated && feature.type === 'floating' ? (
               <FloatingElement

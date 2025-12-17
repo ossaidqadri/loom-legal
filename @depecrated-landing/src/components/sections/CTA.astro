@@ -1,5 +1,5 @@
 ---
-import { Button } from '@/components/ui/button';
+import { Button } from '../starwind/button';
 
 export interface Props {
   showImage?: boolean;
@@ -29,13 +29,13 @@ const { showImage = true }: Props = Astro.props;
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-        <Button client:visible variant="default" size="lg" class="bg-[#1d6360] hover:bg-[#1a5754] border-[#1d6360]">
+        <Button variant="primary" size="lg" class="bg-[#1d6360] hover:bg-[#1a5754] border-[#1d6360]">
           Get Started
         </Button>
-        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0">
+        <Button variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0">
           <img src="/assets/cta/apple.svg" alt="Download on App Store" class="w-4 h-4 sm:w-5 sm:h-5" />
         </Button>
-        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0">
+        <Button variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0">
           <img src="/assets/cta/microsoft.svg" alt="Get it on Microsoft" class="w-4 h-4 sm:w-5 sm:h-5" />
         </Button>
       </div>
