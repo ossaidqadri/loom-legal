@@ -5,7 +5,7 @@ import Hero from '@/components/sections/Hero.astro';
 import Stats from '@/components/interactive/Stats.tsx';
 import ClientLogos from '@/components/interactive/ClientLogos.tsx';
 import Features from '@/components/sections/Features.astro';
-import Steps from '@/components/sections/Steps.astro';
+import TimelineSteps from '@/components/interactive/TimelineSteps.tsx';
 import Integrations from '@/components/sections/Integrations.astro';
 import FeaturesAdvanced from '@/components/sections/FeaturesAdvanced.astro';
 import Pricing from '@/components/interactive/Pricing.tsx';
@@ -31,7 +31,7 @@ import Footer from '@/components/sections/Footer.astro';
       <Stats client:visible />
       <ClientLogos client:visible />
       <Features />
-      <Steps />
+      <TimelineSteps client:visible />
       <Integrations />
       <FeaturesAdvanced />
       <Pricing client:visible />
