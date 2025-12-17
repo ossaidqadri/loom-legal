@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import Header from '@/components/sections/Header.astro';
 import Hero from '@/components/sections/Hero.astro';
 import Stats from '@/components/interactive/Stats.tsx';
-import ClientLogos from '@/components/sections/ClientLogos.astro';
+import ClientLogos from '@/components/interactive/ClientLogos.tsx';
 import Features from '@/components/sections/Features.astro';
 import Steps from '@/components/sections/Steps.astro';
 import Integrations from '@/components/sections/Integrations.astro';
@@ -29,7 +29,7 @@ import Footer from '@/components/sections/Footer.astro';
     <main>
       <Hero />
       <Stats client:visible />
-      <ClientLogos />
+      <ClientLogos client:visible />
       <Features />
       <Steps />
       <Integrations />
