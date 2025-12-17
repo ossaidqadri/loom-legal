@@ -1,0 +1,66 @@
+---
+import { Button } from '@/components/ui/button';
+import { RadialIntro } from '@/components/animate-ui/components/community/radial-intro';
+
+const orbitItems = [
+  { id: 1, name: 'Integration 1', src: '/assets/integrations/icon-1.svg' },
+  { id: 2, name: 'Integration 2', src: '/assets/integrations/icon-2.svg' },
+  { id: 3, name: 'Integration 3', src: '/assets/integrations/icon-3.svg' },
+  { id: 4, name: 'Integration 4', src: '/assets/integrations/icon-4.svg' },
+  { id: 5, name: 'Integration 5', src: '/assets/integrations/icon-5.svg' },
+  { id: 6, name: 'Integration 6', src: '/assets/integrations/icon-6.svg' },
+  { id: 7, name: 'Integration 7', src: '/assets/integrations/icon-7.svg' },
+  { id: 8, name: 'Integration 8', src: '/assets/integrations/icon-8.svg' },
+  { id: 9, name: 'Integration 9', src: '/assets/integrations/icon-9.svg' },
+  { id: 10, name: 'Integration 10', src: '/assets/integrations/icon-10.svg' },
+];
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+      <div class="relative bg-[#f0f2f6] rounded-2xl md:rounded-[30px] p-4 sm:p-8 md:p-20 flex items-center justify-center min-h-64 sm:min-h-80 md:min-h-96 overflow-hidden">
+        <div class="relative w-full flex items-center justify-center max-w-sm sm:max-w-md md:max-w-2xl mx-auto">
+          <RadialIntro client:load orbitItems={orbitItems} stageSize={280} imageSize={50} />
+
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+            <img
+              src="/assets/integrations/logo.svg"
+              alt="Lexa"
+              class="w-16 h-16 sm:w-20 sm:h-20 md:w-[100px] md:h-[100px] rounded-2xl md:rounded-[15px]"
+              style="filter: drop-shadow(0px -5px 16px rgba(82, 53, 239, 0.6));"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 md:mb-4">
+          <span class="blur-text">One</span>
+          <span class="blur-text"> platform,</span>
+          <span class="blur-text"> unlimited</span>
+          <br />
+          <span class="blur-text text-gradient">integrations</span>
+        </h2>
+
+        <div class="mt-6 sm:mt-8 md:mt-12">
+          <Button client:visible variant="secondary" size="lg">
+            View all integrations
+          </Button>
+        </div>
+
+        <div class="mt-8 sm:mt-12 md:mt-16">
+          <blockquote class="text-sm sm:text-base md:text-lg text-muted-foreground mb-4 sm:mb-5 md:mb-6">
+            "Our platform empowers teams to collaborate, innovate, and bring Legal Contracts to life—seamlessly and effortlessly."
+          </blockquote>
+          <div class="flex items-center gap-3 sm:gap-4">
+            <img src="/assets/integrations/ceo.jpg" alt="Rabeet Ali" class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full" />
+            <div>
+              <p class="text-xs sm:text-sm md:text-base font-medium text-foreground">Rabeet Ali, Co-Founder & CEO</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

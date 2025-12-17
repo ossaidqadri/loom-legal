@@ -1,0 +1,91 @@
+---
+import { FileText,NotebookText, Share } from 'lucide-astro';
+
+const mainFeatures = [
+  {
+    title: 'Cloud-based accessibility',
+    description: 'Access your projects anytime, anywhere—no downloads or installations needed.',
+    image: '/assets/features/cloud.gif',
+  },
+  {
+    title: 'E-signing with Face Recognition',
+    description: 'Experience lightning-fast speed with enterprise-level security and version control.',
+    image: '/assets/features/face-recognition.png',
+  },
+];
+
+const iconFeatures = [
+  {
+    icon: 'file-text',
+    title: 'Effortless Contract Drafting',
+    description: 'Intuitive interface and smart tools to speed up your contract drafting.',
+  },
+  {
+    icon: 'template',
+    title: 'Professional Templates',
+    description: 'Professional Templates of Contracts into legally binding contracts in just a few clicks.',
+  },
+  {
+    icon: 'share',
+    title: 'One-click export & handoff',
+    description: 'Generate contracts, export assets, and collaborate with team effortlessly.',
+  },
+];
+---
+
+<section class="flex items-center justify-center px-4 sm:px-6 md:px-12 lg:px-20 xl:px-[100px] py-0 text-white">
+  <div class="bg-black rounded-2xl md:rounded-[30px] px-4 sm:px-6 md:px-0 py-16 sm:py-20 md:py-[130px] w-full flex items-center justify-center overflow-clip relative border border-[#030303]">
+    <div class="container-wide max-w-[1350px]">
+    <div class="text-center max-w-[600px] mx-auto mb-12 sm:mb-16 md:mb-[60px]">
+      <h2 class="text-2xl sm:text-3xl md:text-[44px] font-bold leading-tight sm:leading-[1.3] md:leading-[52.8px] tracking-tight sm:tracking-[-0.96px] md:tracking-[-1.92px]">
+        <span class="blur-text">Power</span>
+        <span class="blur-text"> up</span>
+        <span class="blur-text"> your</span>
+        <span class="blur-text"> workflow</span>
+        <span class="blur-text"> with</span>
+        <br />
+        <span class="blur-text">next-gen</span>
+        <span class="blur-text"> features</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-[30px] mb-12 sm:mb-16 md:mb-[60px]">
+      {mainFeatures.map((feature, index) => (
+        <div class="bg-[#2b2b2c] rounded-xl md:rounded-[30px] p-1 sm:p-[6px] flex-1 flex flex-col">
+          <div class={`${index === 0 ? 'bg-[#101011]' : 'bg-[#050505]'} rounded-lg md:rounded-[25px] overflow-clip flex items-center justify-center ${index === 0 ? 'py-4 sm:py-6 md:py-8' : 'py-8 sm:py-12 md:py-[124px]'}`}>
+            <div class="px-4 sm:px-6 md:px-[40px] flex items-center justify-center">
+              <img
+                src={feature.image}
+                alt={feature.title}
+                class={`${index === 0 ? 'w-full max-w-xs sm:max-w-sm md:max-w-[445px] h-auto' : 'w-full max-w-[200px] sm:max-w-[225px] h-auto'} object-cover`}
+              />
+            </div>
+          </div>
+          <div class="px-4 sm:px-6 md:px-[30px] py-6 sm:py-8 md:py-[30px] flex flex-col gap-2 sm:gap-3 md:gap-[9.36px]">
+            <h3 class="text-base sm:text-lg md:text-[20.6px] font-semibold leading-snug md:leading-[24.2px] tracking-tight md:tracking-[-0.44px] text-white">{feature.title}</h3>
+            <p class="text-sm sm:text-[15px] md:text-[15.3px] font-medium leading-normal md:leading-[22.4px] tracking-tight md:tracking-[-0.32px] text-[#a7a7a7]">{feature.description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 md:gap-[50px]">
+      {iconFeatures.map((feature, index) => (
+        <div class="flex flex-col gap-6 sm:gap-8 md:gap-[30px]">
+          <div class="bg-[#2b2b2c] rounded-lg md:rounded-[10px] size-12 sm:size-14 md:size-[50px] flex items-center justify-center flex-shrink-0">
+            <div class="size-5 sm:size-6 md:size-[22px] overflow-clip relative">
+              {index === 0 && <FileText size={22} color="white" />}
+              {index === 1 && <NotebookText size={22} color="white" />}
+              {index === 2 && <Share size={22} color="white" />}
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 sm:gap-3 md:gap-[9.36px]">
+            <h3 class="text-base sm:text-lg md:text-[20.5px] font-semibold leading-snug md:leading-[24.2px] tracking-tight md:tracking-[-0.44px] text-white">{feature.title}</h3>
+            <p class="text-sm sm:text-[15px] font-medium leading-normal md:leading-[22.4px] tracking-tight md:tracking-[-0.32px] text-[#a7a7a7]">{feature.description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    </div>
+  </div>
+</section>
