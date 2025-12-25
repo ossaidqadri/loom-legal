@@ -155,7 +155,7 @@ export default function Pricing() {
           </div>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"

@@ -1,9 +1,8 @@
 ---
-import MenuButton from '@/components/interactive/MenuButton';
 import WaitlistButton from '@/components/interactive/WaitlistButton';
 ---
 
-<header class="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+<header class="fixed top-0 left-0 right-0 z-50 bg-background/60 backdrop-blur-md border-b border-border">
   <div class="container-wide">
     <nav class="flex items-center justify-between h-16 sm:h-20 lg:h-16">
       <a href="/" class="flex items-center">
@@ -11,10 +10,7 @@ import WaitlistButton from '@/components/interactive/WaitlistButton';
       </a>
 
       <div class="flex items-center gap-4">
-        <WaitlistButton client:load className="hidden md:flex" size="sm" />
-
-        <!-- Mobile Menu Button -->
-        <MenuButton client:load />
+        <WaitlistButton client:load className="flex" size="sm" />
       </div>
     </nav>
   </div>
