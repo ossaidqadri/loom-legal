@@ -458,7 +458,12 @@ export function useCloudStore() {
         await chatsCollection.insert(newChat);
         return finalChatId;
       } catch (error) {
-        console.error("Failed to create chat:", error);
+        console.error("Failed to create chat:", {
+          error,
+          message: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+          chatId: finalChatId,
+        });
         return null;
       }
     },

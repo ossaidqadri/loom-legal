@@ -136,8 +136,14 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           if (!mounted) return;
 
           if (!chat) {
-            await createChat(chatId);
+            const createdChatId = await createChat(chatId);
             if (!mounted) return;
+
+            if (!createdChatId) {
+              console.error("Failed to create chat - CloudStore may not be ready");
+              aiChatActions.setIsLoadingChat(false);
+              return;
+            }
             newMessages = [];
           } else {
             if (chat.messages && chat.messages.length > 0) {
@@ -306,10 +312,10 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         aiChatActions.setCurrentChatId(newChatId);
         isChatJustCreated = true;
 
-        try {
-          await createChat(newChatId);
-        } catch (error) {
-          console.error("Failed to create new chat:", error);
+        const createdChatId = await createChat(newChatId);
+        if (!createdChatId) {
+          console.error("Failed to create new chat - CloudStore may not be ready");
+          aiChatActions.setInputValue(messageContent);
           return;
         }
       }
