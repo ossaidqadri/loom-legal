@@ -66,8 +66,8 @@ interface StreamDeltaEvent {
 }
 
 export class AIAdapter {
-  private uid: number | string;
-  private chatId: string | number;
+  private uid: string;
+  private chatId: string;
   private _streamingMessageId: string | null = null;
   private COMMANDS = {
     OUTGOING_MESSAGE: "new_message",
@@ -95,7 +95,7 @@ export class AIAdapter {
     onstreamdelta: [],
   };
 
-  constructor(uid: string | number, chatId: string | number) {
+  constructor(uid: string, chatId: string) {
     this.uid = uid;
     this.chatId = chatId;
   }

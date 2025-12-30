@@ -1,4 +1,5 @@
 import { atom } from "nanostores";
+import type { AIAdapter } from "@/lib/ai/ai-adapter";
 
 export type ChatAttachment = {
   name: string;
@@ -34,6 +35,12 @@ export const $isTyping = atom<boolean>(false);
 export const $isStreaming = atom<boolean>(false);
 export const $uploadedFiles = atom<UploadedFile[]>([]);
 export const $isRightSidebarOpen = atom<boolean>(false);
+
+// New atoms for proper state management
+export const $currentChatId = atom<string | null>(null);
+export const $currentAssistantMessageId = atom<string | null>(null);
+export const $isLoadingChat = atom<boolean>(false);
+export const $adapter = atom<AIAdapter | null>(null);
 
 // Actions
 export const aiChatActions = {
@@ -104,12 +111,74 @@ export const aiChatActions = {
     $uploadedFiles.set([...currentFiles, ...files]);
   },
 
-  resetChat: () => {
+  removeMessage: (id: string) => {
+    const currentMessages = $messages.get();
+    const newMessages = currentMessages.filter((msg) => msg.id !== id);
+    $messages.set(newMessages);
+  },
+
+  setMessages: (messages: ChatMessage[]) => {
+    $messages.set(messages);
+  },
+
+  // New actions for proper state management
+  setCurrentChatId: (id: string | null) => {
+    $currentChatId.set(id);
+  },
+
+  setCurrentAssistantMessageId: (id: string | null) => {
+    $currentAssistantMessageId.set(id);
+  },
+
+  setIsLoadingChat: (loading: boolean) => {
+    $isLoadingChat.set(loading);
+  },
+
+  setAdapter: (adapter: AIAdapter | null) => {
+    $adapter.set(adapter);
+  },
+
+  // Atomic batch operations to prevent race conditions
+  batchMessageUpdate: (
+    updates: Array<{
+      type: "add" | "update" | "remove";
+      message?: ChatMessage;
+      id?: string;
+      updates?: Partial<ChatMessage>;
+    }>,
+  ) => {
+    const current = $messages.get();
+    let newMessages = [...current];
+
+    updates.forEach(({ type, message, id, updates: msgUpdates }) => {
+      if (type === "add" && message) {
+        newMessages.push(message);
+      } else if (type === "update" && id && msgUpdates) {
+        const index = newMessages.findIndex((msg) => msg.id === id);
+        if (index !== -1) {
+          newMessages[index] = { ...newMessages[index], ...msgUpdates };
+        }
+      } else if (type === "remove" && id) {
+        newMessages = newMessages.filter((msg) => msg.id !== id);
+      }
+    });
+
+    $messages.set(newMessages);
+  },
+
+  // Complete reset for chat switch
+  resetChatState: () => {
     $messages.set([]);
     $inputValue.set("");
     $isTyping.set(false);
     $isStreaming.set(false);
     $uploadedFiles.set([]);
+    $currentAssistantMessageId.set(null);
+  },
+
+  // Deprecated: use resetChatState instead
+  resetChat: () => {
+    aiChatActions.resetChatState();
   },
 
   toggleRightSidebar: () => {

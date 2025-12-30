@@ -19,6 +19,7 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useIsMobile } from "@/hooks/use-mobile";
+import cloudStore from "@/lib/cloudstore";
 import { $isRightSidebarOpen, aiChatActions } from "@/state/ai-chat";
 import { $auth, getUserInitials } from "@/state/auth";
 import { Button } from "../ui/button";
@@ -45,45 +46,45 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
   const [editedTitle, setEditedTitle] = useState("");
   const router = useRouter();
 
-  // Load and watch chat title for real-time updates
+  // Load and watch chat title for real-time updates using CloudStore watcher
   useEffect(() => {
     if (!chatId || typeof chatId !== "string") {
       setChatTitle("New Chat");
       return;
     }
 
-    // Initial load
-    const loadChatTitle = async () => {
-      try {
-        const chat = await getChat(chatId);
+    if (!cloudStore) {
+      setChatTitle("New Chat");
+      return;
+    }
+
+    let unsubscribe: (() => void) | null = null;
+
+    try {
+      const chatsCollection = cloudStore.collection("chats");
+      const query = cloudStore.query.where("id", "EQUAL", chatId);
+
+      // Watch for changes (reactive, no polling needed)
+      unsubscribe = chatsCollection.watch(query, (result: any) => {
+        const chat = result.collection[0];
         if (chat?.title) {
           setChatTitle(truncateToThreeWords(chat.title));
         } else {
           setChatTitle("New Chat");
         }
-      } catch (_error) {
-        setChatTitle("New Chat");
-      }
-    };
+      });
+    } catch (error) {
+      console.error("Failed to watch chat title:", error);
+      setChatTitle("New Chat");
+    }
 
-    loadChatTitle();
-
-    // Watch for title changes (CloudStore will update when chat metadata changes)
-    const checkInterval = setInterval(async () => {
-      try {
-        const chat = await getChat(chatId);
-        if (chat?.title) {
-          setChatTitle(truncateToThreeWords(chat.title));
-        }
-      } catch (_error) {
-        // Silent fail
-      }
-    }, 2000); // Check every 2 seconds for title updates
-
+    // Cleanup: Unsubscribe on unmount or chatId change
     return () => {
-      clearInterval(checkInterval);
+      if (typeof unsubscribe === "function") {
+        unsubscribe();
+      }
     };
-  }, [chatId, getChat]);
+  }, [chatId]);
 
   const handleRename = async () => {
     if (!chatId || typeof chatId !== "string") return;
