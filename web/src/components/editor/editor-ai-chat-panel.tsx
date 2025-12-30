@@ -115,7 +115,7 @@ export function EditorAIChatPanel({
     return () => {
       unsubscribe();
     };
-  }, [chatId, subscribe, currentAssistantMessageId]);
+  }, [chatId, subscribe]);
 
   const handleSubmit = useCallback(
     async (e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {

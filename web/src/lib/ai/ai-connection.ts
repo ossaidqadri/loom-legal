@@ -199,6 +199,9 @@ class AIConnectionManager {
 
   private _onTransportError = (error: Event) => {
     console.error("AIConnection: WebSocket error", error);
+    this.connectionState = "disconnected";
+    this.transport = null;
+    this.reconnect();
   };
 
   private reconnect(): void {
@@ -355,13 +358,8 @@ class AIConnectionManager {
         }
       }
 
-      if (
-        chatHandlers.onmessage.length === 0 &&
-        chatHandlers.onstreamdelta.length === 0
-      ) {
-        this.chatHandlers.delete(chatId);
-        this.streamingState.delete(chatId);
-      }
+      // Keep chatHandlers and streamingState alive for message routing
+      // They will be cleaned up on explicit disconnect() only
     };
   }
 
@@ -374,10 +372,14 @@ class AIConnectionManager {
     if (this.transport) {
       this.transport.removeEventListener("message", this._onTransportMessage);
       this.transport.removeEventListener("close", this._onTransportClose);
+      this.transport.removeEventListener("error", this._onTransportError);
       this.transport.close();
       this.transport = null;
     }
 
+    this.chatHandlers.clear();
+    this.streamingState.clear();
+    this.pendingMessages = [];
     this.connectionState = "disconnected";
     console.log("AIConnection: Disconnected");
   }

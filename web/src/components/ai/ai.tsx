@@ -262,7 +262,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     return () => {
       unsubscribe();
     };
-  }, [currentChatId, currentAssistantMessageId, subscribe, updateChat, router]);
+  }, [currentChatId, subscribe, updateChat, router]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
