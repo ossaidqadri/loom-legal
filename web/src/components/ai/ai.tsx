@@ -100,6 +100,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const { user: currentUser } = useStore($auth);
   const currentAssistantMessageId = useStore($currentAssistantMessageId);
   const isLoadingChat = useStore($isLoadingChat);
+  const currentChatId = useStore($currentChatId);
   const { sendMessage: sendAIMessage, subscribe } = useAIConnection();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -184,7 +185,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
   // Set up event listeners using subscription
   useEffect(() => {
-    const currentChatId = $currentChatId.get();
     if (!currentChatId || typeof currentChatId !== "string") return;
 
     const handleStreamDelta = ({ id, content }: any) => {
@@ -262,7 +262,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     return () => {
       unsubscribe();
     };
-  }, [chatId, subscribe, updateChat, router]);
+  }, [currentChatId, currentAssistantMessageId, subscribe, updateChat, router]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
