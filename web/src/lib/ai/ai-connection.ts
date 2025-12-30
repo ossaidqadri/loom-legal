@@ -46,7 +46,7 @@ export interface IDocumentResponse {
 export interface IStreamResponse {
   command: string;
   new_message: string;
-  chat_id: number;
+  chat_id: number;  // Required for proper message routing
 }
 
 export type IMessageResponse = IDocumentResponse | IStreamResponse;
@@ -122,28 +122,16 @@ class AIConnectionManager {
     try {
       const data: IMessageResponse = JSON.parse(e.data as string);
 
-      let chatId: string | undefined;
-
-      if ("chat_id" in data && data.chat_id) {
-        chatId = String(data.chat_id);
+      // STRICT: Require chat_id in all messages for proper routing
+      if (!("chat_id" in data) || !data.chat_id) {
+        console.error(
+          "AIConnection: Message missing required chat_id field - backend protocol violation",
+          data,
+        );
+        return;
       }
 
-      if (!chatId) {
-        const activeChatIds = Array.from(this.streamingState.keys());
-        if (activeChatIds.length === 1) {
-          chatId = activeChatIds[0];
-          console.log(`AIConnection: Routing message to active chat ${chatId}`);
-        } else if (activeChatIds.length > 1) {
-          console.error(
-            `AIConnection: Multiple active chats, cannot route message without chat_id`,
-            data,
-          );
-          return;
-        } else {
-          console.error("AIConnection: No active chats to route message", data);
-          return;
-        }
-      }
+      const chatId = String(data.chat_id);
 
       const handlers = this.chatHandlers.get(chatId);
       if (!handlers) {
