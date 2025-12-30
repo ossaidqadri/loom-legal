@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { AIAdapter } from "@/lib/ai/ai-adapter";
+import { useAIConnection } from "@/hooks/use-ai-connection";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 import {
@@ -37,26 +37,6 @@ import { $auth } from "@/state/auth";
 const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
   return sources.map((source) => ({ title: source, url: `#${source}` }));
-};
-
-// Simple hash with better distribution - still possible collisions but much lower
-const hashString = (str: string): string => {
-  let hash1 = 5381;
-  let hash2 = 0;
-
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash1 = (hash1 << 5) + hash1 + char; // hash1 * 33 + char
-    hash2 = char + (hash2 << 6) + (hash2 << 16) - hash2;
-  }
-
-  // Combine both hashes for better distribution
-  const combined = Math.abs(hash1) + Math.abs(hash2);
-  return combined.toString(16);
-};
-
-const hex2dec = (hex: string): number => {
-  return parseInt(hex, 16);
 };
 
 interface EditorAIChatPanelProps {
@@ -80,7 +60,7 @@ export function EditorAIChatPanel({
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
-  const [adapter, setAdapter] = useState<AIAdapter | null>(null);
+  const { sendMessage: sendAIMessage, subscribe } = useAIConnection();
   const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<
     string | null
   >(null);
@@ -92,55 +72,9 @@ export function EditorAIChatPanel({
 
   const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
 
-  // Initialize AI WebSocket connection on component mount
+  // Set up event listeners using subscription
   useEffect(() => {
-    let adapterInstance: AIAdapter | null = null;
-    let mounted = true;
-
-    const initializeAdapter = async () => {
-      try {
-        // Use currentUser from hook
-        // TODO: Use real user ID when API is ready - for now using hash-based numeric ID
-        const userIdString = currentUser?.id || "anonymous";
-        const userId = hex2dec(hashString(userIdString));
-
-        if (!mounted) return;
-
-        adapterInstance = new AIAdapter(userId, chatId);
-        await adapterInstance.connect();
-
-        if (mounted) {
-          setAdapter(adapterInstance);
-        } else {
-          adapterInstance.disconnect();
-        }
-      } catch (_error) {
-        if (mounted) {
-          aiChatActions.setIsTyping(false);
-          aiChatActions.setIsStreaming(false);
-        }
-      }
-    };
-
-    initializeAdapter();
-
-    return () => {
-      mounted = false;
-      if (adapterInstance) {
-        try {
-          adapterInstance.disconnect();
-        } catch (_error) {
-          // Silent fail
-        } finally {
-          setAdapter(null);
-        }
-      }
-    };
-  }, [chatId, currentUser?.id]);
-
-  // Set up event listeners when adapter changes
-  useEffect(() => {
-    if (!adapter) return;
+    if (!chatId || typeof chatId !== "string") return;
 
     const handleStreamDelta = ({ id, content }: any) => {
       const messageId = currentAssistantMessageId || id;
@@ -168,49 +102,46 @@ export function EditorAIChatPanel({
         });
       }
 
-      // Reset streaming states
       aiChatActions.setIsTyping(false);
       aiChatActions.setIsStreaming(false);
       setCurrentAssistantMessageId(null);
     };
 
-    adapter.addEventListener("onstreamdelta", handleStreamDelta);
-    adapter.addEventListener("onmessage", handleMessage);
+    const unsubscribe = subscribe(chatId, {
+      onmessage: handleMessage,
+      onstreamdelta: handleStreamDelta,
+    });
 
     return () => {
-      adapter.removeEventListener("onstreamdelta", handleStreamDelta);
-      adapter.removeEventListener("onmessage", handleMessage);
+      unsubscribe();
     };
-  }, [adapter, currentAssistantMessageId]);
+  }, [chatId, subscribe, currentAssistantMessageId]);
 
   const handleSubmit = useCallback(
     async (e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
       if ("preventDefault" in e) e.preventDefault();
 
-      if (
-        !adapter ||
-        !API_CONFIG.FEATURES.AI_CHAT_ENABLED ||
-        isStreaming ||
-        isTyping
-      ) {
+      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) {
+        return;
+      }
+
+      if (!chatId || typeof chatId !== "string") {
+        console.error("Invalid chatId for editor AI chat");
         return;
       }
 
       const messageContent = inputValue.trim();
       if (!messageContent) return;
 
-      // Get uploaded files to send with message
       const currentUploadedFiles = $uploadedFiles.get();
       const fileIds = currentUploadedFiles.map((f) => f.id).filter(Boolean);
 
-      // Convert uploaded files to attachments for display
       const attachments = currentUploadedFiles.map((file) => ({
         name: file.name,
         size: file.size,
         type: file.type,
       }));
 
-      // Create user message
       const userMessage: ChatMessage = {
         id: nanoid(),
         content: messageContent,
@@ -219,7 +150,6 @@ export function EditorAIChatPanel({
         attachments: attachments.length > 0 ? attachments : undefined,
       };
 
-      // Create assistant message placeholder
       const assistantMessageId = nanoid();
       const assistantMessage: ChatMessage = {
         id: assistantMessageId,
@@ -229,7 +159,6 @@ export function EditorAIChatPanel({
         isThinking: true,
       };
 
-      // Update state
       aiChatActions.addMessage(userMessage);
       aiChatActions.addMessage(assistantMessage);
       aiChatActions.setInputValue("");
@@ -237,20 +166,18 @@ export function EditorAIChatPanel({
       setCurrentAssistantMessageId(assistantMessageId);
 
       try {
-        // Send message with file IDs if any files are uploaded
-        await adapter.message({
-          id: assistantMessageId,
-          content: messageContent,
-          fileIds: fileIds.length > 0 ? fileIds : undefined,
-        });
+        sendAIMessage(
+          chatId,
+          assistantMessageId,
+          messageContent,
+          fileIds.length > 0 ? fileIds : undefined,
+        );
         aiChatActions.setIsStreaming(true);
 
-        // Clear uploaded files after sending
         if (fileIds.length > 0) {
           fileIds.forEach((fileId) => aiChatActions.removeUploadedFile(fileId));
         }
       } catch (_error) {
-        // Reset states and show error
         aiChatActions.updateMessage(assistantMessageId, {
           content: "Sorry, I encountered an error. Please try again.",
           isThinking: false,
@@ -260,7 +187,7 @@ export function EditorAIChatPanel({
         setCurrentAssistantMessageId(null);
       }
     },
-    [inputValue, isTyping, isStreaming, adapter],
+    [inputValue, isTyping, isStreaming, chatId, sendAIMessage],
   );
 
   const handleInsert = useCallback((content: string) => {

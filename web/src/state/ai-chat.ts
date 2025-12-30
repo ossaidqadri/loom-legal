@@ -1,5 +1,4 @@
 import { atom } from "nanostores";
-import type { AIAdapter } from "@/lib/ai/ai-adapter";
 
 export type ChatAttachment = {
   name: string;
@@ -40,7 +39,6 @@ export const $isRightSidebarOpen = atom<boolean>(false);
 export const $currentChatId = atom<string | null>(null);
 export const $currentAssistantMessageId = atom<string | null>(null);
 export const $isLoadingChat = atom<boolean>(false);
-export const $adapter = atom<AIAdapter | null>(null);
 
 // Actions
 export const aiChatActions = {
@@ -132,10 +130,6 @@ export const aiChatActions = {
 
   setIsLoadingChat: (loading: boolean) => {
     $isLoadingChat.set(loading);
-  },
-
-  setAdapter: (adapter: AIAdapter | null) => {
-    $adapter.set(adapter);
   },
 
   // Atomic batch operations to prevent race conditions

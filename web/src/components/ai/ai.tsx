@@ -30,11 +30,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { VoiceDialog } from "@/components/voice/voice-dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import { AIAdapter } from "@/lib/ai/ai-adapter";
+import { useAIConnection } from "@/hooks/use-ai-connection";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 import {
-  $adapter,
   $currentAssistantMessageId,
   $currentChatId,
   $inputValue,
@@ -99,9 +98,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const isStreaming = useStore($isStreaming);
   const uploadedFiles = useStore($uploadedFiles);
   const { user: currentUser } = useStore($auth);
-  const adapter = useStore($adapter);
   const currentAssistantMessageId = useStore($currentAssistantMessageId);
   const isLoadingChat = useStore($isLoadingChat);
+  const { sendMessage: sendAIMessage, subscribe } = useAIConnection();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [_dragCounter, setDragCounter] = useState(0);
@@ -116,44 +115,32 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     }
   }, [chatId]);
 
-  // Initialize AI WebSocket connection and load chat data
+  // Load chat data (no adapter initialization needed)
   useEffect(() => {
-    let adapterInstance: AIAdapter | null = null;
     let mounted = true;
 
-    const initializeAdapter = async () => {
+    const loadChatData = async () => {
       try {
-        // Store current messages before doing anything to prevent flash
         const currentMessages = $messages.get();
 
-        // Only set loading if we're switching from an existing chat
         if (currentMessages.length > 0) {
           aiChatActions.setIsLoadingChat(true);
           setPreviousMessages(currentMessages);
         }
 
-        // Load chat data
         let newMessages: any[] = [];
 
-        // Only load/create chat if chatId exists
         if (chatId && typeof chatId === "string" && currentUser) {
           const chat = await getChat(chatId);
 
-          // Check mounted after async operation
           if (!mounted) return;
 
           if (!chat) {
-            // Chat doesn't exist, create it with the specific ID
             await createChat(chatId);
-
-            // Check mounted after async operation
             if (!mounted) return;
-
-            newMessages = []; // New chat has no messages
+            newMessages = [];
           } else {
-            // Load existing messages if any
             if (chat.messages && chat.messages.length > 0) {
-              // Convert stored messages to ChatMessage format
               newMessages = chat.messages.map((msg) => ({
                 ...msg,
                 timestamp: new Date(msg.timestamp),
@@ -161,39 +148,18 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
             }
           }
         } else if (!chatId) {
-          // No chatId means this is a new chat - reset to empty state
           newMessages = [];
         }
 
-        // Check mounted before state updates
         if (!mounted) return;
 
-        // Update messages immediately - no delays
         aiChatActions.resetChatState();
         newMessages.forEach((message) => {
           aiChatActions.addMessage(message);
         });
 
-        // Clear loading state
         aiChatActions.setIsLoadingChat(false);
         setPreviousMessages([]);
-
-        // Use string user ID directly
-        const userId = currentUser?.id || "anonymous";
-
-        // Only connect adapter if we have a chatId
-        if (chatId && mounted) {
-          adapterInstance = new AIAdapter(userId, chatId);
-          await adapterInstance.connect();
-
-          // Check mounted after async operation
-          if (mounted) {
-            aiChatActions.setAdapter(adapterInstance);
-          } else {
-            // Cleanup if unmounted during initialization
-            adapterInstance.disconnect();
-          }
-        }
       } catch (_error) {
         if (mounted) {
           aiChatActions.setIsTyping(false);
@@ -203,37 +169,17 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       }
     };
 
-    initializeAdapter();
+    loadChatData();
 
     return () => {
       mounted = false;
-
-      // Disconnect local adapter instance if it exists
-      if (adapterInstance) {
-        try {
-          adapterInstance.disconnect();
-        } catch (error) {
-          console.warn("Error disconnecting local adapter instance:", error);
-        }
-      }
-
-      // Also disconnect adapter from atom if it exists
-      const currentAdapter = $adapter.get();
-      if (currentAdapter) {
-        try {
-          currentAdapter.disconnect();
-        } catch (error) {
-          console.warn("Error disconnecting adapter from atom:", error);
-        }
-      }
-
-      aiChatActions.setAdapter(null);
     };
   }, [chatId, currentUser, createChat, getChat]);
 
-  // Set up event listeners when adapter changes
+  // Set up event listeners using subscription
   useEffect(() => {
-    if (!adapter) return;
+    const currentChatId = $currentChatId.get();
+    if (!currentChatId || typeof currentChatId !== "string") return;
 
     const handleStreamDelta = ({ id, content }: any) => {
       const messageId = currentAssistantMessageId || id;
@@ -260,10 +206,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
             : undefined,
         });
 
-        // Save updated messages to CloudStore when assistant response is complete
         const saveUpdatedMessages = async () => {
-          const currentChatId = $currentChatId.get();
-          if (!currentChatId || typeof currentChatId !== "string") return;
+          const chatId = $currentChatId.get();
+          if (!chatId || typeof chatId !== "string") return;
 
           try {
             const allMessages = $messages.get();
@@ -277,7 +222,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                 : {}),
             }));
 
-            await updateChat(currentChatId, {
+            await updateChat(chatId, {
               messages: messagesToSave,
               lastMessageAt: new Date().toISOString(),
             });
@@ -289,31 +234,29 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         saveUpdatedMessages();
       }
 
-      // Reset streaming states
       aiChatActions.setIsTyping(false);
       aiChatActions.setIsStreaming(false);
       aiChatActions.setCurrentAssistantMessageId(null);
 
-      // Redirect to chat URL after first response is complete
-      // This ensures WebSocket stays alive until AI response arrives
-      const currentChatId = $currentChatId.get();
+      const chatId = $currentChatId.get();
       if (
         typeof window !== "undefined" &&
         window.location.pathname === "/chat" &&
-        currentChatId
+        chatId
       ) {
-        router.push(`/chat/${currentChatId}`);
+        router.push(`/chat/${chatId}`);
       }
     };
 
-    adapter.addEventListener("onstreamdelta", handleStreamDelta);
-    adapter.addEventListener("onmessage", handleMessage);
+    const unsubscribe = subscribe(currentChatId, {
+      onmessage: handleMessage,
+      onstreamdelta: handleStreamDelta,
+    });
 
     return () => {
-      adapter.removeEventListener("onstreamdelta", handleStreamDelta);
-      adapter.removeEventListener("onmessage", handleMessage);
+      unsubscribe();
     };
-  }, [adapter, updateChat, router]);
+  }, [chatId, subscribe, updateChat, router]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
@@ -345,23 +288,17 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
   const sendMessage = useCallback(
     async (messageContent: string, skipUserMessage = false) => {
-      // Read ALL state fresh from atoms to avoid stale closures
       const isCurrentlyStreaming = $isStreaming.get();
       const isCurrentlyTyping = $isTyping.get();
 
-      // Guard clauses
       if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || isCurrentlyStreaming || isCurrentlyTyping) {
         return;
       }
 
       if (!messageContent.trim()) return;
 
-      // If no chatId exists, create one
       let currentChatId = $currentChatId.get();
       let isChatJustCreated = false;
-
-      // Determine which adapter to use - either existing or create new one
-      let effectiveAdapter = $adapter.get();
 
       if (!currentChatId) {
         const newChatId = nanoid();
@@ -370,36 +307,13 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         isChatJustCreated = true;
 
         try {
-          // Create the chat in CloudStore
           await createChat(newChatId);
-
-          // Initialize adapter for the new chat
-          const userId = currentUser?.id || "anonymous";
-          const newAdapter = new AIAdapter(userId, newChatId);
-          await newAdapter.connect();
-          aiChatActions.setAdapter(newAdapter);
-          effectiveAdapter = newAdapter; // Use the new adapter immediately
         } catch (error) {
           console.error("Failed to create new chat:", error);
           return;
         }
       }
 
-      // If we still don't have an adapter, try creating one (fallback)
-      if (!effectiveAdapter && currentChatId) {
-        const userId = currentUser?.id || "anonymous";
-        const newAdapter = new AIAdapter(userId, currentChatId);
-        await newAdapter.connect();
-        aiChatActions.setAdapter(newAdapter);
-        effectiveAdapter = newAdapter;
-      }
-
-      if (!effectiveAdapter) {
-        console.error("No adapter available after setup");
-        return;
-      }
-
-      // Get uploaded files to send with message
       const currentUploadedFiles = $uploadedFiles.get();
       const fileIds = currentUploadedFiles.map((f) => f.id).filter(Boolean);
       console.log("=== SEND MESSAGE DEBUG ===");
@@ -411,18 +325,14 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         fileIds.length > 0 ? fileIds[0] : "none",
       );
 
-      // Convert uploaded files to attachments for display
       const attachments = currentUploadedFiles.map((file) => ({
         name: file.name,
         size: file.size,
         type: file.type,
       }));
 
-      let userMessage: ChatMessage | null = null;
-
-      // Create user message only if not skipping
       if (!skipUserMessage) {
-        userMessage = {
+        const userMessage: ChatMessage = {
           id: nanoid(),
           content: messageContent,
           role: "user",
@@ -432,7 +342,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         aiChatActions.addMessage(userMessage);
       }
 
-      // Create assistant message placeholder
       const assistantMessageId = nanoid();
       const assistantMessage: ChatMessage = {
         id: assistantMessageId,
@@ -442,34 +351,28 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         isThinking: true,
       };
 
-      // Update state
       aiChatActions.addMessage(assistantMessage);
       aiChatActions.setInputValue("");
       aiChatActions.setIsTyping(true);
       aiChatActions.setCurrentAssistantMessageId(assistantMessageId);
 
-      // Update chat metadata if this is the first message or we want to update the preview
       if (isChatJustCreated || $messages.get().length <= 2) {
-        // First exchange
         updateChatMetadata(messageContent);
       }
 
-      // Send the message BEFORE saving to CloudStore to avoid duplication
       try {
-        // Send message with file IDs if any files are uploaded
-        await effectiveAdapter.message({
-          id: assistantMessageId,
-          content: messageContent,
-          fileIds: fileIds.length > 0 ? fileIds : undefined,
-        });
+        sendAIMessage(
+          currentChatId,
+          assistantMessageId,
+          messageContent,
+          fileIds.length > 0 ? fileIds : undefined,
+        );
         aiChatActions.setIsStreaming(true);
 
-        // Clear uploaded files after sending (they're now associated with this message)
         if (fileIds.length > 0) {
           fileIds.forEach((fileId) => aiChatActions.removeUploadedFile(fileId));
         }
       } catch (_error) {
-        // Reset states and show error
         aiChatActions.updateMessage(assistantMessageId, {
           content: "Sorry, I encountered an error. Please try again.",
           isThinking: false,
@@ -477,13 +380,12 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         aiChatActions.setIsTyping(false);
         aiChatActions.setIsStreaming(false);
         aiChatActions.setCurrentAssistantMessageId(null);
-        return; // Exit if message sending failed
+        return;
       }
 
-      // Save messages to CloudStore - the messages are already in the global state
       if (currentChatId) {
         try {
-          const allMessages = $messages.get(); // Get current messages from state
+          const allMessages = $messages.get();
           const messagesToSave = allMessages.map((msg) => ({
             id: msg.id,
             content: msg.content,
@@ -499,19 +401,15 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
             lastMessageAt: new Date().toISOString(),
           });
         } catch (_error) {
-          // Silent fail
           console.error("Failed to save messages to CloudStore:", _error);
         }
       }
-
-      // Note: Redirect happens in handleMessage after AI response is received
-      // This keeps the WebSocket connection alive until the response arrives
     },
     [
       updateChatMetadata,
       updateChat,
-      currentUser,
       createChat,
+      sendAIMessage,
     ],
   );
 
