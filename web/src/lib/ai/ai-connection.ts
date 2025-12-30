@@ -51,19 +51,19 @@ export interface IStreamResponse {
 
 export type IMessageResponse = IDocumentResponse | IStreamResponse;
 
-export interface MessageEvent {
+export interface AIMessageEvent {
   id: string;
   content: string;
   data: IDocumentResponse;
 }
 
-export interface StreamDeltaEvent {
+export interface AIStreamDeltaEvent {
   id: string;
   content: string;
 }
 
-type MessageHandler = (event: MessageEvent) => void;
-type StreamDeltaHandler = (event: StreamDeltaEvent) => void;
+type MessageHandler = (event: AIMessageEvent) => void;
+type StreamDeltaHandler = (event: AIStreamDeltaEvent) => void;
 
 interface ChatHandlers {
   onmessage: MessageHandler[];
@@ -116,11 +116,11 @@ class AIConnectionManager {
     };
   }
 
-  private _onTransportMessage = (e: MessageEvent) => {
+  private _onTransportMessage = (e: globalThis.MessageEvent) => {
     if (!e.data) return;
 
     try {
-      const data: IMessageResponse = JSON.parse(e.data as string);
+      const data: IMessageResponse = JSON.parse(e.data);
 
       // STRICT: Require chat_id in all messages for proper routing
       if (!("chat_id" in data) || !data.chat_id) {

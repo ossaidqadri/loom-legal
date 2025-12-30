@@ -1,12 +1,12 @@
 import { useCallback } from "react";
 import {
   getAIConnection,
-  type MessageEvent,
-  type StreamDeltaEvent,
+  type AIMessageEvent,
+  type AIStreamDeltaEvent,
 } from "@/lib/ai/ai-connection";
 
-type MessageHandler = (event: MessageEvent) => void;
-type StreamDeltaHandler = (event: StreamDeltaEvent) => void;
+type MessageHandler = (event: AIMessageEvent) => void;
+type StreamDeltaHandler = (event: AIStreamDeltaEvent) => void;
 
 export function useAIConnection() {
   const connection = getAIConnection();
