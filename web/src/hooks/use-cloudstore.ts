@@ -422,8 +422,9 @@ export function useCloudStore() {
         return null;
       }
 
+      const finalChatId = chatId || nanoid();
+
       try {
-        const finalChatId = chatId || nanoid();
 
         // Check if chat already exists to prevent duplicates
         const chatsCollection = cloudStore.collection("chats");
