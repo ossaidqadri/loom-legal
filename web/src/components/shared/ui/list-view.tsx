@@ -1292,7 +1292,7 @@ export const ListView = React.memo(function ListView({
             <CollapsibleTrigger asChild>
               <Button
                 variant="ghost"
-                className="backdrop-blur-sm- -shadow-sm border gap-2 pl-0"
+                className="-shadow-sm border gap-2 pl-0"
               >
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown

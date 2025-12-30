@@ -162,7 +162,8 @@ export default function RootLayout({
       </head>
       <body>
         <Providers>{children}</Providers>
-        <svg style={{ display: "none" }}>
+        {/* Glass filter disabled */}
+        {/* <svg style={{ display: "none" }}>
           <filter
             id="glass-primitive-frosted"
             x="-20%"
@@ -211,7 +212,7 @@ export default function RootLayout({
 
             <feBlend in="glassy" in2="light" mode="screen"></feBlend>
           </filter>
-        </svg>
+        </svg> */}
       </body>
     </html>
   );

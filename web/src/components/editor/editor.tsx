@@ -1500,7 +1500,7 @@ const DocumentEditor = ({
       {/* Status Bar */}
       <div
         className={cn(
-          "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
+          "sticky bottom-0 bg-background/10 border-t transition-all duration-300",
           getSidebarMargin,
         )}
       >

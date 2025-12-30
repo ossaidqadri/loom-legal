@@ -154,7 +154,7 @@ const SignatureMarkView = ({
 
         {/* Checkmark indicator */}
         <div
-          className="absolute top-2 right-2 w-5 h-5 rounded-full backdrop-blur-sm flex items-center justify-center text-white text-xs font-bold"
+          className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold"
           style={{ backgroundColor: "var(--lexa-primary)" }}
         >
           ✓

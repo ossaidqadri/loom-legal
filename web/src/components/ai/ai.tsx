@@ -721,7 +721,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     >
       {/* Drag Overlay */}
       {isDragOver && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90">
           <div className="text-center">
             <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
               <Upload className="w-8 h-8 text-blue-600" />

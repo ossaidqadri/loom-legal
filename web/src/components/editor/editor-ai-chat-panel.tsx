@@ -462,7 +462,7 @@ export function EditorAIChatPanel({
                   onChange={(e) => aiChatActions.setInputValue(e.target.value)}
                   placeholder="Ask about your document..."
                   disabled={isTyping || isStreaming}
-                  className="min-h-[44px] max-h-32 resize-none flex-1 text-sm focus:ring-2 focus:ring-primary/20 border-border/50 glass-button-primitive"
+                  className="min-h-[44px] max-h-32 resize-none flex-1 text-sm focus:ring-2 focus:ring-primary/20 border-border/50"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();

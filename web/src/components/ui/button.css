@@ -1,7 +1,8 @@
 .glass-button-primitive {
-  backdrop-filter: url(#glass-primitive-frosted);
-  -webkit-backdrop-filter: url(#glass-primitive-frosted);
-  backdrop-filter: blur(2px);
+  /* Glass effects disabled */
+  /*backdrop-filter: url(#glass-primitive-frosted);*/
+  /*-webkit-backdrop-filter: url(#glass-primitive-frosted);*/
+  /*backdrop-filter: blur(2px);*/
   /*mix-blend-mode: overlay;*/
 }
 .glass-button {
@@ -19,7 +20,7 @@
 .glass-button-primitive::after {
   content: "";
   position: absolute;
-  background: black;
+  background: transparent; /* Changed from black to transparent */
 }
 .glass-button-primitive::after {
   transform: rotate(90deg);

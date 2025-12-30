@@ -33,7 +33,6 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
           "shadow-lg hover:shadow-xl",
           "group-hover:rounded-full group-hover:scale-110",
           "flex items-center justify-center",
-          "backdrop-blur-sm",
           "text-white",
         )}
         style={{ backgroundColor: "var(--lexa-primary)" }}

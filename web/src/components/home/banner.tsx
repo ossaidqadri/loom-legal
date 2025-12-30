@@ -30,7 +30,7 @@ export function Banner() {
           and students.
         </p>
         <div className="mt-6">
-          <Button className="text-white">
+          <Button>
             <span>About Lexa</span>
             <ArrowUpRight />
           </Button>

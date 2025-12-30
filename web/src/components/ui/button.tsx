@@ -38,8 +38,10 @@ const buttonVariants = cva(
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
         glass:
+          // Glass effects disabled - using default button styling
           // "glass-button active:scale-110 active:scale-x-110 hover:scale-101 hover:scale-x-105 !text-white active:shadow-[0_0_20px_5px_rgba(255,255,255,0.6)] active:bg-[radial-gradient(transparent_20%,rgba(230,230,230,1))]-bg-[radial-gradient(transparent_60%,rgba(230,230,230,0.3))] border border-green-600/70 !active:bg-green-600/70 !bg-green-800/70  duration-150 transition-all transform rounded-full",
-          "glass-button active:scale-110 active:scale-x-110 hover:scale-101 hover:scale-x-105 text-neutral-900/80 active:shadow-[0_0_20px_5px_rgba(255,255,255,0.6)] active:bg-[radial-gradient(transparent_20%,rgba(230,230,230,1))]-bg-[radial-gradient(transparent_60%,rgba(230,230,230,0.3))] border border-neutral-300/40 active:bg-neutral-300/70 bg-neutral-300/30 -hover:bg-[radial-gradient(transparent_40%,rgba(230,230,230,0.4))] duration-150 transition-all transform rounded-full glass-button-primitive",
+          // "glass-button active:scale-110 active:scale-x-110 hover:scale-101 hover:scale-x-105 text-neutral-900/80 active:shadow-[0_0_20px_5px_rgba(255,255,255,0.6)] active:bg-[radial-gradient(transparent_20%,rgba(230,230,230,1))]-bg-[radial-gradient(transparent_60%,rgba(230,230,230,0.3))] border border-neutral-300/40 active:bg-neutral-300/70 bg-neutral-300/30 -hover:bg-[radial-gradient(transparent_40%,rgba(230,230,230,0.4))] duration-150 transition-all transform rounded-full glass-button-primitive",
+          "bg-neutral-200 text-neutral-900 border border-neutral-300 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-700",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

@@ -249,7 +249,7 @@ export function AppSearch({
         <PopoverContent
           align="center"
           sideOffset={0} // Removes the gap
-          className="glass-button-primitive bg-background/50 overflow-hidden rounded-b-lg rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
+          className="bg-background overflow-hidden rounded-b-lg rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
           // hideCloseButton
         >
           {/*  Search Results */}
