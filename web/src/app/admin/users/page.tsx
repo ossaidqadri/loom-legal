@@ -44,6 +44,8 @@ import { useStore } from "@nanostores/react";
 import { $auth, getAuthHeader, auth } from "@/state/auth";
 import { BASE_URLS } from "@/lib/endpoints";
 
+export const dynamic = "force-dynamic";
+
 interface User {
   id: string;
   email: string;
