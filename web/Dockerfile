@@ -1,6 +1,7 @@
-FROM oven/bun:1.2.23-alpine AS base
+FROM oven/bun:1.2.23-alpine AS bun-base
+FROM node:20-alpine AS node-base
 
-FROM base AS deps
+FROM bun-base AS deps
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev vips-dev
@@ -10,12 +11,13 @@ COPY package.json bun.lockb ./
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 
-FROM base AS builder
+FROM node-base AS builder
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++ cairo-dev jpeg-dev giflib-dev pixman-dev vips-dev
 
 COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
 
 ARG CACHE_BUST
 RUN echo "Source cache bust: $CACHE_BUST"
@@ -56,9 +58,9 @@ ENV DOCLING_SERVICE_URL=$DOCLING_SERVICE_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-RUN bun run build:dependencies && bun run build
+RUN npx next build
 
-FROM base AS runner
+FROM bun-base AS runner
 WORKDIR /app
 
 ARG DOCLING_SERVICE_URL
