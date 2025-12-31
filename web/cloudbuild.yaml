@@ -53,7 +53,11 @@ steps:
       - '--build-arg'
       - 'NEXT_PUBLIC_ENVIRONMENT=production'
       - '--build-arg'
-      - 'DOCLING_SERVICE_URL=https://lexa-docling-service-970345417081.asia-southeast1.run.app'
+      - 'TIPTAP_CONVERSION_URL=https://api.tiptap.dev'
+      - '--build-arg'
+      - 'TIPTAP_APP_ID=${_TIPTAP_APP_ID}'
+      - '--build-arg'
+      - 'TIPTAP_SECRET_KEY=${_TIPTAP_SECRET_KEY}'
       - '-f'
       - 'web/Dockerfile'
       - 'web'
@@ -75,7 +79,7 @@ steps:
       - '--platform=managed'
       - '--allow-unauthenticated'
       - '--revision-suffix=$SHORT_SHA'
-      - '--set-env-vars=DOCLING_SERVICE_URL=https://lexa-docling-service-970345417081.asia-southeast1.run.app'
+      - '--set-env-vars=TIPTAP_CONVERSION_URL=https://api.tiptap.dev,TIPTAP_APP_ID=${_TIPTAP_APP_ID},TIPTAP_SECRET_KEY=${_TIPTAP_SECRET_KEY}'
 
 images:
   - 'asia-south1-docker.pkg.dev/kn-cl-prod-473719-c6/lexa-ui/frontend:latest'

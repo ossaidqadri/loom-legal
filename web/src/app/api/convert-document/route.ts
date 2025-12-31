@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { API } from "@/lib/env";
+import jwt from "jsonwebtoken";
 
 export async function POST(request: Request) {
   try {
@@ -14,67 +15,58 @@ export async function POST(request: Request) {
     }
 
     const allowedTypes = [
-      "application/pdf",
       "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ];
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
         {
           success: false,
-          error: "Invalid file type. Only PDF, Word, Excel, and PowerPoint documents are supported.",
+          error: "Invalid file type. Only Word documents (.doc, .docx) are supported.",
         },
         { status: 400 }
       );
     }
 
-    // Convert file to base64
-    const arrayBuffer = await file.arrayBuffer();
-    const base64 = Buffer.from(arrayBuffer).toString("base64");
+    console.log(`[convert-document] Converting DOCX using TipTap API`);
 
-    // Call Docling service
-    console.log(`[convert-document] Calling Docling service at ${API.DOCLING_URL}`);
-    
-    // Set a longer timeout for the fetch request as conversion can take time
+    // Generate JWT token from secret key
+    const jwtToken = jwt.sign(
+      {
+        appId: API.TIPTAP_APP_ID,
+      },
+      API.TIPTAP_SECRET_KEY,
+      {
+        expiresIn: "1h"
+      }
+    );
+
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes
+    const timeoutId = setTimeout(() => controller.abort(), 300000);
 
     try {
-        const response = await fetch(`${API.DOCLING_URL}/convert`, {
+        const tiptapFormData = new FormData();
+        tiptapFormData.append("file", file);
+
+        const response = await fetch(`${API.TIPTAP_CONVERSION_URL}/v2/convert/import`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            file: base64,
-            filename: file.name,
-            mimetype: file.type,
-            options: {
-              extract_images: true,
-              ocr_enabled: false, // Default to false, could be configurable
-              ocr_lang: "en",
-              enable_formula_enrichment: true,
-              enable_code_enrichment: true,
-              picture_classification: false,
-              picture_description: false,
-              max_pages: 500,
-              max_file_size_mb: 100,
-              document_timeout_sec: 300,
-              detect_pii: false,
-              redact_pii: false,
-              export_format: "tiptap_json" // Default remains tiptap_json
-            }
-          }),
+          headers: {
+            "Authorization": `Bearer ${jwtToken}`,
+            "X-App-Id": API.TIPTAP_APP_ID
+          },
+          body: tiptapFormData,
           signal: controller.signal
         });
         clearTimeout(timeoutId);
 
         if (!response.ok) {
-            let errorMessage = `Docling service error: ${response.status}`;
+            let errorMessage = `TipTap conversion error: ${response.status}`;
             try {
                 const errorJson = await response.json();
-                if (errorJson.error) errorMessage = errorJson.error;
+                if (errorJson.error || errorJson.message) {
+                  errorMessage = errorJson.error || errorJson.message;
+                }
             } catch (e) {
                 // ignore json parse error
             }
@@ -83,23 +75,22 @@ export async function POST(request: Request) {
 
         const result = await response.json();
 
-        if (!result.success) {
-          return NextResponse.json(
-            { success: false, error: result.error },
-            { status: 500 }
-          );
+        if (!result.data || !result.data.content) {
+          throw new Error("Invalid response from TipTap conversion service");
         }
+
+        const tiptapContent = result.data.content;
+        const wordCount = countWords(tiptapContent);
 
         return NextResponse.json({
           success: true,
           data: {
-            content: result.data.content, // Changed from tiptapContent to content to match new API
-            wordCount: result.data.metadata.wordCount,
+            content: tiptapContent,
+            wordCount: wordCount,
             fileName: file.name,
-            metadata: result.data.metadata,
-            details: result.data.details, // New field with processing details
-            piiDetections: result.data.piiDetections, // New optional field for PII detections when enabled
-            // Legacy fields - kept empty as we've moved to direct TipTap JSON
+            metadata: { wordCount },
+            details: {},
+            piiDetections: [],
             html: "",
             plainText: "",
           },
@@ -122,4 +113,20 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+function countWords(tiptapContent: any): number {
+  let count = 0;
+
+  function traverse(node: any) {
+    if (node.type === "text" && node.text) {
+      count += node.text.split(/\s+/).filter((word: string) => word.length > 0).length;
+    }
+    if (node.content && Array.isArray(node.content)) {
+      node.content.forEach(traverse);
+    }
+  }
+
+  traverse(tiptapContent);
+  return count;
 }

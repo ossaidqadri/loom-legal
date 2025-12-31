@@ -6,7 +6,6 @@ import { useCloudStore } from "./use-cloudstore";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB for documents
 const ALLOWED_TYPES = [
-  "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
@@ -34,7 +33,7 @@ export function useDocumentUpload() {
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return `File type '${file.type}' is not supported. Please upload PDF or Word documents.`;
+      return `File type '${file.type}' is not supported. Please upload Word documents (.doc, .docx).`;
     }
 
     if (file.size > MAX_FILE_SIZE) {
