@@ -309,6 +309,105 @@ body {
   @apply underline cursor-pointer
 }
 
+/* Image Styles - Responsive and base64 support */
+.ProseMirror img {
+  @apply max-w-full h-auto rounded-md my-4;
+  display: block;
+  object-fit: contain;
+}
+
+.ProseMirror img[style*="float: left"],
+.ProseMirror img[style*="text-align: left"] {
+  @apply mr-4 mb-2;
+  float: left;
+}
+
+.ProseMirror img[style*="float: right"],
+.ProseMirror img[style*="text-align: right"] {
+  @apply ml-4 mb-2;
+  float: right;
+}
+
+.ProseMirror img[style*="text-align: center"] {
+  @apply mx-auto;
+}
+
+/* Code Block Styles */
+.ProseMirror pre {
+  @apply bg-muted/50 border border-border rounded-lg p-4 my-4 overflow-x-auto;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.ProseMirror pre code {
+  @apply bg-transparent p-0 text-foreground;
+  font-family: inherit;
+}
+
+/* Inline Code Styles */
+.ProseMirror code {
+  @apply bg-muted/70 text-foreground px-1.5 py-0.5 rounded text-sm border border-border/50;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.9em;
+}
+
+/* Horizontal Rule Styles */
+.ProseMirror hr {
+  @apply border-0 border-t-2 border-border my-6 rounded-full;
+  height: 0;
+}
+
+/* Strikethrough Styles */
+.ProseMirror s,
+.ProseMirror del,
+.ProseMirror [style*="text-decoration: line-through"] {
+  @apply text-muted-foreground;
+  text-decoration: line-through;
+}
+
+/* Enhanced Link Styles */
+.ProseMirror a {
+  @apply text-primary underline cursor-pointer transition-colors;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.ProseMirror a:hover {
+  @apply text-primary/80 no-underline;
+}
+
+.ProseMirror a:focus {
+  @apply outline-2 outline-offset-2 outline-ring rounded-sm;
+}
+
+.ProseMirror a:visited {
+  @apply text-primary/70;
+}
+
+/* H4, H5, H6 Heading Styles */
+.ProseMirror h4 {
+  @apply text-lg font-medium mt-3 mb-2 text-foreground;
+  line-height: 1.4;
+}
+
+.ProseMirror h5 {
+  @apply text-base font-medium mt-2 mb-1 text-foreground;
+  line-height: 1.5;
+}
+
+.ProseMirror h6 {
+  @apply text-sm font-semibold mt-2 mb-1 text-muted-foreground uppercase tracking-wide;
+  line-height: 1.5;
+}
+
+/* Hard Break Styles */
+.ProseMirror br {
+  content: "";
+  display: block;
+  margin: 0.5em 0;
+}
+
 .d-block {
   display: block;
 }
