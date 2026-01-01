@@ -4,6 +4,7 @@ import { debounce } from "@repo/shadcn-ui/lib/utils";
 import type { Document } from "@shared-types";
 import { Collaboration } from "@tiptap/extension-collaboration";
 import { Color } from "@tiptap/extension-color";
+import { Highlight } from "@tiptap/extension-highlight";
 import ListItem from "@tiptap/extension-list-item";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
@@ -68,6 +69,7 @@ import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
 import { FontSize } from "./extensions/font-size";
+import { LineHeight } from "./extensions/line-height";
 import { CustomImage } from "./extensions/custom-image";
 import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
@@ -433,6 +435,9 @@ const DocumentEditor = ({
         FontSize,
         FontFamily,
         Color,
+        Highlight.configure({
+          multicolor: true,
+        }),
         ListItem,
         TextAlign.configure({
           types: ["heading", "paragraph"],
@@ -442,6 +447,10 @@ const DocumentEditor = ({
         CustomImage.configure({
           inline: true,
           allowBase64: true,
+        }),
+        LineHeight.configure({
+          types: ["paragraph", "heading"],
+          defaultLineHeight: "1.5",
         }),
         Link.configure({
           openOnClick: false,

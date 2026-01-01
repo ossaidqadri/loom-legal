@@ -11,12 +11,14 @@ export async function loadEssentialExtensions() {
     { default: Underline },
     { TextStyle },
     { default: Color },
+    { default: Highlight },
     { default: ListItem },
   ] = await Promise.all([
     import("@tiptap/starter-kit"),
     import("@tiptap/extension-underline"),
     import("@tiptap/extension-text-style"),
     import("@tiptap/extension-color"),
+    import("@tiptap/extension-highlight"),
     import("@tiptap/extension-list-item"),
   ]);
 
@@ -25,6 +27,7 @@ export async function loadEssentialExtensions() {
     Underline,
     TextStyle,
     Color,
+    Highlight,
     ListItem,
   };
 }
@@ -74,12 +77,13 @@ export async function loadTableExtensions() {
  * These are project-specific extensions
  */
 export async function loadCustomExtensions() {
-  const [{ RedFlag, GreenFlag }, { FontFamily }, { FontSize }, { CustomHeading }] =
+  const [{ RedFlag, GreenFlag }, { FontFamily }, { FontSize }, { CustomHeading }, { LineHeight }] =
     await Promise.all([
       import("./extensions/flag-mark"),
       import("./extensions/font-family"),
       import("./extensions/font-size"),
       import("./extensions/custom-heading"),
+      import("./extensions/line-height"),
     ]);
 
   return {
@@ -88,6 +92,7 @@ export async function loadCustomExtensions() {
     FontFamily,
     FontSize,
     CustomHeading,
+    LineHeight,
   };
 }
 

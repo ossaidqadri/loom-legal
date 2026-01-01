@@ -36,6 +36,9 @@ import {
 } from "@/state/editor";
 import { FontSelector } from "./font-selector";
 import { FontSizeSelector } from "./font-size-selector";
+import { ColorPicker } from "./color-picker";
+import { HighlightPicker } from "./highlight-picker";
+import { SpacingControls } from "./spacing-controls";
 import { ListControls } from "./list-controls";
 import { TableControls } from "./table-controls";
 import { TypographySelector } from "./typography-selector";
@@ -262,6 +265,8 @@ export function EditorControls({
 
         {/* Text Formatting */}
         <div className="flex items-center gap-1">
+          <ColorPicker disabled={!canEdit} />
+          <HighlightPicker disabled={!canEdit} />
           <Button
             variant={formatState.isBold ? "default" : "ghost"}
             size="sm"
@@ -401,6 +406,7 @@ export function EditorControls({
           >
             <AlignJustify className="h-4 w-4" />
           </Button>
+          <SpacingControls disabled={!canEdit} />
         </div>
 
         <div className="w-px h-5 bg-border mx-2" />

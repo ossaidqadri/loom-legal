@@ -456,4 +456,15 @@ export const editorActions = {
       editor.commands.setSignature(attributes);
     }
   },
+
+  // Text color
+  setColor: (color: string) => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setColor(color).run();
+  },
+
+  unsetColor: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().unsetColor().run();
+  },
 };

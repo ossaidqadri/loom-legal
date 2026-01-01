@@ -42,6 +42,7 @@ const KNOWN_MARK_TYPES = new Set([
   "fontSize",
   "fontFamily",
   "highlight",
+  "signatureMark",
 ]);
 
 export function validateTipTapDocument(content: any): ValidationResult {
