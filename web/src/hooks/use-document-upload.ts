@@ -84,22 +84,27 @@ export function useDocumentUpload() {
           body: formData,
         });
 
-        if (!convertResponse.ok) {
-          throw new Error("Failed to convert document");
-        }
-
         const convertResult = await convertResponse.json();
 
-        if (!convertResult.success) {
-          throw new Error(convertResult.error || "Document conversion failed");
-        }
+        if (!convertResponse.ok || !convertResult.success) {
+          const errorTitle = convertResult.error || "Conversion failed";
+          const errorDescription = convertResult.description || "";
+          const errorSuggestion = convertResult.suggestion || "";
 
-        // Log additional information from enhanced response if available
-        if (convertResult.data.details) {
-          console.log('Conversion details:', convertResult.data.details);
-        }
-        if (convertResult.data.piiDetections) {
-          console.log('PII detections found:', convertResult.data.piiDetections);
+          let errorMessage = errorTitle;
+          if (errorDescription) {
+            errorMessage += `: ${errorDescription}`;
+          }
+
+          if (errorSuggestion) {
+            console.info(`[DocumentUpload] Suggestion: ${errorSuggestion}`);
+          }
+
+          if (convertResult.technical) {
+            console.error(`[DocumentUpload] Technical error:`, convertResult.technical);
+          }
+
+          throw new Error(errorMessage);
         }
 
         // Update progress
@@ -139,13 +144,20 @@ export function useDocumentUpload() {
         const errorMessage =
           error instanceof Error ? error.message : "Upload failed";
 
-        // Add error to state
+        console.error("[DocumentUpload] Upload failed:", {
+          file: file.name,
+          error: errorMessage,
+        });
+
         setUploadState((prev) => ({
           ...prev,
           errors: new Map(prev.errors).set(tempId, errorMessage),
         }));
 
-        return { success: false, error: errorMessage };
+        return {
+          success: false,
+          error: errorMessage,
+        };
       } finally {
         // Remove from uploading map after a delay
         setTimeout(() => {

@@ -4,6 +4,7 @@ import { nanoid } from "nanoid";
 import { useCallback } from "react";
 import cloudStore from "@/lib/cloudstore";
 import { $auth } from "@/state/auth";
+import { sanitizeToTipTapDoc } from "@/lib/tiptap-validation";
 
 export interface ChatConversation {
   id: string;
@@ -103,21 +104,34 @@ export function useCloudStore() {
         // Default to user.id as parent (same pattern as folders)
         const parentLocation = input.folderId || user.id;
 
-        // Validate and ensure content is a valid TipTap structure
         let content = input.initialContent || { type: "doc", content: [] };
 
-        // If content is a string, try to parse it as JSON
         if (typeof content === "string") {
           try {
             content = JSON.parse(content);
-          } catch {
-            // If parsing fails, wrap it as plain text
+          } catch (parseError) {
+            console.warn(
+              "[CloudStore] Failed to parse content as JSON, treating as text",
+            );
             content = {
               type: "doc",
-              content: [{ type: "paragraph", content: [{ type: "text", text: content }] }],
+              content: [
+                {
+                  type: "paragraph",
+                  content: [{ type: "text", text: content }],
+                },
+              ],
             };
           }
         }
+
+        content = sanitizeToTipTapDoc(content);
+
+        console.log("[CloudStore] Content validated:", {
+          type: content.type,
+          hasContent: content.content?.length > 0,
+          contentNodeCount: content.content?.length || 0,
+        });
 
         const newDocument: Document = {
           _id: docId,

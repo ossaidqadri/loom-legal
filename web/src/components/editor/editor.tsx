@@ -52,6 +52,8 @@ import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
 import cloudStore from "@/lib/cloudstore";
 import { cn } from "@/lib/utils";
+import { validateTipTapDocument } from "@/lib/tiptap-validation";
+import { showToast } from "@/lib/toast";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
@@ -652,9 +654,7 @@ const DocumentEditor = ({
   }, [documentData?.signatureRequests, permissions.canEdit, isDocumentLocked]);
 
   // Load initial content when editor and document are ready
-  // Note: We load content even if provider isn't synced (for offline/solo editing)
   useEffect(() => {
-    // Safety check: wait for editor to be fully ready
     if (!editor) {
       console.log("[Editor] Waiting for editor to initialize...");
       return;
@@ -663,14 +663,38 @@ const DocumentEditor = ({
     const content = documentData?.pages?.[0]?.content;
     if (!content) return;
 
-    // Check if editor is empty or has minimal content
+    const validationResult = validateTipTapDocument(content);
+
+    if (!validationResult.valid) {
+      console.error("[Editor] Content validation failed:", {
+        errors: validationResult.errors,
+        warnings: validationResult.warnings,
+      });
+
+      showToast.error(
+        "Document Loading Error",
+        "This document has structural issues and may not display correctly.",
+      );
+    } else if (validationResult.warnings.length > 0) {
+      console.warn(
+        "[Editor] Content has warnings:",
+        validationResult.warnings,
+      );
+    } else {
+      console.log("[Editor] Content validation passed:", {
+        nodes: validationResult.metadata.nodeCount,
+        images: validationResult.metadata.imageCount,
+        hasContent: validationResult.metadata.hasContent,
+      });
+    }
+
     let currentContent: string;
     let currentText: string;
 
     try {
       currentContent = editor.getHTML();
       currentText = editor.getText().trim();
-    } catch (_error) {
+    } catch (error) {
       console.log("[Editor] Editor not fully ready, skipping content load");
       return;
     }
@@ -681,41 +705,40 @@ const DocumentEditor = ({
       currentContent === "";
 
     if (isEmpty) {
-      console.log("[Editor] Loading initial content from CloudStore", {
+      console.log("[Editor] Loading content into empty editor", {
         contentType: typeof content,
-        hasContent: !!content,
-        contentKeys: typeof content === "object" ? Object.keys(content || {}) : "n/a",
+        validationPassed: validationResult.valid,
         providerSynced: provider?.isSynced,
       });
-      // Use setTimeout to ensure view is fully mounted
+
       setTimeout(() => {
-        // Check that editor is fully initialized following codebase patterns
         if (!editor || editor.isDestroyed) {
-          console.log("[Editor] Editor destroyed, skipping content load");
+          console.log("[Editor] Editor destroyed, aborting content load");
           return;
         }
 
-        // Additional check for view availability
         if (!editor.view || !editor.view.dom) {
-          console.log(
-            "[Editor] Editor view not ready yet, skipping content load",
-          );
+          console.log("[Editor] Editor view not ready, aborting content load");
           return;
         }
 
         try {
           editor.commands.setContent(content);
-          console.log("[Editor] Content loaded into editor successfully", {
-            currentHTML: editor.getHTML().substring(0, 100),
-            currentText: editor.getText().substring(0, 50),
+          console.log("[Editor] Content loaded successfully", {
+            htmlLength: editor.getHTML().length,
+            textLength: editor.getText().length,
           });
         } catch (error) {
           console.error("[Editor] Failed to set content:", error);
+          showToast.error(
+            "Content Load Failed",
+            "Could not load the document content. Try refreshing the page.",
+          );
         }
-      }, 500); // Longer delay to ensure editor DOM is fully ready
+      }, 500);
     } else {
-      debug("Editor not empty, skipping CloudStore content load", {
-        currentText: currentText.substring(0, 50),
+      debug("Editor already has content, skipping load", {
+        currentTextLength: currentText.length,
       });
     }
   }, [editor, documentData?.pages?.[0]?.content, provider?.isSynced]);
