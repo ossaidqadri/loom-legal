@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   Italic,
+  List,
   MessageSquare,
   PenTool,
   Quote,
@@ -468,6 +469,18 @@ export function EditorControls({
 
         {/* Document Actions */}
         <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={editorActions.insertTableOfContents}
+            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+            aria-label="Insert Table of Contents"
+            title="Insert Table of Contents"
+            disabled={!canEdit}
+          >
+            <List className="h-4 w-4" />
+          </Button>
+
           <Button
             variant="ghost"
             size="sm"

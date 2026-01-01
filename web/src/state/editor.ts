@@ -493,4 +493,12 @@ export const editorActions = {
     const editor = editorInstance.get();
     editor?.chain().focus().setPageBreak().run();
   },
+
+  // Table of Contents
+  insertTableOfContents: () => {
+    const editor = editorInstance.get();
+    if (editor) {
+      editor.chain().focus().insertTableOfContents().run();
+    }
+  },
 };
