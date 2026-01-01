@@ -95,10 +95,10 @@ const PAGINATION_CONFIG = {
   footerLeft: "",
   headerRight: "",
   headerLeft: "",
-  marginTop: 50, // 1" margins (1" × 72pt)
-  marginBottom: 50,
-  marginLeft: 50,
-  marginRight: 50,
+  marginTop: 0, // Visual margins removed - applied only in print CSS
+  marginBottom: 0,
+  marginLeft: 0,
+  marginRight: 0,
   contentMarginTop: 0,
   contentMarginBottom: 0,
 };
@@ -1514,12 +1514,12 @@ const DocumentEditor = ({
       <div
         ref={editorContainerRef}
         className={cn(
-          "overflow-y-auto p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
+          "overflow-y-auto overflow-x-hidden p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
           getSidebarMargin,
         )}
       >
-        <div className="max-w-4xl mx-auto relative">
-          <EditorContent editor={editor} className="w-full h-full bg-white" />
+        <div className="max-w-4xl mx-auto relative overflow-hidden">
+          <EditorContent editor={editor} className="w-full h-full bg-white overflow-hidden" />
         </div>
       </div>
 

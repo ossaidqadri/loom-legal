@@ -370,6 +370,25 @@ body {
   clear: both;
 }
 
+/* Visual margins for editor content - applied via padding */
+/* Industry standard: padding for visual spacing, @page margins for print */
+.ProseMirror.rm-with-pagination {
+  padding-left: 50px;
+  padding-right: 50px;
+  padding-top: 50px;
+  padding-bottom: 50px;
+}
+
+/* Page breaks must span full width including padding */
+/* Breaker element created by PaginationPlus (lines 371-381) */
+.ProseMirror .rm-page-break .breaker {
+  margin-left: -50px !important;
+  margin-right: -50px !important;
+  width: calc(100% + 100px) !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+
 /* Page Break Styles */
 .ProseMirror .page-break {
   @apply my-0 border-t-2 border-dashed border-slate-400;

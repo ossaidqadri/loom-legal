@@ -47,7 +47,7 @@ export function PageWrapper({ children }: PageWrapperProps) {
   return (
     <div className="flex justify-center w-full bg-neutral-300 min-h-screen py-6">
       <div
-        className={`bg-white shadow-lg relative ${isDebug ? "border-2 border-blue-500" : ""}`}
+        className={`bg-white shadow-lg relative overflow-hidden ${isDebug ? "border-2 border-blue-500" : ""}`}
         style={{
           width: `${pageWidth}px`,
           minHeight: `${pageHeight}px`,
