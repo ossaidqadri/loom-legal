@@ -28,6 +28,18 @@ export async function extractImagesFromDocx(
   try {
     const zip = await JSZip.loadAsync(file);
 
+    // Log all files in the DOCX for debugging
+    const allFiles = Object.keys(zip.files).sort();
+    const mediaRelatedFiles = allFiles.filter(f =>
+      f.includes("media") || f.includes("image") || f.includes("_rels")
+    );
+
+    console.log("[docx-image-extractor] DOCX ZIP contents (media-related):", {
+      totalFiles: allFiles.length,
+      mediaFiles: mediaRelatedFiles,
+      allWordRelated: allFiles.filter(f => f.startsWith("word/")).slice(0, 20),
+    });
+
     // Parse relationships file to map rId -> filename
     const relsFile = zip.file("word/_rels/document.xml.rels");
     if (relsFile) {
@@ -39,6 +51,12 @@ export async function extractImagesFromDocx(
     const mediaFiles = Object.keys(zip.files).filter(
       (path) => path.startsWith("word/media/")
     );
+
+    console.log("[docx-image-extractor] Media files found:", {
+      count: mediaFiles.length,
+      files: mediaFiles,
+      relationshipsFound: Array.from(result.relationships.entries()),
+    });
 
     for (const path of mediaFiles) {
       const file = zip.file(path);
@@ -93,6 +111,11 @@ function parseRelationships(
     const [, rId, target] = match;
     result.relationships.set(rId, target);
   }
+
+  console.log("[docx-image-extractor] Parsed relationships:", {
+    count: result.relationships.size,
+    relationships: Array.from(result.relationships.entries()),
+  });
 }
 
 function parseImageDimensions(

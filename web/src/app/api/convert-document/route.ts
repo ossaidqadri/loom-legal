@@ -61,29 +61,17 @@ export async function POST(request: Request) {
     const BASE_DELAY = 1000;
     const MAX_DELAY = 10000;
 
-    const protocol =
-      process.env.NODE_ENV === "production"
-        ? request.headers.get("x-forwarded-proto") || "https"
-        : "http";
-
-    const host =
-      process.env.NODE_ENV === "production"
-        ? request.headers.get("host")
-        : "localhost:3000";
-
-    const imageCallbackUrl = `${protocol}://${host}/api/upload-docx-image`;
-
     console.log("[convert-document] Starting conversion:", {
       fileName: file.name,
       fileSize: file.size,
       fileType: file.type,
-      imageCallbackUrl,
       conversionUrl: API.TIPTAP_CONVERSION_URL,
       nodeEnv: process.env.NODE_ENV,
+      imageStrategy: "local extraction only (no callback)",
     });
 
-    // Pre-extract images from DOCX as fallback
-    console.log("[convert-document] Pre-extracting images...");
+    // Extract images from DOCX locally (primary image source)
+    console.log("[convert-document] Extracting images from DOCX...");
     const fileArrayBuffer = await file.arrayBuffer();
     const extractionResult = await extractImagesFromDocx(fileArrayBuffer);
     console.log("[convert-document] Image extraction complete:", {
@@ -102,7 +90,7 @@ export async function POST(request: Request) {
       try {
         const tiptapFormData = new FormData();
         tiptapFormData.append("file", file);
-        tiptapFormData.append("imageUploadCallbackUrl", imageCallbackUrl);
+        // Don't use callback URL - images extracted locally instead
         tiptapFormData.append("verbose", "7");
 
         const response = await fetch(
