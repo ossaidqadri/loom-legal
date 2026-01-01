@@ -70,6 +70,7 @@ import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
 import { FontSize } from "./extensions/font-size";
 import { LineHeight } from "./extensions/line-height";
+import { PageBreak } from "./extensions/page-break";
 import { CustomImage } from "./extensions/custom-image";
 import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
@@ -459,6 +460,7 @@ const DocumentEditor = ({
         TableOfContents,
         RedFlag,
         GreenFlag,
+        PageBreak,
         TablePlus,
         TableRowPlus,
         TableCellPlus,

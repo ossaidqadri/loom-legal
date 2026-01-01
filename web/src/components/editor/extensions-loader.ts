@@ -77,13 +77,14 @@ export async function loadTableExtensions() {
  * These are project-specific extensions
  */
 export async function loadCustomExtensions() {
-  const [{ RedFlag, GreenFlag }, { FontFamily }, { FontSize }, { CustomHeading }, { LineHeight }] =
+  const [{ RedFlag, GreenFlag }, { FontFamily }, { FontSize }, { CustomHeading }, { LineHeight }, { PageBreak }] =
     await Promise.all([
       import("./extensions/flag-mark"),
       import("./extensions/font-family"),
       import("./extensions/font-size"),
       import("./extensions/custom-heading"),
       import("./extensions/line-height"),
+      import("./extensions/page-break"),
     ]);
 
   return {
@@ -93,6 +94,7 @@ export async function loadCustomExtensions() {
     FontSize,
     CustomHeading,
     LineHeight,
+    PageBreak,
   };
 }
 

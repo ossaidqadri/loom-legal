@@ -467,4 +467,10 @@ export const editorActions = {
     const editor = editorInstance.get();
     editor?.chain().focus().unsetColor().run();
   },
+
+  // Page breaks
+  insertPageBreak: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setPageBreak().run();
+  },
 };

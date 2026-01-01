@@ -27,6 +27,7 @@ const KNOWN_NODE_TYPES = new Set([
   "tableRow",
   "tableCell",
   "tableHeader",
+  "pageBreak",
   "signatureMark",
 ]);
 

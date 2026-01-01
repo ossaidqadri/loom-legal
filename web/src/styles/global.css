@@ -370,6 +370,28 @@ body {
   clear: both;
 }
 
+/* Page Break Styles */
+.ProseMirror .page-break {
+  @apply my-0 border-t-2 border-dashed border-slate-400 page-break-after-always;
+  height: 1px;
+  width: 100%;
+  clear: both;
+  position: relative;
+}
+
+.ProseMirror .page-break::before {
+  content: "Page Break";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  padding: 0 0.5rem;
+  font-weight: 500;
+}
+
 /* Code Block Styles */
 .ProseMirror pre {
   @apply bg-muted/50 border border-border rounded-lg p-4 my-4 overflow-x-auto;
