@@ -1,7 +1,7 @@
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import type { Document } from "@shared-types";
 import type { Editor } from "@tiptap/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCloudStore } from "./use-cloudstore";
 import { useOnlineStatus } from "./use-online-status";
 import { offlineQueue } from "@/lib/offline-queue";
@@ -90,7 +90,10 @@ export function useCloudStoreSaver(
           setSaveStatus("saved"); // Show as saved (queued)
           setLastSaved(now);
           toast.info("Changes saved offline - will sync when online");
-          console.log("Document queued for offline sync", { documentId, wordCount });
+          console.log("Document queued for offline sync", {
+            documentId,
+            wordCount,
+          });
           return true;
         }
 
@@ -137,14 +140,15 @@ export function useCloudStoreSaver(
   );
 
   // Debounced save function
-  const debouncedSave = useCallback(
-    debounce(async (htmlContent: string) => {
-      if (htmlContent !== lastContent.current) {
-        lastContent.current = htmlContent;
-        await saveWithRetry(htmlContent);
-      }
-    }, saveInterval),
-    [],
+  const debouncedSave = useMemo(
+    () =>
+      debounce(async (htmlContent: string) => {
+        if (htmlContent !== lastContent.current) {
+          lastContent.current = htmlContent;
+          await saveWithRetry(htmlContent);
+        }
+      }, saveInterval),
+    [saveInterval, saveWithRetry],
   );
 
   // Force save function for immediate saves
@@ -174,6 +178,10 @@ export function useCloudStoreSaver(
 
     return () => {
       editor.off("update", handleUpdate);
+      // Cancel any pending debounced saves
+      if (debouncedSave && typeof debouncedSave.cancel === "function") {
+        debouncedSave.cancel();
+      }
     };
   }, [editor, document, debouncedSave, isSigning]);
 
