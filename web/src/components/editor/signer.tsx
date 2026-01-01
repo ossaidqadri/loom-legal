@@ -24,7 +24,7 @@ import { Button } from "../ui/button";
 
 // Fixed pagination config to prevent memory leaks
 const PAGINATION_CONFIG = {
-  pageHeight: 842, // Letter height (11" × 96dpi)
+  pageHeight: 1122, // A4 height (11.69" × 96dpi)
   pageGap: 20,
   pageGapBorderSize: 1,
   pageBreakBackground: "var(--color-neutral-200)",

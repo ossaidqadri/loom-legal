@@ -85,7 +85,7 @@ const EditorStatusBar = lazy(() =>
 
 // Fixed pagination config to prevent memory leaks
 const PAGINATION_CONFIG = {
-  pageHeight: 842, // Letter height (11" × 96dpi)
+  pageHeight: 1122, // A4 height (11.69" × 96dpi)
   pageGap: 20,
   pageGapBorderSize: 1,
   pageBreakBackground: "var(--color-neutral-200)",
@@ -316,27 +316,29 @@ const DocumentEditor = ({
           documentId,
           signatures: doc.signatures?.length || 0,
         });
-        
+
         // Clear any pending "not found" timeout since we found it
         if (notFoundTimeoutRef.current) {
           clearTimeout(notFoundTimeoutRef.current);
           notFoundTimeoutRef.current = null;
         }
-        
+
         setIsLoadingDocument(false);
       } else {
         // Document not found yet. It might be syncing.
         // Don't fail immediately. Wait for a grace period.
         if (!notFoundTimeoutRef.current) {
-           console.log("[Editor] Document not found in store, waiting for grace period...");
-           notFoundTimeoutRef.current = setTimeout(() => {
-             // Double check if it was found in the meantime (though the subscription would handle it)
-             // But since we are inside the timeout, we can just set the error now.
-             console.warn("[Editor] Document lookup timed out.");
-             setDocumentError("Document not found");
-             setIsLoadingDocument(false);
-             notFoundTimeoutRef.current = null;
-           }, 4000); // 4 second grace period for fresh uploads
+          console.log(
+            "[Editor] Document not found in store, waiting for grace period...",
+          );
+          notFoundTimeoutRef.current = setTimeout(() => {
+            // Double check if it was found in the meantime (though the subscription would handle it)
+            // But since we are inside the timeout, we can just set the error now.
+            console.warn("[Editor] Document lookup timed out.");
+            setDocumentError("Document not found");
+            setIsLoadingDocument(false);
+            notFoundTimeoutRef.current = null;
+          }, 4000); // 4 second grace period for fresh uploads
         }
       }
     });
@@ -679,10 +681,7 @@ const DocumentEditor = ({
         "This document has structural issues and may not display correctly.",
       );
     } else if (validationResult.warnings.length > 0) {
-      console.warn(
-        "[Editor] Content has warnings:",
-        validationResult.warnings,
-      );
+      console.warn("[Editor] Content has warnings:", validationResult.warnings);
     } else {
       console.log("[Editor] Content validation passed:", {
         nodes: validationResult.metadata.nodeCount,
@@ -1519,7 +1518,10 @@ const DocumentEditor = ({
         )}
       >
         <div className="max-w-4xl mx-auto relative overflow-hidden">
-          <EditorContent editor={editor} className="w-full h-full bg-white overflow-hidden" />
+          <EditorContent
+            editor={editor}
+            className="w-full h-full bg-white overflow-hidden"
+          />
         </div>
       </div>
 
