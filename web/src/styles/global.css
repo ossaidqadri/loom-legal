@@ -372,11 +372,12 @@ body {
 
 /* Page Break Styles */
 .ProseMirror .page-break {
-  @apply my-0 border-t-2 border-dashed border-slate-400 page-break-after-always;
+  @apply my-0 border-t-2 border-dashed border-slate-400;
   height: 1px;
   width: 100%;
   clear: both;
   position: relative;
+  page-break-after: always;
 }
 
 .ProseMirror .page-break::before {

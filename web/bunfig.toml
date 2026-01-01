@@ -1,0 +1,7 @@
+[install]
+# Configure Bun to use TipTap Pro private registry
+registry = "https://registry.npmjs.org/"
+
+[install.scopes]
+# Route @tiptap-pro scoped packages to the private registry
+"@tiptap-pro" = { token = "6RNfnR+0irHF0UHJ++vWf1yT/6vJxziSySQWVZSioYqoj1V9dUaPIr2v6LrDoa0k", url = "https://registry.tiptap.dev/" }
