@@ -5,14 +5,12 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
-  Code,
   Copy,
   Download,
   Italic,
   List,
   MessageSquare,
   PenTool,
-  Quote,
   Redo,
   Save,
   ShipWheel,
@@ -37,9 +35,6 @@ import {
 } from "@/state/editor";
 import { FontSelector } from "./font-selector";
 import { FontSizeSelector } from "./font-size-selector";
-import { ColorPicker } from "./color-picker";
-import { HighlightPicker } from "./highlight-picker";
-import { SpacingControls } from "./spacing-controls";
 import { ListControls } from "./list-controls";
 import { TableControls } from "./table-controls";
 import { TypographySelector } from "./typography-selector";
@@ -266,8 +261,6 @@ export function EditorControls({
 
         {/* Text Formatting */}
         <div className="flex items-center gap-1">
-          <ColorPicker disabled={!canEdit} />
-          <HighlightPicker disabled={!canEdit} />
           <Button
             variant={formatState.isBold ? "default" : "ghost"}
             size="sm"
@@ -407,7 +400,6 @@ export function EditorControls({
           >
             <AlignJustify className="h-4 w-4" />
           </Button>
-          <SpacingControls disabled={!canEdit} />
         </div>
 
         <div className="w-px h-5 bg-border mx-2" />
@@ -418,54 +410,6 @@ export function EditorControls({
         </div>
 
         <div className="w-px h-5 bg-border mx-2" />
-
-        {/* Blockquote & Code */}
-        <div className="hidden">
-          <Button
-            variant={formatState.isBlockquote ? "default" : "ghost"}
-            size="sm"
-            onClick={editorActions.toggleBlockquote}
-            className={cn(
-              "h-8 w-8 p-0 transition-all",
-              formatState.isBlockquote
-                ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30",
-            )}
-            style={
-              formatState.isBlockquote
-                ? ({
-                    backgroundColor: "var(--lexa-primary)",
-                  } as React.CSSProperties)
-                : {}
-            }
-            aria-label="Blockquote"
-            disabled={!canEdit}
-          >
-            <Quote className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={formatState.isCode ? "default" : "ghost"}
-            size="sm"
-            onClick={editorActions.toggleCode}
-            className={cn(
-              "h-8 w-8 p-0 transition-all",
-              formatState.isCode
-                ? "text-white"
-                : "bg-slate-400/20 hover:bg-slate-400/30",
-            )}
-            style={
-              formatState.isCode
-                ? ({
-                    backgroundColor: "var(--lexa-primary)",
-                  } as React.CSSProperties)
-                : {}
-            }
-            aria-label="Code"
-            disabled={!canEdit}
-          >
-            <Code className="h-4 w-4" />
-          </Button>
-        </div>
 
         {/* Document Actions */}
         <div className="flex items-center gap-1">
