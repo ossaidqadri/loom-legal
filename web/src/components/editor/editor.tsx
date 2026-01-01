@@ -28,15 +28,10 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
-import {
-  PaginationPlus,
-  TableCellPlus,
-  TableHeaderPlus,
-  TablePlus,
-  TableRowPlus,
-} from "tiptap-pagination-plus";
+import { PaginationPlus } from "tiptap-pagination-plus";
 import { SignatureNode } from "./extensions/signature-node";
 import { SignatureMark } from "./extensions/signature-mark";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import * as Y from "yjs";
 import { Button } from "@/components/ui/button";
 import {
@@ -461,10 +456,7 @@ const DocumentEditor = ({
         RedFlag,
         GreenFlag,
         PageBreak,
-        TablePlus,
-        TableRowPlus,
-        TableCellPlus,
-        TableHeaderPlus,
+        TableKit,
         SignatureNode,
         SignatureMark,
         PaginationPlus.configure({

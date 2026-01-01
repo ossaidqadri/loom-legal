@@ -55,20 +55,17 @@ export async function loadCollaborationExtensions() {
  * These are needed for document layout but can be loaded separately
  */
 export async function loadTableExtensions() {
-  const {
-    PaginationPlus,
-    TablePlus,
-    TableRowPlus,
-    TableCellPlus,
-    TableHeaderPlus,
-  } = await import("tiptap-pagination-plus");
+  const [
+    { PaginationPlus },
+    { TableKit },
+  ] = await Promise.all([
+    import("tiptap-pagination-plus"),
+    import("@/components/tiptap-node/table-node/extensions/table-node-extension"),
+  ]);
 
   return {
     PaginationPlus,
-    TablePlus,
-    TableRowPlus,
-    TableCellPlus,
-    TableHeaderPlus,
+    TableKit,
   };
 }
 
