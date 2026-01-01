@@ -145,27 +145,32 @@ function parseImageAlignment(
   result: DocxImageExtractionResult
 ): void {
   // Parse paragraph alignment for images
-  // Pattern: <w:p><w:pPr><w:jc w:val="center|right|..."/></w:pPr>...<a:blip r:embed="rId5"/>
-  // We match paragraphs with images and extract their alignment
+  // DOCX structure: <w:p><w:pPr><w:jc w:val="center"/></w:pPr>...<w:drawing><a:blip r:embed="rId5"/></w:drawing></w:p>
 
-  const paragraphRegex = /<w:p>[\s\S]*?<a:blip\s+r:embed="([^"]+)"[\s\S]*?<\/w:p>/gi;
+  // First, find all paragraphs containing images
+  const paragraphRegex = /<w:p>[\s\S]*?<a:blip[^>]*r:embed="([^"]+)"[\s\S]*?<\/w:p>/gi;
 
   let match;
+  const matchedRIds = new Set<string>();
+
   while ((match = paragraphRegex.exec(xml)) !== null) {
     const [paragraphBlock, rId] = match;
     const image = result.images.get(rId);
 
     if (image) {
-      // Extract alignment from paragraph properties
+      matchedRIds.add(rId);
+
+      // Extract alignment from paragraph properties (<w:jc w:val="center"/>)
+      // This appears before the drawing element
       const jcMatch = paragraphBlock.match(/<w:jc\s+w:val="([^"]+)"/i);
+
       if (jcMatch) {
         const alignValue = jcMatch[1];
-        // Map Word alignment values to our values
         const alignMap: Record<string, "left" | "center" | "right"> = {
           left: "left",
           center: "center",
           right: "right",
-          both: "left", // 'both' (justified) defaults to left
+          both: "left",
         };
         image.align = alignMap[alignValue] || "left";
 
@@ -173,10 +178,22 @@ function parseImageAlignment(
           rId,
           filename: image.filename,
           align: image.align,
+          paragraphHasJc: true,
+        });
+      } else {
+        console.log("[docx-image-extractor] Image found but no alignment in paragraph:", {
+          rId,
+          filename: image.filename,
+          paragraphPreview: paragraphBlock.substring(0, 200),
         });
       }
     }
   }
+
+  console.log("[docx-image-extractor] Alignment parsing complete:", {
+    totalImages: result.images.size,
+    imagesWithAlignment: matchedRIds.size,
+  });
 }
 
 function getContentType(filename: string): string {
