@@ -53,6 +53,11 @@ export function postProcessTipTapContent(
             node.attrs.height = image.height;
           }
 
+          // Apply alignment from DOCX
+          if (image.align && !node.attrs["data-align"]) {
+            node.attrs["data-align"] = image.align;
+          }
+
           usedImages.add(image.rId);
           result.imagesRestored++;
         }
@@ -124,6 +129,7 @@ function injectImages(node: TipTapNode, images: ExtractedImage[]): boolean {
           alt: image.filename,
           ...(image.width && { width: image.width }),
           ...(image.height && { height: image.height }),
+          ...(image.align && { "data-align": image.align }),
         },
       };
 

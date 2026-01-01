@@ -71,7 +71,7 @@ import { FontFamily } from "./extensions/font-family";
 import { FontSize } from "./extensions/font-size";
 import { LineHeight } from "./extensions/line-height";
 import { PageBreak } from "./extensions/page-break";
-import { CustomImage } from "./extensions/custom-image";
+import { Image } from "@/components/tiptap-node/image-node/image-node-extension";
 import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
@@ -445,7 +445,7 @@ const DocumentEditor = ({
           alignments: ["left", "center", "right", "justify"],
           defaultAlignment: "left",
         }),
-        CustomImage.configure({
+        Image.configure({
           inline: true,
           allowBase64: true,
         }),

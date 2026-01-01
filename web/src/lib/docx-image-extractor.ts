@@ -8,6 +8,7 @@ export interface ExtractedImage {
   dataUrl: string;
   width?: number;
   height?: number;
+  align?: "left" | "center" | "right";
 }
 
 export interface DocxImageExtractionResult {
@@ -84,11 +85,12 @@ export async function extractImagesFromDocx(
       }
     }
 
-    // Parse document.xml for dimensions
+    // Parse document.xml for dimensions and alignment
     const docFile = zip.file("word/document.xml");
     if (docFile) {
       const docXml = await docFile.async("string");
       parseImageDimensions(docXml, result);
+      parseImageAlignment(docXml, result);
     }
   } catch (error) {
     result.errors.push(
@@ -134,6 +136,45 @@ function parseImageDimensions(
     if (image) {
       image.width = Math.round((parseInt(cxEmu) / 914400) * 96);
       image.height = Math.round((parseInt(cyEmu) / 914400) * 96);
+    }
+  }
+}
+
+function parseImageAlignment(
+  xml: string,
+  result: DocxImageExtractionResult
+): void {
+  // Parse paragraph alignment for images
+  // Pattern: <w:p><w:pPr><w:jc w:val="center|right|..."/></w:pPr>...<a:blip r:embed="rId5"/>
+  // We match paragraphs with images and extract their alignment
+
+  const paragraphRegex = /<w:p>[\s\S]*?<a:blip\s+r:embed="([^"]+)"[\s\S]*?<\/w:p>/gi;
+
+  let match;
+  while ((match = paragraphRegex.exec(xml)) !== null) {
+    const [paragraphBlock, rId] = match;
+    const image = result.images.get(rId);
+
+    if (image) {
+      // Extract alignment from paragraph properties
+      const jcMatch = paragraphBlock.match(/<w:jc\s+w:val="([^"]+)"/i);
+      if (jcMatch) {
+        const alignValue = jcMatch[1];
+        // Map Word alignment values to our values
+        const alignMap: Record<string, "left" | "center" | "right"> = {
+          left: "left",
+          center: "center",
+          right: "right",
+          both: "left", // 'both' (justified) defaults to left
+        };
+        image.align = alignMap[alignValue] || "left";
+
+        console.log("[docx-image-extractor] Parsed alignment:", {
+          rId,
+          filename: image.filename,
+          align: image.align,
+        });
+      }
     }
   }
 }
