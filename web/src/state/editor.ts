@@ -260,6 +260,26 @@ export const editorActions = {
     editor?.chain().focus().setHeading({ level: 2 }).run();
   },
 
+  setHeading3: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 3 }).run();
+  },
+
+  setHeading4: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 4 }).run();
+  },
+
+  setHeading5: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 5 }).run();
+  },
+
+  setHeading6: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setHeading({ level: 6 }).run();
+  },
+
   setSubtitle: () => {
     const editor = editorInstance.get();
     editor?.chain().focus().setHeading({ level: 2 }).run();
