@@ -144,56 +144,76 @@ function parseImageAlignment(
   xml: string,
   result: DocxImageExtractionResult
 ): void {
-  // Parse paragraph alignment for images
-  // DOCX structure: <w:p><w:pPr><w:jc w:val="center"/></w:pPr>...<w:drawing><a:blip r:embed="rId5"/></w:drawing></w:p>
+  // Debug: find where rId5 appears
+  const rId5Matches = xml.match(/rId5[^<]*/g);
+  console.log("[docx-image-extractor] Debug - rId5 matches:", {
+    count: rId5Matches?.length,
+    samples: rId5Matches?.slice(0, 3),
+  });
 
-  // First, find all paragraphs containing images
-  const paragraphRegex = /<w:p>[\s\S]*?<a:blip[^>]*r:embed="([^"]+)"[\s\S]*?<\/w:p>/gi;
+  // Find all text containing the rId to see the actual structure
+  const contextRegex = /[\s\S]{0,300}rId5[\s\S]{0,300}/g;
+  const contexts = xml.match(contextRegex);
 
-  let match;
-  const matchedRIds = new Set<string>();
-
-  while ((match = paragraphRegex.exec(xml)) !== null) {
-    const [paragraphBlock, rId] = match;
-    const image = result.images.get(rId);
-
-    if (image) {
-      matchedRIds.add(rId);
-
-      // Extract alignment from paragraph properties (<w:jc w:val="center"/>)
-      // This appears before the drawing element
-      const jcMatch = paragraphBlock.match(/<w:jc\s+w:val="([^"]+)"/i);
-
-      if (jcMatch) {
-        const alignValue = jcMatch[1];
-        const alignMap: Record<string, "left" | "center" | "right"> = {
-          left: "left",
-          center: "center",
-          right: "right",
-          both: "left",
-        };
-        image.align = alignMap[alignValue] || "left";
-
-        console.log("[docx-image-extractor] Parsed alignment:", {
-          rId,
-          filename: image.filename,
-          align: image.align,
-          paragraphHasJc: true,
-        });
-      } else {
-        console.log("[docx-image-extractor] Image found but no alignment in paragraph:", {
-          rId,
-          filename: image.filename,
-          paragraphPreview: paragraphBlock.substring(0, 200),
-        });
-      }
-    }
+  if (contexts) {
+    console.log("[docx-image-extractor] Debug - XML context around rId5:");
+    contexts.slice(0, 2).forEach((context, i) => {
+      console.log(`  Context ${i}:`, context.replace(/\n/g, " ").substring(0, 400));
+    });
   }
 
-  console.log("[docx-image-extractor] Alignment parsing complete:", {
-    totalImages: result.images.size,
-    imagesWithAlignment: matchedRIds.size,
+  // Try different paragraph patterns
+  // Pattern 1: Standard <w:p> with <a:blip>
+  const pattern1 = /<w:p>[\s\S]*?<a:blip[^>]*r:embed="([^"]+)"[\s\S]*?<\/w:p>/gi;
+  let match1Count = 0;
+  let m;
+  while ((m = pattern1.exec(xml))) match1Count++;
+
+  // Pattern 2: Look for <w:p> containing "rId5"
+  const pattern2 = /<w:p[\s\S]*?rId5[\s\S]*?<\/w:p>/gi;
+  let match2Count = 0;
+  while ((m = pattern2.exec(xml))) match2Count++;
+
+  console.log("[docx-image-extractor] Debug - Pattern matching results:", {
+    pattern1Matches: match1Count,
+    pattern2Matches: match2Count,
   });
+
+  // Try pattern 2 (more lenient)
+  const paragraphRegex = /<w:p[\s\S]*?rId5[\s\S]*?<\/w:p>/i;
+  const paragraphMatch = paragraphRegex.exec(xml);
+
+  if (paragraphMatch) {
+    const paragraphBlock = paragraphMatch[0];
+    console.log("[docx-image-extractor] Found paragraph with rId5:", {
+      length: paragraphBlock.length,
+      preview: paragraphBlock.substring(0, 300),
+    });
+
+    // Extract alignment from paragraph properties
+    const jcMatch = paragraphBlock.match(/<w:jc\s+w:val="([^"]+)"/i);
+    if (jcMatch) {
+      const alignValue = jcMatch[1];
+      const alignMap: Record<string, "left" | "center" | "right"> = {
+        left: "left",
+        center: "center",
+        right: "right",
+        both: "left",
+      };
+
+      for (const [rId, image] of result.images) {
+        image.align = alignMap[alignValue] || "left";
+        console.log("[docx-image-extractor] Applied alignment:", {
+          rId,
+          align: image.align,
+        });
+      }
+    } else {
+      console.log("[docx-image-extractor] Paragraph found but no w:jc element");
+    }
+  } else {
+    console.log("[docx-image-extractor] Could not find paragraph containing rId5");
+  }
 }
 
 function getContentType(filename: string): string {
