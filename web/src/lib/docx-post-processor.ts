@@ -87,6 +87,7 @@ export function postProcessTipTapContent(
         filename: img.filename,
         width: img.width,
         height: img.height,
+        align: img.align,
       })),
     });
 
