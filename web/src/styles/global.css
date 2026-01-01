@@ -316,20 +316,58 @@ body {
   object-fit: contain;
 }
 
-.ProseMirror img[style*="float: left"],
-.ProseMirror img[style*="text-align: left"] {
+/* Width and height preservation */
+.ProseMirror img[data-width],
+.ProseMirror img[data-height] {
+  @apply object-contain;
+}
+
+/* Float left: wrap text on right */
+.ProseMirror img[data-float="left"],
+.ProseMirror img[style*="float: left"] {
   @apply mr-4 mb-2;
   float: left;
+  clear: left;
 }
 
-.ProseMirror img[style*="float: right"],
-.ProseMirror img[style*="text-align: right"] {
+/* Float right: wrap text on left */
+.ProseMirror img[data-float="right"],
+.ProseMirror img[style*="float: right"] {
   @apply ml-4 mb-2;
   float: right;
+  clear: right;
 }
 
+/* Block center alignment */
+.ProseMirror img[data-text-align="center"],
 .ProseMirror img[style*="text-align: center"] {
   @apply mx-auto;
+  float: none;
+}
+
+/* Block left alignment */
+.ProseMirror img[data-text-align="left"],
+.ProseMirror img[style*="text-align: left"]:not([style*="float"]) {
+  @apply mr-auto;
+  float: none;
+}
+
+/* Block right alignment */
+.ProseMirror img[data-text-align="right"],
+.ProseMirror img[style*="text-align: right"]:not([style*="float"]) {
+  @apply ml-auto;
+  float: none;
+}
+
+/* Clearfix for floated images */
+.ProseMirror {
+  overflow: auto;
+}
+
+.ProseMirror img[data-float]:after {
+  content: "";
+  display: table;
+  clear: both;
 }
 
 /* Code Block Styles */

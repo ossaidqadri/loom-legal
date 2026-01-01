@@ -100,6 +100,20 @@ export function validateTipTapDocument(content: any): ValidationResult {
       imageCount++;
       if (!node.attrs?.src) {
         warnings.push(`Image node at ${path} missing "src" attribute`);
+      } else if (!node.attrs.src.startsWith("data:image/") &&
+                 !node.attrs.src.startsWith("http://") &&
+                 !node.attrs.src.startsWith("https://")) {
+        warnings.push(`Image at ${path} has invalid src format (expected data URL or https URL)`);
+      }
+
+      if (node.attrs?.width) {
+        console.debug(`Image at ${path} width: ${node.attrs.width}`);
+      }
+      if (node.attrs?.height) {
+        console.debug(`Image at ${path} height: ${node.attrs.height}`);
+      }
+      if (node.attrs?.float) {
+        console.debug(`Image at ${path} float: ${node.attrs.float}`);
       }
     }
 

@@ -6,6 +6,8 @@ import {
   categorizeConversionError,
   getErrorMessage,
 } from "@/lib/conversion-errors";
+import { extractImagesFromDocx } from "@/lib/docx-image-extractor";
+import { postProcessTipTapContent } from "@/lib/docx-post-processor";
 
 export async function POST(request: Request) {
   try {
@@ -78,6 +80,16 @@ export async function POST(request: Request) {
       imageCallbackUrl,
       conversionUrl: API.TIPTAP_CONVERSION_URL,
       nodeEnv: process.env.NODE_ENV,
+    });
+
+    // Pre-extract images from DOCX as fallback
+    console.log("[convert-document] Pre-extracting images...");
+    const fileArrayBuffer = await file.arrayBuffer();
+    const extractionResult = await extractImagesFromDocx(fileArrayBuffer);
+    console.log("[convert-document] Image extraction complete:", {
+      imageCount: extractionResult.images.size,
+      relationshipCount: extractionResult.relationships.size,
+      errors: extractionResult.errors,
     });
 
     let lastError: any;
@@ -165,12 +177,25 @@ export async function POST(request: Request) {
           );
         }
 
-        const wordCount = countWords(tiptapContent);
+        // Post-process to inject any missing images
+        const postProcessed = postProcessTipTapContent(
+          tiptapContent,
+          extractionResult.images
+        );
+
+        console.log("[convert-document] Post-processing result:", {
+          imagesRestored: postProcessed.imagesRestored,
+          imagesAlreadyPresent: postProcessed.imagesAlreadyPresent,
+          warnings: postProcessed.warnings,
+        });
+
+        const finalContent = postProcessed.content;
+        const wordCount = countWords(finalContent);
 
         return NextResponse.json({
           success: true,
           data: {
-            content: tiptapContent,
+            content: finalContent,
             wordCount: wordCount,
             fileName: file.name,
             metadata: {
