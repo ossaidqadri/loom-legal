@@ -53,10 +53,24 @@ export function validateTipTapDocument(content: any): ValidationResult {
   let imageCount = 0;
   let textLength = 0;
 
+  if (typeof content === "string") {
+    return {
+      valid: true,
+      errors: [],
+      warnings: [],
+      metadata: {
+        nodeCount: 0,
+        imageCount: 0,
+        hasContent: content.length > 0,
+        textLength: content.length,
+      },
+    };
+  }
+
   if (typeof content !== "object" || content === null) {
     return {
       valid: false,
-      errors: ["Content must be an object"],
+      errors: ["Content must be an object or an HTML string"],
       warnings: [],
       metadata: {
         nodeCount: 0,

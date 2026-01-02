@@ -109,28 +109,21 @@ export function useCloudStore() {
         if (typeof content === "string") {
           try {
             content = JSON.parse(content);
+            content = sanitizeToTipTapDoc(content);
           } catch (parseError) {
             console.warn(
-              "[CloudStore] Failed to parse content as JSON, treating as text",
+              "[CloudStore] Failed to parse content as JSON, treating as HTML string",
             );
-            content = {
-              type: "doc",
-              content: [
-                {
-                  type: "paragraph",
-                  content: [{ type: "text", text: content }],
-                },
-              ],
-            };
+            // Content remains as string (HTML) - do not wrap or sanitize
           }
+        } else {
+          content = sanitizeToTipTapDoc(content);
         }
 
-        content = sanitizeToTipTapDoc(content);
-
         console.log("[CloudStore] Content validated:", {
-          type: content.type,
-          hasContent: content.content?.length > 0,
-          contentNodeCount: content.content?.length || 0,
+          type: typeof content,
+          isString: typeof content === "string",
+          hasContent: typeof content === "string" ? content.length > 0 : content.content?.length > 0,
         });
 
         const newDocument: Document = {
