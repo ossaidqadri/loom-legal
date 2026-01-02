@@ -1,6 +1,8 @@
 import type { Editor } from "@tiptap/react";
 import { atom, computed } from "nanostores";
 import { debounce } from "../lib/utils";
+import { generatePaginationConfig } from "../lib/page-config";
+import type { PageSettings } from "../lib/page-config";
 
 // Editor instance
 export const editorInstance = atom<Editor | null>(null);
@@ -93,6 +95,46 @@ export const canRedo = computed(editorInstance, (editor) => {
     return false;
   }
 });
+
+// Computed pagination config from page settings
+// Use top/bottom margins as header/footer heights for proper space allocation
+export const paginationConfig = computed(pageSettingsState, (settings) => {
+  const pageSettings: PageSettings = {
+    pageSize: settings.pageSize as any,
+    orientation: settings.orientation as any,
+    margins: {
+      top: settings.marginTop,
+      right: settings.marginRight,
+      bottom: settings.marginBottom,
+      left: settings.marginLeft,
+    },
+    customDimensions:
+      settings.pageSize === "custom"
+        ? { width: settings.customWidth, height: settings.customHeight }
+        : undefined,
+  };
+
+  // Convert margins to pixels for header/footer heights
+  const headerHeightPx = Math.round(settings.marginTop * 96); // 96 DPI
+  const footerHeightPx = Math.round(settings.marginBottom * 96);
+
+  const config = generatePaginationConfig(pageSettings, {
+    pageGap: 20,
+    pageBreakBackground: "var(--color-neutral-200)",
+    headerHeight: headerHeightPx, // Use top margin as header height
+    footerHeight: footerHeightPx, // Use bottom margin as footer height
+  });
+
+  // Zero out left/right margins to avoid side overlays, keep top/bottom for header/footer
+  return {
+    ...config,
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 0, // Header takes the space via pageHeaderHeight
+    marginBottom: 0, // Footer takes the space via pageFooterHeight
+  };
+});
+
 // Actions
 export const editorActions = {
   // Editor management

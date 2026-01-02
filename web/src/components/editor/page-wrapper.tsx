@@ -44,6 +44,10 @@ export function PageWrapper({ children }: PageWrapperProps) {
 
   const isDebug = process.env.NODE_ENV === "development";
 
+  // Convert margin inches to pixels (for visual display only on left/right)
+  const marginLeftPx = Math.round(pageSettings.margins.left * pixelsPerInch);
+  const marginRightPx = Math.round(pageSettings.margins.right * pixelsPerInch);
+
   return (
     <div className="flex justify-center w-full bg-neutral-300 min-h-screen py-6">
       <div
@@ -60,7 +64,16 @@ export function PageWrapper({ children }: PageWrapperProps) {
             {dimensions.width.toFixed(1)}" × {dimensions.height.toFixed(1)}"
           </div>
         )}
-        {children}
+        {/* Content area with left/right margins as padding (top/bottom handled by PaginationPlus) */}
+        <div
+          style={{
+            paddingLeft: `${marginLeftPx}px`,
+            paddingRight: `${marginRightPx}px`,
+            height: "100%",
+          }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

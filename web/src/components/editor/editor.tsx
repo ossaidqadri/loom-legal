@@ -52,7 +52,7 @@ import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { showToast } from "@/lib/toast";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
-import { editorActions, editorUIState } from "@/state/editor";
+import { editorActions, editorUIState, paginationConfig } from "@/state/editor";
 import { $collections } from "@/state/collections";
 import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
@@ -83,25 +83,8 @@ const EditorStatusBar = lazy(() =>
   import("./editor-controls").then((m) => ({ default: m.EditorStatusBar })),
 );
 
-// Fixed pagination config to prevent memory leaks
-const PAGINATION_CONFIG = {
-  pageHeight: 1122, // A4 height (11.69" × 96dpi)
-  pageGap: 20,
-  pageGapBorderSize: 1,
-  pageBreakBackground: "var(--color-neutral-200)",
-  pageHeaderHeight: 0,
-  pageFooterHeight: 0,
-  footerRight: "",
-  footerLeft: "",
-  headerRight: "",
-  headerLeft: "",
-  marginTop: 0, // Visual margins removed - applied only in print CSS
-  marginBottom: 0,
-  marginLeft: 0,
-  marginRight: 0,
-  contentMarginTop: 0,
-  contentMarginBottom: 0,
-};
+// Note: PAGINATION_CONFIG is now computed dynamically from page settings
+// See paginationConfig atom in state/editor.ts
 
 // Debug flag - set to true for development debugging
 const DEBUG = false;
@@ -194,6 +177,9 @@ const DocumentEditor = ({
   // Subscribe to AI panel state for responsive layout
   const editorUI = useStore(editorUIState);
   const isAIPanelOpen = editorUI.isAIPanelOpen;
+
+  // Subscribe to pagination config from page settings
+  const currentPaginationConfig = useStore(paginationConfig);
 
   const { user: currentUser } = useStore($auth);
   const { getDocument, updateDocument } = useCloudStore();
@@ -462,7 +448,7 @@ const DocumentEditor = ({
         SignatureNode,
         SignatureMark,
         PaginationPlus.configure({
-          ...PAGINATION_CONFIG,
+          ...currentPaginationConfig,
           onPageCountChange: (t: number) =>
             editorUIState.set({ ...editorUIState.get(), totalPages: t }),
         }),
@@ -562,8 +548,13 @@ const DocumentEditor = ({
       editable: permissions.canEdit && !isDocumentLocked,
       editorProps,
     },
-    [provider, permissions.canEdit, isDocumentLocked],
-  ); // Recreate when provider becomes available for CollaborationCaret
+    [
+      provider,
+      permissions.canEdit,
+      isDocumentLocked,
+      currentPaginationConfig,
+    ],
+  ); // Recreate when provider becomes available or pagination config changes
 
   // Update collaboration user info when currentUser changes
   useEffect(() => {
