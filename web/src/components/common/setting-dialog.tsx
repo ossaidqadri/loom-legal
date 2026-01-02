@@ -157,7 +157,8 @@ function GeneralSettings() {
                 </p>
               )}
             </div>
-            {editingField !== "email" && (
+            {/* Email edit button temporarily disabled */}
+            {/* {editingField !== "email" && (
               <Button
                 variant="outline"
                 size="sm"
@@ -169,12 +170,12 @@ function GeneralSettings() {
               >
                 Edit
               </Button>
-            )}
+            )} */}
           </div>
         </div>
 
-        {/* Phone */}
-        <div className="space-y-2 py-3 border-b border-border/50">
+        {/* Phone number field temporarily disabled */}
+        {/* <div className="space-y-2 py-3 border-b border-border/50">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">
@@ -228,7 +229,7 @@ function GeneralSettings() {
               </Button>
             )}
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
