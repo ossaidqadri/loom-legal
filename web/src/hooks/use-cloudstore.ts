@@ -18,6 +18,7 @@ export interface ChatConversation {
     timestamp: string;
   }>;
   tags: string[];
+  starred?: boolean;
   createdAt: string;
   updatedAt: string;
   lastMessageAt: string;
