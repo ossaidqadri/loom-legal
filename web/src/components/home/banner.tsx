@@ -26,12 +26,14 @@ export function Banner() {
           {welcomeText}
         </h2>
         <p className="text-white/90 max-w-lg leading-relaxed">
-          Lexa redefines legal aid in Pakistan with 24/7 AI support for experts
-          and students.
-        </p>
+          Lexa modernizes legal support in Pakistan by providing continuous AI-driven assistance for experts and students.        </p>
         <div className="mt-6">
-          <Button>
-            <span>About Lexa</span>
+          <Button
+            variant="ghost"
+            className="border gap-2"
+            onClick={() => window.open('https://app.lexa.lawyer', '_blank')}
+          >
+            About Lexa
             <ArrowUpRight />
           </Button>
         </div>
