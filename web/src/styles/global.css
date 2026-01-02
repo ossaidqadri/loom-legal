@@ -306,7 +306,7 @@ body {
 }
 
 .ProseMirror p a {
-  @apply underline cursor-pointer
+  @apply text-blue-600 underline cursor-pointer hover:text-blue-700;
 }
 
 /* Image Styles - Responsive and base64 support */
@@ -448,21 +448,21 @@ body {
 
 /* Enhanced Link Styles */
 .ProseMirror a {
-  @apply text-primary underline cursor-pointer transition-colors;
+  @apply text-blue-600 underline cursor-pointer transition-colors;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
 .ProseMirror a:hover {
-  @apply text-primary/80 no-underline;
+  @apply text-blue-700 underline;
 }
 
 .ProseMirror a:focus {
-  @apply outline-2 outline-offset-2 outline-ring rounded-sm;
+  @apply outline-2 outline-offset-2 outline-blue-500 rounded-sm;
 }
 
 .ProseMirror a:visited {
-  @apply text-primary/70;
+  @apply text-purple-600;
 }
 
 /* H4, H5, H6 Heading Styles */

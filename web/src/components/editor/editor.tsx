@@ -459,8 +459,12 @@ const DocumentEditor = ({
           defaultLineHeight: "1.5",
         }),
         Link.configure({
-          openOnClick: false,
+          openOnClick: true,
           autolink: true,
+          HTMLAttributes: {
+            target: '_blank',
+            rel: 'noopener noreferrer nofollow',
+          },
         }),
         TableOfContents,
         RedFlag,
