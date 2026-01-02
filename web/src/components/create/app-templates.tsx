@@ -72,7 +72,7 @@ import {
   TablePlus,
   TableRowPlus,
 } from "tiptap-pagination-plus";
-import { TemplatePreviewDialog } from "@/components/create/template-preview-dialog";
+import { TemplatePreviewModal } from "@/components/create/template-preview-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -801,7 +801,7 @@ export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
         </div>
       )}
 
-      <TemplatePreviewDialog
+      <TemplatePreviewModal
         open={isPreviewOpen}
         onOpenChange={setIsPreviewOpen}
         template={previewTemplate}

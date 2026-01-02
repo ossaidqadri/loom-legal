@@ -112,10 +112,14 @@ const DocumentEditor = ({
   documentId,
   hocusPocusHost = "http://localhost:4321",
   hideHeaderRow = false,
+  previewMode = false,
+  initialContent,
 }: {
   documentId: string;
   hocusPocusHost: string;
   hideHeaderRow?: boolean;
+  previewMode?: boolean;
+  initialContent?: string;
 }) => {
   // Create YJS document per component instance to prevent memory leaks
   const yDocRef = useRef<Y.Doc | null>(null);
@@ -198,6 +202,11 @@ const DocumentEditor = ({
 
   // Initialize provider with cleanup
   useEffect(() => {
+    // Skip provider initialization in preview mode
+    if (previewMode) {
+      return;
+    }
+
     let hp: HocuspocusProvider | null = null;
     let mounted = true;
 
@@ -248,11 +257,24 @@ const DocumentEditor = ({
         }
       }
     };
-  }, [documentId, hocusPocusHost]);
+  }, [documentId, hocusPocusHost, previewMode]);
 
   // Load document from unified collections store
   useEffect(() => {
     console.log(currentUser);
+
+    // In preview mode, use initialContent directly
+    if (previewMode && initialContent) {
+      setDocumentData({
+        _id: documentId,
+        title: "Template Preview",
+        pages: [{ content: initialContent }],
+        owner: currentUser?.id || "preview",
+      } as Document);
+      setIsLoadingDocument(false);
+      return;
+    }
+
     if (!documentId || !currentUser) {
       setIsLoadingDocument(false);
       return;
@@ -335,7 +357,7 @@ const DocumentEditor = ({
         clearTimeout(notFoundTimeoutRef.current);
       }
     };
-  }, [documentId, currentUser]);
+  }, [documentId, currentUser, previewMode, initialContent]);
 
   // Get document permissions
   const permissions = useDocumentPermissions(documentData);
@@ -452,31 +474,36 @@ const DocumentEditor = ({
           onPageCountChange: (t: number) =>
             editorUIState.set({ ...editorUIState.get(), totalPages: t }),
         }),
-        CollaborationCaret.configure({
-          provider: provider,
-          user: {
-            id: currentUser?.id || "anonymous",
-            name:
-              currentUser?.displayName ||
-              currentUser?.email ||
-              "Anonymous User",
-            color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
-          },
-        }),
-        Collaboration.configure({
-          document: yDocRef.current,
-        }),
-        CommentExtension.configure({
-          documentId: documentId,
-          onCommentClick: (commentId: string) => {
-            // Handler for when a comment mark is clicked - highlight in sidebar
-            handleSidebarCommentClick(commentId);
-          },
-          onOpenSidebar: () => {
-            // Handler to open sidebar when comment is clicked
-            editorActions.setCommentsSidebarOpen(true);
-          },
-        }),
+        // Conditionally include collaboration extensions only when not in preview mode
+        ...(previewMode
+          ? []
+          : [
+              CollaborationCaret.configure({
+                provider: provider,
+                user: {
+                  id: currentUser?.id || "anonymous",
+                  name:
+                    currentUser?.displayName ||
+                    currentUser?.email ||
+                    "Anonymous User",
+                  color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+                },
+              }),
+              Collaboration.configure({
+                document: yDocRef.current,
+              }),
+              CommentExtension.configure({
+                documentId: documentId,
+                onCommentClick: (commentId: string) => {
+                  // Handler for when a comment mark is clicked - highlight in sidebar
+                  handleSidebarCommentClick(commentId);
+                },
+                onOpenSidebar: () => {
+                  // Handler to open sidebar when comment is clicked
+                  editorActions.setCommentsSidebarOpen(true);
+                },
+              }),
+            ]),
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;
@@ -545,7 +572,7 @@ const DocumentEditor = ({
           }
         });
       },
-      editable: permissions.canEdit && !isDocumentLocked,
+      editable: previewMode ? false : permissions.canEdit && !isDocumentLocked,
       editorProps,
     },
     [
@@ -553,6 +580,7 @@ const DocumentEditor = ({
       permissions.canEdit,
       isDocumentLocked,
       currentPaginationConfig,
+      previewMode,
     ],
   ); // Recreate when provider becomes available or pagination config changes
 
@@ -1421,13 +1449,14 @@ const DocumentEditor = ({
 
   return (
     <Fragment>
-      {/* Editor Toolbar - Original Layout (Formatting Only) */}
-      <div
-        className={cn(
-          "sticky top-0 z-[40] bg-sidebar shadow-sm- border-b transition-all duration-300 ease-in-out",
-          getSidebarMargin,
-        )}
-      >
+      {/* Editor Toolbar - Original Layout (Formatting Only) - Hidden in preview mode */}
+      {!previewMode && (
+        <div
+          className={cn(
+            "sticky top-0 z-[40] bg-sidebar shadow-sm- border-b transition-all duration-300 ease-in-out",
+            getSidebarMargin,
+          )}
+        >
         <div className="w-full">
           <div className="flex items-center w-full py-1 gap-2">
             <div className="flex-1 min-w-0">
@@ -1498,14 +1527,17 @@ const DocumentEditor = ({
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Document Content Area */}
       <div
         ref={editorContainerRef}
         className={cn(
-          "overflow-y-auto overflow-x-hidden p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
-          getSidebarMargin,
+          previewMode
+            ? "overflow-visible p-4 md:p-6 bg-secondary/70"
+            : "overflow-y-auto overflow-x-hidden p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
+          !previewMode && getSidebarMargin,
         )}
       >
         <div className="max-w-4xl mx-auto relative overflow-hidden">
@@ -1516,33 +1548,39 @@ const DocumentEditor = ({
         </div>
       </div>
 
-      {/* Status Bar */}
-      <div
-        className={cn(
-          "sticky bottom-0 bg-background/10 border-t transition-all duration-300",
-          getSidebarMargin,
-        )}
-      >
-        <Suspense
-          fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}
+      {/* Status Bar - Hidden in preview mode */}
+      {!previewMode && (
+        <div
+          className={cn(
+            "sticky bottom-0 bg-background/10 border-t transition-all duration-300",
+            getSidebarMargin,
+          )}
         >
-          <EditorStatusBar />
-        </Suspense>
-      </div>
+          <Suspense
+            fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}
+          >
+            <EditorStatusBar />
+          </Suspense>
+        </div>
+      )}
 
-      {/* AI Components */}
-      <Suspense fallback={null}>
-        <AIFab />
-      </Suspense>
-      <Suspense fallback={null}>
-        <EditorAIChatPanel
-          canEdit={permissions.canEdit}
-          isDocumentLocked={isDocumentLocked}
-        />
-      </Suspense>
+      {/* AI Components - Hidden in preview mode */}
+      {!previewMode && (
+        <>
+          <Suspense fallback={null}>
+            <AIFab />
+          </Suspense>
+          <Suspense fallback={null}>
+            <EditorAIChatPanel
+              canEdit={permissions.canEdit}
+              isDocumentLocked={isDocumentLocked}
+            />
+          </Suspense>
+        </>
+      )}
 
-      {/* Floating Sign Button for Signers */}
-      {userSignatureRequest && !hasUserSigned && (
+      {/* Floating Sign Button for Signers - Hidden in preview mode */}
+      {!previewMode && userSignatureRequest && !hasUserSigned && (
         <button
           onClick={() => {
             // Get all pending marks assigned to current user
@@ -1588,50 +1626,54 @@ const DocumentEditor = ({
         </button>
       )}
 
-      {/* Selection Menu - Show Ask Lexa & Comment for all, other features for editors only */}
-      {/* @ts-ignore */}
-      <SelectionMenu
-        isVisible={showSelectionMenu}
-        position={selectionMenuPosition}
-        onComment={handleCommentClick}
-        // @ts-ignore
-        onExplain={permissions.canEdit ? handleExplainClick : undefined}
-        // @ts-ignore
-        onAskLexa={
-          permissions.canEdit && !isDocumentLocked
-            ? handleAskLexaClick
-            : undefined
-        }
-        onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
-        onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
-      />
+      {/* Selection Menu - Hidden in preview mode */}
+      {!previewMode && (
+        <>
+          {/* @ts-ignore */}
+          <SelectionMenu
+            isVisible={showSelectionMenu}
+            position={selectionMenuPosition}
+            onComment={handleCommentClick}
+            // @ts-ignore
+            onExplain={permissions.canEdit ? handleExplainClick : undefined}
+            // @ts-ignore
+            onAskLexa={
+              permissions.canEdit && !isDocumentLocked
+                ? handleAskLexaClick
+                : undefined
+            }
+            onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
+            onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
+          />
 
-      {/* Analysis Dialog - Only for editors */}
-      {permissions.canEdit && (
-        <AnalysisDialog
-          isOpen={showAnalysisDialog}
-          onClose={() => setShowAnalysisDialog(false)}
-          data={analysisData}
-        />
+          {/* Analysis Dialog - Only for editors */}
+          {permissions.canEdit && (
+            <AnalysisDialog
+              isOpen={showAnalysisDialog}
+              onClose={() => setShowAnalysisDialog(false)}
+              data={analysisData}
+            />
+          )}
+
+          {/* Collaboration Avatars */}
+          <CollaborationAvatars provider={provider} />
+
+          {/* Comment Dialog */}
+          <CommentDialog
+            isOpen={showCommentDialog}
+            selectedText={selectionRange?.text || ""}
+            onClose={() => {
+              setShowCommentDialog(false);
+              setSelectionRange(null);
+            }}
+            onSubmit={handleCreateComment}
+            isSubmitting={isCreatingComment}
+          />
+        </>
       )}
 
-      {/* Collaboration Avatars */}
-      <CollaborationAvatars provider={provider} />
-
-      {/* Comment Dialog */}
-      <CommentDialog
-        isOpen={showCommentDialog}
-        selectedText={selectionRange?.text || ""}
-        onClose={() => {
-          setShowCommentDialog(false);
-          setSelectionRange(null);
-        }}
-        onSubmit={handleCreateComment}
-        isSubmitting={isCreatingComment}
-      />
-
-      {/* Flag Tooltip */}
-      {flagTooltip && (
+      {/* Flag Tooltip - Hidden in preview mode */}
+      {!previewMode && flagTooltip && (
         <div
           data-flag-tooltip
           className="fixed z-50 bg-background border border-border shadow-lg rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150"
@@ -1692,33 +1734,38 @@ const DocumentEditor = ({
         </div>
       )}
 
-      {/* Comments Sidebar */}
-      <CommentsSidebar
-        comments={comments}
-        isOpen={isCommentsSidebarOpen}
-        onClose={() => editorActions.setCommentsSidebarOpen(false)}
-        onCommentClick={handleSidebarCommentClick}
-        onResolve={handleResolveComment}
-        onDelete={handleDeleteComment}
-        onEdit={handleEditComment}
-        onReply={handleReplyComment}
-        currentUserId={currentUser?.id || ""}
-        activeCommentId={activeCommentId}
-      />
-
-      {/* Signature Sidebar - for document owners/editors to manage signature marks, or signers to see marks */}
-      {((permissions.canEdit && !isDocumentLocked) || userSignatureRequest) && (
-        <SignatureSidebar
-          document={documentData}
-          signatureRequests={documentData?.signatureRequests}
-          signatureMarks={signatureMarks}
-          canAddMarks={permissions.canEdit && !isDocumentLocked}
-          isDocumentLocked={isDocumentLocked}
+      {/* Comments Sidebar - Hidden in preview mode */}
+      {!previewMode && (
+        <CommentsSidebar
+          comments={comments}
+          isOpen={isCommentsSidebarOpen}
+          onClose={() => editorActions.setCommentsSidebarOpen(false)}
+          onCommentClick={handleSidebarCommentClick}
+          onResolve={handleResolveComment}
+          onDelete={handleDeleteComment}
+          onEdit={handleEditComment}
+          onReply={handleReplyComment}
+          currentUserId={currentUser?.id || ""}
+          activeCommentId={activeCommentId}
         />
       )}
 
-      {/* Signature Panel */}
-      <SignaturePanel
+      {/* Signature Sidebar - Hidden in preview mode */}
+      {!previewMode &&
+        ((permissions.canEdit && !isDocumentLocked) ||
+          userSignatureRequest) && (
+          <SignatureSidebar
+            document={documentData}
+            signatureRequests={documentData?.signatureRequests}
+            signatureMarks={signatureMarks}
+            canAddMarks={permissions.canEdit && !isDocumentLocked}
+            isDocumentLocked={isDocumentLocked}
+          />
+        )}
+
+      {/* Signature Panel - Hidden in preview mode */}
+      {!previewMode && (
+        <SignaturePanel
         isOpen={isSignaturePanelOpen}
         onClose={() => {
           setIsSignaturePanelOpen(false);
@@ -1738,7 +1785,8 @@ const DocumentEditor = ({
         zoneEmail={signatureContext?.email}
         affectedZonesCount={1}
         signatureContext={signatureContext}
-      />
+        />
+      )}
     </Fragment>
   );
 };
