@@ -444,9 +444,14 @@ function SkeletonCard() {
 interface TemplatesProps {
   folderId?: string | null;
   isOnboarding?: boolean;
+  templateId?: string | null;
 }
 
-export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
+export function Templates({
+  folderId,
+  isOnboarding = false,
+  templateId,
+}: TemplatesProps) {
   const { createDocument } = useCloudStore();
   const authState = useStore($auth);
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
@@ -463,6 +468,7 @@ export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const templatesPerPage = 8;
   const router = useRouter();
+  const openedTemplateIdRef = useRef<string | null>(null);
 
   // DEBUG: Track component lifecycle
   useEffect(() => {
@@ -527,6 +533,34 @@ export function Templates({ folderId, isOnboarding = false }: TemplatesProps) {
 
     fetchTemplates();
   }, [currentPage, templatesPerPage, selectedTag]);
+
+  // Auto-open template preview when templateId is provided (e.g., from search)
+  useEffect(() => {
+    const fetchAndOpenTemplate = async () => {
+      if (!templateId) return;
+      if (openedTemplateIdRef.current === templateId) return;
+
+      try {
+        const response = await fetch(`/api/templates/${templateId}`);
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          openedTemplateIdRef.current = templateId;
+          setPreviewTemplate(result.data);
+          setIsPreviewOpen(true);
+        } else {
+          console.error(
+            "[Templates] Failed to fetch template by ID:",
+            result.error,
+          );
+        }
+      } catch (error) {
+        console.error("[Templates] Error fetching template by ID:", error);
+      }
+    };
+
+    fetchAndOpenTemplate();
+  }, [templateId]);
 
   const handleTemplateCardClick = (template: Template) => {
     setPreviewTemplate(template);

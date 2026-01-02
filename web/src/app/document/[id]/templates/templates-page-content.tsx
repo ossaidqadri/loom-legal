@@ -34,6 +34,7 @@ export function TemplatesPageContent({ id }: { id: string }) {
   const searchParams = useSearchParams();
   const [_documentId, setDocumentId] = React.useState<string | null>(null);
   const [folderId, setFolderId] = React.useState<string | null>(null);
+  const [templateId, setTemplateId] = React.useState<string | null>(null);
   const [isOnboarding, setIsOnboarding] = React.useState(false);
 
   React.useEffect(() => {
@@ -48,6 +49,12 @@ export function TemplatesPageContent({ id }: { id: string }) {
     const folderIdParam = searchParams.get("folderId");
     if (folderIdParam) {
       setFolderId(folderIdParam);
+    }
+
+    // Get template ID from query params (for auto-opening from search)
+    const templateIdParam = searchParams.get("template");
+    if (templateIdParam) {
+      setTemplateId(templateIdParam);
     }
 
     // Get onboarding flag from query params
@@ -73,7 +80,11 @@ export function TemplatesPageContent({ id }: { id: string }) {
               Select a template to start your document
             </p>
           </div>
-          <Templates folderId={folderId} isOnboarding={isOnboarding} />
+          <Templates
+            folderId={folderId}
+            isOnboarding={isOnboarding}
+            templateId={templateId}
+          />
         </div>
       </div>
     </ReactHome>
