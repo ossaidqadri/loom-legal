@@ -364,14 +364,32 @@ export const auth = {
 
   async updateProfile(userData: Partial<IUser>): Promise<boolean> {
     const state = $auth.get();
-    if (!state.isAuthenticated || !state.user) return false;
+    if (!state.isAuthenticated || !state.user || !state.tokens) return false;
 
     $auth.set({ ...state, isLoading: true, error: null });
 
     try {
-      // TODO: Implement authService.updateProfile
-      // const updatedUser = await authService.updateProfile(userData);
-      const updatedUser = { ...state.user, ...userData }; // Placeholder
+      // Transform frontend fields to backend format
+      const backendUpdates: Partial<{ name: string; email: string }> = {};
+      if (userData.displayName !== undefined) {
+        backendUpdates.name = userData.displayName;
+      }
+      if (userData.email !== undefined) {
+        backendUpdates.email = userData.email;
+      }
+
+      // Call the backend API
+      const backendUser = await authService.updateProfile(
+        state.tokens.accessToken,
+        backendUpdates,
+      );
+
+      // Transform backend response to frontend format
+      const updatedUser: IUser = {
+        ...state.user,
+        displayName: backendUser.name,
+        email: backendUser.email,
+      };
 
       $auth.set({
         ...state,
@@ -379,19 +397,24 @@ export const auth = {
         isLoading: false,
       });
 
-      // Update cookies if necessary
+      // Update cookies with new user data
       const tokens = state.tokens;
       if (tokens) {
         clientCookies.setAuthCookies(tokens, updatedUser);
       }
 
+      showToast.success("Profile updated successfully");
       return true;
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Profile update failed";
       $auth.set({
         ...state,
-        error: error instanceof Error ? error.message : "Profile update failed",
+        error: errorMessage,
         isLoading: false,
       });
+      showToast.error("Failed to update profile", errorMessage);
+      console.error("Profile update error:", error);
       return false;
     }
   },

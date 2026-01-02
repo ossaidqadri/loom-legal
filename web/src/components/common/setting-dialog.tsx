@@ -80,8 +80,8 @@ function GeneralSettings() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      updateSettings({ name: editValue });
+                    onClick={async () => {
+                      await updateSettings({ name: editValue });
                       setEditingField(null);
                     }}
                   >
@@ -136,8 +136,8 @@ function GeneralSettings() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      updateSettings({ email: editValue });
+                    onClick={async () => {
+                      await updateSettings({ email: editValue });
                       setEditingField(null);
                     }}
                   >

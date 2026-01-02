@@ -100,7 +100,7 @@ let breadcrumbsUnsubscribe: (() => void) | null = null;
 
 // Collection initialization functions
 function initializeDocumentsWatcher(userId: string) {
-  if (documentsUnsubscribe) {
+  if (typeof documentsUnsubscribe === "function") {
     documentsUnsubscribe();
     documentsUnsubscribe = null;
   }
@@ -143,7 +143,7 @@ function initializeDocumentsWatcher(userId: string) {
 }
 
 function initializeFoldersWatcher(userId: string) {
-  if (foldersUnsubscribe) {
+  if (typeof foldersUnsubscribe === "function") {
     foldersUnsubscribe();
     foldersUnsubscribe = null;
   }
@@ -186,7 +186,7 @@ function initializeFoldersWatcher(userId: string) {
 }
 
 function initializeChatsWatcher(userId: string) {
-  if (chatsUnsubscribe) {
+  if (typeof chatsUnsubscribe === "function") {
     chatsUnsubscribe();
     chatsUnsubscribe = null;
   }
@@ -229,7 +229,7 @@ function initializeChatsWatcher(userId: string) {
 }
 
 function initializeCommentsWatcher(userId: string) {
-  if (commentsUnsubscribe) {
+  if (typeof commentsUnsubscribe === "function") {
     commentsUnsubscribe();
     commentsUnsubscribe = null;
   }
@@ -295,7 +295,7 @@ function initializeCommentsWatcher(userId: string) {
 }
 
 function initializeAnalysesWatcher(userId: string) {
-  if (analysesUnsubscribe) {
+  if (typeof analysesUnsubscribe === "function") {
     analysesUnsubscribe();
     analysesUnsubscribe = null;
   }
@@ -338,7 +338,7 @@ function initializeAnalysesWatcher(userId: string) {
 }
 
 function initializeSharedWithMeWatcher(userEmail: string) {
-  if (sharedWithMeUnsubscribe) {
+  if (typeof sharedWithMeUnsubscribe === "function") {
     sharedWithMeUnsubscribe();
     sharedWithMeUnsubscribe = null;
   }

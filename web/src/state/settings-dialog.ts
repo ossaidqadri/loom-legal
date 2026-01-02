@@ -83,7 +83,7 @@ export const setActiveSection = (section: SettingsSection) => {
   });
 };
 
-export const updateSettings = (updates: Partial<SettingsState>) => {
+export const updateSettings = async (updates: Partial<SettingsState>) => {
   // Only update the base settings (excluding auth-derived fields like name, email)
   const { name, email, ...baseUpdates } = updates;
 
@@ -92,7 +92,7 @@ export const updateSettings = (updates: Partial<SettingsState>) => {
   }
 
   if (name || email) {
-    auth.updateProfile({ displayName: name, email });
+    await auth.updateProfile({ displayName: name, email });
   }
 };
 
