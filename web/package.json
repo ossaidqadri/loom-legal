@@ -95,6 +95,7 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "extend-ai": "^0.0.13",
     "fuse.js": "^7.1.0",
     "harden-react-markdown": "^1.0.5",
     "idb-keyval": "^6.2.2",

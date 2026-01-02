@@ -399,7 +399,7 @@ export function AppSidebar({
       <input
         ref={fileInputRef}
         type="file"
-        accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        accept=".doc,.docx,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
         multiple
         onChange={handleFileChange}
         className="hidden"

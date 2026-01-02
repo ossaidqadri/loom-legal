@@ -8,6 +8,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB for documents
 const ALLOWED_TYPES = [
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/pdf",
 ];
 
 export interface DocumentUploadState {
@@ -33,7 +34,7 @@ export function useDocumentUpload() {
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return `File type '${file.type}' is not supported. Please upload Word documents (.doc, .docx).`;
+      return `File type '${file.type}' is not supported. Please upload Word documents (.doc, .docx) or PDF files (.pdf).`;
     }
 
     if (file.size > MAX_FILE_SIZE) {
@@ -75,11 +76,14 @@ export function useDocumentUpload() {
           };
         });
 
-        // Step 1: Convert document using API route
+        // Step 1: Convert document using appropriate API route based on file type
         const formData = new FormData();
         formData.append("file", file);
 
-        const convertResponse = await fetch("/api/convert-document", {
+        const isPDF = file.type === "application/pdf";
+        const convertEndpoint = isPDF ? "/api/convert-pdf" : "/api/convert-document";
+
+        const convertResponse = await fetch(convertEndpoint, {
           method: "POST",
           body: formData,
         });
