@@ -292,7 +292,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
     } else {
       performSearch(searchQuery);
     }
-  }, [chats, searchQuery, performSearch]);
+  }, [chats, searchQuery]);
 
   return (
     <div className="w-80 h-full bg-background/95 flex flex-col rounded-tl-lg">

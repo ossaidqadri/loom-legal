@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
 import { $collections } from "@/state/collections";
@@ -8,20 +9,23 @@ export function useChats() {
   const collections = useStore($collections);
 
   // Filter chats by owner if user is authenticated
-  const userChats =
-    authState.user && collections?.chats && Array.isArray(collections.chats)
+  const userChats = useMemo(() => {
+    return authState.user && collections?.chats && Array.isArray(collections.chats)
       ? collections.chats.filter((chat) => chat.owner === authState.user.id)
       : [];
+  }, [authState.user, collections?.chats]);
 
   // Deduplicate chats by ID (keep the first occurrence)
-  const seenIds = new Set<string>();
-  const uniqueChats = userChats.filter((chat) => {
-    if (seenIds.has(chat.id)) {
-      return false;
-    }
-    seenIds.add(chat.id);
-    return true;
-  });
+  const uniqueChats = useMemo(() => {
+    const seenIds = new Set<string>();
+    return userChats.filter((chat) => {
+      if (seenIds.has(chat.id)) {
+        return false;
+      }
+      seenIds.add(chat.id);
+      return true;
+    });
+  }, [userChats]);
 
   return {
     chats: uniqueChats,
