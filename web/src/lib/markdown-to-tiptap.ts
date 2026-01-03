@@ -151,11 +151,34 @@ function markdownToHTML(markdown: string): string {
 }
 
 
-export function chunksToTipTap(chunks: Array<{ content: string }>): MarkdownToTipTapResult {
+export function chunksToTipTap(
+  chunks: Array<{ content: string }>,
+  images?: Array<{ url: string; alt: string }>
+): MarkdownToTipTapResult {
   try {
     const combinedMarkdown = chunks.map((chunk) => chunk.content).join("\n\n");
 
-    return markdownToTipTap(combinedMarkdown);
+    const result = markdownToTipTap(combinedMarkdown);
+
+    if (images && images.length > 0 && result.success) {
+      const imageNodes: TipTapNode[] = images.map((img) => ({
+        type: "image",
+        attrs: {
+          src: img.url,
+          alt: img.alt,
+        },
+      }));
+
+      if (!result.content.content) {
+        result.content.content = [];
+      }
+
+      result.content.content.push(...imageNodes);
+
+      console.log("[chunksToTipTap] Injected images:", { count: images.length });
+    }
+
+    return result;
   } catch (error) {
     console.error("[chunksToTipTap] Conversion failed:", error);
     return {

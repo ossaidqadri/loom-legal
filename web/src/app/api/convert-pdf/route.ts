@@ -65,7 +65,7 @@ export async function POST(request: Request) {
 
     console.log("[convert-pdf] File uploaded:", { fileId });
 
-    console.log("[convert-pdf] Starting PDF parsing...");
+    console.log("[convert-pdf] Starting PDF parsing with maximum capability...");
     const parseResult = await client.parse({
       responseType: "json",
       file: {
@@ -75,7 +75,29 @@ export async function POST(request: Request) {
       config: {
         target: "markdown",
         chunkingStrategy: {
-          type: "page",
+          type: "section",
+          options: {
+            minCharacters: 100,
+            maxCharacters: 4000,
+          },
+        },
+        blockOptions: {
+          figures: {
+            enabled: true,
+            figureImageClippingEnabled: true,
+          },
+          tables: {
+            enabled: true,
+            targetFormat: "markdown",
+            tableHeaderContinuationEnabled: true,
+          },
+          text: {
+            signatureDetectionEnabled: true,
+          },
+        },
+        advancedOptions: {
+          pageRotationEnabled: true,
+          agenticOcrEnabled: true,
         },
       },
     });
@@ -88,8 +110,25 @@ export async function POST(request: Request) {
       throw new Error("No content extracted from PDF");
     }
 
+    console.log("[convert-pdf] Extracting images from blocks...");
+    const images: Array<{ url: string; alt: string }> = [];
+    for (const chunk of parseResult.chunks) {
+      if (chunk.blocks) {
+        for (const block of chunk.blocks) {
+          if (block.type === "figure" && (block.details as any)?.imageUrl) {
+            images.push({
+              url: (block.details as any).imageUrl,
+              alt: block.content || "Figure from PDF",
+            });
+          }
+        }
+      }
+    }
+
+    console.log("[convert-pdf] Found images:", { count: images.length });
+
     console.log("[convert-pdf] Converting markdown to TipTap...");
-    const tiptapResult = chunksToTipTap(parseResult.chunks);
+    const tiptapResult = chunksToTipTap(parseResult.chunks, images);
 
     if (!tiptapResult.success) {
       throw new Error(
