@@ -3,13 +3,6 @@ import { $auth } from "@/state/auth";
 
 const { default: CloudStore, Adapters } = cl;
 let cloudStore: typeof CloudStore | null = null;
-console.log("cl: ", CloudStore);
-// console.log('Adapters:', CloudStore, Adapters);
-// Environment configuration
-const CLOUDSTORE_CONFIG = {
-  URI: "https://client5.otherdev.com",
-  DATABASE_NAME: "cloudstore-demo-lexa",
-};
 
 function createCloudStore(
   accessToken?: string,
@@ -21,7 +14,8 @@ function createCloudStore(
   }
   const cl = new CloudStore({
     server: {
-      uri: CLOUDSTORE_CONFIG.URI,
+      throttleDelay: 1,
+      uri: process.env.NEXT_PUBLIC_CLOUDSTORE_SERVER_URL || "",
       access: {
         key: accessToken || "",
         tenant_id: tenantId || "default",
@@ -36,7 +30,7 @@ function createCloudStore(
       },
     },
     database: {
-      name: CLOUDSTORE_CONFIG.DATABASE_NAME,
+      name: process.env.NEXT_PUBLIC_CLOUDSTORE_DATABASE_NAME || "default",
     },
   });
   cl.connect();

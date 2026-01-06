@@ -36,6 +36,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
@@ -235,7 +236,20 @@ export function AppSidebar({
         <SidebarMenu className="p-0">
           <SidebarMenuItem className="px-2">
             <SidebarMenuButton asChild>
-              <a href="/home" className="flex items-center gap-2">
+              <a
+                href="/home"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  const sidebar = document.querySelector('[data-mobile="true"]');
+                  if (sidebar) {
+                    // Close mobile sidebar when clicking on logo
+                    const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                    if (closeBtn) {
+                      (closeBtn as HTMLButtonElement).click();
+                    }
+                  }
+                }}
+              >
                 <img src="/logo-new.svg" alt="Lexa" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
@@ -280,7 +294,20 @@ export function AppSidebar({
               pathname === "/home" ? "bg-accent text-accent-foreground" : ""
             }
           >
-            <a href={"/home"} className="flex items-center justify-between">
+            <a
+              href={"/home"}
+              className="flex items-center justify-between"
+              onClick={() => {
+                const sidebar = document.querySelector('[data-mobile="true"]');
+                if (sidebar) {
+                  // Close mobile sidebar when clicking on navigation link
+                  const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                  if (closeBtn) {
+                    (closeBtn as HTMLButtonElement).click();
+                  }
+                }
+              }}
+            >
               <div className="flex items-center gap-2">
                 <HomeIcon className="w-4 h-4 " />
                 <span>Home</span>
@@ -305,6 +332,16 @@ export function AppSidebar({
                       <a
                         href={item.url}
                         className="flex items-center justify-between"
+                        onClick={() => {
+                          const sidebar = document.querySelector('[data-mobile="true"]');
+                          if (sidebar) {
+                            // Close mobile sidebar when clicking on navigation link
+                            const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                            if (closeBtn) {
+                              (closeBtn as HTMLButtonElement).click();
+                            }
+                          }
+                        }}
                       >
                         <div className="flex items-center gap-2">
                           <item.icon className="w-4 h-4 " />
@@ -341,7 +378,21 @@ export function AppSidebar({
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="https://lexa-landing-970345417081.asia-south1.run.app/" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://lexa-landing-970345417081.asia-south1.run.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  const sidebar = document.querySelector('[data-mobile="true"]');
+                  if (sidebar) {
+                    // Close mobile sidebar when clicking on navigation link
+                    const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                    if (closeBtn) {
+                      (closeBtn as HTMLButtonElement).click();
+                    }
+                  }
+                }}
+              >
                 <ArrowUpRight className="w-4 h-4 " />
                 <span>Lexa Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
@@ -355,7 +406,21 @@ export function AppSidebar({
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="https://lexa-landing-970345417081.asia-south1.run.app/about" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://lexa-landing-970345417081.asia-south1.run.app/about"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  const sidebar = document.querySelector('[data-mobile="true"]');
+                  if (sidebar) {
+                    // Close mobile sidebar when clicking on navigation link
+                    const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                    if (closeBtn) {
+                      (closeBtn as HTMLButtonElement).click();
+                    }
+                  }
+                }}
+              >
                 <InfoIcon className="w-4 h-4 " />
                 <span>About Lexa Pro</span>
               </a>
@@ -376,7 +441,19 @@ export function AppSidebar({
                 asChild
                 className="w-full justify-start"
               >
-                <a href={item.url}>
+                <a
+                  href={item.url}
+                  onClick={() => {
+                    const sidebar = document.querySelector('[data-mobile="true"]');
+                    if (sidebar) {
+                      // Close mobile sidebar when clicking on navigation link
+                      const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                      if (closeBtn) {
+                        (closeBtn as HTMLButtonElement).click();
+                      }
+                    }
+                  }}
+                >
                   <item.icon className="w-4 h-4 " />
                   <span>{item.title}</span>
                 </a>

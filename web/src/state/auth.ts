@@ -88,7 +88,7 @@ function saveAuth(user: IUser, tokens: IAuthTokens): void {
     error: null,
   });
   clientCookies.setAuthCookies(tokens, user);
-  startTokenRefreshTimer();
+  // startTokenRefreshTimer();
 }
 
 function clearAuth(): void {

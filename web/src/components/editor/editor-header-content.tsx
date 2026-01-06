@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
 import { $collections } from "@/state/collections";
+import { FileMenu, EditMenu, ViewMenu } from "./file-menu";
 import { EditableTitle } from "./editable-title";
 import { DownloadButton } from "./download-button";
 import { ShareDialog } from "./share-dialog";
