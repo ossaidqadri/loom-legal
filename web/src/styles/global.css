@@ -93,11 +93,11 @@
   --popover-foreground: oklch(0.18 0 0);
   --primary: var(--lexa-primary);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.88 0 0);
+  --secondary: oklch(.96 0 0);
   --secondary-foreground: oklch(0.18 0 0);
   --muted: oklch(0.9 0 0);
   --muted-foreground: oklch(0.38 0 0);
-  --accent: oklch(0.92 0 0);
+  --accent: oklch(.96 0 0);
   --accent-foreground: oklch(0.18 0 0);
   --destructive: oklch(0.6 0.18 22.216);
   --border: oklch(0 0 0 / 10%);
@@ -108,7 +108,8 @@
   --chart-3: oklch(0.82 0.188 70.08);
   --chart-4: oklch(0.72 0.265 303.9);
   --chart-5: oklch(0.74 0.246 16.439);
-  --sidebar: hsl(240 4.8% 95.9%);
+  /* Main navigation and backgrounds */
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: hsl(240 5.9% 10%);
   --sidebar-primary: hsl(224.3 76.3% 48%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
@@ -667,9 +668,11 @@ body {
   transition: opacity 150ms ease-in-out, visibility 150ms ease-in-out;
   margin-bottom: 0;
 }
+
 @utility no-scrollbar {
   @apply [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
 }
+
 .comment-highlight[data-comment-text]:hover::after {
   opacity: 1;
   visibility: visible;
@@ -722,7 +725,8 @@ body {
 }
 
 .comment-mark-indicator:hover {
-  background-color: rgba(59, 130, 246, 0.1); /* light blue background on hover */
+  background-color: rgba(59, 130, 246, 0.1);
+  /* light blue background on hover */
 }
 
 .comment-mark-indicator::after {
@@ -735,12 +739,14 @@ body {
 }
 
 .comment-mark-indicator.comment-resolved {
-  text-decoration-color: #10b981; /* green for resolved */
+  text-decoration-color: #10b981;
+  /* green for resolved */
   text-decoration-style: wavy;
 }
 
 .comment-mark-indicator.comment-unresolved {
-  text-decoration-color: #3b82f6; /* blue for unresolved */
+  text-decoration-color: #3b82f6;
+  /* blue for unresolved */
   text-decoration-style: wavy;
 }
 
