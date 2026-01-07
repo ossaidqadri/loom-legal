@@ -6,6 +6,7 @@ import type { PageSettings } from "../lib/page-config";
 
 // Editor instance
 export const editorInstance = atom<Editor | null>(null);
+export const $pageSettingsDialogOpen = atom<boolean>(false);
 
 // AI prompt state
 export const aiPromptState = atom({

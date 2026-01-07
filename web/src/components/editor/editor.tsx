@@ -70,7 +70,7 @@ import { Image } from "@/components/tiptap-node/image-node/image-node-extension"
 import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
-
+import { PageSettingsDialog } from "./page-settings-dialog";
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
     default: m.EditorAIChatPanel,
@@ -482,32 +482,32 @@ const DocumentEditor = ({
         ...(previewMode
           ? []
           : [
-              CollaborationCaret.configure({
-                provider: provider,
-                user: {
-                  id: currentUser?.id || "anonymous",
-                  name:
-                    currentUser?.displayName ||
-                    currentUser?.email ||
-                    "Anonymous User",
-                  color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
-                },
-              }),
-              Collaboration.configure({
-                document: yDocRef.current,
-              }),
-              CommentExtension.configure({
-                documentId: documentId,
-                onCommentClick: (commentId: string) => {
-                  // Handler for when a comment mark is clicked - highlight in sidebar
-                  handleSidebarCommentClick(commentId);
-                },
-                onOpenSidebar: () => {
-                  // Handler to open sidebar when comment is clicked
-                  editorActions.setCommentsSidebarOpen(true);
-                },
-              }),
-            ]),
+            CollaborationCaret.configure({
+              provider: provider,
+              user: {
+                id: currentUser?.id || "anonymous",
+                name:
+                  currentUser?.displayName ||
+                  currentUser?.email ||
+                  "Anonymous User",
+                color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+              },
+            }),
+            Collaboration.configure({
+              document: yDocRef.current,
+            }),
+            CommentExtension.configure({
+              documentId: documentId,
+              onCommentClick: (commentId: string) => {
+                // Handler for when a comment mark is clicked - highlight in sidebar
+                handleSidebarCommentClick(commentId);
+              },
+              onOpenSidebar: () => {
+                // Handler to open sidebar when comment is clicked
+                editorActions.setCommentsSidebarOpen(true);
+              },
+            }),
+          ]),
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;
@@ -1245,7 +1245,7 @@ const DocumentEditor = ({
       const updatedSignatureRequests = documentData.signatureRequests?.map(
         (req) =>
           (req.userId === currentUser.id || req.email === currentUser.email) &&
-          req.status === "pending"
+            req.status === "pending"
             ? { ...req, status: "signed" as const }
             : req,
       );
@@ -1474,76 +1474,76 @@ const DocumentEditor = ({
             getSidebarMargin,
           )}
         >
-        <div className="w-full">
-          <div className="flex items-center w-full py-1 gap-2">
-            <div className="flex-1 min-w-0">
-              {permissions.canEdit && !isDocumentLocked && (
-                <Suspense
-                  fallback={
-                    <div className="h-12 bg-neutral-200 animate-pulse" />
-                  }
-                >
-                  <EditorControls
-                    canEdit={permissions.canEdit}
-                    forceSave={forceSave}
-                    saveStatus={saveStatus}
-                  />
-                </Suspense>
-              )}
-              {isDocumentLocked && (
-                <div className="flex items-center gap-2 px-4 py-2 text-sm">
-                  <Lock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">
-                    Document is locked - Signature(s) applied
-                  </span>
-                  {canUnlockDocument && (
-                    <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowUnlockDialog(true)}
-                        className="ml-2"
-                      >
-                        Unlock Document
-                      </Button>
+          <div className="w-full">
+            <div className="flex items-center w-full py-1 gap-2">
+              <div className="flex-1 min-w-0">
+                {permissions.canEdit && !isDocumentLocked && (
+                  <Suspense
+                    fallback={
+                      <div className="h-12 bg-neutral-200 animate-pulse" />
+                    }
+                  >
+                    <EditorControls
+                      canEdit={permissions.canEdit}
+                      forceSave={forceSave}
+                      saveStatus={saveStatus}
+                    />
+                  </Suspense>
+                )}
+                {isDocumentLocked && (
+                  <div className="flex items-center gap-2 px-4 py-2 text-sm">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">
+                      Document is locked - Signature(s) applied
+                    </span>
+                    {canUnlockDocument && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowUnlockDialog(true)}
+                          className="ml-2"
+                        >
+                          Unlock Document
+                        </Button>
 
-                      {/* Confirmation Dialog for Unlocking */}
-                      <Dialog
-                        open={showUnlockDialog}
-                        onOpenChange={setShowUnlockDialog}
-                      >
-                        <DialogContent className="bg-background border border-border shadow-lg">
-                          <DialogHeader>
-                            <DialogTitle>Confirm Document Unlock</DialogTitle>
-                            <DialogDescription>
-                              This action will clear all signatures and revert
-                              the document to its unsigned state. All signature
-                              marks will be converted back to pending status.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <DialogFooter>
-                            <Button
-                              variant="outline"
-                              onClick={() => setShowUnlockDialog(false)}
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              onClick={handleUnlockDocument}
-                            >
-                              Confirm Unlock
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    </>
-                  )}
-                </div>
-              )}
+                        {/* Confirmation Dialog for Unlocking */}
+                        <Dialog
+                          open={showUnlockDialog}
+                          onOpenChange={setShowUnlockDialog}
+                        >
+                          <DialogContent className="bg-background border border-border shadow-lg">
+                            <DialogHeader>
+                              <DialogTitle>Confirm Document Unlock</DialogTitle>
+                              <DialogDescription>
+                                This action will clear all signatures and revert
+                                the document to its unsigned state. All signature
+                                marks will be converted back to pending status.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                              <Button
+                                variant="outline"
+                                onClick={() => setShowUnlockDialog(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                onClick={handleUnlockDocument}
+                              >
+                                Confirm Unlock
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
         </div>
       )}
 
@@ -1697,7 +1697,7 @@ const DocumentEditor = ({
             top: flagTooltip.position.y,
             maxWidth: "320px",
           }}
-          onMouseEnter={() => {}}
+          onMouseEnter={() => { }}
           onMouseLeave={() => setFlagTooltip(null)}
         >
           <div
@@ -1717,13 +1717,12 @@ const DocumentEditor = ({
                     {flagTooltip.type === "red" ? "Red Flag" : "Green Flag"}
                   </h4>
                   <span
-                    className={`text-xs px-1.5 py-0.5 rounded ${
-                      flagTooltip.severity === "high"
-                        ? "bg-red-200 text-red-800"
-                        : flagTooltip.severity === "medium"
-                          ? "bg-yellow-200 text-yellow-800"
-                          : "bg-blue-200 text-blue-800"
-                    }`}
+                    className={`text-xs px-1.5 py-0.5 rounded ${flagTooltip.severity === "high"
+                      ? "bg-red-200 text-red-800"
+                      : flagTooltip.severity === "medium"
+                        ? "bg-yellow-200 text-yellow-800"
+                        : "bg-blue-200 text-blue-800"
+                      }`}
                   >
                     {flagTooltip.severity}
                   </span>
@@ -1781,27 +1780,30 @@ const DocumentEditor = ({
       {/* Signature Panel - Hidden in preview mode */}
       {!previewMode && (
         <SignaturePanel
-        isOpen={isSignaturePanelOpen}
-        onClose={() => {
-          setIsSignaturePanelOpen(false);
-          setSignatureContext(null);
-          // Ensure editor returns to normal state and is focused
-          if (editor) {
-            editor.commands.focus();
+          isOpen={isSignaturePanelOpen}
+          onClose={() => {
+            setIsSignaturePanelOpen(false);
+            setSignatureContext(null);
+            // Ensure editor returns to normal state and is focused
+            if (editor) {
+              editor.commands.focus();
+            }
+          }}
+          onPlaceSignature={(dataUrl, signatureType) =>
+            handleSignatureComplete(dataUrl, signatureType)
           }
-        }}
-        onPlaceSignature={(dataUrl, signatureType) =>
-          handleSignatureComplete(dataUrl, signatureType)
-        }
-        document={documentData}
-        signatureCount={documentData?.signatures?.length || 0}
-        isSignatureRequest={!!userSignatureRequest}
-        signatureType={signatureContext?.type}
-        zoneEmail={signatureContext?.email}
-        affectedZonesCount={1}
-        signatureContext={signatureContext}
+          document={documentData}
+          signatureCount={documentData?.signatures?.length || 0}
+          isSignatureRequest={!!userSignatureRequest}
+          signatureType={signatureContext?.type}
+          zoneEmail={signatureContext?.email}
+          affectedZonesCount={1}
+          signatureContext={signatureContext}
         />
       )}
+      {/* Page Settings Dialog */}
+      <PageSettingsDialog
+      />
     </Fragment>
   );
 };

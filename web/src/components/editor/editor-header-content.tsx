@@ -316,6 +316,13 @@ export function EditorHeaderContent({
 
         {/* Desktop Actions */}
         <div className="flex items-center gap-2">
+          {/* Menu Bar */}
+          {/* <div className="flex items-center gap-1">
+            <FileMenu />
+            <EditMenu />
+            <ViewMenu />
+          </div> */}
+
           {/* Owner Role Badge */}
           {permissions?.accessLevel && (
             <TooltipProvider>

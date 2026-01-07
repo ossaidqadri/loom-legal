@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   File,
+  FileText,
   FolderOpen,
   Save,
   Download,
@@ -57,14 +58,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
-import { editorActions, editorInstance } from "@/state/editor";
+import { $pageSettingsDialogOpen, editorActions, editorInstance} from "@/state/editor";
 import { useCloudStore } from "@/hooks/use-cloudstore";
+// import { PageSettingsDialog } from "./page-settings-dialog";
 
 export function FileMenu() {
   const router = useRouter();
   const { user: currentUser } = useStore($auth);
   const { duplicateDocument, deleteDocument } = useCloudStore();
   const [isSaving, setIsSaving] = useState(false);
+
 
   const handleNewDocument = () => {
     router.push("/document/new/templates");
@@ -195,6 +198,10 @@ export function FileMenu() {
           <DropdownMenuItem onClick={handleSaveAs} aria-label="Save document as">
             <Save className="mr-2 h-4 w-4" aria-hidden="true" />
             <span>Save As</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => $pageSettingsDialogOpen.set(true)} aria-label="Page settings">
+            <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
+            <span>Page Settings</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleDownload} aria-label="Download document">
@@ -486,4 +493,4 @@ export function ToolsMenu() {
   );
 }
 
-export { FileMenu, EditMenu, ViewMenu, FormatMenu, InsertMenu, ToolsMenu };
+// export { FileMenu, EditMenu, ViewMenu, FormatMenu, InsertMenu, ToolsMenu };
