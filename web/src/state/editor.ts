@@ -25,14 +25,14 @@ export const collaborationState = atom({
 
 // Page settings state
 export const pageSettingsState = atom({
-  pageSize: "a4",
+  pageSize: "letter",
   orientation: "portrait",
   marginTop: 1,
   marginBottom: 1,
   marginLeft: 1,
   marginRight: 1,
-  customWidth: 8.27,
-  customHeight: 11.69,
+  customWidth: 8.5,
+  customHeight: 11,
 });
 
 // Editor UI state

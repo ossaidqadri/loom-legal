@@ -1557,10 +1557,11 @@ const DocumentEditor = ({
           !previewMode && getSidebarMargin,
         )}
       >
-        <div className="max-w-4xl mx-auto relative overflow-hidden">
+        <div className="max-w-[8.5in] mx-auto relative overflow-hidden">
           <EditorContent
             editor={editor}
-            className="w-full h-full bg-white overflow-hidden"
+            className="w-full bg-white overflow-hidden"
+            style={{ minWidth: "8.5in", minHeight: "11in" }}
           />
         </div>
       </div>

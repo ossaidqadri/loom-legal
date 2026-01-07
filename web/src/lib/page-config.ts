@@ -73,7 +73,7 @@ export interface PaginationPlusConfig {
  * Default page settings (Letter, Portrait, 1" margins)
  */
 export const DEFAULT_PAGE_SETTINGS: PageSettings = {
-  pageSize: "a4",
+  pageSize: "letter",
   orientation: "portrait",
   margins: {
     top: 1,
