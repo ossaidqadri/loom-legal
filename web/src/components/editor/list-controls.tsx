@@ -52,7 +52,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         className={`h-8 w-8 p-0 transition-all ${
           formatState.isBulletList
             ? "text-white"
-            : "bg-slate-400/20 hover:bg-slate-400/30"
+            : "hover:bg-accent"
         }`}
         style={
           formatState.isBulletList
@@ -73,7 +73,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         className={`h-8 w-8 p-0 transition-all ${
           formatState.isOrderedList
             ? "text-white"
-            : "bg-slate-400/20 hover:bg-slate-400/30"
+            : "hover:bg-accent"
         }`}
         style={
           formatState.isOrderedList
@@ -94,7 +94,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
               size="sm"
               onClick={handleOutdent}
               disabled={disabled}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Decrease indent"
             >
               <Outdent className="h-4 w-4" />
@@ -106,7 +106,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
               size="sm"
               onClick={handleIndent}
               disabled={disabled}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Increase indent"
             >
               <Indent className="h-4 w-4" />

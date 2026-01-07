@@ -59,6 +59,7 @@ export function EditorHeaderContent({
   const saveStatus = editorUI.saveStatus;
   const lastSaved = editorUI.lastSaved;
   const errorMessage = editorUI.saveErrorMessage;
+  const hasUnsavedChanges = editorUI.hasUnsavedChanges;
   const { comments } = useComments(documentId);
 
   // Load document from unified collections store
@@ -298,6 +299,16 @@ export function EditorHeaderContent({
                 </Tooltip>
               </TooltipProvider>
             )}
+          </div>
+        )}
+
+        {/* Unsaved Changes Indicator - shown when there are changes but not currently saving */}
+        {hasUnsavedChanges && saveStatus !== "saving" && (
+          <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-2 text-yellow-600">
+              <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+              <span className="text-xs whitespace-nowrap">Unsaved changes</span>
+            </div>
           </div>
         )}
 

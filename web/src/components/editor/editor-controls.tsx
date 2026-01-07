@@ -152,8 +152,8 @@ export function EditorControls({
               className={cn(
                 "h-8 w-8 p-0 transition-all",
                 formatState.isBold
-                  ? "text-white shadow-[0_0_8px_rgba(29,99,96,0.5)]"
-                  : "bg-slate-400/20 hover:bg-slate-400/30",
+                  ? "text-white"
+                  : "hover:bg-accent",
               )}
               style={
                 formatState.isBold
@@ -175,8 +175,8 @@ export function EditorControls({
               className={cn(
                 "h-8 w-8 p-0 transition-all",
                 formatState.isItalic
-                  ? "text-white shadow-[0_0_8px_rgba(29,99,96,0.5)]"
-                  : "bg-slate-400/20 hover:bg-slate-400/30",
+                  ? "text-white"
+                  : "hover:bg-accent",
               )}
               style={
                 formatState.isItalic
@@ -198,8 +198,8 @@ export function EditorControls({
               className={cn(
                 "h-8 w-8 p-0 transition-all",
                 formatState.isUnderline
-                  ? "text-white shadow-[0_0_8px_rgba(29,99,96,0.5)]"
-                  : "bg-slate-400/20 hover:bg-slate-400/30",
+                  ? "text-white"
+                  : "hover:bg-accent",
               )}
               style={
                 formatState.isUnderline
@@ -221,8 +221,8 @@ export function EditorControls({
               className={cn(
                 "h-8 w-8 p-0 transition-all",
                 formatState.isStrikethrough
-                  ? "text-white shadow-[0_0_8px_rgba(29,99,96,0.5)]"
-                  : "bg-slate-400/20 hover:bg-slate-400/30",
+                  ? "text-white"
+                  : "hover:bg-accent",
               )}
               style={
                 formatState.isStrikethrough
@@ -252,7 +252,7 @@ export function EditorControls({
               variant="ghost"
               size="sm"
               onClick={() => editorActions.setTextAlign("left")}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Align Left"
               disabled={!canEdit}
               title="Align Left (Ctrl+Shift+L)"
@@ -263,7 +263,7 @@ export function EditorControls({
               variant="ghost"
               size="sm"
               onClick={() => editorActions.setTextAlign("center")}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Align Center"
               disabled={!canEdit}
               title="Align Center (Ctrl+Shift+C)"
@@ -274,7 +274,7 @@ export function EditorControls({
               variant="ghost"
               size="sm"
               onClick={() => editorActions.setTextAlign("right")}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Align Right"
               disabled={!canEdit}
               title="Align Right (Ctrl+Shift+R)"
@@ -285,7 +285,7 @@ export function EditorControls({
               variant="ghost"
               size="sm"
               onClick={() => editorActions.setTextAlign("justify")}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Justify"
               disabled={!canEdit}
               title="Justify (Ctrl+Shift+J)"
@@ -325,7 +325,7 @@ export function EditorControls({
                   !editorUIState.get().isCommentsSidebarOpen,
                 );
               }}
-              className="h-8 w-8 p-0 md:hidden transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 md:hidden transition-all hover:bg-accent"
               aria-label="Open comments"
               title="Comments"
             >
@@ -341,7 +341,7 @@ export function EditorControls({
                   !editorUIState.get().isSignatureSidebarOpen,
                 );
               }}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Open signature zones panel"
               title="Manage signature zones"
             >
@@ -355,7 +355,7 @@ export function EditorControls({
                 // Trigger download via custom event
                 window.dispatchEvent(new CustomEvent("document-print-requested"));
               }}
-              className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Download document"
               title="Download document"
             >

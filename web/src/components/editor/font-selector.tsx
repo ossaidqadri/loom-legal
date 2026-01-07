@@ -113,15 +113,20 @@ export function FontSelector({ disabled = false }: { disabled?: boolean }) {
       disabled={disabled}
     >
       <SelectTrigger
-        className="w-32 sm:w-36 h-7 sm:h-8 text-xs sm:text-sm border-input bg-background hover:bg-muted/50 transition-colors"
+        className="w-32 sm:w-36 h-7 sm:h-8 text-xs sm:text-sm hover:bg-muted/50 transition-colors"
         disabled={disabled}
       >
         <SelectValue placeholder="Select font">
-          <span className="truncate">{currentFontLabel}</span>
+          <span
+            className="truncate"
+            style={{ fontFamily: currentFont }}
+          >
+            {currentFontLabel}
+          </span>
         </SelectValue>
       </SelectTrigger>
       <SelectContent className="max-h-124 overflow-y-auto min-w-[220px] sm:min-w-[240px]">
-        {Object.entries(groupedFonts).map(([category, fonts]) => (
+        {Object.entries(groupedFonts).map(([category, fonts]) => ( 
           <div key={category}>
             <div className="px-3 py-1.5 sm:py-2 text-xs font-medium text-muted-foreground border-b bg-muted/30">
               {category}

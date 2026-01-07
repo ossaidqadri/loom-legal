@@ -18,6 +18,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { editorActions } from "@/state/editor";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -576,6 +577,8 @@ export function ShareDialog({
 
       if (success) {
         onOpenChange(false);
+        // Mark as saved since sharing settings update was successful
+        editorActions.markAsSaved();
       } else {
         alert("Failed to update sharing settings");
       }

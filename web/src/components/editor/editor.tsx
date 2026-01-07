@@ -555,26 +555,29 @@ const DocumentEditor = ({
       },
       onUpdate: ({ editor, transaction }) => {
         // Update comment ranges when document changes
-        if (!transaction.docChanged) return;
+        if (transaction.docChanged) {
+          // NEW: Mark as having unsaved changes
+          editorActions.markAsChanged();
 
-        const mapping = transaction.mapping;
-        comments.forEach((comment) => {
-          const newFrom = mapping.map(comment.range.from);
-          const newTo = mapping.map(comment.range.to);
+          const mapping = transaction.mapping;
+          comments.forEach((comment) => {
+            const newFrom = mapping.map(comment.range.from);
+            const newTo = mapping.map(comment.range.to);
 
-          if (newFrom !== comment.range.from || newTo !== comment.range.to) {
-            updateComment(comment.id, comment.content).then(() => {
-              // Update range in CloudStore
-              const commentsCollection = cloudStore?.collection("comments");
-              const query = cloudStore?.query.where("id", "EQUAL", comment.id);
-              if (commentsCollection && query) {
-                commentsCollection.update(query, {
-                  range: { from: newFrom, to: newTo },
-                });
-              }
-            });
-          }
-        });
+            if (newFrom !== comment.range.from || newTo !== comment.range.to) {
+              updateComment(comment.id, comment.content).then(() => {
+                // Update range in CloudStore
+                const commentsCollection = cloudStore?.collection("comments");
+                const query = cloudStore?.query.where("id", "EQUAL", comment.id);
+                if (commentsCollection && query) {
+                  commentsCollection.update(query, {
+                    range: { from: newFrom, to: newTo },
+                  });
+                }
+              });
+            }
+          });
+        }
       },
       editable: previewMode ? false : permissions.canEdit && !isDocumentLocked,
       editorProps,
@@ -1258,6 +1261,11 @@ const DocumentEditor = ({
           // @ts-ignore
           signatureMarks: currentMarks,
           signatureRequests: updatedSignatureRequests,
+        }).then((success) => {
+          if (success) {
+            // Mark as saved since signature update was successful
+            editorActions.markAsSaved();
+          }
         });
       }, 0);
 
@@ -1292,12 +1300,17 @@ const DocumentEditor = ({
       });
     });
 
-    await updateDocument(documentData._id, {
+    const success = await updateDocument(documentData._id, {
       signatures: [],
       // @ts-ignore
       signatureMarks: resetMarks,
       signatureRequests: resetRequests,
     });
+
+    if (success) {
+      // Mark as saved since unlock operation was successful
+      editorActions.markAsSaved();
+    }
 
     setShowUnlockDialog(false);
   }, [documentData, canUnlockDocument, editor, updateDocument]);

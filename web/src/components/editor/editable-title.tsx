@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { cn } from "@/lib/utils";
+import { editorActions } from "@/state/editor";
 
 interface EditableTitleProps {
   title: string;
@@ -335,6 +336,8 @@ export function EditableTitle({
       if (success) {
         onTitleChange(trimmed);
         setIsEditing(false);
+        // Mark as saved since title update was successful
+        editorActions.markAsSaved();
       } else {
         setError("Failed to update title");
         setLocalTitle(title); // Revert
@@ -383,9 +386,14 @@ export function EditableTitle({
 
       // Try to save to CloudStore
       try {
-        await updateDocument(documentId, {
+        const success = await updateDocument(documentId, {
           title: template.title,
         });
+
+        if (success) {
+          // Mark as saved since template title update was successful
+          editorActions.markAsSaved();
+        }
       } catch (_updateErr) {
         // Template still applied to editor even if save fails
         setError("Template applied but save failed");

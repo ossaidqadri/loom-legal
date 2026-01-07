@@ -57,6 +57,7 @@ export const editorUIState = atom({
   saveStatus: "idle" as "idle" | "saving" | "saved" | "error",
   lastSaved: null as Date | null,
   saveErrorMessage: null as string | null,
+  hasUnsavedChanges: false,
 });
 
 // Editor format state for toolbar buttons
@@ -289,42 +290,130 @@ export const editorActions = {
 
   setParagraph: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setParagraph().run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setParagraph();
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading1: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 1 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 1 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading2: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 2 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 2 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading3: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 3 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 3 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading4: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 4 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 4 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading5: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 5 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 5 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading6: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 6 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 6 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setSubtitle: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 2 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 2, class: "subtitle" });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   // Text alignment
@@ -542,5 +631,35 @@ export const editorActions = {
     if (editor) {
       editor.chain().focus().insertTableOfContents().run();
     }
+  },
+
+  // Unsaved changes tracking
+  markAsChanged: () => {
+    const current = editorUIState.get();
+    if (!current.hasUnsavedChanges && current.saveStatus !== "saving") {
+      editorUIState.set({
+        ...current,
+        hasUnsavedChanges: true,
+      });
+    }
+  },
+
+  markAsSaved: () => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      hasUnsavedChanges: false,
+      saveStatus: "saved",
+      lastSaved: new Date(),
+    });
+  },
+
+  saveFailed: () => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      saveStatus: "error",
+      hasUnsavedChanges: true, // Keep unsaved changes flag since save failed
+    });
   },
 };

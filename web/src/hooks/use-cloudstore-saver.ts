@@ -6,6 +6,7 @@ import { useCloudStore } from "./use-cloudstore";
 import { useOnlineStatus } from "./use-online-status";
 import { offlineQueue } from "@/lib/offline-queue";
 import { toast } from "sonner";
+import { editorActions } from "@/state/editor";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -103,6 +104,8 @@ export function useCloudStoreSaver(
           setSaveStatus("saved");
           setLastSaved(now);
           retryCount.current = 0;
+          // NEW: Mark as saved in editor state
+          editorActions.markAsSaved();
           console.log("Document saved successfully", { documentId, wordCount });
           return true;
         } else {
@@ -114,6 +117,8 @@ export function useCloudStoreSaver(
           error instanceof Error ? error.message : "Unknown error",
         );
         setSaveStatus("error");
+        // NEW: Mark save failure in editor state
+        editorActions.saveFailed();
         return false;
       }
     },

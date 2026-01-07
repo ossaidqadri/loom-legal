@@ -8,6 +8,10 @@ Plan for implementing an efficient "Unsaved Changes" indicator that accurately r
 - `onUpdate` already handles content changes and comment range updates
 - `onSelectionUpdate` handles text selection changes
 - Both events are already debounced for performance
+- EditableTitle component has its own independent save mechanism using `updateDocument`
+- Signature operations also use `updateDocument` for saving
+- Sharing/permissions use `updateDocument` for saving
+- All use the same underlying CloudStore update mechanism
 
 ## Target Architecture
 - Add `hasUnsavedChanges` boolean flag to `editorUIState`
@@ -109,3 +113,5 @@ const showUnsavedIndicator = hasUnsavedChanges && saveStatus !== "saving";
 - Successful saves should clear the unsaved changes state
 - Concurrent changes during save operations
 - Document loading should initialize state correctly
+- Different save sources (content, title, signatures) should all clear the flag when successful
+- Need to distinguish between content changes and other changes for accurate tracking

@@ -56,7 +56,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
             variant="ghost"
             size="sm"
             disabled={disabled}
-            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+            className="h-8 w-8 p-0 transition-all hover:bg-accent"
           >
             <Grid3X3 className="h-4 w-4" />
           </Button>
@@ -115,7 +115,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
             variant="ghost"
             size="sm"
             disabled={disabled}
-            className="h-8 w-8 p-0 transition-all bg-slate-400/20 hover:bg-slate-400/30"
+            className="h-8 w-8 p-0 transition-all hover:bg-accent"
             aria-label="Insert table"
           >
             <TableIcon className="h-4 w-4" />
@@ -135,7 +135,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
       </DropdownMenu>
 
       <Dialog open={insertDialogOpen} onOpenChange={setInsertDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md bg-background border border-border shadow-lg rounded-lg">
           <DialogHeader>
             <DialogTitle>Insert Table</DialogTitle>
           </DialogHeader>
@@ -149,6 +149,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
                     size="sm"
                     onClick={() => setRows(Math.max(1, rows - 1))}
                     disabled={rows <= 1}
+                    className="hover:bg-accent"
                   >
                     <Minus className="h-3 w-3" />
                   </Button>
@@ -166,6 +167,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
                     size="sm"
                     onClick={() => setRows(Math.min(20, rows + 1))}
                     disabled={rows >= 20}
+                    className="hover:bg-accent"
                   >
                     <Plus className="h-3 w-3" />
                   </Button>
@@ -179,6 +181,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
                     size="sm"
                     onClick={() => setCols(Math.max(1, cols - 1))}
                     disabled={cols <= 1}
+                    className="hover:bg-accent"
                   >
                     <Minus className="h-3 w-3" />
                   </Button>
@@ -196,6 +199,7 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
                     size="sm"
                     onClick={() => setCols(Math.min(10, cols + 1))}
                     disabled={cols >= 10}
+                    className="hover:bg-accent"
                   >
                     <Plus className="h-3 w-3" />
                   </Button>
@@ -206,10 +210,17 @@ export function TableControls({ disabled = false }: { disabled?: boolean }) {
               <Button
                 variant="outline"
                 onClick={() => setInsertDialogOpen(false)}
+                className="hover:bg-accent"
               >
                 Cancel
               </Button>
-              <Button onClick={handleInsertCustomTable}>Insert Table</Button>
+              <Button
+                onClick={handleInsertCustomTable}
+                style={{ backgroundColor: "var(--lexa-primary)" }}
+                className="text-white hover:opacity-90"
+              >
+                Insert Table
+              </Button>
             </div>
           </div>
         </DialogContent>
