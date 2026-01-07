@@ -125,7 +125,7 @@ export const paginationConfig = computed(pageSettingsState, (settings) => {
 
   const config = generatePaginationConfig(pageSettings, {
     pageGap: 20,
-    pageBreakBackground: "var(--color-neutral-200)",
+    pageBreakBackground: "var(--secondary)",
     headerHeight: headerHeightPx, // Use top margin as header height
     footerHeight: footerHeightPx, // Use bottom margin as footer height
   });

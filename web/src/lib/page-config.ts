@@ -209,7 +209,7 @@ export function generatePaginationConfig(
 
   const {
     pageGap = 20,
-    pageBreakBackground = "#f3f4f6",
+    pageBreakBackground = "var(--secondary)",
     headerHeight = 0,
     footerHeight = 0,
   } = options;
