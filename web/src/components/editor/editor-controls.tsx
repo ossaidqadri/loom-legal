@@ -39,6 +39,7 @@ import { FontSizeSelector } from "./font-size-selector";
 import { ListControls } from "./list-controls";
 import { TableControls } from "./table-controls";
 import { TypographySelector } from "./typography-selector";
+import { AlignmentSelector } from "./alignment-selector";
 
 export function EditorControls({
   canEdit = true,
@@ -79,7 +80,7 @@ export function EditorControls({
           <ToolsMenu />
         </div>
 
-        <div className="w-full items-center justify-start ml-8 flex gap-x-2">
+        <div className="w-full items-center justify-start ml-12 flex gap-x-2">
           {/* Undo/Redo */}
           {/* <div className="flex items-center gap-0.5 flex-shrink-0">
             <Button
@@ -247,52 +248,7 @@ export function EditorControls({
           <div className="w-px h-5 bg-border mx-2" />
 
           {/* Text Alignment */}
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => editorActions.setTextAlign("left")}
-              className="h-8 w-8 p-0 transition-all hover:bg-accent"
-              aria-label="Align Left"
-              disabled={!canEdit}
-              title="Align Left (Ctrl+Shift+L)"
-            >
-              <AlignLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => editorActions.setTextAlign("center")}
-              className="h-8 w-8 p-0 transition-all hover:bg-accent"
-              aria-label="Align Center"
-              disabled={!canEdit}
-              title="Align Center (Ctrl+Shift+C)"
-            >
-              <AlignCenter className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => editorActions.setTextAlign("right")}
-              className="h-8 w-8 p-0 transition-all hover:bg-accent"
-              aria-label="Align Right"
-              disabled={!canEdit}
-              title="Align Right (Ctrl+Shift+R)"
-            >
-              <AlignRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => editorActions.setTextAlign("justify")}
-              className="h-8 w-8 p-0 transition-all hover:bg-accent"
-              aria-label="Justify"
-              disabled={!canEdit}
-              title="Justify (Ctrl+Shift+J)"
-            >
-              <AlignJustify className="h-4 w-4" />
-            </Button>
-          </div>
+          <AlignmentSelector disabled={!canEdit} />
 
           <div className="w-px h-5 bg-border mx-2" />
 

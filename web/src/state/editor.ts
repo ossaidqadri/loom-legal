@@ -73,6 +73,10 @@ export const editorFormatState = atom({
   isHeading1: false,
   isHeading2: false,
   isTable: false,
+  isAlignLeft: false,
+  isAlignCenter: false,
+  isAlignRight: false,
+  isAlignJustify: false,
 });
 
 // Computed values
@@ -174,6 +178,10 @@ export const editorActions = {
         isHeading1: editor.isActive("heading", { level: 1 }),
         isHeading2: editor.isActive("heading", { level: 2 }),
         isTable: editor.isActive("table"),
+        isAlignLeft: editor.isActive({ textAlign: "left" }),
+        isAlignCenter: editor.isActive({ textAlign: "center" }),
+        isAlignRight: editor.isActive({ textAlign: "right" }),
+        isAlignJustify: editor.isActive({ textAlign: "justify" }),
       });
 
       // Update table controls visibility
