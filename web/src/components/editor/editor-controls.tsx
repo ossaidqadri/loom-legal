@@ -348,7 +348,7 @@ export function EditorControls({
               <PenTool className="h-4 w-4" />
             </Button>
 
-            <Button
+            {/* <Button
               variant="ghost"
               size="sm"
               onClick={() => {
@@ -360,7 +360,7 @@ export function EditorControls({
               title="Download document"
             >
               <Download className="h-4 w-4" />
-            </Button>
+            </Button> */}
             {/* <Button
               variant="ghost"
               size="sm"

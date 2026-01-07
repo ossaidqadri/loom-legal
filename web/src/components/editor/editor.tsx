@@ -1585,9 +1585,6 @@ const DocumentEditor = ({
       {!previewMode && (
         <>
           <Suspense fallback={null}>
-            <AIFab />
-          </Suspense>
-          <Suspense fallback={null}>
             <EditorAIChatPanel
               canEdit={permissions.canEdit}
               isDocumentLocked={isDocumentLocked}

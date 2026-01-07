@@ -10,6 +10,7 @@ import {
   MoreVertical,
   PenTool,
   Share,
+  Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import { FileMenu, EditMenu, ViewMenu } from "./file-menu";
 import { EditableTitle } from "./editable-title";
 import { DownloadButton } from "./download-button";
 import { ShareDialog } from "./share-dialog";
+import { AIFab } from "./ai-fab";
 
 interface EditorHeaderContentProps {
   documentId: string;
@@ -376,6 +378,17 @@ export function EditorHeaderContent({
               Share
             </Button>
           )}
+
+          {/* AI Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorActions.setAIPanelOpen(true)}
+            className="h-8 w-8 p-0 transition-all hover:bg-accent"
+            title="Lexa AI Assistant"
+          >
+            <Sparkles className="w-4 h-4" />
+          </Button>
 
           {/* Comments Toggle Button */}
           <Button
