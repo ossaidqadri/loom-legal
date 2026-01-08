@@ -758,3 +758,32 @@ body {
   line-height: 1.25rem;
   pointer-events: none;
 }
+
+.rm-pagination-gap {
+  color: var(--border);
+  opacity: 50%;
+  height: 1px !important;
+  border: none;
+  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' stroke='%23333' stroke-width='2' stroke-dasharray='6%2c 14' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+  /* border-top: 1px var(--secondary-foreground) dashed; */
+
+  position: relative;
+  display: block;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.rm-pagination-gap::before {
+  content: "Page Break";
+  font-size: .72em;
+  padding: 0.5rem 1.5rem;
+  background-color: white;
+  font-weight: 400;
+  color: var(--secondary-foreground);
+  /* opacity: 90%; */
+  position: absolute;
+  top: 0;
+  left: 40%;
+  transform: translate(-60%, -50%);
+  white-space: nowrap;
+}

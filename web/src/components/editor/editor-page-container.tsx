@@ -66,10 +66,10 @@ export function EditorPageContainer({
   );
 
   return (
-    <div className="flex justify-center w-full bg-secondary min-h-screen py-8 px-4">
+    <div className="flex justify-center w-full bg-muted/30 min-h-screen py-8 px-4">
       {/* Page container with exact width */}
       <div
-        className={`bg-white shadow-lg relative ${className}`}
+        className={`border relative bg-white ${className}`}
         style={{
           width: `${pageWidth}px`,
           maxWidth: "100%", // Responsive - allow shrinking on small screens
