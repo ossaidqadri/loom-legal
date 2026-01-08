@@ -1,4 +1,5 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
+import { useStore } from "@nanostores/react";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import { Collaboration } from "@tiptap/extension-collaboration";
 import Color from "@tiptap/extension-color";
@@ -19,28 +20,8 @@ import {
 } from "tiptap-pagination-plus";
 import * as Y from "yjs";
 import { cn } from "@/lib/utils";
-import { editorActions, editorUIState } from "@/state/editor";
+import { editorActions, editorUIState, paginationConfig } from "@/state/editor";
 import { Button } from "../ui/button";
-
-// Fixed pagination config to prevent memory leaks
-const PAGINATION_CONFIG = {
-  pageHeight: 1122, // A4 height (11.69" × 96dpi)
-  pageGap: 20,
-  pageGapBorderSize: 1,
-  pageBreakBackground: "var(--color-neutral-200)",
-  pageHeaderHeight: 0,
-  pageFooterHeight: 0,
-  footerRight: "",
-  footerLeft: "",
-  headerRight: "",
-  headerLeft: "",
-  marginTop: 72, // 1" margins (1" × 72pt)
-  marginBottom: 72,
-  marginLeft: 72,
-  marginRight: 72,
-  contentMarginTop: 0,
-  contentMarginBottom: 0,
-};
 const yDoc = new Y.Doc();
 
 const DocumentEditor = ({
@@ -66,6 +47,9 @@ const DocumentEditor = ({
   >([]);
   const [_provider, setProvider] = useState<HocuspocusProvider | null>(null);
 
+  // Subscribe to pagination config from page settings
+  const currentPaginationConfig = useStore(paginationConfig);
+
   // Initialize provider with cleanup
   useEffect(() => {
     let hp: HocuspocusProvider | null = null;
@@ -78,7 +62,7 @@ const DocumentEditor = ({
         if (!mounted) return;
 
         hp = new HocuspocusProvider({
-          url: hocusPocusHost,
+          url: hocuspocusHost,
           name: documentId,
           onConnect: () => {
             if (!mounted) return;
@@ -201,7 +185,7 @@ const DocumentEditor = ({
         TableCellPlus,
         TableHeaderPlus,
         PaginationPlus.configure({
-          ...PAGINATION_CONFIG,
+          ...currentPaginationConfig,
           onPageCountChange: (t: number) =>
             editorUIState.set({ ...editorUIState.get(), totalPages: t }),
         }),
@@ -225,7 +209,7 @@ const DocumentEditor = ({
       content: {},
       editorProps,
     },
-    [],
+    [currentPaginationConfig], // Recreate when pagination config changes
   ); // Recreate editor when provider changes
 
   return (

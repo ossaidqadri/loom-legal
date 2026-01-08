@@ -40,20 +40,22 @@ export function PageSettingsDialog() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Update local settings when pageSettings changes
+  // Update local settings when dialog opens or pageSettings changes
   useEffect(() => {
-    setLocalSettings({
-      ...localSettings,
-      pageSize: pageSettings.pageSize,
-      orientation: pageSettings.orientation,
-      marginTop: pageSettings.marginTop,
-      marginBottom: pageSettings.marginBottom,
-      marginLeft: pageSettings.marginLeft,
-      marginRight: pageSettings.marginRight,
-      customWidth: pageSettings.customWidth,
-      customHeight: pageSettings.customHeight,
-    });
-  }, [pageSettings]);
+    if (open) {
+      setLocalSettings({
+        pageSize: pageSettings.pageSize,
+        orientation: pageSettings.orientation,
+        marginTop: pageSettings.marginTop,
+        marginBottom: pageSettings.marginBottom,
+        marginLeft: pageSettings.marginLeft,
+        marginRight: pageSettings.marginRight,
+        customWidth: pageSettings.customWidth,
+        customHeight: pageSettings.customHeight,
+      });
+      setErrors({});
+    }
+  }, [pageSettings, open]);
 
   const pageSizes = [
     { value: "a3", label: "A3 (11.7 × 16.5 in)" },
@@ -85,8 +87,8 @@ export function PageSettingsDialog() {
       const value = parseFloat(margin.value.toString());
       if (isNaN(value) || value < 0) {
         newErrors[margin.key] = `${margin.label} must be a positive number`;
-      } else if (value > 10) {
-        newErrors[margin.key] = `${margin.label} should be less than 10 inches`;
+      } else if (value > 5) {
+        newErrors[margin.key] = `${margin.label} should be less than 5 inches`;
       }
     });
 

@@ -1,5 +1,5 @@
 /**
- * Comprehensive page configuration system for TipTap editor with precise measurements
+ * Simplified page configuration system for TipTap editor
  * Handles page sizes, orientations, margins, and PaginationPlus integration
  */
 
@@ -146,6 +146,24 @@ export function getContentDimensions(settings: PageSettings): PageDimensions {
 }
 
 /**
+ * Get page width in pixels for the given settings
+ * Convenience helper for components that only need width
+ */
+export function getPageWidthInPixels(settings: PageSettings): number {
+  const dimensions = getPageDimensions(settings);
+  return inchesToPixels(dimensions.width);
+}
+
+/**
+ * Get page height in pixels for the given settings
+ * Convenience helper for components that only need height
+ */
+export function getPageHeightInPixels(settings: PageSettings): number {
+  const dimensions = getPageDimensions(settings);
+  return inchesToPixels(dimensions.height);
+}
+
+/**
  * Validate page settings
  */
 export function validatePageSettings(settings: PageSettings): {
@@ -193,15 +211,14 @@ export function validatePageSettings(settings: PageSettings): {
 }
 
 /**
- * Generate PaginationPlus configuration from page settings
+ * Generate simplified PaginationPlus configuration from page settings
+ * Uses a single margin system without complex conversions
  */
 export function generatePaginationConfig(
   settings: PageSettings,
   options: {
     pageGap?: number;
     pageBreakBackground?: string;
-    headerHeight?: number;
-    footerHeight?: number;
   } = {},
 ): PaginationPlusConfig {
   const dimensions = getPageDimensionsInPixels(settings);
@@ -210,8 +227,6 @@ export function generatePaginationConfig(
   const {
     pageGap = 20,
     pageBreakBackground = "var(--secondary)",
-    headerHeight = 0,
-    footerHeight = 0,
   } = options;
 
   return {
@@ -219,8 +234,8 @@ export function generatePaginationConfig(
     pageGap,
     pageGapBorderSize: 1,
     pageBreakBackground,
-    pageHeaderHeight: headerHeight,
-    pageFooterHeight: footerHeight,
+    pageHeaderHeight: 0, // No separate header height - use top margin
+    pageFooterHeight: 0, // No separate footer height - use bottom margin
     footerRight: "",
     footerLeft: "",
     headerRight: "",

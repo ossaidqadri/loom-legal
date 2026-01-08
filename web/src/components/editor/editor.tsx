@@ -46,13 +46,16 @@ import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import { useEditorState } from "@/hooks/use-editor-state";
+import { useEditorContent } from "@/hooks/use-editor-content";
+import { useEditorComments } from "@/hooks/use-editor-comments";
 import cloudStore from "@/lib/cloudstore";
 import { cn } from "@/lib/utils";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { showToast } from "@/lib/toast";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
-import { editorActions, editorUIState, paginationConfig } from "@/state/editor";
+import { editorActions, editorUIState } from "@/state/editor";
 import { $collections } from "@/state/collections";
 import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
@@ -71,6 +74,7 @@ import { CommentExtension } from "./extensions/comment-extension";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
 import { PageSettingsDialog } from "./page-settings-dialog";
+import { EditorPageContainer } from "./editor-page-container";
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
     default: m.EditorAIChatPanel,
@@ -141,16 +145,6 @@ const DocumentEditor = ({
     computed(editorUIState, (state) => state.isSignatureSidebarOpen),
   );
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
-  const [selectionRange, setSelectionRange] = useState<{
-    from: number;
-    to: number;
-    text: string;
-  } | null>(null);
-  const [selectionMenuPosition, setSelectionMenuPosition] = useState<{
-    x: number;
-    y: number;
-  }>({ x: 0, y: 0 });
-  const [showSelectionMenu, setShowSelectionMenu] = useState(false);
   const [showCommentDialog, setShowCommentDialog] = useState(false);
   const [isCreatingComment, setIsCreatingComment] = useState(false);
   const [showAnalysisDialog, setShowAnalysisDialog] = useState(false);
@@ -167,6 +161,14 @@ const DocumentEditor = ({
   const notFoundTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
+  // Use the new editor state hook
+  const { state: editorState, actions: editorActionsState } = useEditorState();
+  const { signatureMarks, setSignatureMarks } = useEditorContent();
+
+  // Destructure values from the hooks
+  const { currentPaginationConfig, isAIPanelOpen } = editorState;
+  const { setSelectionRange, setSelectionMenuPosition, setShowSelectionMenu } = editorActionsState;
+
   // Signature mark state
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
   const [signatureContext, setSignatureContext] = useState<{
@@ -176,14 +178,6 @@ const DocumentEditor = ({
     bulkSign?: boolean;
     pendingMarkIds?: string[];
   } | null>(null);
-  const [signatureMarks, setSignatureMarks] = useState<any[]>([]);
-
-  // Subscribe to AI panel state for responsive layout
-  const editorUI = useStore(editorUIState);
-  const isAIPanelOpen = editorUI.isAIPanelOpen;
-
-  // Subscribe to pagination config from page settings
-  const currentPaginationConfig = useStore(paginationConfig);
 
   const { user: currentUser } = useStore($auth);
   const { getDocument, updateDocument } = useCloudStore();
@@ -199,6 +193,9 @@ const DocumentEditor = ({
     deleteComment,
     getComment,
   } = useComments(documentId);
+
+  // Use the new comment management hook (after comments and updateComment are defined)
+  const { handleCommentRangeUpdates } = useEditorComments(comments, updateComment, cloudStore);
 
   // Initialize provider with cleanup
   useEffect(() => {
@@ -258,6 +255,16 @@ const DocumentEditor = ({
       }
     };
   }, [documentId, hocusPocusHost, previewMode]);
+
+  // Cleanup Y.Doc instance on unmount to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      if (yDocRef.current) {
+        yDocRef.current.destroy();
+        yDocRef.current = null;
+      }
+    };
+  }, []);
 
   // Load document from unified collections store
   useEffect(() => {
@@ -407,7 +414,7 @@ const DocumentEditor = ({
   // State for unlock confirmation dialog
   const [showUnlockDialog, setShowUnlockDialog] = useState(false);
 
-  // Memoize editor props
+  // Memoize editor props to prevent unnecessary re-renders
   const editorProps = useMemo(
     () => ({
       attributes: {
@@ -520,7 +527,7 @@ const DocumentEditor = ({
           const selectedText = state.doc.textBetween(from, to, "");
           if (selectedText.trim()) {
             editorActions.setSelectedText(selectedText);
-            setSelectionRange({ from, to, text: selectedText });
+            editorActionsState.setSelectionRange({ from, to, text: selectedText });
 
             // Show menu after selection
             setTimeout(() => {
@@ -533,17 +540,17 @@ const DocumentEditor = ({
                 const range = domSelection.getRangeAt(0);
                 const rect = range.getBoundingClientRect();
 
-                setSelectionMenuPosition({
+                editorActionsState.setSelectionMenuPosition({
                   x: rect.left + rect.width / 2 - 150,
                   y: rect.top - 60,
                 });
-                setShowSelectionMenu(true);
+                editorActionsState.setShowSelectionMenu(true);
               }
             }, 100);
           }
         } else {
           editorActions.setSelectedText("");
-          setShowSelectionMenu(false);
+          editorActionsState.setShowSelectionMenu(false);
         }
       }, 300),
       onCreate: ({ editor }) => {
@@ -554,30 +561,16 @@ const DocumentEditor = ({
         );
       },
       onUpdate: ({ editor, transaction }) => {
-        // Update comment ranges when document changes
-        if (transaction.docChanged) {
-          // NEW: Mark as having unsaved changes
-          editorActions.markAsChanged();
+        // Handle comment range updates efficiently using the hook
+        handleCommentRangeUpdates(editor, transaction);
 
-          const mapping = transaction.mapping;
-          comments.forEach((comment) => {
-            const newFrom = mapping.map(comment.range.from);
-            const newTo = mapping.map(comment.range.to);
-
-            if (newFrom !== comment.range.from || newTo !== comment.range.to) {
-              updateComment(comment.id, comment.content).then(() => {
-                // Update range in CloudStore
-                const commentsCollection = cloudStore?.collection("comments");
-                const query = cloudStore?.query.where("id", "EQUAL", comment.id);
-                if (commentsCollection && query) {
-                  commentsCollection.update(query, {
-                    range: { from: newFrom, to: newTo },
-                  });
-                }
-              });
-            }
-          });
-        }
+        // Mark as having unsaved changes
+        editorActions.markAsChanged();
+      },
+      onDestroy: (props) => {
+        // Clean up editor instance to prevent memory leaks
+        debug("Editor destroyed");
+        editorActions.setEditor(null);
       },
       editable: previewMode ? false : permissions.canEdit && !isDocumentLocked,
       editorProps,
@@ -590,6 +583,16 @@ const DocumentEditor = ({
       previewMode,
     ],
   ); // Recreate when provider becomes available or pagination config changes
+
+  // Properly clean up editor instance on unmount
+  useEffect(() => {
+    return () => {
+      if (editor && !editor.isDestroyed) {
+        editor.destroy();
+        editorActions.setEditor(null);
+      }
+    };
+  }, [editor]);
 
   // Update collaboration user info when currentUser changes
   useEffect(() => {
@@ -609,28 +612,27 @@ const DocumentEditor = ({
     debug("Updated collaboration user info:", { id: userId, name: userName });
   }, [provider, currentUser]);
 
-  // Extract signature marks from editor whenever it updates
-  useEffect(() => {
-    if (!editor || editor.isDestroyed) return;
-
-    const updateSignatureMarks = () => {
-      const marks = extractSignatureMarksFromEditor(editor);
-      setSignatureMarks(marks);
-    };
-
-    // Only set up listener once, not on every editor change
-    editor.on("update", updateSignatureMarks);
-    updateSignatureMarks();
-
-    return () => {
-      editor.off("update", updateSignatureMarks);
-    };
-  }, [editor]); // Keep this dependency as editor is the source of truth
 
   // Sync saved signature marks back into the editor when document data changes
   useEffect(() => {
     // @ts-ignore
     if (!editor || editor.isDestroyed || !documentData?.signatureMarks) return;
+
+    // Helper function to extract signature marks from editor content
+    const extractSignatureMarksFromEditor = (editor: any) => {
+      if (!editor || editor.isDestroyed) return [];
+
+      const marks: any[] = [];
+      const { doc } = editor.state;
+
+      doc.nodesBetween(0, doc.content.size, (node: any) => {
+        if (node.type.name === "signatureMark") {
+          marks.push(node.attrs);
+        }
+      });
+
+      return marks;
+    };
 
     // @ts-ignore
     const dbMarks = documentData.signatureMarks;
@@ -643,29 +645,41 @@ const DocumentEditor = ({
       editorMarks.length,
     );
 
-    // Create a Map for O(1) lookup instead of O(n) find
+    // Only sync if there are differences in status
+    let hasChanges = false;
     const editorMarkMap = new Map(editorMarks.map((m) => [m.id, m]));
 
-    // Update each mark in editor if it changed in database
-    dbMarks.forEach((dbMark: any) => {
+    // Check if any mark status has changed
+    for (const dbMark of dbMarks) {
       const editorMark = editorMarkMap.get(dbMark.id);
-
-      // If mark status changed (pending->signed), update it
       if (editorMark && editorMark.status !== dbMark.status) {
-        debug(
-          "[SyncMarks] Syncing mark",
-          dbMark.id,
-          "from",
-          editorMark.status,
-          "to",
-          dbMark.status,
-        );
-        editor.commands.updateSignatureMark(dbMark.id, {
-          status: dbMark.status,
-          signature: dbMark.signature,
-        });
+        hasChanges = true;
+        break;
       }
-    });
+    }
+
+    // Only perform sync if there are actual changes
+    if (hasChanges) {
+      dbMarks.forEach((dbMark: any) => {
+        const editorMark = editorMarkMap.get(dbMark.id);
+
+        // If mark status changed (pending->signed), update it
+        if (editorMark && editorMark.status !== dbMark.status) {
+          debug(
+            "[SyncMarks] Syncing mark",
+            dbMark.id,
+            "from",
+            editorMark.status,
+            "to",
+            dbMark.status,
+          );
+          editor.commands.updateSignatureMark(dbMark.id, {
+            status: dbMark.status,
+            signature: dbMark.signature,
+          });
+        }
+      });
+    }
     // @ts-ignore
   }, [editor, documentData?.signatureMarks]);
 
@@ -817,16 +831,16 @@ const DocumentEditor = ({
 
   // Selection menu handlers
   const handleCommentClick = useCallback(() => {
-    setShowSelectionMenu(false);
+    editorActionsState.setShowSelectionMenu(false);
     setShowCommentDialog(true);
     editorActions.setCommentsSidebarOpen(true);
   }, []);
 
   const handleExplainClick = useCallback(async () => {
-    if (!selectionRange?.text || !editor) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text || !editor) return;
+    editorActionsState.setShowSelectionMenu(false);
 
-    const { from, to } = selectionRange;
+    const { from, to } = editorState.selectionRange;
 
     try {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: "explaining" });
@@ -859,20 +873,20 @@ const DocumentEditor = ({
     } finally {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
     }
-  }, [selectionRange, editor]);
+  }, [editorState.selectionRange, editor]);
 
   const handleAskLexaClick = useCallback(() => {
-    if (!selectionRange?.text) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text) return;
+    editorActionsState.setShowSelectionMenu(false);
     editorActions.setAIPanelOpen(true);
-    aiChatActions.setInputValue(selectionRange.text);
-  }, [selectionRange]);
+    aiChatActions.setInputValue(editorState.selectionRange.text);
+  }, [editorState.selectionRange]);
 
   const handleSummarizeClick = useCallback(async () => {
-    if (!selectionRange?.text || !editor) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text || !editor) return;
+    editorActionsState.setShowSelectionMenu(false);
 
-    const { from, to } = selectionRange;
+    const { from, to } = editorState.selectionRange;
 
     try {
       editorUIState.set({
@@ -907,13 +921,13 @@ const DocumentEditor = ({
     } finally {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
     }
-  }, [selectionRange, editor]);
+  }, [editorState.selectionRange, editor]);
 
   const handleAnalyzeClick = useCallback(async () => {
-    if (!selectionRange?.text || !editor) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text || !editor) return;
+    editorActionsState.setShowSelectionMenu(false);
 
-    const { from, to } = selectionRange;
+    const { from, to } = editorState.selectionRange;
 
     try {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: "analyzing" });
@@ -989,12 +1003,12 @@ const DocumentEditor = ({
     } finally {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
     }
-  }, [selectionRange, editor]);
+  }, [editorState.selectionRange, editor]);
 
   // Comment handlers
   const handleCreateComment = useCallback(
     async (content: string) => {
-      if (!selectionRange || !documentId || isCreatingComment) return;
+      if (!editorState.selectionRange || !documentId || isCreatingComment) return;
 
       setIsCreatingComment(true);
 
@@ -1017,7 +1031,7 @@ const DocumentEditor = ({
         setIsCreatingComment(false);
       }
     },
-    [selectionRange, documentId, createComment, isCreatingComment],
+    [editorState.selectionRange, documentId, createComment, isCreatingComment],
   );
 
   const handleSidebarCommentClick = useCallback(
@@ -1042,7 +1056,7 @@ const DocumentEditor = ({
         }
 
         // Hide selection menu before jumping to comment
-        setShowSelectionMenu(false);
+        editorActionsState.setShowSelectionMenu(false);
 
         // Focus editor and scroll to the comment range
         editor.view.focus();
@@ -1390,10 +1404,10 @@ const DocumentEditor = ({
         return;
       }
 
-      setShowSelectionMenu(false);
+      editorActionsState.setShowSelectionMenu(false);
     };
 
-    if (showSelectionMenu) {
+    if (editorState.showSelectionMenu) {
       // Use a slight delay to prevent immediate closing
       const timeoutId = setTimeout(() => {
         document.addEventListener("mousedown", handleClickOutside);
@@ -1404,7 +1418,7 @@ const DocumentEditor = ({
         document.removeEventListener("mousedown", handleClickOutside);
       };
     }
-  }, [showSelectionMenu]);
+  }, [editorState.showSelectionMenu]);
 
   // Cleanup YJS document on unmount
   useEffect(() => {
@@ -1433,14 +1447,14 @@ const DocumentEditor = ({
   const getSidebarMargin = useMemo(() => {
     const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
     const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
-    const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
+    const aiOpen = editorState.isAIPanelOpen ? 1 : 0;
     const totalOpen = sigsOpen + commentsOpen + aiOpen;
 
     if (totalOpen === 0) return "md:mr-0";
     if (totalOpen === 1) return "md:mr-80"; // 320px
     if (totalOpen === 2) return "md:mr-[640px]"; // 640px
     return "md:mr-[960px]"; // 960px (all 3 sidebars)
-  }, [isSignatureSidebarOpen, isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
+  }, [isSignatureSidebarOpen, isCommentsSidebarOpen, editorState.isAIPanelOpen]);
 
   // Show loading state while document is loading
   if (isLoadingDocument) {
@@ -1548,22 +1562,10 @@ const DocumentEditor = ({
       )}
 
       {/* Document Content Area */}
-      <div
-        ref={editorContainerRef}
-        className={cn(
-          previewMode
-            ? "overflow-visible p-4 md:p-6 bg-secondary/70"
-            : "overflow-y-auto overflow-x-hidden p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
-          !previewMode && getSidebarMargin,
-        )}
-      >
-        <div className="max-w-[8.5in] mx-auto relative overflow-hidden">
-          <EditorContent
-            editor={editor}
-            className="w-full bg-white overflow-hidden"
-            style={{ minWidth: "8.5in", minHeight: "11in" }}
-          />
-        </div>
+      <div ref={editorContainerRef}>
+        <EditorPageContainer showDebug={false}>
+          <EditorContent editor={editor} className="w-full" />
+        </EditorPageContainer>
       </div>
 
       {/* Status Bar - Hidden in preview mode */}
@@ -1646,8 +1648,8 @@ const DocumentEditor = ({
         <>
           {/* @ts-ignore */}
           <SelectionMenu
-            isVisible={showSelectionMenu}
-            position={selectionMenuPosition}
+            isVisible={editorState.showSelectionMenu}
+            position={editorState.selectionMenuPosition}
             onComment={handleCommentClick}
             // @ts-ignore
             onExplain={permissions.canEdit ? handleExplainClick : undefined}
@@ -1676,10 +1678,10 @@ const DocumentEditor = ({
           {/* Comment Dialog */}
           <CommentDialog
             isOpen={showCommentDialog}
-            selectedText={selectionRange?.text || ""}
+            selectedText={editorState.selectionRange?.text || ""}
             onClose={() => {
               setShowCommentDialog(false);
-              setSelectionRange(null);
+              editorActionsState.setSelectionRange(null);
             }}
             onSubmit={handleCreateComment}
             isSubmitting={isCreatingComment}

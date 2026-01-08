@@ -103,7 +103,7 @@ export const canRedo = computed(editorInstance, (editor) => {
 });
 
 // Computed pagination config from page settings
-// Use top/bottom margins as header/footer heights for proper space allocation
+// Uses a simplified single margin system
 export const paginationConfig = computed(pageSettingsState, (settings) => {
   const pageSettings: PageSettings = {
     pageSize: settings.pageSize as any,
@@ -120,25 +120,12 @@ export const paginationConfig = computed(pageSettingsState, (settings) => {
         : undefined,
   };
 
-  // Convert margins to pixels for header/footer heights
-  const headerHeightPx = Math.round(settings.marginTop * 96); // 96 DPI
-  const footerHeightPx = Math.round(settings.marginBottom * 96);
-
   const config = generatePaginationConfig(pageSettings, {
     pageGap: 20,
     pageBreakBackground: "var(--secondary)",
-    headerHeight: headerHeightPx, // Use top margin as header height
-    footerHeight: footerHeightPx, // Use bottom margin as footer height
   });
 
-  // Zero out left/right margins to avoid side overlays, keep top/bottom for header/footer
-  return {
-    ...config,
-    marginLeft: 0,
-    marginRight: 0,
-    marginTop: 0, // Header takes the space via pageHeaderHeight
-    marginBottom: 0, // Footer takes the space via pageFooterHeight
-  };
+  return config;
 });
 
 // Actions
