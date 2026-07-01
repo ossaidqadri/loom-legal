@@ -1,5 +1,8 @@
 ---
 import WaitlistButton from '@/components/interactive/WaitlistButton';
+import { Image } from 'astro:assets';
+import heroMain from '@/assets/hero/hero-main.png';
+import heroSide from '@/assets/hero/hero-side.png';
 ---
 
 <section class="relative bg-[#042625] flex items-center justify-center text-white overflow-hidden pt-16 sm:pt-20 md:pt-[95px] pb-8 sm:pb-10 md:pb-[41px]">
@@ -38,11 +41,11 @@ import WaitlistButton from '@/components/interactive/WaitlistButton';
     <div class="mt-12 sm:mt-16 md:mt-[100px] relative">
       <div class="flex flex-col lg:flex-row gap-6 sm:gap-8 md:gap-[40px] items-center justify-center">
         <div class="relative rounded-[30px] overflow-hidden shadow-[0px_10px_50px_0px_rgba(82,53,239,0.1)] animate-slide-up max-w-full" style="animation-delay: 0.2s;">
-          <img src="/assets/hero/hero-main.png" alt="Lexa Dashboard" class="w-full h-auto rounded-[30px]" />
+          <Image src={heroMain} alt="Lexa Dashboard" class="w-full h-auto rounded-[30px]" />
         </div>
 
         <div class="relative rounded-[30px] overflow-hidden shadow-[0px_10px_50px_0px_rgba(82,53,239,0.1)] animate-slide-up w-full lg:w-[388px] max-w-full" style="animation-delay: 0.4s;">
-          <img src="/assets/hero/hero-side.png" alt="Mobile View" class="w-full h-auto rounded-[30px]" />
+          <Image src={heroSide} alt="Mobile View" class="w-full h-auto rounded-[30px]" />
         </div>
       </div>
     </div>

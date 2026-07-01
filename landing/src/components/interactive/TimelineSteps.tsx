@@ -34,7 +34,7 @@ export default function TimelineSteps() {
       <div className="container-wide">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
           <div>
-            <motion.h2 
+            <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -51,23 +51,23 @@ export default function TimelineSteps() {
             <div ref={containerRef} className="relative mt-8 sm:mt-10 md:mt-12 space-y-8 sm:space-y-10 md:space-y-12">
               {/* Absolute positioning for the connecting line container */}
               <div className="absolute left-4 sm:left-[1.125rem] md:left-5 top-4 sm:top-[1.125rem] md:top-5 bottom-8 w-0.5 bg-muted -z-10">
-                <motion.div 
+                <motion.div
                   className="w-full bg-primary origin-top"
                   style={{ height: lineHeight }}
                 />
               </div>
 
               {steps.map((step, index) => (
-                <TimelineItem 
-                  key={index} 
-                  step={step} 
-                  index={index} 
+                <TimelineItem
+                  key={index}
+                  step={step}
+                  index={index}
                 />
               ))}
             </div>
           </div>
 
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -101,7 +101,7 @@ function TimelineItem({ step, index }: { step: typeof steps[0], index: number })
       )}>
         {step.number}
       </div>
-      
+
       <div className="pt-1">
         <h3 className="text-base sm:text-lg md:text-xl font-semibold mb-1 sm:mb-2 md:mb-2">{step.title}</h3>
         <p className="text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed">

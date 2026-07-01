@@ -1,5 +1,7 @@
 ---
 import { Briefcase, TrendingUp, Code, User, Lightbulb, Building } from 'lucide-react';
+import { Image } from 'astro:assets';
+import appShowcase from '@/assets/app/app-showcase.gif';
 
 const useCases = [
   { name: 'Law Firms', icon: Briefcase },
@@ -15,8 +17,8 @@ const useCases = [
   <div class="container-wide">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
       <div class="relative">
-        <img
-          src="/assets/app/app-showcase.gif"
+        <Image
+          src={appShowcase}
           alt="Lexa App"
           class="w-full h-auto rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl"
         />

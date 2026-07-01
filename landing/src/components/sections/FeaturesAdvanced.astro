@@ -1,16 +1,19 @@
 ---
 import { FileText,NotebookText, Share } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import cloudImage from '@/assets/features/cloud.gif';
+import faceImage from '@/assets/features/face-recognition.png';
 
 const mainFeatures = [
   {
     title: 'Cloud-based accessibility',
     description: 'Access your projects anytime, anywhere—no downloads or installations needed.',
-    image: '/assets/features/cloud.gif',
+    image: cloudImage,
   },
   {
     title: 'E-signing with Face Recognition',
     description: 'Experience lightning-fast speed with enterprise-level security and version control.',
-    image: '/assets/features/face-recognition.png',
+    image: faceImage,
   },
 ];
 
@@ -54,7 +57,7 @@ const iconFeatures = [
         <div class="bg-[#2b2b2c] rounded-xl md:rounded-[30px] p-1 sm:p-[6px] flex-1 flex flex-col">
           <div class={`${index === 0 ? 'bg-[#101011]' : 'bg-[#050505]'} rounded-lg md:rounded-[25px] overflow-clip flex items-center justify-center ${index === 0 ? 'py-4 sm:py-6 md:py-8' : 'py-8 sm:py-12 md:py-[124px]'}`}>
             <div class="px-4 sm:px-6 md:px-[40px] flex items-center justify-center">
-              <img
+              <Image
                 src={feature.image}
                 alt={feature.title}
                 class={`${index === 0 ? 'w-full max-w-xs sm:max-w-sm md:max-w-[445px] h-auto' : 'w-full max-w-[200px] sm:max-w-[225px] h-auto'} object-cover`}

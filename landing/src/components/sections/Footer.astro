@@ -1,12 +1,14 @@
 ---
 import { Facebook, Twitter, Linkedin, Instagram, Youtube, Phone, Mail } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logoFooter from '@/assets/logo-footer.png';
 ---
 
 <footer class="bg-[#101011] pt-12 sm:pt-16 md:pt-20 lg:pt-[100px] pb-8 sm:pb-10 md:pb-[40px]">
   <div class="container-wide">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[250px_auto_auto] gap-8 sm:gap-12 md:gap-16 mb-8 sm:mb-10">
       <div>
-        <img src="/logo-footer.png" alt="Lexa" class="w-40 sm:w-48 md:w-[250px] h-auto" />
+        <Image src={logoFooter} alt="Lexa" class="w-40 sm:w-48 md:w-[250px] h-auto" />
       </div>
 
       <div class="flex flex-col gap-4 sm:gap-5">

@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import WaitlistButton from '@/components/interactive/WaitlistButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAppStore, faGooglePlay } from '@fortawesome/free-brands-svg-icons';
+import { Image } from 'astro:assets';
+import dashboard from '@/assets/cta/dashboard.png';
 
 export interface Props {
   showImage?: boolean;
@@ -32,9 +34,9 @@ const { showImage = true }: Props = Astro.props;
       </p>
 
       <div class="flex flex-row items-center justify-center gap-3 sm:gap-4">
-        <WaitlistButton 
-          client:visible 
-          buttonText="Get Started" 
+        <WaitlistButton
+          client:visible
+          buttonText="Get Started"
           showIcon={false}
         />
         <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0 bg-white hover:bg-gray-100 border-white/10">
@@ -52,8 +54,8 @@ const { showImage = true }: Props = Astro.props;
 
     {showImage && (
       <div class="relative max-w-5xl mx-auto px-4 sm:px-0">
-        <img
-          src="/assets/cta/dashboard.png"
+        <Image
+          src={dashboard}
           alt="Dashboard Preview"
           class="w-full h-auto rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl"
         />

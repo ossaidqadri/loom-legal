@@ -2,36 +2,45 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { FloatingElement } from '@/components/interactive/FloatingElement';
 import { CollaborationAvatars } from '@/components/interactive/CollaborationAvatars';
+import { Image } from 'astro:assets';
+import feature1 from '@/assets/features/feature-1.png';
+import feature2 from '@/assets/features/feature-2.gif';
+import feature3 from '@/assets/features/feature-3.png';
+import avatar1 from '@/assets/features/avatar-1.jpg';
+import avatar2 from '@/assets/features/avatar-2.jpg';
+import avatar3 from '@/assets/features/avatar-3.jpg';
+import avatar4 from '@/assets/features/avatar-4.jpg';
+import avatar5 from '@/assets/features/avatar-5.jpg';
 
 const features = [
   {
     title: 'Intuitive drag & drop editor',
     description: 'Create legally binding contracts effortlessly with a user-friendly interface.',
-    image: '/assets/features/feature-1.png',
+    image: feature1,
     animated: true,
     type: 'floating',
   },
   {
     title: 'Advanced e-signing',
     description: 'Only e-signing platform that can save you in legal courts as a solid evidence.',
-    image: '/assets/features/feature-2.gif',
+    image: feature2,
     animated: false,
   },
   {
     title: 'Real-time collaboration',
     description: 'Work seamlessly with your team, get instant feedback.',
-    image: '/assets/features/feature-3.png',
+    image: feature3,
     animated: true,
     type: 'collaboration',
   },
 ];
 
 const avatars = [
-  { src: '/assets/features/avatar-1.jpg', alt: 'Team member 1' },
-  { src: '/assets/features/avatar-2.jpg', alt: 'Team member 2' },
-  { src: '/assets/features/avatar-3.jpg', alt: 'Team member 3' },
-  { src: '/assets/features/avatar-4.jpg', alt: 'Team member 4' },
-  { src: '/assets/features/avatar-5.jpg', alt: 'Team member 5' },
+  { src: avatar1, alt: 'Team member 1' },
+  { src: avatar2, alt: 'Team member 2' },
+  { src: avatar3, alt: 'Team member 3' },
+  { src: avatar4, alt: 'Team member 4' },
+  { src: avatar5, alt: 'Team member 5' },
 ];
 ---
 
@@ -72,7 +81,7 @@ const avatars = [
                 backgroundSrc="/assets/features/feature-3.png"
               />
             ) : (
-              <img
+              <Image
                 src={feature.image}
                 alt={feature.title}
                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
