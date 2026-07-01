@@ -1,4 +1,4 @@
-import { OnboardFormContent } from "./onboard-content";
+import { SignUp } from '@clerk/nextjs'
 
 export default function OnboardPage() {
   return (
@@ -8,9 +8,7 @@ export default function OnboardPage() {
           <img src="/logo-new.svg" alt="Lexa" className="h-6 w-auto" />
         </a>
       </div>
-      <div className="w-full max-w-sm md:max-w-md">
-        <OnboardFormContent />
-      </div>
+      <SignUp />
     </div>
-  );
+  )
 }

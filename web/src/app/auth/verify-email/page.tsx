@@ -1,16 +1,9 @@
-import { Suspense } from "react";
-import VerifyEmailClient from "./verify-email-client";
+import { SignUp } from '@clerk/nextjs'
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-svh items-center justify-center">
-          Loading...
-        </div>
-      }
-    >
-      <VerifyEmailClient />
-    </Suspense>
-  );
+    <div className="flex min-h-svh items-center justify-center p-4">
+      <SignUp />
+    </div>
+  )
 }

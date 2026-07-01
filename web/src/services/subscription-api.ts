@@ -1,6 +1,4 @@
 import type { IUserProfile } from "@shared-types";
-import { authApi } from "./api-client";
-import { AUTH_ENDPOINTS } from "@/lib/endpoints";
 
 export interface UpdateSubscriptionRequest {
   plan: "free" | "pro" | "enterprise";
@@ -16,27 +14,18 @@ export interface UpdateSubscriptionResponse {
 
 export class SubscriptionAPIService {
   /**
-   * Update user subscription plan (dev/admin only)
-   * This endpoint is only available in development/staging environments
+   * Update user subscription plan.
+   * Subscription management via Clerk is not yet implemented.
+   * This is a stub that returns success=false.
    */
   async updateUserSubscription(
-    userId: string,
-    request: UpdateSubscriptionRequest,
+    _userId: string,
+    _request: UpdateSubscriptionRequest,
   ): Promise<UpdateSubscriptionResponse> {
-    try {
-      const endpoint = AUTH_ENDPOINTS.UPDATE_SUBSCRIPTION(userId);
-      const response = await authApi.put<UpdateSubscriptionResponse>(
-        endpoint,
-        request,
-      );
-      return response;
-    } catch (error) {
-      return {
-        success: false,
-        error:
-          error instanceof Error ? error.message : "Failed to update subscription",
-      };
-    }
+    return {
+      success: false,
+      error: "Subscription management not yet implemented with Clerk",
+    };
   }
 }
 

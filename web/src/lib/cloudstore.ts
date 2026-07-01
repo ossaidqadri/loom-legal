@@ -1,5 +1,6 @@
 import * as cl from "cloudstore";
-import { $auth } from "@/state/auth";
+import { useAuth } from "@clerk/nextjs";
+import { useEffect, useState } from "react";
 
 const { default: CloudStore, Adapters } = cl;
 let cloudStore: typeof CloudStore | null = null;
@@ -37,21 +38,6 @@ function createCloudStore(
   return cl;
 }
 
-function initializeCloudStore(): typeof CloudStore | null {
-  const authState = $auth.get();
-
-  if (cloudStore) {
-    cloudStore.destroy();
-  }
-
-  cloudStore = createCloudStore(
-    authState.tokens?.accessToken,
-    authState.user?.tenant_id,
-  );
-
-  return cloudStore;
-}
-
 // Don't initialize immediately - wait for auth to be ready
 cloudStore = null;
 
@@ -61,67 +47,86 @@ let previousAuthState: { isAuthenticated: boolean; accessToken?: string } = {
   accessToken: undefined,
 };
 
-// Subscribe to auth changes
-$auth.subscribe((authState) => {
-  const currentAccessToken = authState.tokens?.accessToken;
-  const isAuthStatusChanged =
-    previousAuthState.isAuthenticated !== authState.isAuthenticated;
-  const isTokenChanged = previousAuthState.accessToken !== currentAccessToken;
+// Hook to manage CloudStore lifecycle with Clerk auth
+export function useCloudStoreAuth() {
+  const { isSignedIn, getToken, userId } = useAuth();
+  const [isInitializing, setIsInitializing] = useState(false);
 
-  console.log("CloudStore: Auth subscription triggered", {
-    previous: {
-      isAuthenticated: previousAuthState.isAuthenticated,
-      hasToken: !!previousAuthState.accessToken,
-      tokenPreview: previousAuthState.accessToken?.substring(0, 20),
-    },
-    current: {
-      isAuthenticated: authState.isAuthenticated,
-      hasTokens: !!authState.tokens,
-      hasUser: !!authState.user,
-      tokenPreview: currentAccessToken?.substring(0, 20),
-      userId: authState.user?.id,
-      userEmail: authState.user?.email,
-    },
-    changes: {
-      statusChanged: isAuthStatusChanged,
-      tokenChanged: isTokenChanged,
-    },
-  });
-
-  // Only reinitialize if:
-  // 1. User logged in/out (auth status changed), OR
-  // 2. Access token changed (token refresh or new login)
-  if (isAuthStatusChanged || isTokenChanged) {
-    console.log("CloudStore: Reinitializing due to auth change");
-
-    if (cloudStore) {
-      console.log("CloudStore: Destroying previous instance");
-      try {
-        cloudStore.destroy();
-      } catch (error) {
-        console.warn("CloudStore: Error destroying instance", error);
+  useEffect(() => {
+    if (!isSignedIn) {
+      if (cloudStore) {
+        console.log("CloudStore: User signed out, destroying instance");
+        try {
+          cloudStore.destroy();
+        } catch (error) {
+          console.warn("CloudStore: Error destroying instance", error);
+        }
+        cloudStore = null;
+        previousAuthState = { isAuthenticated: false, accessToken: undefined };
       }
+      return;
     }
 
-    cloudStore = createCloudStore(
-      authState.tokens?.accessToken,
-      authState.user?.tenant_id,
-    );
+    const initializeStore = async () => {
+      setIsInitializing(true);
+      console.log("CloudStore: Initializing with Clerk auth", {
+        userId,
+        wasAuthenticated: previousAuthState.isAuthenticated,
+        wasToken: previousAuthState.accessToken?.substring(0, 20),
+      });
 
-    console.log(
-      "CloudStore: New instance created",
-      cloudStore ? "SUCCESS" : "NULL",
-    );
+      try {
+        const token = await getToken();
+        const currentAccessToken = token || undefined;
 
-    // Update tracking
-    previousAuthState = {
-      isAuthenticated: authState.isAuthenticated,
-      accessToken: currentAccessToken,
+        const isAuthStatusChanged =
+          previousAuthState.isAuthenticated !== !!isSignedIn;
+        const isTokenChanged =
+          previousAuthState.accessToken !== currentAccessToken;
+
+        if (isAuthStatusChanged || isTokenChanged) {
+          console.log("CloudStore: Reinitializing due to auth change", {
+            statusChanged: isAuthStatusChanged,
+            tokenChanged: isTokenChanged,
+          });
+
+          if (cloudStore) {
+            console.log("CloudStore: Destroying previous instance");
+            try {
+              cloudStore.destroy();
+            } catch (error) {
+              console.warn("CloudStore: Error destroying instance", error);
+            }
+          }
+
+          // Get tenant_id from user metadata if available
+          // Clerk doesn't provide tenant_id directly, using userId as fallback
+          cloudStore = createCloudStore(currentAccessToken, userId || undefined);
+
+          console.log(
+            "CloudStore: New instance created",
+            cloudStore ? "SUCCESS" : "NULL",
+          );
+
+          previousAuthState = {
+            isAuthenticated: !!isSignedIn,
+            accessToken: currentAccessToken,
+          };
+        } else {
+          console.log("CloudStore: No changes detected, skipping reinit");
+        }
+      } catch (error) {
+        console.error("CloudStore: Error initializing:", error);
+      } finally {
+        setIsInitializing(false);
+      }
     };
-  } else {
-    console.log("CloudStore: No changes detected, skipping reinit");
-  }
-});
+
+    initializeStore();
+  }, [isSignedIn, getToken, userId]);
+
+  return { cloudStore, isInitializing };
+}
 
 // Create a proxy that always returns the current cloudStore
 const cloudStoreProxy = new Proxy({} as typeof CloudStore, {
@@ -150,4 +155,3 @@ const cloudStoreProxy = new Proxy({} as typeof CloudStore, {
 });
 
 export default cloudStoreProxy;
-export { initializeCloudStore };

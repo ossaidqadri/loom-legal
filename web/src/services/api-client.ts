@@ -1,4 +1,14 @@
-import { auth, getAuthHeader } from "@/state/auth";
+import { auth } from "@clerk/nextjs/server";
+
+async function getClerkAuthHeader(): Promise<string | null> {
+  try {
+    const { getToken } = await auth();
+    const token = await getToken();
+    return token ? `Bearer ${token}` : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface ApiResponse<T> {
   data: T;
@@ -29,8 +39,8 @@ export class ApiClient {
       ? endpoint
       : `${this.baseUrl}${endpoint}`;
 
-    // Get auth header if available
-    const authHeader = getAuthHeader();
+    // Get Clerk auth header
+    const authHeader = await getClerkAuthHeader();
 
     const config: RequestInit = {
       ...options,
@@ -46,46 +56,6 @@ export class ApiClient {
       const data = await response.json();
 
       if (!response.ok) {
-        // Handle 401 Unauthorized - try to refresh token and retry
-        // This is the centralized place where token refresh happens on 401
-        // authService.refreshToken() will propagate errors, auth.refreshToken() handles them
-        if (response.status === 401 && authHeader) {
-          const refreshSuccess = await auth.refreshToken();
-
-          if (refreshSuccess) {
-            // Token was refreshed, retry the original request with new token
-            const newAuthHeader = getAuthHeader();
-            const retryConfig = {
-              ...config,
-              headers: {
-                ...config.headers,
-                Authorization: newAuthHeader || "",
-              },
-            };
-
-            const retryResponse = await fetch(url, retryConfig);
-            const retryData = await retryResponse.json();
-
-            if (!retryResponse.ok) {
-              throw new ApiError(
-                retryData.message || `HTTP ${retryResponse.status}`,
-                retryResponse.status,
-                retryData.error || "request_failed",
-              );
-            }
-
-            return retryData;
-          } else {
-            // Refresh failed (clearAuth already called, which redirects to login)
-            // Just throw error here, the redirect will happen in clearAuth
-            throw new ApiError(
-              "Unauthorized - refresh failed",
-              401,
-              "refresh_failed",
-            );
-          }
-        }
-
         throw new ApiError(
           data.message || `HTTP ${response.status}`,
           response.status,
@@ -157,7 +127,7 @@ export class ApiClient {
     formData: FormData,
     options?: Omit<RequestInit, "body">,
   ): Promise<T> {
-    const authHeader = getAuthHeader();
+    const authHeader = await getClerkAuthHeader();
 
     return this.request<T>(endpoint, {
       ...options,
@@ -214,9 +184,6 @@ export const backendApi = new ApiClient(
 );
 export const aiApi = new ApiClient(
   process.env.NEXT_PUBLIC_AI_BASE_URL || "http://localhost:8000",
-);
-export const authApi = new ApiClient(
-  process.env.NEXT_PUBLIC_AUTH_BASE_URL || "http://localhost:8081",
 );
 
 // Export the main API client (backend by default)

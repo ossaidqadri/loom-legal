@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/global.css";
+import { ClerkProvider } from "@clerk/nextjs";
+import { shadcn } from "@clerk/ui/themes";
 import { Providers } from "./providers";
 import {
   Roboto,
@@ -161,7 +163,9 @@ export default function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <ClerkProvider appearance={{ theme: shadcn }}>
+          <Providers>{children}</Providers>
+        </ClerkProvider>
         {/* Glass filter disabled */}
         {/* <svg style={{ display: "none" }}>
           <filter

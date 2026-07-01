@@ -62,8 +62,6 @@
     "@sparticuz/chromium": "^133.0.0",
     "@tailwindcss/postcss": "^4.1.11",
     "@tanstack/react-table": "^8.21.3",
-    "@tiptap-pro/extension-ai": "^3.3.0",
-    "@tiptap-pro/extension-comments": "^3.3.0",
     "@tiptap/core": "^3.14.0",
     "@tiptap/extension-collaboration": "^3.2.0",
     "@tiptap/extension-color": "^3.14.0",

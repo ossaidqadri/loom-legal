@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AuthInitializer } from "@/components/common/auth-init";
+import { AuthSync } from "@/components/common/auth-sync";
 import { SettingsDialog } from "@/components/common/setting-dialog";
 import { Toaster } from "@/components/ui/sonner";
 import { OfflineBanner } from "@/components/common/offline-banner";
@@ -50,7 +50,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <AuthInitializer />
+      <AuthSync />
       <SettingsDialog />
       <Toaster />
       <OfflineBanner />

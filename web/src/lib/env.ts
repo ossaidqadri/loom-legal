@@ -21,11 +21,6 @@ export const API = {
   CLOUDSTORE_URL:
     process.env.NEXT_PUBLIC_CLOUDSTORE_SERVER_URL ?? "http://localhost:8080",
 
-  // Auth Service
-  AUTH_URL:
-    process.env.NEXT_PUBLIC_AUTH_BASE_URL ??
-    "https://lxauthentication.deployments.otherdev.com",
-
   // TipTap Conversion Service
   TIPTAP_CONVERSION_URL: process.env.TIPTAP_CONVERSION_URL ?? "https://api.tiptap.dev",
   TIPTAP_APP_ID: process.env.TIPTAP_APP_ID ?? "",
@@ -74,7 +69,6 @@ export const env = {
   NEXT_PUBLIC_AI_WEBSOCKET_URL: API.AI_WS,
   NEXT_PUBLIC_UPLIFT_ASSISTANT_ID: API.AI_UPLIFT_ASSISTANT_ID,
   NEXT_PUBLIC_CLOUDSTORE_SERVER_URL: API.CLOUDSTORE_URL,
-  NEXT_PUBLIC_AUTH_BASE_URL: API.AUTH_URL,
   TIPTAP_CONVERSION_URL: API.TIPTAP_CONVERSION_URL,
   TIPTAP_APP_ID: API.TIPTAP_APP_ID,
   TIPTAP_SECRET_KEY: API.TIPTAP_SECRET_KEY,

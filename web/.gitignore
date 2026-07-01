@@ -53,3 +53,6 @@ pnpm-lock.yamlbunfig.toml
 
 # Authentication tokens
 .npmrc
+
+# clerk configuration (can include secrets)
+/.clerk/

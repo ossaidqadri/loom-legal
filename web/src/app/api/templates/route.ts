@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import templatesData from "@/data/templates.json";
-import { getUserPlanFromRequest } from "@/lib/auth/api-middleware";
 import {
   canAccessTemplate,
   filterTemplatesByPlan,
@@ -30,8 +30,9 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
 
-    // Get user plan from cookies (for client-side reference)
-    const userPlan: UserPlan = await getUserPlanFromRequest();
+    // Get user plan from Clerk session claims
+    const { sessionClaims } = await auth();
+    const userPlan: UserPlan = (sessionClaims?.publicMetadata?.plan as UserPlan) || 'free';
 
     // Return ALL templates to all users - access control happens when they try to USE them
     // This allows free users to see premium templates and get prompted to upgrade

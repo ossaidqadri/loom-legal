@@ -35,8 +35,6 @@ const AI_BASE_URL =
 const AI_WEBSOCKET_URL = getSecureWebSocketURL(
   process.env.NEXT_PUBLIC_AI_WEBSOCKET_URL || "ws://localhost:8001",
 );
-const AUTH_BASE_URL =
-  process.env.NEXT_PUBLIC_AUTH_BASE_URL || "http://localhost:8081"; // Go auth service
 
 // =============================================================================
 // BASE URLS
@@ -46,36 +44,6 @@ export const BASE_URLS = {
   BACKEND_WS: BACKEND_WEBSOCKET_URL,
   AI: AI_BASE_URL,
   AI_WS: AI_WEBSOCKET_URL,
-  AUTH: AUTH_BASE_URL,
-} as const;
-
-// =============================================================================
-// AUTHENTICATION ENDPOINTS
-// =============================================================================
-export const AUTH_ENDPOINTS = {
-  // User Authentication
-  REGISTER: `${AUTH_BASE_URL}/api/v1/auth/register`,
-  LOGIN: `${AUTH_BASE_URL}/api/v1/auth/login`,
-  LOGOUT: `${AUTH_BASE_URL}/api/v1/auth/logout`,
-  REFRESH_TOKEN: `${AUTH_BASE_URL}/api/v1/auth/refresh`,
-  REVOKE_TOKEN: `${AUTH_BASE_URL}/api/v1/auth/revoke`,
-
-  // User Profile
-  PROFILE: `${AUTH_BASE_URL}/api/v1/profile`,
-  UPDATE_PROFILE: `${AUTH_BASE_URL}/api/v1/profile`,
-
-  // Password Management
-  CHANGE_PASSWORD: `${AUTH_BASE_URL}/api/auth/change-password`,
-  FORGOT_PASSWORD: `${AUTH_BASE_URL}/api/v1/auth/password-reset/request`,
-  RESET_PASSWORD: `${AUTH_BASE_URL}/api/v1/auth/password-reset/confirm`,
-
-  // Account Verification
-  VERIFY_EMAIL: `${AUTH_BASE_URL}/api/v1/auth/verify-email`,
-  RESEND_VERIFICATION: `${AUTH_BASE_URL}/api/v1/auth/verify-email/resend`,
-
-  // Subscription Management (DEV ONLY)
-  UPDATE_SUBSCRIPTION: (userId: string) =>
-    `${AUTH_BASE_URL}/api/v1/users/${userId}/subscription`,
 } as const;
 
 // =============================================================================
@@ -313,15 +281,13 @@ export async function validateEndpoint(url: string): Promise<boolean> {
  * Health check for all services
  */
 export async function healthCheck(): Promise<{
-  auth: boolean;
   backend: boolean;
   ai: boolean;
 }> {
-  const [auth, backend, ai] = await Promise.all([
-    validateEndpoint(`${AUTH_BASE_URL}/health`),
+  const [backend, ai] = await Promise.all([
     validateEndpoint(`${BACKEND_BASE_URL}/health`),
     validateEndpoint(`${AI_BASE_URL}/health`),
   ]);
 
-  return { auth, backend, ai };
+  return { backend, ai };
 }
