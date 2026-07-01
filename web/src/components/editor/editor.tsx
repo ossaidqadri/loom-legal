@@ -1,4 +1,3 @@
-import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from "@nanostores/react";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import type { Document } from "@shared-types";
@@ -43,13 +42,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCloudStore } from "@/hooks/use-cloudstore";
-import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
+import { updateDocument, getDocument } from "@/lib/firestore-service";
+import { getOrCreateYjsDoc, destroyYjsDoc, isConnected } from "@/lib/yjs-doc";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
 import { useEditorState } from "@/hooks/use-editor-state";
 import { useEditorContent } from "@/hooks/use-editor-content";
 import { useEditorComments } from "@/hooks/use-editor-comments";
-import cloudStore from "@/lib/cloudstore";
 import { cn } from "@/lib/utils";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { showToast } from "@/lib/toast";
@@ -195,7 +194,7 @@ const DocumentEditor = ({
   } = useComments(documentId);
 
   // Use the new comment management hook (after comments and updateComment are defined)
-  const { handleCommentRangeUpdates } = useEditorComments(comments, updateComment, cloudStore);
+  const { handleCommentRangeUpdates } = useEditorComments(comments, updateComment);
 
   // Initialize provider with cleanup
   useEffect(() => {

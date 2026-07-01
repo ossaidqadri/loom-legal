@@ -25,11 +25,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
 import { showToast } from "@/lib/toast";
-import cloudStore from "@/lib/cloudstore";
+import { updateDocument, duplicateDocument as duplicateDoc } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
@@ -50,7 +49,6 @@ export function EditorHeaderContent({
   onDocumentLoad,
 }: EditorHeaderContentProps) {
   const { user: currentUser } = useStore($auth);
-  const { updateDocument, duplicateDocument } = useCloudStore();
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
@@ -120,7 +118,7 @@ export function EditorHeaderContent({
     try {
       showToast.info("Creating a copy...");
 
-      const newId = await duplicateDocument(documentData._id);
+      const newId = await duplicateDoc(documentData._id);
       if (newId) {
         // Open the copy in a new tab/window, keep the original in current tab
         window.open(`/document/${newId}`, "_blank");
