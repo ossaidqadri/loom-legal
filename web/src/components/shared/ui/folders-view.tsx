@@ -47,7 +47,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import cloudStore from "@/lib/cloudstore";
+import { getFolder } from "@/lib/firestore-service";
 import { FolderIcon } from "@/lib/folder-icons";
 import { Button } from "../../ui/button";
 
@@ -198,28 +198,22 @@ export function FoldersView({
             onClick: async (folder: IFolderItem) => {
               setIsProcessing((prev) => new Set(prev).add(folder.id));
               try {
-                const foldersCollection = cloudStore.collection("folders");
-                const query = cloudStore.query
-                  .where("id", "EQUAL", folder.id)
-                  .limit(1);
-                const result = await foldersCollection.get(query);
+                const result = await getFolder(folder.id);
 
-                if (result && result.length > 0) {
+                if (result) {
                   // Transform folder to document-like structure for ShareDialog
                   const folderAsDoc: Document = {
-                    _id: result[0].id,
-                    title: result[0].name,
-                    owner: result[0].permissions.owner,
+                    _id: result.id,
+                    title: result.name,
+                    owner: result.permissions.owner,
                     sharing: {
-                      isShared:
-                        result[0].permissions.sharedWith &&
-                        result[0].permissions.sharedWith.length > 0,
-                      sharedWith: (result[0].permissions.sharedWith || []).map(
+                      isShared: !!(result.permissions.sharedWith && result.permissions.sharedWith.length > 0),
+                      sharedWith: ((result.permissions.sharedWith || []) as any[]).map(
                         (user: any) => ({
                           userId: user.userId,
                           email: user.email || "",
                           displayName: user.displayName,
-                          access: user.access,
+                          access: (user.access === "admin" ? "editor" : user.access) as "viewer" | "editor" | "signer" | "owner",
                           status: "active",
                           invitedAt: user.addedAt,
                         }),
@@ -231,14 +225,14 @@ export function FoldersView({
                       },
                     },
                     permissions: {
-                      canRead: result[0].permissions.canRead,
-                      canWrite: result[0].permissions.canWrite,
-                      canDelete: result[0].permissions.canDelete,
+                      canRead: result.permissions.canRead,
+                      canWrite: result.permissions.canWrite,
+                      canDelete: result.permissions.canDelete,
                       canShare: true,
                     },
-                    location: result[0].parents[0] || "",
-                    parents: result[0].parents,
-                    tags: result[0].tags,
+                    location: result.parents?.[0] || "",
+                    parents: result.parents,
+                    tags: result.tags,
                     pages: [],
                     currentPage: 0,
                     wordCount: 0,
@@ -254,9 +248,9 @@ export function FoldersView({
                       marginLeft: 72,
                       marginRight: 72,
                     },
-                    createdAt: result[0].timestamp.createdAt,
-                    updatedAt: result[0].timestamp.updatedAt,
-                    lastSaved: result[0].timestamp.updatedAt,
+                    createdAt: new Date(result.timestamp.createdAt).toISOString(),
+                    updatedAt: new Date(result.timestamp.updatedAt).toISOString(),
+                    lastSaved: new Date(result.timestamp.updatedAt).toISOString(),
                   };
                   setShareDialog({ open: true, document: folderAsDoc });
                 } else {

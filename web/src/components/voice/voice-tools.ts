@@ -2,7 +2,7 @@ import type { Document } from "@shared-types";
 import type { ToolConfig } from "@upliftai/assistants-react";
 import { nanoid } from "nanoid";
 import { toast } from "sonner";
-import cloudStore from "@/lib/cloudstore";
+import { createDocument } from "@/lib/firestore-service";
 
 // Simple HTML template for FIR document
 const getFIRTemplate = (complainantName?: string, incidentType?: string) => {
@@ -254,22 +254,24 @@ export const voiceTools: ToolConfig[] = [
           contentLength: firContent.length,
         });
 
-        // Insert into CloudStore
-        console.log("📊 [VOICE TOOL] Checking CloudStore availability...");
-        if (!cloudStore) {
-          console.error("❌ [VOICE TOOL] CloudStore is NULL or undefined!");
-          throw new Error("CloudStore not available");
-        }
-
+        // Insert into Firestore
+        console.log("📊 [VOICE TOOL] Inserting document into Firestore...");
+        await createDocument({
+          title: newDocument.title,
+          pages: newDocument.pages,
+          currentPage: newDocument.currentPage,
+          wordCount: newDocument.wordCount,
+          owner: newDocument.owner,
+          sharing: newDocument.sharing,
+          permissions: newDocument.permissions,
+          location: newDocument.location,
+          parents: newDocument.parents,
+          tags: newDocument.tags,
+          meta: newDocument.meta,
+          pageSettings: newDocument.pageSettings,
+        });
         console.log(
-          "✅ [VOICE TOOL] CloudStore is available, accessing documents collection...",
-        );
-        const documentsCollection = cloudStore.collection("documents");
-
-        console.log("💾 [VOICE TOOL] Inserting document into CloudStore...");
-        await documentsCollection.insert(newDocument);
-        console.log(
-          "✅ [VOICE TOOL] Document inserted successfully into CloudStore!",
+          "✅ [VOICE TOOL] Document inserted successfully into Firestore!",
         );
 
         // Show custom toast with action button

@@ -61,8 +61,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import cloudStore from "@/lib/cloudstore";
+import { updateDocument } from "@/lib/firestore-service";
 import { $auth, getAuthHeader } from "@/state/auth";
 import { BASE_URLS } from "@/lib/endpoints";
 
@@ -128,7 +127,6 @@ export function ShareDialog({
   const [editorsCanDownload, setEditorsCanDownload] = useState(true);
   const [viewersCanDownload, setViewersCanDownload] = useState(true);
 
-  const { updateDocument } = useCloudStore();
   const { user } = useStore($auth);
 
   // Get unassigned signature zones
@@ -216,38 +214,12 @@ export function ShareDialog({
           const authHeader = getAuthHeader();
           if (!authHeader) {
             console.warn("ShareDialog: No auth token available for user search");
-            // If no auth token, use CloudStore fallback only
             setSearchResults([]);
-            if (cloudStore) {
-              const usersCollection = cloudStore.collection("users");
-              const emailQuery = cloudStore.query
-                .where("email", "CONTAINS", searchLower)
-                .limit(10);
-              const result = await usersCollection.get(emailQuery);
-
-              const dbUsers: UserSearchResult[] = (result?.collection || []).map(
-                (u: any) => ({
-                  id: u._id || u._id,
-                  email: u.email,
-                  displayName: u.displayName || u.name,
-                }),
-              );
-
-              const uniqueEmails = new Set(
-                results.map((r) => r.email.toLowerCase()),
-              );
-              const newUsers = dbUsers.filter(
-                (u) => !uniqueEmails.has(u.email.toLowerCase()),
-              );
-
-              results.push(...newUsers);
-              setSearchResults(results.slice(0, 5));
-            }
             return;
           }
 
           const response = await fetch(
-            `${BASE_URLS.AUTH}/api/v1/users/search?q=${encodeURIComponent(query)}`,
+            `${BASE_URLS.BACKEND}/api/v1/users/search?q=${encodeURIComponent(query)}`,
             {
               method: "GET",
               headers: {
@@ -286,66 +258,10 @@ export function ShareDialog({
                 ? "User search not available"
                 : `Search failed: ${response.statusText}`
             );
-            // Fall back to CloudStore if API fails with error
-            if (cloudStore) {
-              const usersCollection = cloudStore.collection("users");
-              const emailQuery = cloudStore.query
-                .where("email", "CONTAINS", searchLower)
-                .limit(10);
-              const result = await usersCollection.get(emailQuery);
-
-              const dbUsers: UserSearchResult[] = (result?.collection || []).map(
-                (u: any) => ({
-                  id: u._id || u._id,
-                  email: u.email,
-                  displayName: u.displayName || u.name,
-                }),
-              );
-
-              const uniqueEmails = new Set(
-                results.map((r) => r.email.toLowerCase()),
-              );
-              const newUsers = dbUsers.filter(
-                (u) => !uniqueEmails.has(u.email.toLowerCase()),
-              );
-
-              results.push(...newUsers);
-              setSearchError(null); // Clear error if fallback succeeds
-            }
           }
         } catch (apiError) {
           console.error("API user search failed:", apiError);
           setSearchError("Network error. Please check your connection.");
-          // Fall back to CloudStore if network fails
-          if (cloudStore) {
-            try {
-              const usersCollection = cloudStore.collection("users");
-              const emailQuery = cloudStore.query
-                .where("email", "CONTAINS", searchLower)
-                .limit(10);
-              const result = await usersCollection.get(emailQuery);
-
-              const dbUsers: UserSearchResult[] = (result?.collection || []).map(
-                (u: any) => ({
-                  id: u._id || u._id,
-                  email: u.email,
-                  displayName: u.displayName || u.name,
-                }),
-              );
-
-              const uniqueEmails = new Set(
-                results.map((r) => r.email.toLowerCase()),
-              );
-              const newUsers = dbUsers.filter(
-                (u) => !uniqueEmails.has(u.email.toLowerCase()),
-              );
-
-              results.push(...newUsers);
-              setSearchError(null); // Clear error if fallback succeeds
-            } catch (cloudStoreError) {
-              console.error("CloudStore fallback failed:", cloudStoreError);
-            }
-          }
         }
 
         setSearchResults(results.slice(0, 5)); // Limit to 5 total results

@@ -1,4 +1,4 @@
-import type { HocuspocusProvider } from "@hocuspocus/provider";
+import { WebsocketProvider } from "y-websocket";
 import { useStore } from "@nanostores/react";
 import { computed } from "nanostores";
 import { useEffect, useState } from "react";
@@ -12,7 +12,7 @@ import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
 
 interface CollaborationAvatarsProps {
-  provider: HocuspocusProvider | null;
+  provider: WebsocketProvider | null;
 }
 
 export function CollaborationAvatars({ provider }: CollaborationAvatarsProps) {

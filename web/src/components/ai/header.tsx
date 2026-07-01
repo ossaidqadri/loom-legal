@@ -17,9 +17,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import cloudStore from "@/lib/cloudstore";
+import { getChat, updateChat, deleteChat } from "@/lib/firestore-service";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { $isRightSidebarOpen, aiChatActions } from "@/state/ai-chat";
 import { $auth, getUserInitials } from "@/state/auth";
 import { Button } from "../ui/button";
@@ -38,22 +39,17 @@ const truncateToThreeWords = (title: string): string => {
 export function SiteHeader({ chatId }: SiteHeaderProps) {
   const _isMobile = useIsMobile();
   const { user: currentUser } = useStore($auth);
-  const _userInitials = getUserInitials(currentUser);
+  const _userInitials = getUserInitials();
   const isRightSidebarOpen = useStore($isRightSidebarOpen);
-  const { getChat, updateChat, deleteChat } = useCloudStore();
+  // getChat, updateChat, deleteChat are now imported from firestore-service
   const [chatTitle, setChatTitle] = useState<string>("New Chat");
   const [isRenaming, setIsRenaming] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const router = useRouter();
 
-  // Load and watch chat title for real-time updates using CloudStore watcher
+  // Load and watch chat title for real-time updates using Firestore onSnapshot
   useEffect(() => {
     if (!chatId || typeof chatId !== "string") {
-      setChatTitle("New Chat");
-      return;
-    }
-
-    if (!cloudStore) {
       setChatTitle("New Chat");
       return;
     }
@@ -61,14 +57,12 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
     let unsubscribe: (() => void) | null = null;
 
     try {
-      const chatsCollection = cloudStore.collection("chats");
-      const query = cloudStore.query.where("id", "EQUAL", chatId);
+      const chatDocRef = doc(db, "chats", chatId);
 
       // Watch for changes (reactive, no polling needed)
-      unsubscribe = chatsCollection.watch(query, (result: any) => {
-        const chat = result.collection[0];
-        if (chat?.title) {
-          setChatTitle(truncateToThreeWords(chat.title));
+      unsubscribe = onSnapshot(chatDocRef, (snap) => {
+        if (snap.exists() && snap.data().title) {
+          setChatTitle(truncateToThreeWords(snap.data().title));
         } else {
           setChatTitle("New Chat");
         }

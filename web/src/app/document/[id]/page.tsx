@@ -7,8 +7,6 @@ import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
 import { searchActions } from "@/state/search";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import cloudStore from "@/lib/cloudstore";
 import type { Document } from "@shared-types";
 import { $collections } from "@/state/collections";
 import { onboardingToasts } from "@/lib/onboarding-toasts";
@@ -150,13 +148,7 @@ export default function DocumentPage({
       hideSearch={true}
       editorHeaderContent={<EditorHeaderContent documentId={documentId} />}
     >
-      <Editor
-        documentId={documentId}
-        hocusPocusHost={
-          process.env.HOCUSPOCUS_URI ??
-          "https://client5.otherdev.com/hocuspocus/v1/"
-        }
-      />
+      <Editor documentId={documentId} />
     </ReactHome>
   );
 }

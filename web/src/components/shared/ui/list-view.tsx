@@ -87,7 +87,7 @@ import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useLocationNames } from "@/hooks/use-location-names";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUserNames } from "@/hooks/use-user-names";
-import cloudStore from "@/lib/cloudstore";
+import { getDocument } from "@/lib/firestore-service";
 import { FolderIcon } from "@/lib/folder-icons";
 import { $auth } from "@/state/auth";
 import { $settingsState } from "@/state/settings-dialog";
@@ -307,7 +307,7 @@ export const ListView = React.memo(function ListView({
                       // @ts-ignore
                       permissions: {
                         ...item.permissions,
-                        sharedWith: [{ userId: "public", access: "read" }],
+                        sharedWith: [{ id: "public", access: "viewer" }],
                       },
                     });
                     if (success && navigator.clipboard) {
@@ -317,12 +317,9 @@ export const ListView = React.memo(function ListView({
                       alert(`Share link for ${item.name} copied!`);
                     }
                   } else {
-                    const docs = cloudStore.collection("documents");
-                    const res = (await docs.get(
-                      cloudStore.query.where("_id", "EQUAL", item.id).limit(1),
-                    )) as Document[];
-                    if (res.length)
-                      setShareDialog({ open: true, document: res[0] });
+                    const doc = await getDocument(item.id);
+                    if (doc)
+                      setShareDialog({ open: true, document: doc });
                   }
                 } finally {
                   setIsProcessing((p) => {
@@ -374,15 +371,11 @@ export const ListView = React.memo(function ListView({
 
                 setIsProcessing((p) => new Set(p).add(item.id));
                 try {
-                  // Fetch document from CloudStore
-                  const docs = cloudStore.collection("documents");
-                  const results = (await docs.get(
-                    cloudStore.query.where("_id", "EQUAL", item.id).limit(1),
-                  )) as Document[];
-                  if (!results.length) {
+                  // Fetch document from Firestore
+                  const doc = await getDocument(item.id);
+                  if (!doc) {
                     throw new Error("Document not found");
                   }
-                  const doc = results[0];
                   const htmlContent = doc.pages?.[0]?.content || "";
 
                   // Convert stored pageSettings to API format
@@ -721,13 +714,9 @@ export const ListView = React.memo(function ListView({
         }
 
         // Fetch and generate PDF for documents
-        const docs = cloudStore.collection("documents");
-        const results = (await docs.get(
-          cloudStore.query.where("_id", "EQUAL", item.id).limit(1),
-        )) as Document[];
-        if (!results.length) continue;
+        const doc = await getDocument(item.id);
+        if (!doc) continue;
 
-        const doc = results[0];
         const htmlContent = doc.pages?.[0]?.content || "";
 
         // Convert stored pageSettings to API format
@@ -793,16 +782,15 @@ export const ListView = React.memo(function ListView({
               ? {
                   permissions: {
                     ...i.permissions,
-                    sharedWith: [{ userId: "public", access: "read" }],
+                    sharedWith: [{ id: "public", access: "viewer" as const }],
                   },
                 }
               : {
                   sharing: {
                     isShared: true,
-                    sharedWith: [{ userId: "public", access: "read" }],
+                    sharedWith: [{ userId: "public", access: "viewer" as const }],
                   },
                 };
-          // @ts-expect-error - type mismatch in permissions
           return i.itemType === "folder"
             ? updateFolder(i.id, updates)
             : updateDocument(i.id, updates);

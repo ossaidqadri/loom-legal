@@ -41,9 +41,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { updateDocument, getDocument } from "@/lib/firestore-service";
-import { getOrCreateYjsDoc, destroyYjsDoc, isConnected } from "@/lib/yjs-doc";
+import { getOrCreateYjsDoc, destroyYjsDoc, isConnected, YjsDocHandle } from "@/lib/yjs-doc";
+import type { WebsocketProvider } from "y-websocket";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
 import { useEditorState } from "@/hooks/use-editor-state";
@@ -113,23 +113,18 @@ const extractSignatureMarksFromEditor = (editor: any) => {
 
 const DocumentEditor = ({
   documentId,
-  hocusPocusHost = "http://localhost:4321",
   hideHeaderRow = false,
   previewMode = false,
   initialContent,
 }: {
   documentId: string;
-  hocusPocusHost: string;
   hideHeaderRow?: boolean;
   previewMode?: boolean;
   initialContent?: string;
 }) => {
-  // Create YJS document per component instance to prevent memory leaks
+  // Yjs document ref - will be set via getOrCreateYjsDoc
   const yDocRef = useRef<Y.Doc | null>(null);
-  if (!yDocRef.current) {
-    yDocRef.current = new Y.Doc();
-  }
-  const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
+  const [provider, setProvider] = useState<WebsocketProvider | null>(null);
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isLoadingDocument, setIsLoadingDocument] = useState(true);
   const [documentError, setDocumentError] = useState<string | null>(null);
@@ -179,8 +174,6 @@ const DocumentEditor = ({
   } | null>(null);
 
   const { user: currentUser } = useStore($auth);
-  const { getDocument, updateDocument } = useCloudStore();
-
   // Comments hook
   const {
     comments,
@@ -196,74 +189,43 @@ const DocumentEditor = ({
   // Use the new comment management hook (after comments and updateComment are defined)
   const { handleCommentRangeUpdates } = useEditorComments(comments, updateComment);
 
-  // Initialize provider with cleanup
+  // Initialize Yjs document and provider
   useEffect(() => {
-    // Skip provider initialization in preview mode
     if (previewMode) {
       return;
     }
 
-    let hp: HocuspocusProvider | null = null;
-    let mounted = true;
+    if (!yDocRef.current) {
+      yDocRef.current = new Y.Doc();
+    }
 
-    const initProvider = async () => {
-      try {
-        const { HocuspocusProvider } = await import("@hocuspocus/provider");
+    const userId = currentUser?.id || "anonymous";
+    const { yDoc, provider: wsProvider } = getOrCreateYjsDoc(documentId, userId);
 
-        if (!mounted) return;
+    yDocRef.current = yDoc;
+    setProvider(wsProvider);
 
-        hp = new HocuspocusProvider({
-          url: hocusPocusHost,
-          name: documentId,
-          onConnect: () => {
-            if (!mounted) return;
-            setProvider(hp);
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            debug("Provider connected");
-          },
-          onDisconnect: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: false });
-          },
-          document: yDocRef.current ?? undefined,
-          onSynced: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            debug("Provider synced");
-          },
-        });
-      } catch (error) {
-        debugError("Failed to initialize provider:", error);
-      }
+    // Set awareness user info
+    const userName = currentUser?.displayName || currentUser?.email || "Anonymous User";
+    const userColor = `#${Math.floor(Math.random() * 16777215).toString(16)}`;
+    wsProvider.awareness.setLocalStateField("user", {
+      id: userId,
+      name: userName,
+      color: userColor,
+    });
+
+    // Track connection status
+    const handleStatus = ({ status }: { status: string }) => {
+      editorUIState.set({ ...editorUIState.get(), isConnected: status === "connected" });
     };
-
-    initProvider();
+    wsProvider.on("status", handleStatus);
 
     return () => {
-      mounted = false;
-      if (hp) {
-        try {
-          // Update state before destroying to avoid React warnings
-          editorUIState.set({ ...editorUIState.get(), isConnected: false });
-          hp.destroy();
-        } catch (error) {
-          debugError("Error destroying provider:", error);
-        } finally {
-          setProvider(null);
-        }
-      }
+      wsProvider.off("status", handleStatus);
+      destroyYjsDoc(documentId);
+      setProvider(null);
     };
-  }, [documentId, hocusPocusHost, previewMode]);
-
-  // Cleanup Y.Doc instance on unmount to prevent memory leaks
-  useEffect(() => {
-    return () => {
-      if (yDocRef.current) {
-        yDocRef.current.destroy();
-        yDocRef.current = null;
-      }
-    };
-  }, []);
+  }, [documentId, previewMode, currentUser]);
 
   // Load document from unified collections store
   useEffect(() => {
@@ -595,14 +557,14 @@ const DocumentEditor = ({
 
   // Update collaboration user info when currentUser changes
   useEffect(() => {
-    if (!provider || !currentUser) return;
+    if (!provider?.awareness || !currentUser) return;
 
     const userName =
       currentUser.displayName || currentUser.email || "Anonymous User";
     const userId = currentUser.id || "anonymous";
 
     // Update awareness with user info
-    provider.setAwarenessField("user", {
+    provider.awareness.setLocalStateField("user", {
       id: userId,
       name: userName,
       color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
@@ -749,7 +711,7 @@ const DocumentEditor = ({
       console.log("[Editor] Loading content into empty editor", {
         contentType: typeof content,
         validationPassed: validationResult.valid,
-        providerSynced: provider?.isSynced,
+        providerSynced: provider?.synced,
       });
 
       setTimeout(() => {
@@ -782,16 +744,77 @@ const DocumentEditor = ({
         currentTextLength: currentText.length,
       });
     }
-  }, [editor, documentData?.pages?.[0]?.content, provider?.isSynced]);
+  }, [editor, documentData?.pages?.[0]?.content, provider?.synced]);
 
-  // Initialize CloudStore saver
-  const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
-    editor,
-    documentId,
-    documentData,
-    {},
-    isSignaturePanelOpen,
+  // Yjs-based save state
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Save Yjs document state to Firestore
+  const saveYjsDocument = useCallback(async () => {
+    if (!yDocRef.current || !documentId) return;
+
+    try {
+      setSaveStatus("saving");
+      setErrorMessage(null);
+
+      const yDoc = yDocRef.current;
+      const stateVector = Y.encodeStateAsUpdate(yDoc);
+      const base64Content = btoa(String.fromCharCode(...stateVector));
+
+      const success = await updateDocument(documentId, {
+        pages: [{ id: "1", content: base64Content, format: "html", pageNumber: 1 }],
+        updatedAt: new Date(),
+      });
+
+      if (success) {
+        setSaveStatus("saved");
+        setLastSaved(new Date());
+        editorActions.markAsSaved();
+      } else {
+        throw new Error("Update operation failed");
+      }
+    } catch (error) {
+      console.error("Failed to save Yjs document:", error);
+      setErrorMessage(error instanceof Error ? error.message : "Unknown error");
+      setSaveStatus("error");
+      editorActions.saveFailed();
+    }
+  }, [documentId]);
+
+  // Debounced save
+  const debouncedSaveYjs = useMemo(
+    () => debounce(() => saveYjsDocument(), 2000),
+    [saveYjsDocument],
   );
+
+  // Force save function
+  const forceSave = useCallback(async () => {
+    await saveYjsDocument();
+  }, [saveYjsDocument]);
+
+  // Listen to editor updates and trigger debounced save
+  useEffect(() => {
+    if (!editor || !documentData || isSignaturePanelOpen) return;
+
+    const handleUpdate = () => {
+      debouncedSaveYjs();
+    };
+
+    editor.on("update", handleUpdate);
+    return () => {
+      editor.off("update", handleUpdate);
+    };
+  }, [editor, documentData, debouncedSaveYjs, isSignaturePanelOpen]);
+
+  // Clear saved status after a delay
+  useEffect(() => {
+    if (saveStatus === "saved") {
+      const timer = setTimeout(() => setSaveStatus("idle"), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [saveStatus]);
 
   // Sync save status to global state for header display
   useEffect(() => {
@@ -853,7 +876,7 @@ const DocumentEditor = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            text: selectionRange.text,
+            text: editorState.selectionRange?.text,
             explanation_type: "detailed",
             target_audience: "general",
           }),
@@ -902,7 +925,7 @@ const DocumentEditor = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            text: selectionRange.text,
+            text: editorState.selectionRange?.text,
             summary_type: "general",
           }),
         },
@@ -940,7 +963,7 @@ const DocumentEditor = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            html_content: selectionRange.text,
+            html_content: editorState.selectionRange?.text,
             perspective: "client",
             contract_type: "general",
           }),
@@ -1015,7 +1038,7 @@ const DocumentEditor = ({
         const commentId = await createComment({
           documentId,
           content,
-          range: { from: selectionRange.from, to: selectionRange.to },
+          range: { from: editorState.selectionRange.from, to: editorState.selectionRange.to },
         });
 
         if (commentId) {
@@ -1627,7 +1650,7 @@ const DocumentEditor = ({
             (() => {
               const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
               const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
-              const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
+              const aiOpen = editorUIState.get().isAIPanelOpen ? 1 : 0;
               const totalOpen = sigsOpen + commentsOpen + aiOpen;
               if (totalOpen === 0) return "right-6";
               if (totalOpen === 1) return "right-[336px]"; // 320px + 16px

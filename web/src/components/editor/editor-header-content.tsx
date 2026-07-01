@@ -130,7 +130,7 @@ export function EditorHeaderContent({
       console.error("Failed to copy document:", error);
       showToast.error("Failed to create copy");
     }
-  }, [documentData, duplicateDocument]);
+  }, [documentData, duplicateDoc]);
 
   // Listen for copy, print, and star events from toolbar
   useEffect(() => {
@@ -174,7 +174,7 @@ export function EditorHeaderContent({
       window.removeEventListener("document-print-requested", handlePrintEvent);
       window.removeEventListener("document-star-requested", handleStarEvent);
     };
-  }, [handleCopy, documentData, updateDocument]);
+  }, [handleCopy, documentData]);
 
   if (!documentData) {
     return (
