@@ -11,8 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import { getFolder } from "@/lib/firestore-service";
+import { getFolder, updateFolder } from "@/lib/firestore-service";
 import { showToast } from "@/lib/toast";
 
 interface FolderOptionsProps {
@@ -20,7 +19,6 @@ interface FolderOptionsProps {
 }
 
 export function FolderOptions({ folderId }: FolderOptionsProps) {
-  const { updateFolder } = useCloudStore();
   const [shareDialog, setShareDialog] = useState<{
     open: boolean;
     document?: Document;

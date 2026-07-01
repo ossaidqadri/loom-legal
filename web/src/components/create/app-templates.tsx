@@ -84,7 +84,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { createDocument } from "@/lib/firestore-service";
 import { $auth } from "@/state/auth";
 
 interface TemplateCardProps {
@@ -452,7 +452,6 @@ export function Templates({
   isOnboarding = false,
   templateId,
 }: TemplatesProps) {
-  const { createDocument } = useCloudStore();
   const authState = useStore($auth);
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
     null,

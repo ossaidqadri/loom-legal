@@ -91,7 +91,6 @@
     "ai": "^5.0.25",
     "autoprefixer": "^10.4.21",
     "class-variance-authority": "^0.7.1",
-    "cloudstore": "https://github.com/Kabeers-Network/cloudstore-release/releases/download/client-v1.50.3-no-admin/kabeersnetwork-cloudstore-1.50.3-no-admin.tgz",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",

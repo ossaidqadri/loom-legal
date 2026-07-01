@@ -45,9 +45,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getFolder } from "@/lib/firestore-service";
+import { deleteFolder, duplicateFolder, getFolder, updateFolder } from "@/lib/firestore-service";
 import { FolderIcon } from "@/lib/folder-icons";
 import { Button } from "../../ui/button";
 
@@ -124,7 +123,6 @@ export function FoldersView({
     open: boolean;
     folder?: IFolderItem;
   }>({ open: false });
-  const { deleteFolder, updateFolder, duplicateFolder } = useCloudStore();
   const router = useRouter();
   const isMobile = useIsMobile();
 

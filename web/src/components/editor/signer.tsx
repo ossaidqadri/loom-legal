@@ -1,7 +1,5 @@
-import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from "@nanostores/react";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
-import { Collaboration } from "@tiptap/extension-collaboration";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
@@ -9,7 +7,7 @@ import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Download, MousePointer, RotateCcw, XIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import {
   PaginationPlus,
@@ -18,19 +16,14 @@ import {
   TablePlus,
   TableRowPlus,
 } from "tiptap-pagination-plus";
-import * as Y from "yjs";
 import { cn } from "@/lib/utils";
 import { editorActions, editorUIState, paginationConfig } from "@/state/editor";
 import { Button } from "../ui/button";
-const yDoc = new Y.Doc();
 
 const DocumentEditor = ({
   documentId,
-  hocusPocusHost = process.env.HOCUSPOCUS_URI ??
-    "https://client5.otherdev.com/hocuspocus/v1/",
 }: {
   documentId: string;
-  hocusPocusHost: string;
 }) => {
   const sigCanvas = useRef<SignatureCanvas>(null);
   const [signActive, setSignActive] = useState(false);
@@ -45,58 +38,9 @@ const DocumentEditor = ({
       height: number;
     }>
   >([]);
-  const [_provider, setProvider] = useState<HocuspocusProvider | null>(null);
 
   // Subscribe to pagination config from page settings
   const currentPaginationConfig = useStore(paginationConfig);
-
-  // Initialize provider with cleanup
-  useEffect(() => {
-    let hp: HocuspocusProvider | null = null;
-    let mounted = true;
-
-    const initProvider = async () => {
-      try {
-        const { HocuspocusProvider } = await import("@hocuspocus/provider");
-
-        if (!mounted) return;
-
-        hp = new HocuspocusProvider({
-          url: hocuspocusHost,
-          name: documentId,
-          onConnect: () => {
-            if (!mounted) return;
-            setProvider(hp);
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            console.log("Provider connected:", hp);
-          },
-          onDisconnect: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: false });
-          },
-          document: yDoc,
-          onSynced: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            console.log("Provider synced");
-          },
-        });
-      } catch (error) {
-        console.error("Failed to initialize provider:", error);
-      }
-    };
-
-    initProvider();
-
-    return () => {
-      mounted = false;
-      if (hp) {
-        editorUIState.set({ ...editorUIState.get(), isConnected: false });
-        hp.destroy();
-        setProvider(null);
-      }
-    };
-  }, [documentId, hocusPocusHost]);
 
   // Memoize editor props
   const editorProps = useMemo(
@@ -189,9 +133,6 @@ const DocumentEditor = ({
           onPageCountChange: (t: number) =>
             editorUIState.set({ ...editorUIState.get(), totalPages: t }),
         }),
-        Collaboration.configure({
-          document: yDoc,
-        }),
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;
@@ -209,8 +150,8 @@ const DocumentEditor = ({
       content: {},
       editorProps,
     },
-    [currentPaginationConfig], // Recreate when pagination config changes
-  ); // Recreate editor when provider changes
+    [currentPaginationConfig],
+  );
 
   return (
     <div className="relative max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] flex flex-col">

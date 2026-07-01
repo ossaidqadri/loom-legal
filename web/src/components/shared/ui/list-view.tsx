@@ -83,11 +83,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useLocationNames } from "@/hooks/use-location-names";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUserNames } from "@/hooks/use-user-names";
-import { getDocument } from "@/lib/firestore-service";
+import { deleteDocument, deleteFolder, duplicateDocument, duplicateFolder, getDocument, updateDocument, updateFolder } from "@/lib/firestore-service";
 import { FolderIcon } from "@/lib/folder-icons";
 import { $auth } from "@/state/auth";
 import { $settingsState } from "@/state/settings-dialog";
@@ -214,14 +213,6 @@ export const ListView = React.memo(function ListView({
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const isMobile = useIsMobile();
   const { getLocationName } = useLocationNames();
-  const {
-    deleteDocument,
-    deleteFolder,
-    updateDocument,
-    updateFolder,
-    duplicateDocument,
-    duplicateFolder,
-  } = useCloudStore();
 
   useEffect(() => {
     if (selectedItems.size > 0) {

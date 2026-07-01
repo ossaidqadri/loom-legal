@@ -59,13 +59,12 @@ import {
 import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
 import { $pageSettingsDialogOpen, editorActions, editorInstance} from "@/state/editor";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { duplicateDocument, deleteDocument } from "@/lib/firestore-service";
 // import { PageSettingsDialog } from "./page-settings-dialog";
 
 export function FileMenu() {
   const router = useRouter();
   const { user: currentUser } = useStore($auth);
-  const { duplicateDocument, deleteDocument } = useCloudStore();
   const [isSaving, setIsSaving] = useState(false);
 
 

@@ -2,7 +2,7 @@ import { useStore } from "@nanostores/react";
 import { nanoid } from "nanoid";
 import { useCallback, useState } from "react";
 import { $auth } from "@/state/auth";
-import { useCloudStore } from "./use-cloudstore";
+import { createDocument } from "@/lib/firestore-service";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB for documents
 const ALLOWED_TYPES = [
@@ -25,7 +25,6 @@ export interface DocumentUploadResult {
 
 export function useDocumentUpload() {
   const { user } = useStore($auth);
-  const { createDocument } = useCloudStore();
   const [uploadState, setUploadState] = useState<DocumentUploadState>({
     isUploading: false,
     uploadingFiles: new Map(),

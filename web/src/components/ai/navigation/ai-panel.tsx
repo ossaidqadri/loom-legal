@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useChats } from "@/hooks/use-chats";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { createChat, deleteChat, updateChat } from "@/lib/firestore-service";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API_CONFIG } from "@/lib/api-config";
 import { $uploadedFiles, aiChatActions } from "@/state/ai-chat";
@@ -79,7 +79,6 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
 
   // Use real chat data from CloudStore
   const { chats, isLoading, hasChats } = useChats();
-  const { createChat, deleteChat, updateChat } = useCloudStore();
 
   const formatFileSize = useCallback((bytes: number) => {
     const mb = bytes / (1024 * 1024);

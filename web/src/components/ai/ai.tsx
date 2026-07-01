@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/shadcn-io/ai/prompt-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VoiceDialog } from "@/components/voice/voice-dialog";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { updateChat, getChat, createChat } from "@/lib/firestore-service";
 import { useAIConnection } from "@/hooks/use-ai-connection";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
@@ -107,7 +107,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const [_dragCounter, setDragCounter] = useState(0);
   const [previousMessages, setPreviousMessages] = useState<any[]>([]);
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
-  const { updateChat, getChat, createChat } = useCloudStore();
 
   // Set currentChatId atom when chatId prop changes
   useEffect(() => {

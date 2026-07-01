@@ -8,7 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { updateDocument } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import { editorActions } from "@/state/editor";
 
@@ -42,7 +42,6 @@ export function EditableTitle({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [_showTemplates, setShowTemplates] = useState(false);
-  const { updateDocument } = useCloudStore();
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Update local title when prop changes

@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
-import cloudStore from "@/lib/cloudstore";
 import type { Document } from "@shared-types";
 import { $collections } from "@/state/collections";
 

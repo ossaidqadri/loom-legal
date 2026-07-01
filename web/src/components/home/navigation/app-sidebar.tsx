@@ -1,5 +1,4 @@
 import { useStore } from "@nanostores/react";
-import cloudStore from "@repo/shadcn-ui/lib/cloudstore";
 import { $auth } from "@repo/shadcn-ui/state/auth";
 import {
   ArrowDown,
@@ -38,7 +37,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { createDocument, createFolder } from "@/lib/firestore-service";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
 import { showToast } from "@/lib/toast";
 import { $collections } from "@/state/collections";
@@ -98,7 +97,7 @@ export function AppSidebar({
   pathname: string;
   folderId?: string;
 }) {
-  const { createDocument, createFolder, isReady } = useCloudStore();
+  const isReady = true;
   const authState = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
   const [isChecking, setIsChecking] = useState(true);

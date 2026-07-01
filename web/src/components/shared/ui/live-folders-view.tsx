@@ -2,8 +2,8 @@ import { useStore } from "@nanostores/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreateFolderDialog } from "@/components/ui/confirmation-dialog";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useFolders } from "@/hooks/use-folders";
+import { createFolder } from "@/lib/firestore-service";
 import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
 import { FoldersView } from "./folders-view";
@@ -28,7 +28,6 @@ export function LiveFoldersView({
   mode = "folder-contents",
 }: LiveListViewProps) {
   const { folders, isLoading } = useFolders(parent, mode);
-  const { createFolder } = useCloudStore();
   const { user } = useStore($auth);
   const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);

@@ -41,7 +41,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuSubContent,
 } from "@/components/ui/context-menu";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { updateDocument } from "@/lib/firestore-service";
 import { showToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { editorUIState, editorActions } from "@/state/editor";
@@ -236,7 +236,6 @@ export const SignatureSidebar: React.FC<SignatureSidebarProps> = ({
   const uiState = useStore(editorUIState);
   const editor = useStore(editorInstance);
   const { user: currentUser } = useStore($auth);
-  const { updateDocument } = useCloudStore();
   const [reassignMarkId, setReassignMarkId] = useState<string | null>(null);
 
   // State for the new "Invite New Signer" functionality
