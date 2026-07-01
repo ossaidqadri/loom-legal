@@ -77,7 +77,7 @@ export default function FolderPage({
     const unsubscribe = $collections.subscribe((collections) => {
       const folder = collections?.folders?.find((f) => f.id === folderId);
       if (folder) {
-        document.title = `${folder.name || "Folder"} | Lexa`;
+        document.title = `${folder.name || "Folder"} | Loom Legal`;
       }
     });
 

@@ -53,7 +53,7 @@ const IsolatedPromptInput = memo(
               <PromptInputTextarea
                 value={inputValue}
                 onChange={handleInputChange}
-                placeholder="Message Lexa AI..."
+                placeholder="Message Loom Legal AI..."
                 disabled={isTyping || isStreaming}
                 className="min-h-[56px] resize-none pr-16 bg-transparent border-0 focus:ring-0 focus:outline-none"
               />
@@ -67,7 +67,7 @@ const IsolatedPromptInput = memo(
               </div>
             </PromptInput>
             <p className="text-center text-xs text-muted-foreground mt-2">
-              Lexa AI can make mistakes. Check important info.
+              Loom Legal AI can make mistakes. Check important info.
             </p>
           </div>
         </div>

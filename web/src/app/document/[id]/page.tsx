@@ -69,7 +69,7 @@ export default function DocumentPage({
     const unsubscribe = $collections.subscribe((collections) => {
       const doc = collections?.documents?.find((d) => d._id === documentId);
       if (doc) {
-        document.title = `${doc.title} | Lexa Document Editor`;
+        document.title = `${doc.title} | Loom Legal Document Editor`;
       }
     });
 

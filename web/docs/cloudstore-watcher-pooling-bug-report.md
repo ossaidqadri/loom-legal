@@ -7,7 +7,7 @@ A critical bug was discovered where data from different collections was being mi
 ## Environment
 
 - Cloudstore Version: 1.0.0 (cloudstore-release)
-- Client: Lexa UI (Next.js 16 / React 19)
+- Client: Loom Legal UI (Next.js 16 / React 19)
 - Database: cloudstore-demo-lexa
 - Server URI: https://client5.otherdev.com
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Home | Lexa",
+  title: "Home | Loom Legal",
   description: "Manage and access your legal documents from the dashboard",
 };
 

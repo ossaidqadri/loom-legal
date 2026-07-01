@@ -14,7 +14,7 @@ export function Banner() {
   const displayName = authState.user?.displayName;
   const welcomeText = displayName
     ? `Welcome back, ${displayName}`
-    : "Welcome to Lexa";
+    : "Welcome to Loom Legal";
 
   return (
     <div
@@ -26,14 +26,14 @@ export function Banner() {
           {welcomeText}
         </h2>
         <p className="text-white/90 max-w-lg leading-relaxed">
-          Lexa modernizes legal support in Pakistan by providing continuous AI-driven assistance for experts and students.        </p>
+          Loom Legal modernizes legal support in Pakistan by providing continuous AI-driven assistance for experts and students.</p>
         <div className="mt-6">
           <Button
             variant="ghost"
             className="border gap-2"
-            onClick={() => window.open('https://app.lexa.lawyer', '_blank')}
+            onClick={() => window.open('https://app.loom.legal', '_blank')}
           >
-            About Lexa
+            About Loom Legal
             <ArrowUpRight />
           </Button>
         </div>

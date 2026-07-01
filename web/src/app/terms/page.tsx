@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Lexa",
+  title: "Terms of Service | Loom Legal",
   description:
-    "Terms of service for using the Lexa legal document management platform",
+    "Terms of service for using the Loom Legal legal document management platform",
 };
 
 export default function TermsPage() {
@@ -26,7 +26,7 @@ export default function TermsPage() {
             </h2>
             <p className="text-foreground mb-4">
               These Terms of Service ("Terms") govern your access to and use of
-              Lexa ("Service"), provided by Lexa Legal Solutions ("Company",
+              Loom Legal ("Service"), provided by Loom Legal Solutions ("Company",
               "we", "us", or "our"). By accessing or using the Service, you
               agree to be bound by these Terms.
             </p>
@@ -72,7 +72,7 @@ export default function TermsPage() {
             </h2>
             <p className="text-foreground mb-4">
               The Service and its original content, features, and functionality
-              are owned by Lexa Legal Solutions and are protected by
+              are owned by Loom Legal Solutions and are protected by
               international copyright and intellectual property laws.
             </p>
           </section>
@@ -93,7 +93,7 @@ export default function TermsPage() {
               7. Limitation of Liability
             </h2>
             <p className="text-foreground mb-4">
-              In no event shall Lexa, nor its directors, employees, partners,
+              In no event shall Loom Legal, nor its directors, employees, partners,
               agents, suppliers, or affiliates, be liable for any indirect,
               incidental, special, consequential or punitive damages, including
               without limitation, loss of profits, data, use, goodwill, or other

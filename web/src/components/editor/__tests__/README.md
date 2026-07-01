@@ -119,7 +119,7 @@ End-to-end tests simulating complete user workflows.
 4. **Type Change:** Change signature ↔ initial from context menu
 5. **Delete Mark:** Right-click → Delete → mark removed from document
 6. **Lock Document:** Owner locks → no editing → signers can still sign
-7. **AI Chat Locked:** Document locked → Ask Lexa disabled with reason message
+7. **AI Chat Locked:** Document locked → Ask Loom Legal disabled with reason message
 
 **Run:**
 ```bash
@@ -288,7 +288,7 @@ isOpen = false;
 1. Non-editor views document
 2. Cannot see "Insert Signature Mark" section
 3. Cannot right-click marks for context menu
-4. Cannot use Ask Lexa in AI panel
+4. Cannot use Ask Loom Legal in AI panel
 5. Can still see marks and sign them
 6. When document locked:
    - Owners/editors cannot manage marks

@@ -75,7 +75,7 @@ export function EditorHeaderContent({
         setDocumentData(doc);
         onDocumentLoad?.(doc);
         // Update page title when document data loads/updates
-        document.title = `${doc.title} - Lexa `;
+        document.title = `${doc.title} - Loom Legal `;
       }
     });
 
@@ -392,7 +392,7 @@ export function EditorHeaderContent({
             size="sm"
             onClick={() => editorActions.setAIPanelOpen(true)}
             className="h-8 w-8 p-0 transition-all hover:bg-accent"
-            title="Lexa AI Assistant"
+            title="Loom Legal AI Assistant"
           >
             <Sparkles className="w-4 h-4" />
           </Button>

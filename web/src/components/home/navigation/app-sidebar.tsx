@@ -59,7 +59,7 @@ const data = {
     avatar: "/avatars/avatar-3.png",
   },
   navMain: [],
-  lexaEssentials: [
+  loomLegalEssentials: [
     {
       title: "Vault",
       url: "/vault",
@@ -71,7 +71,7 @@ const data = {
       icon: Users,
     },
     {
-      title: "Ask Lexa",
+      title: "Ask Loom Legal",
       url: "/chat",
       icon: MessageSquare,
     },
@@ -250,7 +250,7 @@ export function AppSidebar({
                   }
                 }}
               >
-                <img src="/logo-new.svg" alt="Lexa" className="h-6 w-auto" />
+                <img src="/logo-new.svg" alt="Loom Legal" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -323,11 +323,11 @@ export function AppSidebar({
           >
             <AccordionItem value="essentials" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-                Lexa Essentials
+                Loom Legal Essentials
               </AccordionTrigger>
               <AccordionContent className="px-0 pb-2">
                 <div>
-                  {data.lexaEssentials.map((item) => (
+                  {data.loomLegalEssentials.map((item) => (
                     <SidebarMenuButton key={item.title} asChild>
                       <a
                         href={item.url}
@@ -373,13 +373,13 @@ export function AppSidebar({
             </AccordionItem> */}
           </Accordion>
           <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-            Lexa Pro
+            Loom Legal Pro
           </span>
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
               <a
-                href="https://lexa-landing-970345417081.asia-south1.run.app/"
+                href="https://loom.legal"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
@@ -394,20 +394,20 @@ export function AppSidebar({
                 }}
               >
                 <ArrowUpRight className="w-4 h-4 " />
-                <span>Lexa Pro</span>
+                <span>Loom Legal Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
-                {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
+                {/* <GradientText className="font-bold" text="Loom Legal Pro" /> */}
               </a>
             </SidebarMenuButton>
           </div>
           <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-            About Lexa
+            About Loom Legal
           </span>
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
               <a
-                href="https://lexa-landing-970345417081.asia-south1.run.app/about"
+                href="https://loom.legal/about"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
@@ -422,7 +422,7 @@ export function AppSidebar({
                 }}
               >
                 <InfoIcon className="w-4 h-4 " />
-                <span>About Lexa Pro</span>
+                <span>About Loom Legal Pro</span>
               </a>
             </SidebarMenuButton>
             <SidebarMenuButton

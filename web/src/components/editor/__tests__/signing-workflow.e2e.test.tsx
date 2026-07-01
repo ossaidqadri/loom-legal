@@ -422,7 +422,7 @@ describe("Signing Workflow E2E", () => {
     });
 
     it("should show AI chat locked message when document locked", async () => {
-      // Editor has locked document and clicks Ask Lexa
+      // Editor has locked document and clicks Ask Loom Legal
       const isDocumentLocked = true;
 
       // Panel shows lock message
@@ -433,27 +433,27 @@ describe("Signing Workflow E2E", () => {
       expect(message).toContain("locked");
     });
 
-    it("should disable Ask Lexa option in selection menu for non-editors", async () => {
+    it("should disable Ask Loom Legal option in selection menu for non-editors", async () => {
       // User selects text and context menu appears
       const canEdit = false;
 
-      // Ask Lexa option is disabled/hidden
-      const askLexaAvailable = canEdit;
-      expect(askLexaAvailable).toBe(false);
+      // Ask Loom Legal option is disabled/hidden
+      const askLoomLegalAvailable = canEdit;
+      expect(askLoomLegalAvailable).toBe(false);
 
       // Other options like Comment might still be available
       const commentAvailable = true;
       expect(commentAvailable).toBe(true);
     });
 
-    it("should disable Ask Lexa when document is locked", async () => {
+    it("should disable Ask Loom Legal when document is locked", async () => {
       // Document is locked
       const isDocumentLocked = true;
       const canEdit = true;
 
-      // Ask Lexa option is disabled
-      const askLexaAvailable = canEdit && !isDocumentLocked;
-      expect(askLexaAvailable).toBe(false);
+      // Ask Loom Legal option is disabled
+      const askLoomLegalAvailable = canEdit && !isDocumentLocked;
+      expect(askLoomLegalAvailable).toBe(false);
     });
   });
 

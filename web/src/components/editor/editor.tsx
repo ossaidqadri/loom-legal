@@ -875,7 +875,7 @@ const DocumentEditor = ({
     }
   }, [editorState.selectionRange, editor]);
 
-  const handleAskLexaClick = useCallback(() => {
+  const handleAskLoomLegalClick = useCallback(() => {
     if (!editorState.selectionRange?.text) return;
     editorActionsState.setShowSelectionMenu(false);
     editorActions.setAIPanelOpen(true);
@@ -1654,9 +1654,9 @@ const DocumentEditor = ({
             // @ts-ignore
             onExplain={permissions.canEdit ? handleExplainClick : undefined}
             // @ts-ignore
-            onAskLexa={
+            onAskLoomLegal={
               permissions.canEdit && !isDocumentLocked
-                ? handleAskLexaClick
+                ? handleAskLoomLegalClick
                 : undefined
             }
             onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}

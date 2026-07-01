@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Lexa",
-  description: "Privacy policy for the Lexa legal document management platform",
+  title: "Privacy Policy | Loom Legal",
+  description: "Privacy policy for the Loom Legal legal document management platform",
 };
 
 export default function PrivacyPolicyPage() {
@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
               1. Introduction
             </h2>
             <p className="text-foreground mb-4">
-              Lexa Legal Solutions ("us", "we", or "our") operates the Lexa
+              Loom Legal Solutions ("us", "we", or "our") operates the Loom Legal
               platform (the "Service"). This page informs you of our policies
               regarding the collection, use, and disclosure of personal data
               when you use our Service and the choices you have associated with

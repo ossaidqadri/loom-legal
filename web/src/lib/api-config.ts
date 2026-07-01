@@ -1,8 +1,8 @@
-// API Configuration for Lexa Backend and AI Services
+// API Configuration for Loom Legal Backend and AI Services
 import { env } from "./env";
 
 export const API_CONFIG = {
-  // Lexa Backend (Document Management)
+  // Loom Legal Backend (Document Management)
   BACKEND: {
     BASE_URL: env.NEXT_PUBLIC_BACKEND_BASE_URL,
     WEBSOCKET_URL: env.NEXT_PUBLIC_BACKEND_WEBSOCKET_URL,
@@ -59,7 +59,7 @@ export const DEFAULT_HEADERS = {
 export const getCurrentUserId = (): string => {
   // Check if we're in browser environment
   if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-    const userId = localStorage.getItem("lexa-user-id");
+    const userId = localStorage.getItem("loom-legal-user-id");
     if (userId) {
       return userId;
     }
@@ -77,8 +77,8 @@ export const getAuthHeaders = (): Record<string, string> => {
     const cookies = document.cookie.split(";");
     for (const cookie of cookies) {
       const trimmed = cookie.trim();
-      if (trimmed.startsWith("lexa_access_token=")) {
-        const token = trimmed.substring("lexa_access_token=".length);
+      if (trimmed.startsWith("loom-legal-access-token=")) {
+        const token = trimmed.substring("loom-legal-access-token=".length);
         headers.Authorization = `Bearer ${token}`;
         break;
       }

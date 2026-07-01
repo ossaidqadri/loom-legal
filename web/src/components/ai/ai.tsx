@@ -749,7 +749,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                       onChange={(e) =>
                         aiChatActions.setInputValue(e.target.value)
                       }
-                      placeholder="Message Lexa AI..."
+                      placeholder="Message Loom Legal AI..."
                       disabled={isTyping || isStreaming || isLoadingChat}
                       className="transition-colors duration-200"
                     />
@@ -819,7 +819,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
                 {/* Disclaimer text */}
                 <div className="text-xs text-muted-foreground text-center">
-                  Lexa AI can make mistakes. Check important info.
+                  Loom Legal AI can make mistakes. Check important info.
                 </div>
               </div>
             </div>
@@ -874,7 +874,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
               <PromptInputTextarea
                 value={inputValue}
                 onChange={(e) => aiChatActions.setInputValue(e.target.value)}
-                placeholder="Message Lexa AI..."
+                placeholder="Message Loom Legal AI..."
                 disabled={isTyping || isStreaming || isLoadingChat}
                 className="transition-colors duration-200"
               />
@@ -908,7 +908,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
               </div>
             </PromptInput>
             <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
-              Lexa AI can make mistakes. Check important info.
+              Loom Legal AI can make mistakes. Check important info.
             </div>
           </div>
         </div>

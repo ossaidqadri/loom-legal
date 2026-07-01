@@ -105,7 +105,7 @@ export default function TermsPageContent() {
                 </h2>
                 <p className="text-foreground mb-4">
                   These Terms of Service ("Terms") govern your access to and use
-                  of Lexa ("Service"), provided by Lexa Legal Solutions
+                  of Loom Legal ("Service"), provided by Loom Legal Solutions
                   ("Company", "we", "us", or "our"). By accessing or using the
                   Service, you agree to be bound by these Terms.
                 </p>
@@ -152,7 +152,7 @@ export default function TermsPageContent() {
                 </h2>
                 <p className="text-foreground mb-4">
                   The Service and its original content, features, and
-                  functionality are owned by Lexa Legal Solutions and are
+                  functionality are owned by Loom Legal Solutions and are
                   protected by international copyright and intellectual property
                   laws.
                 </p>
@@ -175,7 +175,7 @@ export default function TermsPageContent() {
                   7. Limitation of Liability
                 </h2>
                 <p className="text-foreground mb-4">
-                  In no event shall Lexa, nor its directors, employees,
+                  In no event shall Loom Legal, nor its directors, employees,
                   partners, agents, suppliers, or affiliates, be liable for any
                   indirect, incidental, special, consequential or punitive
                   damages, including without limitation, loss of profits, data,

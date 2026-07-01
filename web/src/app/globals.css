@@ -3,7 +3,7 @@
 @import "../styles/_keyframe-animations.scss";
 
 :root {
-  /* Lexa Primary Color */
+  /* Loom Legal Primary Color */
   --lexa-primary: #1d6360;
 
   /* Base colors */
@@ -49,7 +49,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Lexa Primary Color - same for dark mode */
+    /* Loom Legal Primary Color - same for dark mode */
     --lexa-primary: #1d6360;
 
     /* Base colors - dark mode */

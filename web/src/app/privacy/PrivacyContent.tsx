@@ -104,7 +104,7 @@ export default function PrivacyPolicyPageContent() {
                   1. Introduction
                 </h2>
                 <p className="text-foreground mb-4">
-                  Lexa Legal Solutions ("us", "we", or "our") operates the Lexa
+                  Loom Legal Solutions ("us", "we", or "our") operates the Loom Legal
                   platform (the "Service"). This page informs you of our
                   policies regarding the collection, use, and disclosure of
                   personal data when you use our Service and the choices you

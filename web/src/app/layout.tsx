@@ -103,17 +103,17 @@ const inconsolata = Inconsolata({
 });
 
 export const metadata: Metadata = {
-  title: "Lexa - Legal Document Management",
+  title: "Loom Legal - Legal Document Management",
   description:
     "Professional legal document management and collaboration platform",
   openGraph: {
-    title: "Lexa - Legal Document Management",
+    title: "Loom Legal - Legal Document Management",
     description: "Professional legal document management and collaboration platform",
     images: ["/logo-new.svg"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lexa - Legal Document Management",
+    title: "Loom Legal - Legal Document Management",
     description: "Professional legal document management and collaboration platform",
     images: ["/logo-new.svg"],
   },
@@ -121,7 +121,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Lexa"
+    title: "Loom Legal"
   },
   formatDetection: {
     telephone: false

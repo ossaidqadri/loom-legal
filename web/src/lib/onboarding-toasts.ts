@@ -21,7 +21,7 @@ export const onboardingToasts = {
         });
       };
 
-      toast.info("Welcome to Lexa", {
+      toast.info("Welcome to Loom Legal", {
         description: "Let us create your first document",
         duration: 6000,
         action: {

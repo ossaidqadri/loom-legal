@@ -263,7 +263,7 @@ export function EditorAIChatPanel({
               <Sparkles className="h-4 w-4 text-foreground absolute" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold">Ask Lexa</h3>
+              <h3 className="text-sm font-semibold">Ask Loom Legal</h3>
               <p className="text-xs text-muted-foreground">Ready to help!</p>
             </div>
           </div>
@@ -297,7 +297,7 @@ export function EditorAIChatPanel({
                     </div>
                     <div className="space-y-2">
                       <h4 className="font-semibold text-sm text-foreground">
-                        Ask Lexa
+                        Ask Loom Legal
                       </h4>
                       <p className="text-xs text-muted-foreground leading-relaxed">
                         Get help with writing, editing, and improving your

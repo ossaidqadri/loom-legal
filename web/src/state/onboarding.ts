@@ -1,8 +1,8 @@
 import { atom, computed } from "nanostores";
 
-const STORAGE_KEY = "lexa-onboarding-completed";
-const STARTED_KEY = "lexa-onboarding-started";
-const SKIPPED_KEY = "lexa-onboarding-skipped";
+const STORAGE_KEY = "loom-legal-onboarding-completed";
+const STARTED_KEY = "loom-legal-onboarding-started";
+const SKIPPED_KEY = "loom-legal-onboarding-skipped";
 
 export const onboardingState = atom({
   isActive: false,
