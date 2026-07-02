@@ -34,13 +34,13 @@ export const UserAvatar = memo<UserAvatarProps>(
         style={{
           width: size,
           height: size,
-          backgroundColor: 'transparent'
+          backgroundColor: "transparent",
         }}
       >
         <Jdenticon
           value={identifier}
           size={size.toString()}
-          style={{ width: '100%', height: '100%', display: 'block' }}
+          style={{ width: "100%", height: "100%", display: "block" }}
         />
       </div>
     );

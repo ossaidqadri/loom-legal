@@ -2,7 +2,7 @@ import { useStore } from "@nanostores/react";
 import { useMemo } from "react";
 import type { IListItem } from "@/components/shared/ui/list-view";
 import { $auth } from "../state/auth";
-import { $documents, $documentsLoading } from "../state/cloudstore-data";
+import { $collections } from "../state/collections";
 import { useSharedDocuments } from "./use-shared-documents";
 import { useSharedFolders } from "./use-shared-folders";
 
@@ -14,8 +14,9 @@ export function useDocuments(
     | "shared-with-me" = "folder-contents",
 ) {
   const user = useStore($auth);
-  const allDocuments = useStore($documents);
-  const globalLoading = useStore($documentsLoading);
+  const collections = useStore($collections);
+  const allDocuments = collections?.documents || [];
+  const globalLoading = collections?.isLoading?.documents ?? true;
   const { getFoldersByParent } = useSharedFolders();
   const { documents: sharedDocuments, isLoading: sharedLoading } =
     useSharedDocuments();
@@ -37,10 +38,12 @@ export function useDocuments(
 
     if (!targetFolder) return allDocuments;
 
-    return allDocuments.filter((doc) => {
-      const docParent = doc.parents?.at(-1) || doc.location;
-      return docParent === targetFolder;
-    });
+    return Array.isArray(allDocuments)
+      ? allDocuments.filter((doc) => {
+          const docParent = doc.parents?.at(-1) || doc.location;
+          return docParent === targetFolder;
+        })
+      : [];
   }, [allDocuments, mode, parent, user.user?.id]);
 
   // Combine documents and folders data
@@ -85,37 +88,42 @@ export function useDocuments(
     }
 
     // Handle regular modes
-    const documentItems: IListItem[] = documentsData.map((doc) => ({
-      id: doc._id,
-      name: doc.title,
-      location: doc.parents?.at(-1) || doc.location,
-      parents: doc.parents || [],
-      size: doc.meta?.size || 0,
-      timestamp: {
-        updatedAt: doc.updatedAt,
-        createdAt: doc.createdAt,
-      },
-      owner: doc.owner,
-      permissions: doc.permissions || {
-        canRead: true,
-        canWrite: true,
-        canDelete: true,
-      },
-      itemType: "file" as const,
-      meta: {
-        type: doc.meta?.type || { mime: "application/json", extension: "json" },
-        showPreview: false,
-      },
-      sharing: {
-        isShared: doc.sharing?.isShared || false,
-        sharedWith:
-          doc.sharing?.sharedWith?.map((s) => ({
-            id: s.userId || s.email,
-            access: s.access === "signer" ? "editor" : s.access,
-          })) || [],
-      },
-      tags: doc.tags || [],
-    }));
+    const documentItems: IListItem[] = Array.isArray(documentsData)
+      ? documentsData.map((doc) => ({
+          id: doc._id,
+          name: doc.title,
+          location: doc.parents?.at(-1) || doc.location,
+          parents: doc.parents || [],
+          size: doc.meta?.size || 0,
+          timestamp: {
+            updatedAt: doc.updatedAt,
+            createdAt: doc.createdAt,
+          },
+          owner: doc.owner,
+          permissions: doc.permissions || {
+            canRead: true,
+            canWrite: true,
+            canDelete: true,
+          },
+          itemType: "file" as const,
+          meta: {
+            type: doc.meta?.type || {
+              mime: "application/json",
+              extension: "json",
+            },
+            showPreview: false,
+          },
+          sharing: {
+            isShared: doc.sharing?.isShared || false,
+            sharedWith:
+              doc.sharing?.sharedWith?.map((s) => ({
+                id: s.userId || s.email,
+                access: s.access === "signer" ? "editor" : s.access,
+              })) || [],
+          },
+          tags: doc.tags || [],
+        }))
+      : [];
 
     // Use shared folders data
     const relevantFolders =
@@ -158,25 +166,31 @@ export function useDocuments(
     // Combine and deduplicate items by ID
     const allItems = [...folderItems, ...documentItems];
     const uniqueItemsMap = new Map<string, IListItem>();
-    
-    allItems.forEach(item => {
+
+    allItems.forEach((item) => {
       if (!uniqueItemsMap.has(item.id)) {
         uniqueItemsMap.set(item.id, item);
       } else {
         // If duplicate found, keep the item with the most recent updatedAt timestamp
         const existingItem = uniqueItemsMap.get(item.id)!;
-        const existingTime = new Date(existingItem.timestamp.updatedAt).getTime();
+        const existingTime = new Date(
+          existingItem.timestamp.updatedAt,
+        ).getTime();
         const newItemTime = new Date(item.timestamp.updatedAt).getTime();
-        
+
         if (newItemTime > existingTime) {
           uniqueItemsMap.set(item.id, item);
-          console.warn(`Found duplicate item with ID ${item.id}, keeping the more recent version`);
+          console.warn(
+            `Found duplicate item with ID ${item.id}, keeping the more recent version`,
+          );
         } else {
-          console.warn(`Found duplicate item with ID ${item.id}, keeping the existing version`);
+          console.warn(
+            `Found duplicate item with ID ${item.id}, keeping the existing version`,
+          );
         }
       }
     });
-    
+
     return Array.from(uniqueItemsMap.values());
   }, [documentsData, mode, parent, user, getFoldersByParent, sharedDocuments]);
 

@@ -1,5 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import templatesData from "@/data/templates.json";
+import {
+  canAccessTemplate,
+  filterTemplatesByPlan,
+} from "@/lib/templates/access-control";
+import type { TemplateTier, UserPlan } from "@shared-types/api/templates";
 
 export interface Template {
   id: string;
@@ -10,18 +16,26 @@ export interface Template {
   tags: string[];
   isPublic: boolean;
   createdAt: string;
+  tier?: TemplateTier;
 }
 
 // GET /api/templates
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
+    // Use nextUrl.searchParams instead of new URL(request.url)
+    const searchParams = request.nextUrl.searchParams;
     const group = searchParams.get("group");
     const search = searchParams.get("search");
     const tag = searchParams.get("tag");
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
 
+    // Get user plan from Clerk session claims
+    const { sessionClaims } = await auth();
+    const userPlan: UserPlan = (sessionClaims?.publicMetadata?.plan as UserPlan) || 'free';
+
+    // Return ALL templates to all users - access control happens when they try to USE them
+    // This allows free users to see premium templates and get prompted to upgrade
     let templates = templatesData as Template[];
 
     // Filter by group if provided
@@ -66,15 +80,24 @@ export async function GET(request: Request) {
       ),
     ).sort();
 
-    return NextResponse.json({
-      success: true,
-      data: templates,
-      count: templates.length, // Number of items in current response
-      total: totalCount, // Total items available (after filtering, before pagination)
-      page: page ? parseInt(page, 10) : 1,
-      limit: limit ? parseInt(limit, 10) : totalCount,
-      allTags, // All available tags for filtering
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: templates,
+        count: templates.length,
+        total: totalCount,
+        page: page ? parseInt(page, 10) : 1,
+        limit: limit ? parseInt(limit, 10) : totalCount,
+        allTags,
+        userPlan, // Include for client-side edge case handling
+      },
+      {
+        // Opt out of caching with Cache-Control header
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+        },
+      },
+    );
   } catch (error) {
     console.error("Error fetching templates:", error);
     return NextResponse.json(
@@ -82,7 +105,12 @@ export async function GET(request: Request) {
         success: false,
         error: "Failed to fetch templates",
       },
-      { status: 500 },
+      {
+        status: 500,
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+        },
+      },
     );
   }
 }

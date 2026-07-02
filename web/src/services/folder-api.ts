@@ -37,6 +37,9 @@ export class FolderAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -67,6 +70,9 @@ export class FolderAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -97,6 +103,9 @@ export class FolderAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -121,6 +130,9 @@ export class FolderAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -153,6 +165,9 @@ export class FolderAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {

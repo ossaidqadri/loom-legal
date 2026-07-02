@@ -1,0 +1,54 @@
+---
+import { Briefcase, TrendingUp, Code, User, Lightbulb, Building } from 'lucide-react';
+import { Image } from 'astro:assets';
+import appShowcase from '@/assets/app/app-showcase.gif';
+
+const useCases = [
+  { name: 'Law Firms', icon: Briefcase },
+  { name: 'Fintech Company', icon: TrendingUp },
+  { name: 'Software House', icon: Code },
+  { name: 'freelancers', icon: User },
+  { name: 'Incubators', icon: Lightbulb },
+  { name: 'Agencies & Enterprises', icon: Building },
+];
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+      <div class="relative">
+        <Image
+          src={appShowcase}
+          alt="Lexa App"
+          class="w-full h-auto rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl"
+        />
+      </div>
+
+      <div>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 md:mb-4">
+          <span class="blur-text">The</span>
+          <span class="blur-text"> perfect</span>
+          <span class="blur-text text-gradient"> Legal</span>
+          <span class="blur-text"> solution</span>
+          <span class="blur-text"> for</span>
+          <br />
+          <span class="blur-text">every</span>
+          <span class="blur-text"> workflow</span>
+        </h2>
+
+        <p class="text-sm sm:text-base md:text-lg text-muted-foreground mb-6 sm:mb-7 md:mb-8">
+          Discover how Lexa fits your needs, whether you're a lawfirm, startup, or enterprise.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          {useCases.map(({ name, icon: Icon }) => (
+            <div class="flex items-center gap-2">
+              <Icon class="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0" />
+              <span class="text-xs sm:text-sm md:text-base">{name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

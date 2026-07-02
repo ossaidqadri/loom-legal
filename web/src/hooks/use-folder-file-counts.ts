@@ -1,24 +1,27 @@
 import { useStore } from "@nanostores/react";
 import { useMemo } from "react";
-import { $documents } from "@/state/cloudstore-data";
+import { $collections } from "@/state/collections";
 
 interface FileCounts {
   [folderId: string]: number;
 }
 
 export function useFolderFileCounts() {
-  const documents = useStore($documents);
+  const collections = useStore($collections);
+  const documents = collections?.documents || [];
 
   // Calculate file counts per folder
   const fileCounts = useMemo(() => {
     const counts: FileCounts = {};
 
-    documents.forEach((doc) => {
-      const parentFolder = doc.parents?.at(-1) || doc.location;
-      if (parentFolder) {
-        counts[parentFolder] = (counts[parentFolder] || 0) + 1;
-      }
-    });
+    if (documents && Array.isArray(documents)) {
+      documents.forEach((doc) => {
+        const parentFolder = doc.parents?.at(-1) || doc.location;
+        if (parentFolder) {
+          counts[parentFolder] = (counts[parentFolder] || 0) + 1;
+        }
+      });
+    }
 
     return counts;
   }, [documents]);

@@ -38,9 +38,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import cloudStore from "@/lib/cloudstore";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { deleteFolder, duplicateFolder, getFolder, updateFolder } from "@/lib/firestore-service";
 import { FolderIcon } from "@/lib/folder-icons";
 import { Button } from "../../ui/button";
 
@@ -83,7 +89,7 @@ export function FoldersView({
   isLoading,
   onFolderOpen,
   onCreateFolder,
-  generateFolderUrl = (name: string) => `/folder/${name}`,
+  generateFolderUrl = (id: string) => `/folder/${id}`,
   enableContextMenu = true,
   enableDropdownMenu = true,
   showViewMoreButton = true,
@@ -113,8 +119,12 @@ export function FoldersView({
   const [isProcessing, setIsProcessing] = useState<Set<string>>(new Set());
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isOpen, setIsOpen] = useState(folders.length > 0);
-  const { deleteFolder, updateFolder, duplicateFolder } = useCloudStore();
+  const [sheetOpen, setSheetOpen] = useState<{
+    open: boolean;
+    folder?: IFolderItem;
+  }>({ open: false });
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   // Auto-open when folders first load (only when going from 0 to >0)
   useEffect(() => {
@@ -130,190 +140,188 @@ export function FoldersView({
   const menuActions: IFolderMenuAction[] = [
     ...(enableOpen
       ? [
-        {
-          id: "open",
-          label: "Open",
-          icon: ExternalLink,
-          onClick: (folder: IFolderItem) => {
-            handleFolderOpen(folder);
+          {
+            id: "open",
+            label: "Open",
+            icon: ExternalLink,
+            onClick: (folder: IFolderItem) => {
+              handleFolderOpen(folder);
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableOpenNewTab
       ? [
-        {
-          id: "openInNewTab",
-          label: "Open in new tab",
-          icon: ExternalLink,
-          onClick: (folder: IFolderItem) => {
-            window.open(generateFolderUrl(folder.name), "_blank");
+          {
+            id: "openInNewTab",
+            label: "Open in new tab",
+            icon: ExternalLink,
+            onClick: (folder: IFolderItem) => {
+              window.open(generateFolderUrl(folder.id), "_blank");
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableDetails
       ? [
-        {
-          id: "showDetails",
-          label: "Show folder details",
-          icon: PiInfo,
-          onClick: (_folder: IFolderItem) => {
-            // TODO: Implement folder details
+          {
+            id: "showDetails",
+            label: "Show folder details",
+            icon: PiInfo,
+            onClick: (_folder: IFolderItem) => {
+              // TODO: Implement folder details
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableRename
       ? [
-        {
-          id: "rename",
-          label: "Rename",
-          icon: Edit,
-          separator: "before" as const,
-          onClick: (folder: IFolderItem) => {
-            setRenameDialog({ open: true, folder });
+          {
+            id: "rename",
+            label: "Rename",
+            icon: Edit,
+            separator: "before" as const,
+            onClick: (folder: IFolderItem) => {
+              setRenameDialog({ open: true, folder });
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableShare
       ? [
-        {
-          id: "share",
-          label: "Share",
-          icon: Share,
-          onClick: async (folder: IFolderItem) => {
-            setIsProcessing((prev) => new Set(prev).add(folder.id));
-            try {
-              const foldersCollection = cloudStore.collection("folders");
-              const query = cloudStore.query
-                .where("id", "EQUAL", folder.id)
-                .limit(1);
-              const result = await foldersCollection.get(query);
+          {
+            id: "share",
+            label: "Share",
+            icon: Share,
+            onClick: async (folder: IFolderItem) => {
+              setIsProcessing((prev) => new Set(prev).add(folder.id));
+              try {
+                const result = await getFolder(folder.id);
 
-              if (result && result.length > 0) {
-                // Transform folder to document-like structure for ShareDialog
-                const folderAsDoc: Document = {
-                  _id: result[0].id,
-                  title: result[0].name,
-                  owner: result[0].permissions.owner,
-                  sharing: {
-                    isShared: result[0].permissions.sharedWith && result[0].permissions.sharedWith.length > 0,
-                    sharedWith: (result[0].permissions.sharedWith || []).map((user: any) => ({
-                      userId: user.userId,
-                      email: user.email || '',
-                      displayName: user.displayName,
-                      access: user.access,
-                      status: 'active',
-                      invitedAt: user.addedAt,
-                    })),
-                    settings: {
-                      allowEditorsShare: true,
-                      editorsCanDownload: true,
-                      viewersCanDownload: true,
+                if (result) {
+                  // Transform folder to document-like structure for ShareDialog
+                  const folderAsDoc: Document = {
+                    _id: result.id,
+                    title: result.name,
+                    owner: result.permissions.owner,
+                    sharing: {
+                      isShared: !!(result.permissions.sharedWith && result.permissions.sharedWith.length > 0),
+                      sharedWith: ((result.permissions.sharedWith || []) as any[]).map(
+                        (user: any) => ({
+                          userId: user.userId,
+                          email: user.email || "",
+                          displayName: user.displayName,
+                          access: (user.access === "admin" ? "editor" : user.access) as "viewer" | "editor" | "signer" | "owner",
+                          status: "active",
+                          invitedAt: user.addedAt,
+                        }),
+                      ),
+                      settings: {
+                        allowEditorsShare: true,
+                        editorsCanDownload: true,
+                        viewersCanDownload: true,
+                      },
                     },
-                  },
-                  permissions: {
-                    canRead: result[0].permissions.canRead,
-                    canWrite: result[0].permissions.canWrite,
-                    canDelete: result[0].permissions.canDelete,
-                    canShare: true,
-                  },
-                  location: result[0].parents[0] || '',
-                  parents: result[0].parents,
-                  tags: result[0].tags,
-                  pages: [],
-                  currentPage: 0,
-                  wordCount: 0,
-                  meta: {
-                    type: { mime: 'folder', extension: 'folder' },
-                    size: 0,
-                  },
-                  pageSettings: {
-                    pageSize: 'Letter',
-                    orientation: 'portrait',
-                    marginTop: 72,
-                    marginBottom: 72,
-                    marginLeft: 72,
-                    marginRight: 72,
-                  },
-                  createdAt: result[0].timestamp.createdAt,
-                  updatedAt: result[0].timestamp.updatedAt,
-                  lastSaved: result[0].timestamp.updatedAt,
-                };
-                setShareDialog({ open: true, document: folderAsDoc });
-              } else {
+                    permissions: {
+                      canRead: result.permissions.canRead,
+                      canWrite: result.permissions.canWrite,
+                      canDelete: result.permissions.canDelete,
+                      canShare: true,
+                    },
+                    location: result.parents?.[0] || "",
+                    parents: result.parents,
+                    tags: result.tags,
+                    pages: [],
+                    currentPage: 0,
+                    wordCount: 0,
+                    meta: {
+                      type: { mime: "folder", extension: "folder" },
+                      size: 0,
+                    },
+                    pageSettings: {
+                      pageSize: "Letter",
+                      orientation: "portrait",
+                      marginTop: 72,
+                      marginBottom: 72,
+                      marginLeft: 72,
+                      marginRight: 72,
+                    },
+                    createdAt: new Date(result.timestamp.createdAt).toISOString(),
+                    updatedAt: new Date(result.timestamp.updatedAt).toISOString(),
+                    lastSaved: new Date(result.timestamp.updatedAt).toISOString(),
+                  };
+                  setShareDialog({ open: true, document: folderAsDoc });
+                } else {
+                  alert("Failed to load folder");
+                }
+              } catch (error) {
                 alert("Failed to load folder");
+              } finally {
+                setIsProcessing((prev) => {
+                  const newSet = new Set(prev);
+                  newSet.delete(folder.id);
+                  return newSet;
+                });
               }
-            } catch (error) {
-              alert("Failed to load folder");
-            } finally {
-              setIsProcessing((prev) => {
-                const newSet = new Set(prev);
-                newSet.delete(folder.id);
-                return newSet;
-              });
-            }
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableCopy
       ? [
-        {
-          id: "copy",
-          label: "Make a copy",
-          icon: Copy,
-          onClick: async (folder: IFolderItem) => {
-            setIsProcessing((prev) => new Set(prev).add(folder.id));
-            try {
-              const newId = await duplicateFolder(folder.id);
+          {
+            id: "copy",
+            label: "Make a copy",
+            icon: Copy,
+            onClick: async (folder: IFolderItem) => {
+              setIsProcessing((prev) => new Set(prev).add(folder.id));
+              try {
+                const newId = await duplicateFolder(folder.id);
 
-              if (newId) {
-                console.log("Folder copied successfully");
-              } else {
+                if (newId) {
+                  console.log("Folder copied successfully");
+                } else {
+                  alert(`Failed to copy ${folder.name}`);
+                }
+              } catch (error) {
+                console.error("Copy error:", error);
                 alert(`Failed to copy ${folder.name}`);
+              } finally {
+                setIsProcessing((prev) => {
+                  const newSet = new Set(prev);
+                  newSet.delete(folder.id);
+                  return newSet;
+                });
               }
-            } catch (error) {
-              console.error("Copy error:", error);
-              alert(`Failed to copy ${folder.name}`);
-            } finally {
-              setIsProcessing((prev) => {
-                const newSet = new Set(prev);
-                newSet.delete(folder.id);
-                return newSet;
-              });
-            }
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableDownload
       ? [
-        {
-          id: "download",
-          label: "Download",
-          icon: Download,
-          onClick: (folder: IFolderItem) => {
-            window.open(`/api/folders/${folder.id}/download`, "_blank");
+          {
+            id: "download",
+            label: "Download",
+            icon: Download,
+            onClick: (folder: IFolderItem) => {
+              window.open(`/api/folders/${folder.id}/download`, "_blank");
+            },
           },
-        },
-      ]
+        ]
       : []),
     ...(enableDelete
       ? [
-        {
-          id: "delete",
-          label: "Delete",
-          icon: Trash,
-          variant: "destructive" as const,
-          separator: "before" as const,
-          onClick: (folder: IFolderItem) => {
-            setDeleteDialog({ open: true, folder });
+          {
+            id: "delete",
+            label: "Delete",
+            icon: Trash,
+            variant: "destructive" as const,
+            separator: "before" as const,
+            onClick: (folder: IFolderItem) => {
+              setDeleteDialog({ open: true, folder });
+            },
           },
-        },
-      ]
+        ]
       : []),
   ];
 
@@ -324,10 +332,7 @@ export function FoldersView({
     if (onFolderOpen) {
       onFolderOpen(folder);
     } else {
-      window.open(
-        generateFolderUrl(folder.name),
-        openInNew ? "_blank" : "_self",
-      );
+      window.open(generateFolderUrl(folder.id), openInNew ? "_blank" : "_self");
     }
   };
 
@@ -478,23 +483,38 @@ export function FoldersView({
               {folder.category} · {folder.meta.fileCount} Files
             </p>
           </div>
-          {enableDropdownMenu && menuActions.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  className="hidden md:flex group-hover:opacity-100 opacity-0 transition-all duration-150 rounded-full p-0 m-0"
-                  size={"icon"}
-                  onClick={handleMenuClick}
-                >
-                  <EllipsisVertical className="p-0 m-0" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {renderMenuItems(folder, false)}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+          {enableDropdownMenu &&
+            menuActions.length > 0 &&
+            (isMobile ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="flex rounded-full p-0 m-0"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSheetOpen({ open: true, folder });
+                }}
+              >
+                <EllipsisVertical className="h-4 w-4" />
+              </Button>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="flex rounded-full p-0 m-0"
+                    size="icon"
+                    onClick={handleMenuClick}
+                  >
+                    <EllipsisVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {renderMenuItems(folder, false)}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ))}
         </div>
       </div>
     );
@@ -542,7 +562,9 @@ export function FoldersView({
             {showHeadline && (
               <h2 className="text-lg font-semibold">{headlineText}</h2>
             )}
-            {showViewMoreButton && <Skeleton className="h-8 w-20 rounded-full" />}
+            {showViewMoreButton && (
+              <Skeleton className="h-8 w-20 rounded-full" />
+            )}
           </div>
 
           {loadingContent}
@@ -556,13 +578,20 @@ export function FoldersView({
           <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
             <div className="flex-1">
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" className="gap-2 pl-0 backdrop-blur-sm -shadow-sm border">
+                <Button
+                  variant="ghost"
+                  className="glass-button-primitive gap-2 pl-0 -shadow-sm border"
+                >
                   <h2 className="text-lg font-semibold">{headlineText}</h2>
-                  <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
                 </Button>
               </CollapsibleTrigger>
             </div>
-            {showViewMoreButton && <Skeleton className="h-8 w-20 rounded-full" />}
+            {showViewMoreButton && (
+              <Skeleton className="h-8 w-20 rounded-full" />
+            )}
           </div>
         )}
         <CollapsibleContent>{loadingContent}</CollapsibleContent>
@@ -583,7 +612,11 @@ export function FoldersView({
           Create your first folder to organize your documents
         </p>
         {onCreateFolder ? (
-          <Button size="lg" onClick={handleCreateFolder} disabled={isCreatingFolder}>
+          <Button
+            size="lg"
+            onClick={handleCreateFolder}
+            disabled={isCreatingFolder}
+          >
             {isCreatingFolder ? "Creating..." : "Create Folder"}
           </Button>
         ) : (
@@ -613,9 +646,14 @@ export function FoldersView({
           <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
             <div className="flex-1">
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" className="backdrop-blur-sm gap-2 pl-0 border">
+                <Button
+                  variant="ghost"
+                  className="glass-button-primitive gap-2 pl-0 border"
+                >
                   <h2 className="text-lg font-semibold">{headlineText}</h2>
-                  <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
                 </Button>
               </CollapsibleTrigger>
             </div>
@@ -714,6 +752,40 @@ export function FoldersView({
             document={shareDialog.document}
           />
         )}
+
+        <Sheet
+          open={sheetOpen.open}
+          onOpenChange={(open) => setSheetOpen({ open })}
+        >
+          <SheetContent
+            side="bottom"
+            className="bg-sidebar h-auto rounded-t-lg"
+          >
+            <SheetHeader>
+              <SheetTitle>Actions for {sheetOpen.folder?.name}</SheetTitle>
+            </SheetHeader>
+            <div className="grid gap-2 py-4">
+              {menuActions.map((action) => (
+                <Button
+                  key={action.id}
+                  variant="ghost"
+                  className={`justify-start ${action.variant === "destructive" ? "text-destructive" : ""}`}
+                  onClick={(e) => {
+                    if (sheetOpen.folder) {
+                      setSheetOpen({ open: false });
+                      handleMenuAction(action, sheetOpen.folder, e);
+                    }
+                  }}
+                >
+                  <action.icon className="mr-2 h-4 w-4" />
+                  {typeof action.label === "function"
+                    ? action.label(sheetOpen.folder!)
+                    : action.label}
+                </Button>
+              ))}
+            </div>
+          </SheetContent>
+        </Sheet>
       </Fragment>
     );
   }
@@ -723,9 +795,14 @@ export function FoldersView({
       {showHeadline && (
         <div className="flex sticky top-2 z-[10] items-center justify-between mb-0">
           <CollapsibleTrigger asChild>
-            <Button variant="ghost" className="gap-2 pl-0 backdrop-blur-sm -shadow-sm border">
+            <Button
+              variant="ghost"
+              className="glass-button-primitive gap-2 pl-0 -shadow-sm border"
+            >
               <h2 className="text-lg font-semibold">{headlineText}</h2>
-              <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+              />
             </Button>
           </CollapsibleTrigger>
           <div className="flex items-center gap-2">
@@ -793,6 +870,37 @@ export function FoldersView({
           document={shareDialog.document}
         />
       )}
+
+      <Sheet
+        open={sheetOpen.open}
+        onOpenChange={(open) => setSheetOpen({ open })}
+      >
+        <SheetContent side="bottom" className="bg-sidebar h-auto rounded-t-lg">
+          <SheetHeader>
+            <SheetTitle>Actions for {sheetOpen.folder?.name}</SheetTitle>
+          </SheetHeader>
+          <div className="grid gap-2 py-4">
+            {menuActions.map((action) => (
+              <Button
+                key={action.id}
+                variant="ghost"
+                className={`justify-start ${action.variant === "destructive" ? "text-destructive" : ""}`}
+                onClick={(e) => {
+                  if (sheetOpen.folder) {
+                    setSheetOpen({ open: false });
+                    handleMenuAction(action, sheetOpen.folder, e);
+                  }
+                }}
+              >
+                <action.icon className="mr-2 h-4 w-4" />
+                {typeof action.label === "function"
+                  ? action.label(sheetOpen.folder!)
+                  : action.label}
+              </Button>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
     </Collapsible>
   );
 }

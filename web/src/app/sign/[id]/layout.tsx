@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign Document | Lexa",
+  title: "Sign Document | Loom Legal",
   description: "Electronically sign your legal document",
 };
 

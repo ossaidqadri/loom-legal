@@ -35,15 +35,14 @@ export function ZonePlacementToolbar({
   onSelectEmail,
   onSelectType,
 }: ZonePlacementToolbarProps) {
-  const availableSigners = signatureRequests?.filter(
-    (req) => req.status === "pending"
-  ) || [];
+  const availableSigners =
+    signatureRequests?.filter((req) => req.status === "pending") || [];
 
   return (
     <div
       className={cn(
         "fixed top-20 right-4 bg-card rounded-lg shadow-lg border border-border p-4 z-50 transition-all",
-        isPlacementMode ? "w-80" : "w-auto"
+        isPlacementMode ? "w-80" : "w-auto",
       )}
     >
       {!isPlacementMode ? (
@@ -94,18 +93,19 @@ export function ZonePlacementToolbar({
                       </span>
                     </div>
                   </SelectItem>
-                  {availableSigners.length > 0 && availableSigners.map((signer) => (
-                    <SelectItem key={signer.id} value={signer.email}>
-                      <div className="flex flex-col">
-                        <span className="text-sm">{signer.email}</span>
-                        {signer.userId && (
-                          <span className="text-xs text-muted-foreground">
-                            User ID: {signer.userId.slice(0, 8)}...
-                          </span>
-                        )}
-                      </div>
-                    </SelectItem>
-                  ))}
+                  {availableSigners.length > 0 &&
+                    availableSigners.map((signer) => (
+                      <SelectItem key={signer.id} value={signer.email}>
+                        <div className="flex flex-col">
+                          <span className="text-sm">{signer.email}</span>
+                          {signer.userId && (
+                            <span className="text-xs text-muted-foreground">
+                              User ID: {signer.userId.slice(0, 8)}...
+                            </span>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -144,9 +144,11 @@ export function ZonePlacementToolbar({
                 {selectedType} zone
                 {selectedEmail !== "unassigned" && (
                   <>
-                    {" "}for <strong>{selectedEmail}</strong>
+                    {" "}
+                    for <strong>{selectedEmail}</strong>
                   </>
-                )}.
+                )}
+                .
                 {selectedEmail === "unassigned" && (
                   <span className="block mt-1 text-muted-foreground">
                     You can assign it to a signer later.

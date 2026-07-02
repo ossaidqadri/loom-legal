@@ -1,15 +1,42 @@
 import { useStore } from "@nanostores/react";
-import { File, MessageSquare, Search, Upload, X } from "lucide-react";
+import {
+  File,
+  MessageSquare,
+  MoreVertical,
+  Search,
+  Star,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useChats } from "@/hooks/use-chats";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API_CONFIG } from "@/lib/api-config";
+import { createChat, deleteChat, updateChat } from "@/lib/firestore-service";
+import type { ChatConversation } from "@/shared-types";
 import { $uploadedFiles, aiChatActions } from "@/state/ai-chat";
+import { $auth } from "@/state/auth";
 
 export interface AIPanelProps {
   isLoading?: boolean;
@@ -19,8 +46,8 @@ export interface AIPanelProps {
 
 const ConversationSkeleton = () => (
   <div className="space-y-3">
-    {Array.from({ length: 3 }).map((_, i) => (
-      <div key={i} className="flex items-start gap-3 p-3">
+    {["one", "two", "three"].map((key) => (
+      <div key={key} className="flex items-start gap-3 p-3">
         <div className="w-4 h-4 bg-muted animate-pulse rounded flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0 space-y-1">
           <div className="h-4 bg-muted animate-pulse rounded w-3/4" />
@@ -52,16 +79,18 @@ const EmptyConversations = ({ onCreateChat }: { onCreateChat: () => void }) => (
 
 export const AIPanel = ({ chatId }: AIPanelProps) => {
   const uploadedFiles = useStore($uploadedFiles);
+  const authState = useStore($auth);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filteredChats, setFilteredChats] = useState<any[]>([]);
+  const [filteredChats, setFilteredChats] = useState<ChatConversation[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [chatToDelete, setChatToDelete] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   // Use real chat data from CloudStore
   const { chats, isLoading, hasChats } = useChats();
-  const { createChat } = useCloudStore();
 
   const formatFileSize = useCallback((bytes: number) => {
     const mb = bytes / (1024 * 1024);
@@ -229,12 +258,21 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   const debouncedSearch = useDebounce(performSearch, 300);
 
   const handleCreateChat = useCallback(async () => {
-    const newChatId = await createChat();
+    if (!authState.user) return;
+
+    const newChatId = await createChat({
+      title: "New Chat",
+      ownerId: authState.user.id,
+      preview: "",
+      starred: false,
+      tags: [],
+      sourceFileIds: [],
+    });
     if (newChatId) {
       // Use proper navigation instead of hard reload
       router.push(`/chat/${newChatId}`);
     }
-  }, [createChat, router]);
+  }, [authState.user, router]);
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -243,6 +281,39 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
       debouncedSearch(value);
     },
     [debouncedSearch],
+  );
+
+  const handleDeleteChat = useCallback(
+    (chatIdToDelete: string, e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      setChatToDelete(chatIdToDelete);
+      setDeleteDialogOpen(true);
+    },
+    [],
+  );
+
+  const confirmDeleteChat = useCallback(async () => {
+    if (!chatToDelete) return;
+
+    const success = await deleteChat(chatToDelete);
+    if (success && chatToDelete === String(chatId)) {
+      router.push("/chat");
+    }
+
+    setDeleteDialogOpen(false);
+    setChatToDelete(null);
+  }, [chatToDelete, chatId, router]);
+
+  const handleToggleStar = useCallback(
+    async (chatId: string, currentStarred: boolean, e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      await updateChat(chatId, { starred: !currentStarred });
+    },
+    [],
   );
 
   // Keyboard navigation
@@ -295,7 +366,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   }, [chats, searchQuery, performSearch]);
 
   return (
-    <div className="w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
+    <div className="glass-button-primitive w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
       {/* Header */}
       <div className="border-b bg-muted/30 py-2 px-2 rounded-tl-lg flex-shrink-0">
         <div className="flex items-center gap-2">
@@ -359,10 +430,9 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
                       : new Date(chat.updatedAt).toLocaleDateString();
 
                   return (
-                    <a
+                    <div
                       key={chat.id}
-                      href={`/chat/${chat.id}`}
-                      className={`block p-3 rounded-md hover:bg-secondary/50 transition-colors ${
+                      className={`group relative rounded-md hover:bg-secondary/50 transition-colors ${
                         isActive ? "bg-secondary" : ""
                       } ${
                         selectedIndex === index &&
@@ -372,21 +442,66 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
                           : ""
                       }`}
                     >
-                      <div className="flex items-start gap-3">
-                        <MessageSquare className="w-4 h-4 mt-0.5 flex-shrink-0 " />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate mb-1">
-                            {chat.title}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate leading-relaxed mb-1">
-                            {chat.preview}
-                          </p>
-                          <p className="text-xs text-muted-foreground/70">
-                            {timeAgo}
-                          </p>
+                      <a href={`/chat/${chat.id}`} className="block p-3">
+                        <div className="flex items-start gap-3">
+                          <MessageSquare className="w-4 h-4 mt-0.5 flex-shrink-0 " />
+                          <div className="flex-1 min-w-0 pr-8">
+                            <p className="text-sm font-medium truncate mb-1">
+                              {chat.starred && (
+                                <Star className="inline w-3 h-3 mr-1 fill-yellow-500 text-yellow-500" />
+                              )}
+                              {chat.title}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate leading-relaxed mb-1">
+                              {chat.preview}
+                            </p>
+                            <p className="text-xs text-muted-foreground/70">
+                              {timeAgo}
+                            </p>
+                          </div>
                         </div>
+                      </a>
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={(e) =>
+                                handleToggleStar(
+                                  chat.id,
+                                  chat.starred || false,
+                                  e,
+                                )
+                              }
+                            >
+                              <Star
+                                className={`mr-2 h-4 w-4 ${chat.starred ? "fill-yellow-500 text-yellow-500" : ""}`}
+                              />
+                              {chat.starred ? "Unstar" : "Star"}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={(e) => handleDeleteChat(chat.id, e)}
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
-                    </a>
+                    </div>
                   );
                 })}
               </div>
@@ -405,10 +520,9 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
         <div className="h-80">
           <div className="p-3 space-y-4">
             {/* Upload Area - More compact */}
-            <div
+            <button
+              type="button"
               className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 text-center hover:border-primary/50 hover:bg-muted/20 transition-all duration-200 cursor-pointer group"
-              tabIndex={0}
-              role="button"
               aria-label="Upload files"
               onClick={handleUploadClick}
               onKeyDown={(e) => {
@@ -433,7 +547,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
               <p className="text-xs text-muted-foreground">
                 or click to browse
               </p>
-            </div>
+            </button>
 
             {/* File List - Better spacing */}
             <div className="space-y-2">
@@ -486,6 +600,27 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
           </div>
         </div>
       </div>
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent className="bg-background">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Chat</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this chat? This action cannot be
+              undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteChat}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

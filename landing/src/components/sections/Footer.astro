@@ -1,0 +1,55 @@
+---
+import { Facebook, Twitter, Linkedin, Instagram, Youtube, Phone, Mail } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logoFooter from '@/assets/logo-footer.png';
+---
+
+<footer class="bg-[#101011] pt-12 sm:pt-16 md:pt-20 lg:pt-[100px] pb-8 sm:pb-10 md:pb-[40px]">
+  <div class="container-wide">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[250px_auto_auto] gap-8 sm:gap-12 md:gap-16 mb-8 sm:mb-10">
+      <div>
+        <Image src={logoFooter} alt="Lexa" class="w-40 sm:w-48 md:w-[250px] h-auto" />
+      </div>
+
+      <div class="flex flex-col gap-4 sm:gap-5">
+        <p class="text-sm sm:text-[15px] text-[#a7a7a7] font-medium tracking-tight md:tracking-[-0.32px]">Follow us on:</p>
+        <div class="flex items-center gap-2 sm:gap-3 md:gap-4 lg:gap-[15px] flex-wrap">
+          <a href="https://www.facebook.com/profile.php?id=61554795011681" target="_blank" rel="noopener noreferrer" class="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-[#14b8a6] transition-colors text-white hover:text-white touch-manipulation" aria-label="Facebook">
+            <Facebook class="w-5 h-5" />
+          </a>
+          <a href="https://www.linkedin.com/company/lexa_lawyer/" target="_blank" rel="noopener noreferrer" class="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-[#14b8a6] transition-colors text-white hover:text-white touch-manipulation" aria-label="LinkedIn">
+            <Linkedin class="w-5 h-5" />
+          </a>
+          <a href="https://www.instagram.com/lexa_lawyer/" target="_blank" rel="noopener noreferrer" class="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-[#14b8a6] transition-colors text-white hover:text-white touch-manipulation" aria-label="Instagram">
+            <Instagram class="w-5 h-5" />
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-2 lg:col-span-1 lg:ml-auto mt-8 md:mt-0">
+        <h3 class="text-base sm:text-lg md:text-[20.6px] font-semibold text-white tracking-tight md:tracking-[-0.44px] mb-4 sm:mb-5">Contact Us</h3>
+        <div class="space-y-3 sm:space-y-4">
+          <a href="tel:+923352232931" class="flex items-start gap-3 text-sm sm:text-[15px] text-[#a7a7a7] hover:text-white transition-colors">
+            <Phone class="w-5 h-5 flex-shrink-0 mt-0.5 text-[#14b8a6]" />
+            <span>+92-335-2232931</span>
+          </a>
+          <a href="mailto:contactus@lexa.lawyer" class="flex items-start gap-3 text-sm sm:text-[15px] text-[#a7a7a7] hover:text-white transition-colors">
+            <Mail class="w-5 h-5 flex-shrink-0 mt-0.5 text-[#14b8a6]" />
+            <span>contactus@lexa.lawyer</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full h-px bg-[#2b2b2c] opacity-[0.854] my-8 sm:my-10"></div>
+
+    <div class="text-center flex flex-col gap-2">
+      <p class="text-xs sm:text-[13.3px] text-[#a7a7a7] font-medium tracking-tight md:tracking-[-0.28px]">
+        © {new Date().getFullYear()} All Rights Reserved Lexa Private Limited
+      </p>
+      <p class="text-xs sm:text-[13.3px] text-[#a7a7a7] font-medium tracking-tight md:tracking-[-0.28px]">
+        Powered By <a href="https://otherdev.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Otherdev®</a>
+      </p>
+    </div>
+  </div>
+</footer>

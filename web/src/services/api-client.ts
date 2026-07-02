@@ -1,4 +1,14 @@
-import { auth, getAuthHeader } from "@/state/auth";
+import { auth } from "@clerk/nextjs/server";
+
+async function getClerkAuthHeader(): Promise<string | null> {
+  try {
+    const { getToken } = await auth();
+    const token = await getToken();
+    return token ? `Bearer ${token}` : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface ApiResponse<T> {
   data: T;
@@ -29,8 +39,8 @@ export class ApiClient {
       ? endpoint
       : `${this.baseUrl}${endpoint}`;
 
-    // Get auth header if available
-    const authHeader = getAuthHeader();
+    // Get Clerk auth header
+    const authHeader = await getClerkAuthHeader();
 
     const config: RequestInit = {
       ...options,
@@ -43,53 +53,19 @@ export class ApiClient {
 
     try {
       const response = await fetch(url, config);
-      const data = await response.json();
 
       if (!response.ok) {
-        // Handle 401 Unauthorized - try to refresh token
-        if (response.status === 401 && authHeader) {
-          const refreshSuccess = await auth.refreshToken();
-
-          if (refreshSuccess) {
-            // Retry request with new token
-            const newAuthHeader = getAuthHeader();
-            const retryConfig = {
-              ...config,
-              headers: {
-                ...config.headers,
-                Authorization: newAuthHeader || "",
-              },
-            };
-
-            const retryResponse = await fetch(url, retryConfig);
-            const retryData = await retryResponse.json();
-
-            if (!retryResponse.ok) {
-              throw new ApiError(
-                retryData.message || `HTTP ${retryResponse.status}`,
-                retryResponse.status,
-                retryData.error || "request_failed",
-              );
-            }
-
-            return retryData;
-          } else {
-            // Refresh failed, redirect to login (auth already cleared in refreshToken)
-            if (this.onUnauthorized) {
-              this.onUnauthorized();
-            } else if (typeof window !== "undefined") {
-              window.location.href = "/auth/login";
-            }
-          }
+        let message = `HTTP ${response.status}`;
+        try {
+          const err = await response.json();
+          message = err.message || message;
+        } catch {
+          // response body wasn't JSON — use status text
         }
-
-        throw new ApiError(
-          data.message || `HTTP ${response.status}`,
-          response.status,
-          data.error || "request_failed",
-        );
+        throw new ApiError(message, response.status, "request_failed");
       }
 
+      const data = await response.json();
       return data;
     } catch (error) {
       if (error instanceof ApiError) {
@@ -154,7 +130,7 @@ export class ApiClient {
     formData: FormData,
     options?: Omit<RequestInit, "body">,
   ): Promise<T> {
-    const authHeader = getAuthHeader();
+    const authHeader = await getClerkAuthHeader();
 
     return this.request<T>(endpoint, {
       ...options,
@@ -207,12 +183,11 @@ export class ApiError extends Error {
 
 // Create API clients for different services
 export const backendApi = new ApiClient(
-  process.env.PUBLIC_BACKEND_BASE_URL || "http://localhost:5000",
+  process.env.NEXT_PUBLIC_BACKEND_BASE_URL || "http://localhost:5000",
 );
 export const aiApi = new ApiClient(
-  process.env.PUBLIC_AI_BASE_URL || "http://localhost:8000",
+  process.env.NEXT_PUBLIC_AI_BASE_URL || "http://localhost:8000",
 );
-export const authApi = new ApiClient("http://localhost:8081");
 
 // Export the main API client (backend by default)
 export const api = backendApi;

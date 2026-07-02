@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Shared with Me | Lexa',
-  description: 'Access documents that have been shared with you by other users',
+  title: "Shared with Me | Loom Legal",
+  description: "Access documents that have been shared with you by other users",
 };
 
 export default function SharedLayout({

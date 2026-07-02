@@ -17,8 +17,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { updateChat, deleteChat } from "@/lib/firestore-service";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { $isRightSidebarOpen, aiChatActions } from "@/state/ai-chat";
 import { $auth, getUserInitials } from "@/state/auth";
 import { Button } from "../ui/button";
@@ -37,53 +39,46 @@ const truncateToThreeWords = (title: string): string => {
 export function SiteHeader({ chatId }: SiteHeaderProps) {
   const _isMobile = useIsMobile();
   const { user: currentUser } = useStore($auth);
-  const _userInitials = getUserInitials(currentUser);
+  const _userInitials = getUserInitials();
   const isRightSidebarOpen = useStore($isRightSidebarOpen);
-  const { getChat, updateChat, deleteChat } = useCloudStore();
+  // updateChat, deleteChat are now imported from firestore-service
   const [chatTitle, setChatTitle] = useState<string>("New Chat");
   const [isRenaming, setIsRenaming] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const router = useRouter();
 
-  // Load and watch chat title for real-time updates
+  // Load and watch chat title for real-time updates using Firestore onSnapshot
   useEffect(() => {
     if (!chatId || typeof chatId !== "string") {
       setChatTitle("New Chat");
       return;
     }
 
-    // Initial load
-    const loadChatTitle = async () => {
-      try {
-        const chat = await getChat(chatId);
-        if (chat?.title) {
-          setChatTitle(truncateToThreeWords(chat.title));
+    let unsubscribe: (() => void) | null = null;
+
+    try {
+      const chatDocRef = doc(db, "chats", chatId);
+
+      // Watch for changes (reactive, no polling needed)
+      unsubscribe = onSnapshot(chatDocRef, (snap) => {
+        if (snap.exists() && snap.data().title) {
+          setChatTitle(truncateToThreeWords(snap.data().title));
         } else {
           setChatTitle("New Chat");
         }
-      } catch (_error) {
-        setChatTitle("New Chat");
-      }
-    };
+      });
+    } catch (error) {
+      console.error("Failed to watch chat title:", error);
+      setChatTitle("New Chat");
+    }
 
-    loadChatTitle();
-
-    // Watch for title changes (CloudStore will update when chat metadata changes)
-    const checkInterval = setInterval(async () => {
-      try {
-        const chat = await getChat(chatId);
-        if (chat?.title) {
-          setChatTitle(truncateToThreeWords(chat.title));
-        }
-      } catch (_error) {
-        // Silent fail
-      }
-    }, 2000); // Check every 2 seconds for title updates
-
+    // Cleanup: Unsubscribe on unmount or chatId change
     return () => {
-      clearInterval(checkInterval);
+      if (unsubscribe) {
+        unsubscribe();
+      }
     };
-  }, [chatId, getChat]);
+  }, [chatId]);
 
   const handleRename = async () => {
     if (!chatId || typeof chatId !== "string") return;

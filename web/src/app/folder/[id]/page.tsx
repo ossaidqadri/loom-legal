@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
-import cloudStore from "@/lib/cloudstore";
 import type { Document } from "@shared-types";
+import { $collections } from "@/state/collections";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -70,23 +70,18 @@ export default function FolderPage({
 
   // Update page title when folder data is available
   useEffect(() => {
-    if (!folderId || !cloudStore) return;
+    if (!folderId) return;
 
-    // Set up a watcher for the folder
-    const foldersCollection = cloudStore.collection("folders");
-    const query = cloudStore.query.where("_id", "EQUAL", folderId);
-
-    const unwatch = foldersCollection.watch(query, ({ collection }: { collection: any[] }) => {
-      const folder = collection[0] as any;
+    // Subscribe to collections store to get folder updates for page title
+    const unsubscribe = $collections.subscribe((collections) => {
+      const folder = collections?.folders?.find((f) => f.id === folderId);
       if (folder) {
-        document.title = `${folder.name || 'Folder'} | Lexa`;
+        document.title = `${folder.name || "Folder"} | Loom Legal`;
       }
     });
 
     return () => {
-      if (unwatch && typeof unwatch.stop === "function") {
-        unwatch.stop();
-      }
+      unsubscribe();
     };
   }, [folderId]);
 
@@ -108,7 +103,7 @@ export default function FolderPage({
               <div className="flex items-center gap-2 w-full text-left">
                 <button
                   type="button"
-                  className="backdrop-blur-sm py-4 inline-flex items-center justify-center duration-150 gap-2 whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-10 px-6 has-[>svg]:px-4 rounded-full border"
+                  className="glass-button-primitive backdrop-blur-sm py-4 inline-flex items-center justify-center duration-150 gap-2 whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-10 px-6 has-[>svg]:px-4 rounded-full border"
                 >
                   <FolderBreadcrumbs folderId={folderId} />
                 </button>

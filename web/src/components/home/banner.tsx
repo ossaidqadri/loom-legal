@@ -2,41 +2,61 @@
 
 import { useRef } from "react";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
 import { GradientText } from "@/components/ui/shadcn-io/gradient-text";
+import { $auth } from "@/state/auth";
+import { Button } from "../ui/button";
+import { ArrowUpRight } from "lucide-react";
 
 export function Banner() {
   const ref = useRef<HTMLDivElement | null>(null);
   const authState = useStore($auth);
 
-  const userName = authState.user?.displayName;
-  const welcomeText = userName ? `Welcome back, ${userName}` : "Welcome to Lexa";
+  const displayName = authState.user?.displayName;
+  const welcomeText = displayName
+    ? `Welcome back, ${displayName}`
+    : "Welcome to Loom Legal";
 
   return (
     <div
       ref={ref}
-      className="relative w-full cursor-pointer hover:shadow-sm hover:brightness-101 hover:scale-y-102 duration-300 h-auto rounded-lg bg-card dark:bg-card overflow-hidden border border-border min-h-[150px] sm:min-h-[180px] md:min-h-[200px]"
+      className="w-full relative rounded-lg overflow-hidden border border-emerald-900/30"
     >
-      {/* Ethereal background blur effects */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <figure className="absolute top-0 left-1/2 w-full h-full hover:bg-teal-400/20 animate-pulse duration-800 transition-all -translate-x-1/2 bg-teal-600/20 dark:bg-teal-600/20 -blur-[120px]" />
-      </div>
-
-      {/* Accent blur for depth */}
-      <figure className="pointer-events-none absolute left-[5%] top-[20%] z-10 aspect-square w-[200px] rounded-full bg-cyan-500/40 dark:bg-cyan-800/40 blur-[100px]" />
-      <figure className="pointer-events-none absolute right-[5%] bottom-[20%] z-10 aspect-square w-[180px] rounded-full bg-teal-600/70 dark:bg-teal-800/50 blur-[80px]" />
-
-      <div className="absolute z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-medium">
-          <GradientText
-            text={welcomeText}
-            gradient="linear-gradient(90deg, #064e3b 0%, #0c4a6e 30%, #0891b2 50%, #0c4a6e 70%, #064e3b 100%)"
-          />
+      <div className="z-20 p-4 sm:p-6 md:p-8 rounded-lg top-0 left-0 relative">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-medium text-white">
+          {welcomeText}
         </h2>
-        <p className="text-foreground dark:text-foreground max-w-lg leading-relaxed">
-          Lexa redefines legal aid in Pakistan with 24/7 AI support for experts
-          and students. Get started now!
-        </p>
+        <p className="text-white/90 max-w-lg leading-relaxed">
+          Loom Legal modernizes legal support in Pakistan by providing continuous AI-driven assistance for experts and students.</p>
+        <div className="mt-6">
+          <Button
+            variant="ghost"
+            className="glass-button-primitive backdrop-blur-sm border gap-2 bg-white/15 text-white hover:bg-white/25 hover:text-white"
+            onClick={() => window.open('https://app.loom.legal', '_blank')}
+          >
+            About Loom Legal
+            <ArrowUpRight />
+          </Button>
+        </div>
+      </div>
+      <div>
+        {/* Animated gradient background */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-teal-950" />
+          <figure
+            className="absolute top-0 left-1/2 w-full h-full -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-800/60 to-teal-800/60 blur-[120px] animate-spin"
+            style={{ animationDuration: "20s" }}
+          />
+        </div>
+
+        {/* Accent blur for depth */}
+        <figure
+          className="pointer-events-none absolute left-[5%] top-[20%] z-1 aspect-square w-[200px] rounded-full bg-primary/50 blur-[100px] animate-pulse"
+          style={{ animationDuration: "8s" }}
+        />
+        <figure
+          className="pointer-events-none absolute right-[5%] bottom-[20%] z-1 aspect-square w-[180px] rounded-full bg-teal-700/50 blur-[80px] animate-pulse"
+          style={{ animationDuration: "10s" }}
+        />
       </div>
     </div>
   );

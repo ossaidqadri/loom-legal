@@ -1,5 +1,5 @@
-declare module 'react-jdenticon' {
-  import { CSSProperties } from 'react';
+declare module "react-jdenticon" {
+  import { CSSProperties } from "react";
 
   interface JdenticonProps {
     value: string;

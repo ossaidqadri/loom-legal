@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Folder | Lexa",
+  title: "Folder | Loom Legal",
   description: "Browse and manage documents in your folder",
 };
 

@@ -1,6 +1,5 @@
-import type { HocuspocusProvider } from "@hocuspocus/provider";
+import { useStore } from "@nanostores/react";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
-import { Collaboration } from "@tiptap/extension-collaboration";
 import Color from "@tiptap/extension-color";
 import ListItem from "@tiptap/extension-list-item";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
@@ -8,47 +7,17 @@ import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Download, MousePointer, RotateCcw, XIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
-import {
-  PaginationPlus,
-  TableCellPlus,
-  TableHeaderPlus,
-  TablePlus,
-  TableRowPlus,
-} from "tiptap-pagination-plus";
-import * as Y from "yjs";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { cn } from "@/lib/utils";
-import { editorActions, editorUIState } from "@/state/editor";
+import { editorActions } from "@/state/editor";
 import { Button } from "../ui/button";
-
-// Fixed pagination config to prevent memory leaks
-const PAGINATION_CONFIG = {
-  pageHeight: 842, // Letter height (11" × 96dpi)
-  pageGap: 20,
-  pageGapBorderSize: 1,
-  pageBreakBackground: "var(--color-neutral-200)",
-  pageHeaderHeight: 0,
-  pageFooterHeight: 0,
-  footerRight: "",
-  footerLeft: "",
-  headerRight: "",
-  headerLeft: "",
-  marginTop: 72, // 1" margins (1" × 72pt)
-  marginBottom: 72,
-  marginLeft: 72,
-  marginRight: 72,
-  contentMarginTop: 0,
-  contentMarginBottom: 0,
-};
-const yDoc = new Y.Doc();
 
 const DocumentEditor = ({
   documentId,
-  hocusPocusHost = "http://localhost:4321/",
 }: {
   documentId: string;
-  hocusPocusHost: string;
 }) => {
   const sigCanvas = useRef<SignatureCanvas>(null);
   const [signActive, setSignActive] = useState(false);
@@ -63,55 +32,6 @@ const DocumentEditor = ({
       height: number;
     }>
   >([]);
-  const [_provider, setProvider] = useState<HocuspocusProvider | null>(null);
-
-  // Initialize provider with cleanup
-  useEffect(() => {
-    let hp: HocuspocusProvider | null = null;
-    let mounted = true;
-
-    const initProvider = async () => {
-      try {
-        const { HocuspocusProvider } = await import("@hocuspocus/provider");
-
-        if (!mounted) return;
-
-        hp = new HocuspocusProvider({
-          url: hocusPocusHost,
-          name: documentId,
-          onConnect: () => {
-            if (!mounted) return;
-            setProvider(hp);
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            console.log("Provider connected:", hp);
-          },
-          onDisconnect: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: false });
-          },
-          document: yDoc,
-          onSynced: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            console.log("Provider synced");
-          },
-        });
-      } catch (error) {
-        console.error("Failed to initialize provider:", error);
-      }
-    };
-
-    initProvider();
-
-    return () => {
-      mounted = false;
-      if (hp) {
-        editorUIState.set({ ...editorUIState.get(), isConnected: false });
-        hp.destroy();
-        setProvider(null);
-      }
-    };
-  }, [documentId, hocusPocusHost]);
 
   // Memoize editor props
   const editorProps = useMemo(
@@ -195,18 +115,7 @@ const DocumentEditor = ({
         FontSize,
         Color,
         ListItem,
-        TablePlus,
-        TableRowPlus,
-        TableCellPlus,
-        TableHeaderPlus,
-        PaginationPlus.configure({
-          ...PAGINATION_CONFIG,
-          onPageCountChange: (t: number) =>
-            editorUIState.set({ ...editorUIState.get(), totalPages: t }),
-        }),
-        Collaboration.configure({
-          document: yDoc,
-        }),
+        TableKit,
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;
@@ -224,8 +133,8 @@ const DocumentEditor = ({
       content: {},
       editorProps,
     },
-    [],
-  ); // Recreate editor when provider changes
+    [currentPaginationConfig],
+  );
 
   return (
     <div className="relative max-h-[calc(100vh-var(--header-height))] h-[calc(100vh-var(--header-height))] flex flex-col">

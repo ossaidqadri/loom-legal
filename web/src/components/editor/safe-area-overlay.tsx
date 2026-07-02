@@ -59,15 +59,9 @@ export function SafeAreaOverlay({
    * Helper: Convert page-relative coordinates to absolute container coordinates
    * Accounts for page height, gaps between pages, and scroll position
    */
-  const getAbsoluteY = (
-    pageNumber: number,
-    pageRelativeY: number
-  ): number => {
+  const getAbsoluteY = (pageNumber: number, pageRelativeY: number): number => {
     const { pageHeight, pageGap } = pageDimensions;
-    return (
-      (pageNumber - 1) * (pageHeight + pageGap) +
-      pageRelativeY
-    );
+    return (pageNumber - 1) * (pageHeight + pageGap) + pageRelativeY;
   };
 
   /**
@@ -79,7 +73,7 @@ export function SafeAreaOverlay({
       pageNumber,
       effectivePageWidth,
       pageConfig.pageHeight,
-      pageConfig.margins
+      pageConfig.margins,
     );
 
     // Filter only margin-type blockers
@@ -128,10 +122,8 @@ export function SafeAreaOverlay({
 
     const safeX = marginLeftPx;
     const safeY = marginTopPx;
-    const safeWidth =
-      effectivePageWidth - marginLeftPx - marginRightPx;
-    const safeHeight =
-      pageConfig.pageHeight - marginTopPx - marginBottomPx;
+    const safeWidth = effectivePageWidth - marginLeftPx - marginRightPx;
+    const safeHeight = pageConfig.pageHeight - marginTopPx - marginBottomPx;
 
     const absoluteY = getAbsoluteY(pageNumber, safeY);
 

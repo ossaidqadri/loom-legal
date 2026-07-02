@@ -10,6 +10,7 @@ import {
   MoreVertical,
   PenTool,
   Share,
+  Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -24,17 +25,19 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
 import { showToast } from "@/lib/toast";
-import cloudStore from "@/lib/cloudstore";
+import { updateDocument, duplicateDocument as duplicateDoc } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import { $auth } from "@/state/auth";
 import { editorActions, editorUIState } from "@/state/editor";
+import { $collections } from "@/state/collections";
+import { FileMenu, EditMenu, ViewMenu } from "./file-menu";
 import { EditableTitle } from "./editable-title";
-import { PrintButton } from "./print-button";
+import { DownloadButton } from "./download-button";
 import { ShareDialog } from "./share-dialog";
+import { AIFab } from "./ai-fab";
 
 interface EditorHeaderContentProps {
   documentId: string;
@@ -46,7 +49,6 @@ export function EditorHeaderContent({
   onDocumentLoad,
 }: EditorHeaderContentProps) {
   const { user: currentUser } = useStore($auth);
-  const { updateDocument, duplicateDocument } = useCloudStore();
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
@@ -57,42 +59,26 @@ export function EditorHeaderContent({
   const saveStatus = editorUI.saveStatus;
   const lastSaved = editorUI.lastSaved;
   const errorMessage = editorUI.saveErrorMessage;
+  const hasUnsavedChanges = editorUI.hasUnsavedChanges;
   const { comments } = useComments(documentId);
 
-  // Load document from CloudStore
+  // Load document from unified collections store
   useEffect(() => {
     if (!documentId || !currentUser) return;
 
-    let watcher: any = null;
-
-    const startWatching = async () => {
-      try {
-        const documentsCollection = cloudStore.collection("documents");
-        const query = cloudStore.query.where("_id", "EQUAL", documentId);
-
-        watcher = documentsCollection.watch(
-          query,
-          ({ collection: docs }: { collection: Document[] }) => {
-            const doc = docs?.[0];
-            if (doc) {
-              setDocumentData(doc);
-              onDocumentLoad?.(doc);
-              // Update page title when document data loads/updates
-              document.title = `${doc.title} - Lexa `;
-            }
-          },
-        );
-      } catch (error) {
-        console.error("[EditorHeaderContent] Failed to watch document:", error);
+    // Subscribe to collections store to get document updates
+    const unsubscribe = $collections.subscribe((collections) => {
+      const doc = collections?.documents?.find((d) => d._id === documentId);
+      if (doc) {
+        setDocumentData(doc);
+        onDocumentLoad?.(doc);
+        // Update page title when document data loads/updates
+        document.title = `${doc.title} - Loom Legal `;
       }
-    };
-
-    startWatching();
+    });
 
     return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
-      }
+      unsubscribe();
     };
   }, [documentId, currentUser, onDocumentLoad]);
 
@@ -132,10 +118,10 @@ export function EditorHeaderContent({
     try {
       showToast.info("Creating a copy...");
 
-      const newId = await duplicateDocument(documentData._id);
+      const newId = await duplicateDoc(documentData._id);
       if (newId) {
         // Open the copy in a new tab/window, keep the original in current tab
-        window.open(`/document/${newId}`, '_blank');
+        window.open(`/document/${newId}`, "_blank");
         showToast.success("Copy created successfully!");
       } else {
         showToast.error("Failed to create copy");
@@ -144,7 +130,7 @@ export function EditorHeaderContent({
       console.error("Failed to copy document:", error);
       showToast.error("Failed to create copy");
     }
-  }, [documentData, duplicateDocument]);
+  }, [documentData, duplicateDoc]);
 
   // Listen for copy, print, and star events from toolbar
   useEffect(() => {
@@ -164,11 +150,13 @@ export function EditorHeaderContent({
         const success = await updateDocument(documentData._id, {
           // @ts-ignore
           isStarred: newStarredStatus,
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
         });
 
         if (success) {
-          showToast.success(newStarredStatus ? "Added to starred" : "Removed from starred");
+          showToast.success(
+            newStarredStatus ? "Added to starred" : "Removed from starred",
+          );
         } else {
           showToast.error("Failed to update document");
         }
@@ -186,7 +174,7 @@ export function EditorHeaderContent({
       window.removeEventListener("document-print-requested", handlePrintEvent);
       window.removeEventListener("document-star-requested", handleStarEvent);
     };
-  }, [handleCopy, documentData, updateDocument]);
+  }, [handleCopy, documentData]);
 
   if (!documentData) {
     return (
@@ -210,7 +198,6 @@ export function EditorHeaderContent({
           onTemplateSelect={handleTemplateSelect}
           canRename={permissions.canRename && !isDocumentLocked}
         />
-
       </div>
       <div className="flex flex-col">
         {/* Mobile: Owner tag and share button below input */}
@@ -220,10 +207,14 @@ export function EditorHeaderContent({
             <span
               className={cn(
                 "text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap",
-                permissions.accessLevel === "owner" && "bg-purple-100 text-purple-800",
-                permissions.accessLevel === "editor" && "bg-blue-100 text-blue-800",
-                permissions.accessLevel === "viewer" && "bg-gray-100 text-gray-800",
-                permissions.accessLevel === "signer" && "bg-signer/10 text-signer/80",
+                permissions.accessLevel === "owner" &&
+                  "bg-purple-100 text-purple-800",
+                permissions.accessLevel === "editor" &&
+                  "bg-blue-100 text-blue-800",
+                permissions.accessLevel === "viewer" &&
+                  "bg-gray-100 text-gray-800",
+                permissions.accessLevel === "signer" &&
+                  "bg-signer/10 text-signer/80",
               )}
             >
               {permissions.accessLevel === "owner" && "Owner"}
@@ -249,7 +240,8 @@ export function EditorHeaderContent({
             <div className="text-xs text-muted-foreground pl-2">
               {saveStatus === "saved" && lastSaved && (
                 <span>
-                  Saved {lastSaved.toLocaleTimeString([], {
+                  Saved{" "}
+                  {lastSaved.toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
@@ -267,7 +259,6 @@ export function EditorHeaderContent({
             </div>
           )}
         </div>
-
       </div>
       {/* Right: Desktop Actions (hidden on mobile) */}
       <div className="hidden md:flex items-center gap-3">
@@ -311,8 +302,25 @@ export function EditorHeaderContent({
           </div>
         )}
 
+        {/* Unsaved Changes Indicator - shown when there are changes but not currently saving */}
+        {hasUnsavedChanges && saveStatus !== "saving" && (
+          <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-2 text-yellow-600">
+              <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+              <span className="text-xs whitespace-nowrap">Unsaved changes</span>
+            </div>
+          </div>
+        )}
+
         {/* Desktop Actions */}
         <div className="flex items-center gap-2">
+          {/* Menu Bar */}
+          {/* <div className="flex items-center gap-1">
+            <FileMenu />
+            <EditMenu />
+            <ViewMenu />
+          </div> */}
+
           {/* Owner Role Badge */}
           {permissions?.accessLevel && (
             <TooltipProvider>
@@ -322,13 +330,13 @@ export function EditorHeaderContent({
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border cursor-help bg-transparent h-8",
                       permissions.accessLevel === "owner" &&
-                      "text-purple-300 border-purple-500/50",
+                        "text-purple-300 border-purple-500/50",
                       permissions.accessLevel === "editor" &&
-                      "text-blue-300 border-blue-500/50",
+                        "text-blue-300 border-blue-500/50",
                       permissions.accessLevel === "viewer" &&
-                      "text-gray-300 border-gray-500/50",
+                        "text-gray-300 border-gray-500/50",
                       permissions.accessLevel === "signer" &&
-                      "text-signer/70 border-signer/50",
+                        "text-signer/70 border-signer/50",
                     )}
                   >
                     <div
@@ -368,12 +376,24 @@ export function EditorHeaderContent({
               variant="default"
               size="sm"
               onClick={() => setShowShareDialog(true)}
-              className="h-8 min-h-8 px-3"
+              className="h-8 min-h-8 px-3 text-white"
+              style={{ backgroundColor: "var(--lexa-primary)" }}
             >
               <Share className="w-3.5 h-3.5 mr-1.5" />
               Share
             </Button>
           )}
+
+          {/* AI Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorActions.setAIPanelOpen(true)}
+            className="h-8 w-8 p-0 transition-all hover:bg-accent"
+            title="Loom Legal AI Assistant"
+          >
+            <Sparkles className="w-4 h-4" />
+          </Button>
 
           {/* Comments Toggle Button */}
           <Button
@@ -389,7 +409,7 @@ export function EditorHeaderContent({
           >
             <MessagesSquare className="w-4 h-4" />
             {comments.length > 0 && (
-              <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                 {comments.length}
               </span>
             )}
@@ -408,7 +428,10 @@ export function EditorHeaderContent({
             >
               <PenTool className="w-4 h-4" />
               {(documentData?.signatures?.length || 0) > 0 && (
-                <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                <span
+                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                  style={{ backgroundColor: "var(--lexa-primary)" }}
+                >
                   {documentData?.signatures?.length}
                 </span>
               )}
@@ -467,11 +490,11 @@ export function EditorHeaderContent({
                     {documentData.signatureRequests.every(
                       (req) => req.status === "signed",
                     ) && (
-                        <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
-                          <Lock className="h-3 w-3" />
-                          <span>Document Locked</span>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium">
+                        <Lock className="h-3 w-3" />
+                        <span>Document Locked</span>
+                      </div>
+                    )}
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -486,9 +509,12 @@ export function EditorHeaderContent({
         document={documentData}
       />
 
-      {/* Hidden PrintButton - accessed via ref by toolbar */}
+      {/* Hidden DownloadButton - accessed via ref by toolbar */}
       <div style={{ display: "none" }}>
-        <PrintButton ref={printButtonRef} />
+        <DownloadButton
+          ref={printButtonRef}
+          documentTitle={documentData?.title}
+        />
       </div>
     </>
   );

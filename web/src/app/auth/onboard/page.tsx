@@ -1,11 +1,14 @@
-import { OnboardForm } from "@/components/auth/onboard-form";
+import { SignUp } from '@clerk/nextjs'
 
 export default function OnboardPage() {
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-3 md:p-6">
-      <div className="w-full max-w-sm md:max-w-4xl">
-        <OnboardForm />
+    <div className="flex min-h-svh flex-col items-center justify-center p-3 md:p-6 relative">
+      <div className="absolute top-4 left-4 md:top-6 md:left-6">
+        <a href="/" className="flex items-center gap-2">
+          <img src="/logo-new.svg" alt="Loom Legal" className="h-6 w-auto" />
+        </a>
       </div>
+      <SignUp />
     </div>
-  );
+  )
 }

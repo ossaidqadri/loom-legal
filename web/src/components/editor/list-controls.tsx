@@ -42,21 +42,26 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
   const isInList = formatState.isBulletList || formatState.isOrderedList;
 
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-1">
       {/* Simple Bullet List Button */}
       <Button
         variant={formatState.isBulletList ? "default" : "ghost"}
         size="sm"
         onClick={editorActions.toggleBulletList}
         disabled={disabled}
-        className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
+        className={`h-8 w-8 p-0 transition-all ${
           formatState.isBulletList
-            ? "bg-primary -foreground shadow-sm"
-            : "hover:bg-muted"
+            ? "text-white"
+            : "hover:bg-accent"
         }`}
+        style={
+          formatState.isBulletList
+            ? { backgroundColor: "var(--lexa-primary)" }
+            : {}
+        }
         aria-label="Bullet list"
       >
-        <List className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <List className="h-4 w-4" />
       </Button>
 
       {/* Simple Numbered List Button */}
@@ -65,14 +70,19 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
         size="sm"
         onClick={editorActions.toggleOrderedList}
         disabled={disabled}
-        className={`h-7 w-7 sm:h-8 sm:w-8 p-0 transition-all ${
+        className={`h-8 w-8 p-0 transition-all ${
           formatState.isOrderedList
-            ? "bg-primary -foreground shadow-sm"
-            : "hover:bg-muted"
+            ? "text-white"
+            : "hover:bg-accent"
         }`}
+        style={
+          formatState.isOrderedList
+            ? { backgroundColor: "var(--lexa-primary)" }
+            : {}
+        }
         aria-label="Numbered list"
       >
-        <ListOrdered className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <ListOrdered className="h-4 w-4" />
       </Button>
 
       {/* Indent/Outdent Controls - Only show when in a list and on larger screens */}
@@ -84,7 +94,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
               size="sm"
               onClick={handleOutdent}
               disabled={disabled}
-              className="h-8 w-8 p-0 transition-all hover:bg-muted"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Decrease indent"
             >
               <Outdent className="h-4 w-4" />
@@ -96,7 +106,7 @@ export function ListControls({ disabled = false }: { disabled?: boolean }) {
               size="sm"
               onClick={handleIndent}
               disabled={disabled}
-              className="h-8 w-8 p-0 transition-all hover:bg-muted"
+              className="h-8 w-8 p-0 transition-all hover:bg-accent"
               aria-label="Increase indent"
             >
               <Indent className="h-4 w-4" />

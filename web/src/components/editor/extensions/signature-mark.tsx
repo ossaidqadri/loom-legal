@@ -13,6 +13,7 @@ import {
   ContextMenuSubContent,
 } from "@/components/ui/context-menu";
 import { Trash2, Edit2 } from "lucide-react";
+import { Tooltip, TooltipContent } from "@radix-ui/react-tooltip";
 
 export interface SignatureMarkOptions {
   HTMLAttributes: Record<string, any>;
@@ -50,7 +51,7 @@ declare module "@tiptap/core" {
             signedBy: { userId: string; email: string; name: string };
             signedAt: string;
           };
-        }>
+        }>,
       ) => ReturnType;
       /**
        * Remove a signature mark by ID
@@ -90,14 +91,15 @@ const SignatureMarkView = ({
   }, []);
 
   // Use window value if canManageMarks prop not explicitly provided
-  const effectiveCanManageMarks = canManageMarks !== false ? canManageMarks : canManageMarksFromWindow;
+  const effectiveCanManageMarks =
+    canManageMarks !== false ? canManageMarks : canManageMarksFromWindow;
 
   const handleClick = React.useCallback(() => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("signature-mark-click", {
           detail: { markId: id },
-        })
+        }),
       );
     }
   }, [id]);
@@ -106,134 +108,172 @@ const SignatureMarkView = ({
     deleteNode();
   }, [deleteNode]);
 
-  const handleReassign = React.useCallback((newEmail: string) => {
-    updateAttributes({
-      assignedTo: { email: newEmail },
-    });
-  }, [updateAttributes]);
-
-  const handleChangeType = React.useCallback((newType: "signature" | "initial") => {
-    updateAttributes({
-      type: newType,
-    });
-  }, [updateAttributes]);
-
-  const markContent = isSigned && signature ? (
-    // Signed state - show signature image thumbnail
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-move select-none hover:shadow-md align-middle",
-        "bg-gradient-to-r from-green-100 to-green-50 text-green-900 border border-green-400 shadow-sm"
-      )}
-      onClick={handleClick}
-      title={`Signed by ${signature.signedBy.name}`}
-    >
-      <img
-        src={signature.dataUrl}
-        alt="Signature"
-        className="h-4 object-contain align-middle"
-        style={{ maxWidth: "50px" }}
-      />
-      <span className="text-sm font-bold leading-none">✓</span>
-    </span>
-  ) : (
-    // Pending state - show placeholder badge
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-move select-none hover:shadow-md",
-        assignedTo?.email === "unassigned"
-          ? "bg-gray-100 text-gray-700 border border-gray-400 hover:bg-gray-150 hover:border-gray-500"
-          : "bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border border-blue-400 hover:from-blue-200 hover:to-blue-100 shadow-sm"
-      )}
-      onClick={handleClick}
-      title={
-        assignedTo?.email === "unassigned"
-          ? "Unassigned signature"
-          : `Pending signature from ${assignedTo?.email}`
-      }
-    >
-      <span
-        className={cn(
-          "font-bold text-xs px-2 rounded bg-opacity-60",
-          assignedTo?.email === "unassigned"
-            ? "bg-gray-200"
-            : "bg-blue-200"
-        )}
-      >
-        {type === "signature" ? "Signature" : "Initial"}
-      </span>
-      {label && <span className="text-xs font-medium">{label}</span>}
-      {assignedTo?.email !== "unassigned" && (
-        <span className="text-xs opacity-75 font-normal">
-          ({assignedTo?.email})
-        </span>
-      )}
-    </span>
+  const handleReassign = React.useCallback(
+    (newEmail: string) => {
+      updateAttributes({
+        assignedTo: { email: newEmail },
+      });
+    },
+    [updateAttributes],
   );
 
+  const handleChangeType = React.useCallback(
+    (newType: "signature" | "initial") => {
+      updateAttributes({
+        type: newType,
+      });
+    },
+    [updateAttributes],
+  );
+
+  const markContent =
+    isSigned && signature ? (
+      // Signed state - liquid glass style with signature
+      <span
+        className={cn(
+          "mx-1 inline-block bg-muted/40 relative group overflow-hidden",
+          "w-48 h-20 rounded-xl",
+          "glass-button-primitive border",
+          "hover:shadow-sm hover:bg-muted",
+          "transition-all duration-150 cursor-pointer select-none",
+        )}
+        onClick={handleClick}
+        title={`Signed by ${signature.signedBy.name}`}
+      >
+        {/* Glass reflection effect */}
+        {/* <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50" /> */}
+
+        {/* Signature image */}
+        <div className="relative h-full w-full flex items-center justify-center p-3">
+          <img
+            src={signature.dataUrl}
+            alt="Signature"
+            className="h-full w-full object-contain mix-blend-darken opacity-80"
+          />
+        </div>
+
+        {/* Checkmark indicator */}
+        <div
+          className="absolute top-2 right-2 w-5 h-5 rounded-full backdrop-blur-sm flex items-center justify-center text-white text-xs font-bold"
+          style={{ backgroundColor: "var(--lexa-primary)" }}
+        >
+          ✓
+        </div>
+      </span>
+    ) : (
+      // Pending state - liquid glass style placeholder
+      <span
+        className={cn(
+          "mx-1 glass-button-primitive border bg-muted/40 inline-block relative group overflow-hidden",
+          "w-48 h-20 rounded-xl hover:bg-muted",
+          // "border border-white/30",
+          "transition-all duration-300 cursor-move select-none",
+          // assignedTo?.email === "unassigned"
+          //   ? "bg-gradient-to-br from-slate-400/20 via-gray-400/15 to-zinc-400/20 shadow-gray-400/20 hover:shadow-xl hover:shadow-gray-400/30"
+          //   : "bg-gradient-to-br from-blue-500/20 via-cyan-400/15 to-sky-500/20 shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 hover:border-white/40"
+        )}
+        onClick={handleClick}
+        title={
+          assignedTo?.email === "unassigned"
+            ? "Unassigned signature"
+            : `Pending signature from ${assignedTo?.email}`
+        }
+      >
+        {/* Glass reflection effect */}
+        {/* <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50" /> */}
+
+        {/* Content */}
+        <div className="relative h-full w-full flex flex-col items-center justify-center p-3 gap-1">
+          {/* Type badge */}
+          <span
+            className={cn(
+              "px-3 py-1 rounded-lg text-xs font-bold border",
+              assignedTo?.email === "unassigned"
+                ? "bg-neutral-600/30 text-foreground"
+                : "text-white",
+            )}
+            style={
+              assignedTo?.email !== "unassigned"
+                ? { backgroundColor: "var(--lexa-primary)" }
+                : {}
+            }
+          >
+            {type === "signature" ? "Signature" : "Initial"}
+          </span>
+
+          {/* Label */}
+          {label && (
+            <span className="text-xs font-semibold text-gray-700">{label}</span>
+          )}
+
+          {/* Email */}
+          {assignedTo?.email !== "unassigned" && (
+            <span className="text-xs opacity-70 font-medium text-gray-600 truncate max-w-full px-2">
+              {assignedTo?.email}
+            </span>
+          )}
+        </div>
+      </span>
+    );
+
   const wrappedContent = (
-    <NodeViewWrapper
-      className="inline"
-      contentEditable={false}
-    >
+    <NodeViewWrapper className="inline" contentEditable={false}>
       <ContextMenu>
         <ContextMenuTrigger asChild disabled={!effectiveCanManageMarks}>
           {markContent}
         </ContextMenuTrigger>
-      {effectiveCanManageMarks && (
-      <ContextMenuContent>
-        <ContextMenuSub>
-          <ContextMenuSubTrigger>
-            <Edit2 className="w-3 h-3 mr-2" />
-            Type
-          </ContextMenuSubTrigger>
-          <ContextMenuSubContent>
-            <ContextMenuItem
-              onClick={() => handleChangeType("signature")}
-              className={type === "signature" ? "bg-accent" : ""}
-            >
-              {type === "signature" && "✓ "}Signature
+        {effectiveCanManageMarks && (
+          <ContextMenuContent>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger>
+                <Edit2 className="w-3 h-3 mr-2" />
+                Type
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent>
+                <ContextMenuItem
+                  onClick={() => handleChangeType("signature")}
+                  className={type === "signature" ? "bg-accent" : ""}
+                >
+                  {type === "signature" && "✓ "}Signature
+                </ContextMenuItem>
+                <ContextMenuItem
+                  onClick={() => handleChangeType("initial")}
+                  className={type === "initial" ? "bg-accent" : ""}
+                >
+                  {type === "initial" && "✓ "}Initial
+                </ContextMenuItem>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            <ContextMenuSeparator />
+            <ContextMenuSub>
+              <ContextMenuSubTrigger>Reassign</ContextMenuSubTrigger>
+              <ContextMenuSubContent>
+                <ContextMenuItem onClick={() => handleReassign("unassigned")}>
+                  Unassigned
+                </ContextMenuItem>
+                {pendingSigners.length > 0 && (
+                  <>
+                    <ContextMenuSeparator />
+                    {pendingSigners.map((signer: any) => (
+                      <ContextMenuItem
+                        key={signer.id}
+                        onClick={() => handleReassign(signer.email)}
+                      >
+                        {signer.email}
+                      </ContextMenuItem>
+                    ))}
+                  </>
+                )}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            <ContextMenuSeparator />
+            <ContextMenuItem onClick={handleDelete} className="text-red-600">
+              <Trash2 className="w-3 h-3 mr-2" />
+              Delete
             </ContextMenuItem>
-            <ContextMenuItem
-              onClick={() => handleChangeType("initial")}
-              className={type === "initial" ? "bg-accent" : ""}
-            >
-              {type === "initial" && "✓ "}Initial
-            </ContextMenuItem>
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        <ContextMenuSeparator />
-        <ContextMenuSub>
-          <ContextMenuSubTrigger>
-            Reassign
-          </ContextMenuSubTrigger>
-          <ContextMenuSubContent>
-            <ContextMenuItem onClick={() => handleReassign("unassigned")}>
-              Unassigned
-            </ContextMenuItem>
-            {pendingSigners.length > 0 && (
-              <>
-                <ContextMenuSeparator />
-                {pendingSigners.map((signer: any) => (
-                  <ContextMenuItem
-                    key={signer.id}
-                    onClick={() => handleReassign(signer.email)}
-                  >
-                    {signer.email}
-                  </ContextMenuItem>
-                ))}
-              </>
-            )}
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        <ContextMenuSeparator />
-        <ContextMenuItem onClick={handleDelete} className="text-red-600">
-          <Trash2 className="w-3 h-3 mr-2" />
-          Delete
-        </ContextMenuItem>
-      </ContextMenuContent>
-      )}
-    </ContextMenu>
+          </ContextMenuContent>
+        )}
+      </ContextMenu>
     </NodeViewWrapper>
   );
 
@@ -282,7 +322,8 @@ export const SignatureMark = Node.create<SignatureMarkOptions>({
       assignedTo: {
         default: { email: "unassigned" },
         parseHTML: (element) => {
-          const email = element.getAttribute("data-assigned-email") || "unassigned";
+          const email =
+            element.getAttribute("data-assigned-email") || "unassigned";
           const name = element.getAttribute("data-assigned-name");
           return { email, name };
         },

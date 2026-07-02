@@ -1,133 +1,53 @@
+/**
+ * useAnalyses — Analysis CRUD operations
+ *
+ * Now uses Firestore via firestore-service.ts instead of CloudStore.
+ * Analyses are stored in $collections via the Firestore onSnapshot watcher in collections.ts.
+ */
+
 import { useStore } from "@nanostores/react";
 import type { IAnalysis, IAnalysisCreateInput } from "@shared-types";
-import { nanoid } from "nanoid";
-import { useCallback, useEffect, useState } from "react";
-import cloudStore from "@/lib/cloudstore";
+import { useCallback, useMemo } from "react";
 import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
+import { createAnalysis, deleteAnalysis } from "@/lib/firestore-service";
 
 export function useAnalyses(documentId: string) {
-  const [analyses, setAnalyses] = useState<IAnalysis[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { user } = useStore($auth);
+  const collections = useStore($collections);
 
-  // Watch analyses for this document in real-time
-  useEffect(() => {
-    if (!cloudStore || !documentId) {
-      setIsLoading(false);
-      return;
-    }
+  // Analyses for this document
+  const analyses = useMemo(() => {
+    if (!collections?.analyses) return [];
+    return (collections.analyses as IAnalysis[])
+      .filter((a) => a.documentId === documentId)
+      .sort(
+        (a, b) =>
+          new Date(b.timestamp.createdAt).getTime() -
+          new Date(a.timestamp.createdAt).getTime(),
+      );
+  }, [collections?.analyses, documentId]);
 
-    let watcher: any = null;
-
-    const startWatching = () => {
-      try {
-        const analysesCollection = cloudStore.collection("analyses");
-        const query = cloudStore.query
-          .where("documentId", "EQUAL", documentId)
-          .orderBy("timestamp.createdAt", "DESCENDING");
-
-        watcher = analysesCollection.watch(
-          query,
-          ({ collection: data }: { collection: IAnalysis[] }) => {
-            console.log("[useAnalyses] Received analyses:", data?.length);
-            setAnalyses(data || []);
-            setIsLoading(false);
-          },
-        );
-      } catch (error) {
-        console.error("Failed to watch analyses:", error);
-        setIsLoading(false);
-      }
-    };
-
-    startWatching();
-
-    return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
-      }
-    };
-  }, [documentId]);
+  const isLoading = collections?.isLoading?.analyses ?? true;
 
   // Create a new analysis
-  const createAnalysis = useCallback(
+  const create = useCallback(
     async (input: IAnalysisCreateInput): Promise<string | null> => {
-      if (!cloudStore || !user) {
-        console.error("CloudStore not available or user not authenticated");
-        return null;
-      }
-
-      try {
-        const analysisId = nanoid();
-        const timestamp = new Date().toISOString();
-
-        const newAnalysis: IAnalysis = {
-          id: analysisId,
-          documentId: input.documentId,
-          userId: user.id,
-          perspective: input.perspective,
-          contractType: input.contractType,
-          selectedText: input.selectedText,
-          riskScore: input.riskScore,
-          summary: input.summary,
-          redFlags: input.redFlags,
-          greenFlags: input.greenFlags,
-          timestamp: {
-            createdAt: timestamp,
-          },
-        };
-
-        const analysesCollection = cloudStore.collection("analyses");
-        const result = await analysesCollection.insert(newAnalysis);
-
-        console.log(
-          "[useAnalyses] Analysis created:",
-          analysisId,
-          "Result:",
-          result,
-        );
-        return analysisId;
-      } catch (error) {
-        console.error("Failed to create analysis:", error);
-        return null;
-      }
+      if (!user) return null;
+      return createAnalysis(input, user.id);
     },
     [user],
   );
 
   // Delete an analysis
-  const deleteAnalysis = useCallback(
-    async (analysisId: string): Promise<boolean> => {
-      if (!cloudStore) {
-        console.error("CloudStore not available");
-        return false;
-      }
-
-      try {
-        const analysesCollection = cloudStore.collection("analyses");
-        const query = cloudStore.query.where("id", "EQUAL", analysisId);
-
-        const result = await analysesCollection.remove(query);
-
-        console.log(
-          "[useAnalyses] Analysis deleted:",
-          analysisId,
-          "Result:",
-          result,
-        );
-        return true;
-      } catch (error) {
-        console.error("Failed to delete analysis:", error);
-        return false;
-      }
-    },
-    [],
-  );
+  const remove = useCallback(async (analysisId: string): Promise<boolean> => {
+    return deleteAnalysis(analysisId);
+  }, []);
 
   // Get a specific analysis by ID
   const getAnalysis = useCallback(
     (analysisId: string): IAnalysis | null => {
-      return analyses.find((a) => a.id === analysisId) || null;
+      return analyses.find((a) => a.id === analysisId) ?? null;
     },
     [analyses],
   );
@@ -135,8 +55,8 @@ export function useAnalyses(documentId: string) {
   return {
     analyses,
     isLoading,
-    createAnalysis,
-    deleteAnalysis,
+    createAnalysis: create,
+    deleteAnalysis: remove,
     getAnalysis,
   };
 }

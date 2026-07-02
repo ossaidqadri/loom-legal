@@ -6,11 +6,10 @@ import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import type { IconType } from "react-icons";
-import { onboardingActions } from "@/state/onboarding";
 import {
   PiAirplane,
   PiArticle,
@@ -65,13 +64,8 @@ import {
   PiWrench,
   PiX,
 } from "react-icons/pi";
-import {
-  TableCellPlus,
-  TableHeaderPlus,
-  TablePlus,
-  TableRowPlus,
-} from "tiptap-pagination-plus";
-import { TemplatePreviewDialog } from "@/components/create/template-preview-dialog";
+import { TemplatePreviewModal } from "@/components/create/template-preview-modal";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -83,8 +77,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { createDocument } from "@/lib/firestore-service";
+import { onboardingToasts } from "@/lib/onboarding-toasts";
+import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
+import { onboardingActions } from "@/state/onboarding";
 
 interface TemplateCardProps {
   id: string;
@@ -93,6 +90,7 @@ interface TemplateCardProps {
   category: string;
   tags: string[];
   content: string;
+  tier?: "free" | "pro" | "enterprise";
   onClick?: () => void;
 }
 
@@ -105,6 +103,7 @@ interface Template {
   content: string;
   isPublic: boolean;
   createdAt: string;
+  tier?: "free" | "pro" | "enterprise";
 }
 
 // Map template categories to appropriate icons
@@ -302,12 +301,11 @@ const _getTemplateIcon = (category: string, title: string): IconType => {
 };
 
 const TemplateCard: React.FC<TemplateCardProps> = ({
-  id,
   title,
   description,
   category,
-  tags,
   content,
+  tier,
   onClick,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -352,10 +350,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
           alignments: ["left", "center", "right", "justify"],
           defaultAlignment: "left",
         }),
-        TablePlus,
-        TableRowPlus,
-        TableCellPlus,
-        TableHeaderPlus,
+        TableKit,
       ],
       content: content || "",
       editable: false,
@@ -377,13 +372,24 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       }}
       onClick={onClick}
     >
-      <CardContent className="p-4">
-        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-150 transition-all rounded-md bg-white mb-3 overflow-hidden relative">
-          <div className="absolute inset-0 p-2 overflow-hidden pointer-events-none">
+      <CardContent className="p-0">
+        <div className="aspect-[3/4] group-hover:shadow-xl group-hover:outline outline-muted bg-transparent group-hover:bg-muted duration-150 transition-all rounded-md mb-3 overflow-hidden relative">
+          {tier && tier !== "free" && (
+            <div className="absolute top-2 right-2 z-10">
+              <Badge
+                variant={tier === "enterprise" ? "default" : "secondary"}
+                className="text-[10px] px-2 py-0.5 font-semibold uppercase"
+              >
+                <PiLock className="w-2.5 h-2.5 mr-1" />
+                {tier}
+              </Badge>
+            </div>
+          )}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
             {isInView && previewEditor ? (
               <EditorContent
                 editor={previewEditor}
-                className="text-[0.5rem] leading-tight line-clamp-[20] opacity-70"
+                className="px-4 text-[0.5rem] leading-tight line-clamp-[20] opacity-70 [&_h1]:text-[0.65rem] [&_h1]:font-semibold [&_h1]:mb-1 [&_h2]:text-[0.55rem] [&_h2]:font-medium [&_h2]:mb-0.5 [&_h3]:text-[0.5rem] [&_h3]:font-medium"
               />
             ) : (
               <div className="text-[0.5rem] leading-tight opacity-30 text-muted-foreground">
@@ -393,20 +399,22 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
           </div>
         </div>
 
-        <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
-          {title}
-        </h3>
+        <div className="px-4">
+          <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+            {title}
+          </h3>
 
-        <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
-          {description}
-        </p>
+          <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
+            {description}
+          </p>
 
-        <Badge
-          variant="secondary"
-          className="text-xs px-2 py-1 rounded-full truncate max-w-full block"
-        >
-          {category}
-        </Badge>
+          <Badge
+            variant="secondary"
+            className="text-xs px-2 py-1 rounded-full truncate max-w-full block"
+          >
+            {category}
+          </Badge>
+        </div>
       </CardContent>
     </Card>
   );
@@ -426,13 +434,27 @@ function SkeletonCard() {
 
 interface TemplatesProps {
   folderId?: string | null;
+  isOnboarding?: boolean;
+  templateId?: string | null;
 }
 
-export function Templates({ folderId }: TemplatesProps) {
-  const { createDocument } = useCloudStore();
+const SKELETON_CARD_KEYS = [
+  "skeleton-1",
+  "skeleton-2",
+  "skeleton-3",
+  "skeleton-4",
+  "skeleton-5",
+  "skeleton-6",
+  "skeleton-7",
+  "skeleton-8",
+];
+
+export function Templates({
+  folderId,
+  isOnboarding = false,
+  templateId,
+}: TemplatesProps) {
   const authState = useStore($auth);
-  const searchParams = useSearchParams();
-  const isOnboarding = searchParams.get("onboarding") === "true";
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
     null,
   );
@@ -447,6 +469,7 @@ export function Templates({ folderId }: TemplatesProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const templatesPerPage = 8;
   const router = useRouter();
+  const openedTemplateIdRef = useRef<string | null>(null);
 
   // DEBUG: Track component lifecycle
   useEffect(() => {
@@ -457,10 +480,13 @@ export function Templates({ folderId }: TemplatesProps) {
     };
   }, []);
 
-  // DEBUG: Track createDocument function changes
+  // Onboarding toasts
   useEffect(() => {
-    console.log(`[Templates] createDocument function reference CHANGED`);
-  }, [createDocument]);
+    if (isOnboarding) {
+      onboardingActions.start();
+      onboardingToasts.templates.start();
+    }
+  }, [isOnboarding]);
 
   // Fetch templates from API with pagination and tag filtering
   useEffect(() => {
@@ -477,6 +503,14 @@ export function Templates({ folderId }: TemplatesProps) {
         }
 
         const response = await fetch(`/api/templates?${params.toString()}`);
+        if (!response.ok) {
+          console.error(
+            "[Templates] Failed to fetch templates:",
+            response.status,
+          );
+          setIsLoadingTemplates(false);
+          return;
+        }
         const result = await response.json();
 
         if (result.success) {
@@ -502,7 +536,42 @@ export function Templates({ folderId }: TemplatesProps) {
     };
 
     fetchTemplates();
-  }, [currentPage, templatesPerPage, selectedTag]);
+  }, [currentPage, selectedTag]);
+
+  // Auto-open template preview when templateId is provided (e.g., from search)
+  useEffect(() => {
+    const fetchAndOpenTemplate = async () => {
+      if (!templateId) return;
+      if (openedTemplateIdRef.current === templateId) return;
+
+      try {
+        const response = await fetch(`/api/templates/${templateId}`);
+        if (!response.ok) {
+          console.error(
+            "[Templates] Failed to fetch template:",
+            response.status,
+          );
+          return;
+        }
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          openedTemplateIdRef.current = templateId;
+          setPreviewTemplate(result.data);
+          setIsPreviewOpen(true);
+        } else {
+          console.error(
+            "[Templates] Failed to fetch template by ID:",
+            result.error,
+          );
+        }
+      } catch (error) {
+        console.error("[Templates] Error fetching template by ID:", error);
+      }
+    };
+
+    fetchAndOpenTemplate();
+  }, [templateId]);
 
   const handleTemplateCardClick = (template: Template) => {
     setPreviewTemplate(template);
@@ -529,16 +598,19 @@ export function Templates({ folderId }: TemplatesProps) {
 
       if (docId) {
         console.log("[Templates] Document created with ID:", docId);
-        await new Promise((resolve) => setTimeout(resolve, 500));
 
         if (isOnboarding) {
-          console.log("[Templates] Starting onboarding tour");
-          onboardingActions.startTour();
+          localStorage.setItem("lexa-onboarding-template-selected", "true");
         }
 
-        router.push(`/document/${docId}`);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const url = isOnboarding
+          ? `/document/${docId}?onboarding=true`
+          : `/document/${docId}`;
+        router.push(url);
       } else {
         console.error("[Templates] Failed to create document from template");
+        showToast.error("Document creation failed", "Please try again.");
         setIsCreatingFromPreview(false);
       }
     } catch (error) {
@@ -546,6 +618,7 @@ export function Templates({ folderId }: TemplatesProps) {
         "[Templates] Error creating document from template:",
         error,
       );
+      showToast.error("Document creation failed", "Please try again.");
       setIsCreatingFromPreview(false);
     }
   };
@@ -566,18 +639,23 @@ export function Templates({ folderId }: TemplatesProps) {
 
       if (docId) {
         console.log("[Templates] Blank document created with ID:", docId);
-        // Wait a bit for CloudStore to propagate the creation
-        await new Promise((resolve) => setTimeout(resolve, 300));
 
         if (isOnboarding) {
-          console.log("[Templates] Starting onboarding tour");
-          onboardingActions.startTour();
+          localStorage.setItem("lexa-onboarding-template-selected", "true");
         }
 
-        router.push(`/document/${docId}`);
+        // Wait a bit for CloudStore to propagate the creation
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const url = isOnboarding
+          ? `/document/${docId}?onboarding=true`
+          : `/document/${docId}`;
+        router.push(url);
+      } else {
+        showToast.error("Document creation failed", "Please try again.");
       }
     } catch (error) {
       console.error("Failed to create blank document:", error);
+      showToast.error("Document creation failed", "Please try again.");
     } finally {
       setLoadingTemplateId(null);
     }
@@ -650,9 +728,7 @@ export function Templates({ folderId }: TemplatesProps) {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {isLoadingTemplates &&
-          [...new Array(8)].map((_, index) => (
-            <SkeletonCard key={`skeleton-${index}`} />
-          ))}
+          SKELETON_CARD_KEYS.map((key) => <SkeletonCard key={key} />)}
         {!isLoadingTemplates && (
           <Card
             className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
@@ -665,9 +741,9 @@ export function Templates({ folderId }: TemplatesProps) {
                 : handleBlankDocumentClick
             }
           >
-            <CardContent className="p-4">
+            <CardContent className="p-0">
               {/* Template Preview */}
-              <div className="aspect-[3/4] group-hover:shadow-xl group-hover:border duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
+              <div className="aspect-[3/4] group-hover:shadow-xl group-hover:outline duration-300 transition-all rounded-md bg-muted mb-3 flex items-center justify-center overflow-hidden">
                 {loadingTemplateId === "blank" ? (
                   <PiSpinner className="h-6 w-6 text-muted-foreground animate-spin" />
                 ) : (
@@ -675,15 +751,17 @@ export function Templates({ folderId }: TemplatesProps) {
                 )}
               </div>
 
-              {/* Title */}
-              <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
-                Blank
-              </h3>
+              <div className="px-4">
+                {/* Title */}
+                <h3 className="font-semibold text-sm mb-1 line-clamp-2 break-words">
+                  Blank
+                </h3>
 
-              {/* Description */}
-              <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
-                Start fresh with a crisp new document
-              </p>
+                {/* Description */}
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2 break-words">
+                  Start fresh with a crisp new document
+                </p>
+              </div>
             </CardContent>
           </Card>
         )}
@@ -697,6 +775,7 @@ export function Templates({ folderId }: TemplatesProps) {
               category={template.group}
               tags={template.tags}
               content={template.content}
+              tier={template.tier}
               onClick={() => handleTemplateCardClick(template)}
             />
           ))}
@@ -770,13 +849,28 @@ export function Templates({ folderId }: TemplatesProps) {
         </div>
       )}
 
-      <TemplatePreviewDialog
+      <TemplatePreviewModal
         open={isPreviewOpen}
         onOpenChange={setIsPreviewOpen}
         template={previewTemplate}
         onUseTemplate={handleUseTemplate}
         isLoading={isCreatingFromPreview}
       />
+
+      {isOnboarding && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="fixed bottom-4 right-4 z-50"
+          onClick={() => {
+            onboardingToasts.dismissAll();
+            onboardingActions.skip();
+            router.replace("/document/new/templates");
+          }}
+        >
+          Skip Tour
+        </Button>
+      )}
     </>
   );
 }

@@ -2,13 +2,13 @@ import { useStore } from "@nanostores/react";
 import { nanoid } from "nanoid";
 import { useCallback, useState } from "react";
 import { $auth } from "@/state/auth";
-import { useCloudStore } from "./use-cloudstore";
+import { createDocument } from "@/lib/firestore-service";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB for documents
 const ALLOWED_TYPES = [
-  "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/pdf",
 ];
 
 export interface DocumentUploadState {
@@ -25,7 +25,6 @@ export interface DocumentUploadResult {
 
 export function useDocumentUpload() {
   const { user } = useStore($auth);
-  const { createDocument } = useCloudStore();
   const [uploadState, setUploadState] = useState<DocumentUploadState>({
     isUploading: false,
     uploadingFiles: new Map(),
@@ -34,7 +33,7 @@ export function useDocumentUpload() {
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return `File type '${file.type}' is not supported. Please upload PDF or Word documents.`;
+      return `File type '${file.type}' is not supported. Please upload Word documents (.doc, .docx) or PDF files (.pdf).`;
     }
 
     if (file.size > MAX_FILE_SIZE) {
@@ -76,23 +75,39 @@ export function useDocumentUpload() {
           };
         });
 
-        // Step 1: Convert document using API route
+        // Step 1: Convert document using appropriate API route based on file type
         const formData = new FormData();
         formData.append("file", file);
 
-        const convertResponse = await fetch("/api/convert-document", {
+        const isPDF = file.type === "application/pdf";
+        const convertEndpoint = isPDF ? "/api/convert-pdf" : "/api/convert-document";
+
+        const convertResponse = await fetch(convertEndpoint, {
           method: "POST",
           body: formData,
         });
 
-        if (!convertResponse.ok) {
-          throw new Error("Failed to convert document");
-        }
-
         const convertResult = await convertResponse.json();
 
-        if (!convertResult.success) {
-          throw new Error(convertResult.error || "Document conversion failed");
+        if (!convertResponse.ok || !convertResult.success) {
+          const errorTitle = convertResult.error || "Conversion failed";
+          const errorDescription = convertResult.description || "";
+          const errorSuggestion = convertResult.suggestion || "";
+
+          let errorMessage = errorTitle;
+          if (errorDescription) {
+            errorMessage += `: ${errorDescription}`;
+          }
+
+          if (errorSuggestion) {
+            console.info(`[DocumentUpload] Suggestion: ${errorSuggestion}`);
+          }
+
+          if (convertResult.technical) {
+            console.error(`[DocumentUpload] Technical error:`, convertResult.technical);
+          }
+
+          throw new Error(errorMessage);
         }
 
         // Update progress
@@ -106,9 +121,10 @@ export function useDocumentUpload() {
         });
 
         // Step 2: Create document in CloudStore with converted content
+        // Updated to use new response field name 'content' instead of 'tiptapContent'
         const documentId = await createDocument({
           title: fileName,
-          initialContent: convertResult.data.tiptapContent,
+          initialContent: convertResult.data.content,
           folderId: folderId || undefined,
         });
 
@@ -131,13 +147,20 @@ export function useDocumentUpload() {
         const errorMessage =
           error instanceof Error ? error.message : "Upload failed";
 
-        // Add error to state
+        console.error("[DocumentUpload] Upload failed:", {
+          file: file.name,
+          error: errorMessage,
+        });
+
         setUploadState((prev) => ({
           ...prev,
           errors: new Map(prev.errors).set(tempId, errorMessage),
         }));
 
-        return { success: false, error: errorMessage };
+        return {
+          success: false,
+          error: errorMessage,
+        };
       } finally {
         // Remove from uploading map after a delay
         setTimeout(() => {
@@ -153,7 +176,7 @@ export function useDocumentUpload() {
         }, 1000);
       }
     },
-    [user, validateFile, createDocument],
+    [user, validateFile],
   );
 
   const uploadFiles = useCallback(

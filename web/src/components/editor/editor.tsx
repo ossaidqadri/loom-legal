@@ -1,18 +1,21 @@
-import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useStore } from "@nanostores/react";
 import { debounce } from "@repo/shadcn-ui/lib/utils";
 import type { Document } from "@shared-types";
 import { Collaboration } from "@tiptap/extension-collaboration";
-import Color from "@tiptap/extension-color";
+import { Color } from "@tiptap/extension-color";
+import { Highlight } from "@tiptap/extension-highlight";
+import { Link } from "@tiptap/extension-link";
 import ListItem from "@tiptap/extension-list-item";
-import TextAlign from "@tiptap/extension-text-align";
-import { FontSize, TextStyle } from "@tiptap/extension-text-style";
-import Underline from "@tiptap/extension-underline";
+import { TableOfContents } from "@tiptap/extension-table-of-contents";
+import { TextAlign } from "@tiptap/extension-text-align";
+import { TextStyle } from "@tiptap/extension-text-style";
+import { Underline } from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import { StarterKit } from "@tiptap/starter-kit";
 import { Lock, PenTool, X as XIcon } from "lucide-react";
 import { nanoid } from "nanoid";
 import { computed } from "nanostores";
+import { useRouter } from "next/navigation";
 import {
   Fragment,
   lazy,
@@ -23,40 +26,58 @@ import {
   useRef,
   useState,
 } from "react";
-import { useRouter } from "next/navigation";
 import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
-import {
-  PaginationPlus,
-  TableCellPlus,
-  TableHeaderPlus,
-  TablePlus,
-  TableRowPlus,
-} from "tiptap-pagination-plus";
-import { SignatureNode } from "./extensions/signature-node";
-import { SignatureMark } from "./extensions/signature-mark";
+import type { WebsocketProvider } from "y-websocket";
 import * as Y from "yjs";
+import { Image } from "@/components/tiptap-node/image-node/image-node-extension";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import { useCloudStoreSaver } from "@/hooks/use-cloudstore-saver";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
-import cloudStore from "@/lib/cloudstore";
+import { useEditorComments } from "@/hooks/use-editor-comments";
+import { useEditorContent } from "@/hooks/use-editor-content";
+import { useEditorState } from "@/hooks/use-editor-state";
+import { getDocument, updateDocument } from "@/lib/firestore-service";
+import { validateTipTapDocument } from "@/lib/tiptap-validation";
+import { showToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import {
+  destroyYjsDoc,
+  getOrCreateYjsDoc,
+  isConnected,
+  YjsDocHandle,
+} from "@/lib/yjs-doc";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
 import { editorActions, editorUIState } from "@/state/editor";
 import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
 import { CommentDialog } from "./comment-dialog";
 import { CommentsSidebar } from "./comments/comments-sidebar";
-import { SignatureSidebar } from "./signature-sidebar";
 import { EditorControls } from "./editor-controls";
+import { EditorPageContainer } from "./editor-page-container";
+import { CommentExtension } from "./extensions/comment-extension";
 import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
+import { FontSize } from "./extensions/font-size";
+import { LineHeight } from "./extensions/line-height";
+import { PageBreak } from "./extensions/page-break";
+import { SignatureMark } from "./extensions/signature-mark";
+import { SignatureNode } from "./extensions/signature-node";
+import { PageSettingsDialog } from "./page-settings-dialog";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
+import { SignatureSidebar } from "./signature-sidebar";
 
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
@@ -70,31 +91,23 @@ const EditorStatusBar = lazy(() =>
   import("./editor-controls").then((m) => ({ default: m.EditorStatusBar })),
 );
 
-// Fixed pagination config to prevent memory leaks
-const PAGINATION_CONFIG = {
-  pageHeight: 842, // Letter height (11" × 96dpi)
-  pageGap: 20,
-  pageGapBorderSize: 1,
-  pageBreakBackground: "var(--color-neutral-200)",
-  pageHeaderHeight: 0,
-  pageFooterHeight: 0,
-  footerRight: "",
-  footerLeft: "",
-  headerRight: "",
-  headerLeft: "",
-  marginTop: 50, // 1" margins (1" × 72pt)
-  marginBottom: 50,
-  marginLeft: 50,
-  marginRight: 50,
-  contentMarginTop: 0,
-  contentMarginBottom: 0,
-};
+// Note: PAGINATION_CONFIG is now computed dynamically from page settings
+// See paginationConfig atom in state/editor.ts
 
 // Debug flag - set to true for development debugging
 const DEBUG = false;
 const debug = (...args: any[]) => DEBUG && console.log("[Editor]", ...args);
 const debugError = (...args: any[]) =>
   DEBUG && console.error("[Editor]", ...args);
+
+// Deterministic color generation from userId for stable cursor colors
+function stringToColor(str: string): string {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return `hsl(${Math.abs(hash) % 360}, 70%, 50%)`;
+}
 
 // Helper function to extract signature marks from editor content
 const extractSignatureMarksFromEditor = (editor: any) => {
@@ -114,19 +127,18 @@ const extractSignatureMarksFromEditor = (editor: any) => {
 
 const DocumentEditor = ({
   documentId,
-  hocusPocusHost = "http://localhost:4321",
   hideHeaderRow = false,
+  previewMode = false,
+  initialContent,
 }: {
   documentId: string;
-  hocusPocusHost: string;
   hideHeaderRow?: boolean;
+  previewMode?: boolean;
+  initialContent?: string;
 }) => {
-  // Create YJS document per component instance to prevent memory leaks
+  // Yjs document ref - will be set via getOrCreateYjsDoc
   const yDocRef = useRef<Y.Doc | null>(null);
-  if (!yDocRef.current) {
-    yDocRef.current = new Y.Doc();
-  }
-  const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
+  const [provider, setProvider] = useState<WebsocketProvider | null>(null);
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isLoadingDocument, setIsLoadingDocument] = useState(true);
   const [documentError, setDocumentError] = useState<string | null>(null);
@@ -141,16 +153,6 @@ const DocumentEditor = ({
     computed(editorUIState, (state) => state.isSignatureSidebarOpen),
   );
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
-  const [selectionRange, setSelectionRange] = useState<{
-    from: number;
-    to: number;
-    text: string;
-  } | null>(null);
-  const [selectionMenuPosition, setSelectionMenuPosition] = useState<{
-    x: number;
-    y: number;
-  }>({ x: 0, y: 0 });
-  const [showSelectionMenu, setShowSelectionMenu] = useState(false);
   const [showCommentDialog, setShowCommentDialog] = useState(false);
   const [isCreatingComment, setIsCreatingComment] = useState(false);
   const [showAnalysisDialog, setShowAnalysisDialog] = useState(false);
@@ -164,7 +166,17 @@ const DocumentEditor = ({
     position: { x: number; y: number };
   } | null>(null);
   const selectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const notFoundTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Use the new editor state hook
+  const { state: editorState, actions: editorActionsState } = useEditorState();
+  const { signatureMarks, setSignatureMarks } = useEditorContent();
+
+  // Destructure values from the hooks
+  const { isAIPanelOpen } = editorState;
+  const { setSelectionRange, setSelectionMenuPosition, setShowSelectionMenu } =
+    editorActionsState;
 
   // Signature mark state
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
@@ -175,15 +187,8 @@ const DocumentEditor = ({
     bulkSign?: boolean;
     pendingMarkIds?: string[];
   } | null>(null);
-  const [signatureMarks, setSignatureMarks] = useState<any[]>([]);
-
-  // Subscribe to AI panel state for responsive layout
-  const editorUI = useStore(editorUIState);
-  const isAIPanelOpen = editorUI.isAIPanelOpen;
 
   const { user: currentUser } = useStore($auth);
-  const { getDocument, updateDocument } = useCloudStore();
-
   // Comments hook
   const {
     comments,
@@ -196,139 +201,184 @@ const DocumentEditor = ({
     getComment,
   } = useComments(documentId);
 
-  // Initialize provider with cleanup
+  // Use the new comment management hook (after comments and updateComment are defined)
+  const { handleCommentRangeUpdates } = useEditorComments(
+    comments,
+    updateComment,
+  );
+
+  // Initialize Yjs document and provider
   useEffect(() => {
-    let hp: HocuspocusProvider | null = null;
-    let mounted = true;
+    if (previewMode) {
+      return;
+    }
 
-    const initProvider = async () => {
-      try {
-        const { HocuspocusProvider } = await import("@hocuspocus/provider");
+    if (!yDocRef.current) {
+      yDocRef.current = new Y.Doc();
+    }
 
-        if (!mounted) return;
+    const userId = currentUser?.id || "anonymous";
+    const { yDoc, provider: wsProvider } = getOrCreateYjsDoc(
+      documentId,
+      userId,
+    );
 
-        hp = new HocuspocusProvider({
-          url: hocusPocusHost,
-          name: documentId,
-          onConnect: () => {
-            if (!mounted) return;
-            setProvider(hp);
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            debug("Provider connected");
-          },
-          onDisconnect: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: false });
-          },
-          document: yDocRef.current ?? undefined,
-          onSynced: () => {
-            if (!mounted) return;
-            editorUIState.set({ ...editorUIState.get(), isConnected: true });
-            debug("Provider synced");
-          },
-        });
-      } catch (error) {
-        debugError("Failed to initialize provider:", error);
-      }
+    yDocRef.current = yDoc;
+    setProvider(wsProvider);
+
+    // Set awareness user info
+    const userName =
+      currentUser?.displayName || currentUser?.email || "Anonymous User";
+    const userColor = stringToColor(userId);
+    wsProvider.awareness.setLocalStateField("user", {
+      id: userId,
+      name: userName,
+      color: userColor,
+    });
+
+    // Track connection status
+    const handleStatus = ({ status }: { status: string }) => {
+      editorUIState.set({
+        ...editorUIState.get(),
+        isConnected: status === "connected",
+      });
     };
-
-    initProvider();
+    wsProvider.on("status", handleStatus);
 
     return () => {
-      mounted = false;
-      if (hp) {
-        try {
-          // Update state before destroying to avoid React warnings
-          editorUIState.set({ ...editorUIState.get(), isConnected: false });
-          hp.destroy();
-        } catch (error) {
-          debugError("Error destroying provider:", error);
-        } finally {
-          setProvider(null);
-        }
-      }
+      wsProvider.off("status", handleStatus);
+      destroyYjsDoc(documentId);
+      setProvider(null);
     };
-  }, [documentId, hocusPocusHost]);
+  }, [documentId, previewMode, currentUser]);
 
-  // Load document from CloudStore with real-time updates
+  // Load document from unified collections store
   useEffect(() => {
-    if (!documentId || !currentUser) return;
+    console.log(currentUser);
+
+    // In preview mode, use initialContent directly
+    if (previewMode && initialContent) {
+      setDocumentData({
+        _id: documentId,
+        title: "Template Preview",
+        pages: [{ content: initialContent }],
+        owner: currentUser?.id || "preview",
+      } as Document);
+      setIsLoadingDocument(false);
+      return;
+    }
+
+    if (!documentId || !currentUser) {
+      setIsLoadingDocument(false);
+      return;
+    }
 
     setIsLoadingDocument(true);
-    let watcher: any = null;
 
-    const startWatching = async () => {
-      try {
-        const documentsCollection = cloudStore.collection("documents");
-        const query = cloudStore.query.where("_id", "EQUAL", documentId);
+    let cancelled = false;
 
-        watcher = documentsCollection.watch(
-          query,
-          ({ collection: docs }: { collection: Document[] }) => {
-            const doc = docs?.[0];
-
-            if (doc) {
-              // Check access: owner OR shared with user (active status only)
-              const isOwner = doc.owner === currentUser.id;
-              const isSharedWithUser = doc.sharing?.sharedWith?.some(
-                (shared) =>
-                  shared.status === "active" &&
-                  (shared.userId === currentUser.id ||
-                    shared.email === currentUser.email),
-              );
-
-              if (!isOwner && !isSharedWithUser) {
-                setDocumentError(
-                  "You do not have permission to access this document",
-                );
-                console.error(
-                  "[Editor] Access denied for document:",
-                  documentId,
-                );
-                setTimeout(() => {
-                  router.push("/home");
-                }, 2000);
-                return;
-              }
-
-              console.log("[Editor] CloudStore document loaded:", {
-                title: doc.title,
-                hasContent: !!doc.pages?.[0]?.content,
-                contentType: typeof doc.pages?.[0]?.content,
-                contentPreview:
-                  typeof doc.pages?.[0]?.content === "string"
-                    ? doc.pages[0].content.substring(0, 100)
-                    : JSON.stringify(doc.pages?.[0]?.content).substring(0, 100),
-              });
-
-              setDocumentData(doc);
-              debug("Document loaded/updated, access granted", {
-                isOwner,
-                isSharedWithUser,
-                documentId,
-                signatures: doc.signatures?.length || 0,
-              });
-            } else {
-              setDocumentError("Document not found");
-            }
-            setIsLoadingDocument(false);
-          },
+    const applyDocument = (doc: Document) => {
+      if (doc) {
+        // Check access: owner OR shared with user (active status only)
+        const isOwner = doc.owner === currentUser.id;
+        const isSharedWithUser = doc.sharing?.sharedWith?.some(
+          (shared) =>
+            shared.status === "active" &&
+            (shared.userId === currentUser.id ||
+              shared.email === currentUser.email),
         );
+
+        if (!isOwner && !isSharedWithUser) {
+          setDocumentError(
+            "You do not have permission to access this document",
+          );
+          console.error("[Editor] Access denied for document:", documentId);
+          setTimeout(() => {
+            router.push("/home");
+          }, 2000);
+          return;
+        }
+
+        console.log("[Editor] CloudStore document loaded:", {
+          title: doc.title,
+          hasContent: !!doc.pages?.[0]?.content,
+          contentType: typeof doc.pages?.[0]?.content,
+          contentPreview:
+            typeof doc.pages?.[0]?.content === "string"
+              ? doc.pages[0].content.substring(0, 100)
+              : JSON.stringify(doc.pages?.[0]?.content).substring(0, 100),
+        });
+
+        setDocumentData(doc);
+        debug("Document loaded/updated, access granted", {
+          isOwner,
+          isSharedWithUser,
+          documentId,
+          signatures: doc.signatures?.length || 0,
+        });
+
+        // Clear any pending "not found" timeout since we found it
+        if (notFoundTimeoutRef.current) {
+          clearTimeout(notFoundTimeoutRef.current);
+          notFoundTimeoutRef.current = null;
+        }
+
+        setIsLoadingDocument(false);
+      }
+    };
+
+    const loadDocumentById = async () => {
+      try {
+        const doc = await getDocument(documentId);
+        if (cancelled) return;
+
+        if (doc) {
+          applyDocument(doc);
+          return;
+        }
+
+        // Document not found yet. It might be syncing.
+        // Don't fail immediately. Wait for a grace period.
+        if (!notFoundTimeoutRef.current) {
+          console.log(
+            "[Editor] Document not found in store, waiting for grace period...",
+          );
+          notFoundTimeoutRef.current = setTimeout(() => {
+            // Double check if it was found in the meantime (though the subscription would handle it)
+            // But since we are inside the timeout, we can just set the error now.
+            console.warn("[Editor] Document lookup timed out.");
+            setDocumentError("Document not found");
+            setIsLoadingDocument(false);
+            notFoundTimeoutRef.current = null;
+          }, 4000); // 4 second grace period for fresh uploads
+        }
       } catch (error) {
-        console.error("[Editor] Failed to watch document:", error);
+        if (cancelled) return;
+        console.error("[Editor] Failed to load document:", error);
         setDocumentError("Failed to load document");
         setIsLoadingDocument(false);
       }
     };
 
-    startWatching();
+    void loadDocumentById();
+
+    // Subscribe to collections store to keep the direct document read updated.
+    const unsubscribe = $collections.subscribe((collections) => {
+      const doc = collections?.documents?.find((d) => d._id === documentId);
+
+      if (doc) {
+        applyDocument(doc);
+      }
+    });
 
     return () => {
-      if (watcher && typeof watcher.stop === "function") {
-        watcher.stop();
+      cancelled = true;
+      unsubscribe();
+      if (notFoundTimeoutRef.current) {
+        clearTimeout(notFoundTimeoutRef.current);
       }
     };
-  }, [documentId, currentUser]);
+  }, [documentId, currentUser, previewMode, initialContent]);
 
   // Get document permissions
   const permissions = useDocumentPermissions(documentData);
@@ -355,13 +405,20 @@ const DocumentEditor = ({
     );
   }, [documentData?.signatures, currentUser, documentData]);
 
-  // Check if document is locked (all signature requests completed)
+  // Check if document is locked (any signature has been applied)
   const isDocumentLocked = useMemo(() => {
-    if (!documentData?.signatureRequests?.length) return false;
-    return documentData.signatureRequests.every(
-      (req) => req.status === "signed",
-    );
-  }, [documentData?.signatureRequests]);
+    if (!documentData) return false;
+
+    // Lock if any signatures have been applied
+    const hasSignatures = (documentData.signatures?.length ?? 0) > 0;
+
+    // Or if any signature marks have been signed
+    const hasSignedMarks =
+      documentData.signatureMarks?.some((mark) => mark.status === "signed") ??
+      false;
+
+    return hasSignatures || hasSignedMarks;
+  }, [documentData?.signatures, documentData?.signatureMarks]);
 
   // Check if document can be unlocked by the current user (owners can always unlock)
   const canUnlockDocument = useMemo(() => {
@@ -371,7 +428,7 @@ const DocumentEditor = ({
   // State for unlock confirmation dialog
   const [showUnlockDialog, setShowUnlockDialog] = useState(false);
 
-  // Memoize editor props
+  // Memoize editor props to prevent unnecessary re-renders
   const editorProps = useMemo(
     () => ({
       attributes: {
@@ -395,48 +452,78 @@ const DocumentEditor = ({
           history: false,
           heading: false, // Disable default heading, we'll use CustomHeading
           undoRedo: false,
+          listItem: false, // Disable to avoid duplicates with explicit ListItem below
+          link: false, // Disable to avoid duplicates with explicit Link below
         }),
         CustomHeading.configure({
-          levels: [1, 2],
+          levels: [1, 2, 3, 4, 5, 6],
         }),
-        Underline,
         TextStyle,
         FontSize,
         FontFamily,
         Color,
+        Highlight.configure({
+          multicolor: true,
+        }),
         ListItem,
         TextAlign.configure({
           types: ["heading", "paragraph"],
           alignments: ["left", "center", "right", "justify"],
           defaultAlignment: "left",
         }),
-        RedFlag,
-        GreenFlag,
-        TablePlus,
-        TableRowPlus,
-        TableCellPlus,
-        TableHeaderPlus,
-        SignatureNode,
-        SignatureMark,
-        PaginationPlus.configure({
-          ...PAGINATION_CONFIG,
-          onPageCountChange: (t: number) =>
-            editorUIState.set({ ...editorUIState.get(), totalPages: t }),
+        Image.configure({
+          inline: true,
+          allowBase64: true,
         }),
-        CollaborationCaret.configure({
-          provider: provider,
-          user: {
-            id: currentUser?.id || "anonymous",
-            name:
-              currentUser?.displayName ||
-              currentUser?.email ||
-              "Anonymous User",
-            color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+        LineHeight.configure({
+          types: ["paragraph", "heading"],
+          defaultLineHeight: "1.5",
+        }),
+        Link.configure({
+          openOnClick: true,
+          autolink: true,
+          HTMLAttributes: {
+            target: "_blank",
+            rel: "noopener noreferrer nofollow",
           },
         }),
-        Collaboration.configure({
-          document: yDocRef.current,
-        }),
+        TableOfContents,
+        RedFlag,
+        GreenFlag,
+        PageBreak,
+        TableKit,
+        SignatureNode,
+        SignatureMark,
+        // Conditionally include collaboration extensions only when not in preview mode
+        ...(previewMode
+          ? []
+          : [
+              CollaborationCaret.configure({
+                provider: provider,
+                user: {
+                  id: currentUser?.id || "anonymous",
+                  name:
+                    currentUser?.displayName ||
+                    currentUser?.email ||
+                    "Anonymous User",
+                  color: stringToColor(userId),
+                },
+              }),
+              Collaboration.configure({
+                document: yDocRef.current,
+              }),
+              CommentExtension.configure({
+                documentId: documentId,
+                onCommentClick: (commentId: string) => {
+                  // Handler for when a comment mark is clicked - highlight in sidebar
+                  handleSidebarCommentClick(commentId);
+                },
+                onOpenSidebar: () => {
+                  // Handler to open sidebar when comment is clicked
+                  editorActions.setCommentsSidebarOpen(true);
+                },
+              }),
+            ]),
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;
@@ -449,7 +536,11 @@ const DocumentEditor = ({
           const selectedText = state.doc.textBetween(from, to, "");
           if (selectedText.trim()) {
             editorActions.setSelectedText(selectedText);
-            setSelectionRange({ from, to, text: selectedText });
+            editorActionsState.setSelectionRange({
+              from,
+              to,
+              text: selectedText,
+            });
 
             // Show menu after selection
             setTimeout(() => {
@@ -462,17 +553,17 @@ const DocumentEditor = ({
                 const range = domSelection.getRangeAt(0);
                 const rect = range.getBoundingClientRect();
 
-                setSelectionMenuPosition({
+                editorActionsState.setSelectionMenuPosition({
                   x: rect.left + rect.width / 2 - 150,
                   y: rect.top - 60,
                 });
-                setShowSelectionMenu(true);
+                editorActionsState.setShowSelectionMenu(true);
               }
             }, 100);
           }
         } else {
           editorActions.setSelectedText("");
-          setShowSelectionMenu(false);
+          editorActionsState.setShowSelectionMenu(false);
         }
       }, 300),
       onCreate: ({ editor }) => {
@@ -483,118 +574,138 @@ const DocumentEditor = ({
         );
       },
       onUpdate: ({ editor, transaction }) => {
-        // Update comment ranges when document changes
-        if (!transaction.docChanged) return;
+        // Handle comment range updates efficiently using the hook
+        handleCommentRangeUpdates(editor, transaction);
 
-        const mapping = transaction.mapping;
-        comments.forEach((comment) => {
-          const newFrom = mapping.map(comment.range.from);
-          const newTo = mapping.map(comment.range.to);
-
-          if (newFrom !== comment.range.from || newTo !== comment.range.to) {
-            updateComment(comment.id, comment.content).then(() => {
-              // Update range in CloudStore
-              const commentsCollection = cloudStore?.collection("comments");
-              const query = cloudStore?.query.where("id", "EQUAL", comment.id);
-              if (commentsCollection && query) {
-                commentsCollection.update(query, {
-                  range: { from: newFrom, to: newTo },
-                });
-              }
-            });
-          }
-        });
+        // Mark as having unsaved changes
+        editorActions.markAsChanged();
       },
-      editable: permissions.canEdit && !isDocumentLocked,
+      onDestroy: (props) => {
+        // Clean up editor instance to prevent memory leaks
+        debug("Editor destroyed");
+        editorActions.setEditor(null);
+      },
+      editable: previewMode ? false : permissions.canEdit && !isDocumentLocked,
       editorProps,
     },
-    [provider?.isAttached, permissions.canEdit, isDocumentLocked],
-  ); // Only recreate when provider changes, not documentData
+    [provider, permissions.canEdit, isDocumentLocked, previewMode],
+  ); // Recreate when provider becomes available or pagination config changes
+
+  // Properly clean up editor instance on unmount
+  useEffect(() => {
+    return () => {
+      if (editor && !editor.isDestroyed) {
+        editor.destroy();
+        editorActions.setEditor(null);
+      }
+    };
+  }, [editor]);
 
   // Update collaboration user info when currentUser changes
   useEffect(() => {
-    if (!provider || !currentUser) return;
+    if (!provider?.awareness || !currentUser) return;
 
     const userName =
       currentUser.displayName || currentUser.email || "Anonymous User";
     const userId = currentUser.id || "anonymous";
 
     // Update awareness with user info
-    provider.setAwarenessField("user", {
+    provider.awareness.setLocalStateField("user", {
       id: userId,
       name: userName,
-      color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+      color: stringToColor(userId),
     });
 
     debug("Updated collaboration user info:", { id: userId, name: userName });
   }, [provider, currentUser]);
 
-  // Extract signature marks from editor whenever it updates
-  useEffect(() => {
-    if (!editor || editor.isDestroyed) return;
-
-    const updateSignatureMarks = () => {
-      const marks = extractSignatureMarksFromEditor(editor);
-      setSignatureMarks(marks);
-    };
-
-    // Only set up listener once, not on every editor change
-    editor.on("update", updateSignatureMarks);
-    updateSignatureMarks();
-
-    return () => {
-      editor.off("update", updateSignatureMarks);
-    };
-  }, [editor]); // Keep this dependency as editor is the source of truth
-
   // Sync saved signature marks back into the editor when document data changes
   useEffect(() => {
-    // @ts-ignore
+    // @ts-expect-error
     if (!editor || editor.isDestroyed || !documentData?.signatureMarks) return;
 
-    // @ts-ignore
+    // Helper function to extract signature marks from editor content
+    const extractSignatureMarksFromEditor = (editor: any) => {
+      if (!editor || editor.isDestroyed) return [];
+
+      const marks: any[] = [];
+      const { doc } = editor.state;
+
+      doc.nodesBetween(0, doc.content.size, (node: any) => {
+        if (node.type.name === "signatureMark") {
+          marks.push(node.attrs);
+        }
+      });
+
+      return marks;
+    };
+
+    // @ts-expect-error
     const dbMarks = documentData.signatureMarks;
     const editorMarks = extractSignatureMarksFromEditor(editor);
 
-    debug("[SyncMarks] DB has", dbMarks.length, "marks, editor has", editorMarks.length);
+    debug(
+      "[SyncMarks] DB has",
+      dbMarks.length,
+      "marks, editor has",
+      editorMarks.length,
+    );
 
-    // Create a Map for O(1) lookup instead of O(n) find
+    // Only sync if there are differences in status
+    let hasChanges = false;
     const editorMarkMap = new Map(editorMarks.map((m) => [m.id, m]));
 
-    // Update each mark in editor if it changed in database
-    dbMarks.forEach((dbMark: any) => {
+    // Check if any mark status has changed
+    for (const dbMark of dbMarks) {
       const editorMark = editorMarkMap.get(dbMark.id);
-
-      // If mark status changed (pending->signed), update it
       if (editorMark && editorMark.status !== dbMark.status) {
-        debug("[SyncMarks] Syncing mark", dbMark.id, "from", editorMark.status, "to", dbMark.status);
-        editor.commands.updateSignatureMark(dbMark.id, {
-          status: dbMark.status,
-          signature: dbMark.signature,
-        });
+        hasChanges = true;
+        break;
       }
-    });
-    // @ts-ignore
+    }
+
+    // Only perform sync if there are actual changes
+    if (hasChanges) {
+      dbMarks.forEach((dbMark: any) => {
+        const editorMark = editorMarkMap.get(dbMark.id);
+
+        // If mark status changed (pending->signed), update it
+        if (editorMark && editorMark.status !== dbMark.status) {
+          debug(
+            "[SyncMarks] Syncing mark",
+            dbMark.id,
+            "from",
+            editorMark.status,
+            "to",
+            dbMark.status,
+          );
+          editor.commands.updateSignatureMark(dbMark.id, {
+            status: dbMark.status,
+            signature: dbMark.signature,
+          });
+        }
+      });
+    }
+    // @ts-expect-error
   }, [editor, documentData?.signatureMarks]);
 
   // Expose pending signers to window for inline mark context menu access
   useEffect(() => {
     if (typeof window !== "undefined" && documentData?.signatureRequests) {
       const pendingSigners = documentData.signatureRequests.filter(
-        (req) => req.status === "pending"
+        (req) => req.status === "pending",
       );
       (window as any).__lexaPendingSigners = pendingSigners;
     }
     // Expose whether current user can manage marks (editors/owners when document unlocked)
     if (typeof window !== "undefined") {
-      (window as any).__lexaCanManageMarks = permissions.canEdit && !isDocumentLocked;
+      (window as any).__lexaCanManageMarks =
+        permissions.canEdit && !isDocumentLocked;
     }
   }, [documentData?.signatureRequests, permissions.canEdit, isDocumentLocked]);
 
   // Load initial content when editor and document are ready
-  // Note: We load content even if provider isn't synced (for offline/solo editing)
   useEffect(() => {
-    // Safety check: wait for editor to be fully ready
     if (!editor) {
       console.log("[Editor] Waiting for editor to initialize...");
       return;
@@ -603,14 +714,35 @@ const DocumentEditor = ({
     const content = documentData?.pages?.[0]?.content;
     if (!content) return;
 
-    // Check if editor is empty or has minimal content
+    const validationResult = validateTipTapDocument(content);
+
+    if (!validationResult.valid) {
+      console.error("[Editor] Content validation failed:", {
+        errors: validationResult.errors,
+        warnings: validationResult.warnings,
+      });
+
+      showToast.error(
+        "Document Loading Error",
+        "This document has structural issues and may not display correctly.",
+      );
+    } else if (validationResult.warnings.length > 0) {
+      console.warn("[Editor] Content has warnings:", validationResult.warnings);
+    } else {
+      console.log("[Editor] Content validation passed:", {
+        nodes: validationResult.metadata.nodeCount,
+        images: validationResult.metadata.imageCount,
+        hasContent: validationResult.metadata.hasContent,
+      });
+    }
+
     let currentContent: string;
     let currentText: string;
 
     try {
       currentContent = editor.getHTML();
       currentText = editor.getText().trim();
-    } catch (_error) {
+    } catch (error) {
       console.log("[Editor] Editor not fully ready, skipping content load");
       return;
     }
@@ -621,48 +753,117 @@ const DocumentEditor = ({
       currentContent === "";
 
     if (isEmpty) {
-      console.log("[Editor] Loading initial content from CloudStore", {
-        contentLength: typeof content === "string" ? content.length : 0,
-        providerSynced: provider?.isSynced,
+      console.log("[Editor] Loading content into empty editor", {
+        contentType: typeof content,
+        validationPassed: validationResult.valid,
+        providerSynced: provider?.synced,
       });
-      // Use setTimeout to ensure view is fully mounted
+
       setTimeout(() => {
-        // Check that editor is fully initialized following codebase patterns
         if (!editor || editor.isDestroyed) {
-          console.log("[Editor] Editor destroyed, skipping content load");
+          console.log("[Editor] Editor destroyed, aborting content load");
           return;
         }
 
-        // Additional check for view availability
         if (!editor.view || !editor.view.dom) {
-          console.log(
-            "[Editor] Editor view not ready yet, skipping content load",
-          );
+          console.log("[Editor] Editor view not ready, aborting content load");
           return;
         }
 
         try {
           editor.commands.setContent(content);
-          console.log("[Editor] Content loaded into editor successfully");
+          console.log("[Editor] Content loaded successfully", {
+            htmlLength: editor.getHTML().length,
+            textLength: editor.getText().length,
+          });
         } catch (error) {
           console.error("[Editor] Failed to set content:", error);
+          showToast.error(
+            "Content Load Failed",
+            "Could not load the document content. Try refreshing the page.",
+          );
         }
-      }, 500); // Longer delay to ensure editor DOM is fully ready
+      }, 500);
     } else {
-      debug("Editor not empty, skipping CloudStore content load", {
-        currentText: currentText.substring(0, 50),
+      debug("Editor already has content, skipping load", {
+        currentTextLength: currentText.length,
       });
     }
-  }, [editor, documentData?.pages?.[0]?.content, provider?.isSynced]);
+  }, [editor, documentData?.pages?.[0]?.content, provider?.synced]);
 
-  // Initialize CloudStore saver
-  const { saveStatus, lastSaved, forceSave, errorMessage } = useCloudStoreSaver(
-    editor,
-    documentId,
-    documentData,
-    {},
-    isSignaturePanelOpen,
+  // Yjs-based save state
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Save Yjs document state to Firestore
+  const saveYjsDocument = useCallback(async () => {
+    if (!yDocRef.current || !documentId) return;
+
+    try {
+      setSaveStatus("saving");
+      setErrorMessage(null);
+
+      const yDoc = yDocRef.current;
+      const stateVector = Y.encodeStateAsUpdate(yDoc);
+      const base64Content = btoa(String.fromCharCode(...stateVector));
+
+      const success = await updateDocument(documentId, {
+        pages: [
+          { id: "1", content: base64Content, format: "html", pageNumber: 1 },
+        ],
+        updatedAt: new Date(),
+      });
+
+      if (success) {
+        setSaveStatus("saved");
+        setLastSaved(new Date());
+        editorActions.markAsSaved();
+      } else {
+        throw new Error("Update operation failed");
+      }
+    } catch (error) {
+      console.error("Failed to save Yjs document:", error);
+      setErrorMessage(error instanceof Error ? error.message : "Unknown error");
+      setSaveStatus("error");
+      editorActions.saveFailed();
+    }
+  }, [documentId]);
+
+  // Debounced save
+  const debouncedSaveYjs = useMemo(
+    () => debounce(() => saveYjsDocument(), 2000),
+    [saveYjsDocument],
   );
+
+  // Force save function
+  const forceSave = useCallback(async () => {
+    await saveYjsDocument();
+  }, [saveYjsDocument]);
+
+  // Listen to editor updates and trigger debounced save
+  useEffect(() => {
+    if (!editor || !documentData || isSignaturePanelOpen) return;
+
+    const handleUpdate = () => {
+      debouncedSaveYjs();
+    };
+
+    editor.on("update", handleUpdate);
+    return () => {
+      editor.off("update", handleUpdate);
+    };
+  }, [editor, documentData, debouncedSaveYjs, isSignaturePanelOpen]);
+
+  // Clear saved status after a delay
+  useEffect(() => {
+    if (saveStatus === "saved") {
+      const timer = setTimeout(() => setSaveStatus("idle"), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [saveStatus]);
 
   // Sync save status to global state for header display
   useEffect(() => {
@@ -701,22 +902,22 @@ const DocumentEditor = ({
 
   // Selection menu handlers
   const handleCommentClick = useCallback(() => {
-    setShowSelectionMenu(false);
+    editorActionsState.setShowSelectionMenu(false);
     setShowCommentDialog(true);
     editorActions.setCommentsSidebarOpen(true);
   }, []);
 
   const handleExplainClick = useCallback(async () => {
-    if (!selectionRange?.text || !editor) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text || !editor) return;
+    editorActionsState.setShowSelectionMenu(false);
 
-    const { from, to } = selectionRange;
+    const { from, to } = editorState.selectionRange;
 
     try {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: "explaining" });
 
       const response = await fetch(
-        "https://lexa-ai-983624625569.europe-west1.run.app/explain",
+        process.env.NEXT_PUBLIC_AI_BASE_URL + "/explain",
         {
           method: "POST",
           headers: {
@@ -724,13 +925,20 @@ const DocumentEditor = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            text: selectionRange.text,
+            text: editorState.selectionRange?.text,
             explanation_type: "detailed",
             target_audience: "general",
           }),
         },
       );
 
+      if (!response.ok) {
+        console.error(
+          "Failed to explain: AI service returned",
+          response.status,
+        );
+        return;
+      }
       const data = await response.json();
       editor
         .chain()
@@ -743,20 +951,20 @@ const DocumentEditor = ({
     } finally {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
     }
-  }, [selectionRange, editor]);
+  }, [editorState.selectionRange, editor]);
 
-  const handleAskLexaClick = useCallback(() => {
-    if (!selectionRange?.text) return;
-    setShowSelectionMenu(false);
+  const handleAskLoomLegalClick = useCallback(() => {
+    if (!editorState.selectionRange?.text) return;
+    editorActionsState.setShowSelectionMenu(false);
     editorActions.setAIPanelOpen(true);
-    aiChatActions.setInputValue(selectionRange.text);
-  }, [selectionRange]);
+    aiChatActions.setInputValue(editorState.selectionRange.text);
+  }, [editorState.selectionRange]);
 
   const handleSummarizeClick = useCallback(async () => {
-    if (!selectionRange?.text || !editor) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text || !editor) return;
+    editorActionsState.setShowSelectionMenu(false);
 
-    const { from, to } = selectionRange;
+    const { from, to } = editorState.selectionRange;
 
     try {
       editorUIState.set({
@@ -765,7 +973,7 @@ const DocumentEditor = ({
       });
 
       const response = await fetch(
-        "https://lexa-ai-983624625569.europe-west1.run.app/summarize",
+        process.env.NEXT_PUBLIC_AI_BASE_URL + "/summarize",
         {
           method: "POST",
           headers: {
@@ -773,12 +981,19 @@ const DocumentEditor = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            text: selectionRange.text,
+            text: editorState.selectionRange?.text,
             summary_type: "general",
           }),
         },
       );
 
+      if (!response.ok) {
+        console.error(
+          "Failed to summarize: AI service returned",
+          response.status,
+        );
+        return;
+      }
       const data = await response.json();
       editor
         .chain()
@@ -791,19 +1006,19 @@ const DocumentEditor = ({
     } finally {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
     }
-  }, [selectionRange, editor]);
+  }, [editorState.selectionRange, editor]);
 
   const handleAnalyzeClick = useCallback(async () => {
-    if (!selectionRange?.text || !editor) return;
-    setShowSelectionMenu(false);
+    if (!editorState.selectionRange?.text || !editor) return;
+    editorActionsState.setShowSelectionMenu(false);
 
-    const { from, to } = selectionRange;
+    const { from, to } = editorState.selectionRange;
 
     try {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: "analyzing" });
 
       const response = await fetch(
-        "https://lexa-ai-983624625569.europe-west1.run.app/analyze-contract",
+        process.env.NEXT_PUBLIC_AI_BASE_URL + "/analyze-contract",
         {
           method: "POST",
           headers: {
@@ -811,13 +1026,20 @@ const DocumentEditor = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            html_content: selectionRange.text,
+            html_content: editorState.selectionRange?.text,
             perspective: "client",
             contract_type: "general",
           }),
         },
       );
 
+      if (!response.ok) {
+        console.error(
+          "Failed to analyze contract: AI service returned",
+          response.status,
+        );
+        return;
+      }
       const data = await response.json();
 
       // Apply inline marks for flags
@@ -873,12 +1095,13 @@ const DocumentEditor = ({
     } finally {
       editorUIState.set({ ...editorUIState.get(), aiProcessing: null });
     }
-  }, [selectionRange, editor]);
+  }, [editorState.selectionRange, editor]);
 
   // Comment handlers
   const handleCreateComment = useCallback(
     async (content: string) => {
-      if (!selectionRange || !documentId || isCreatingComment) return;
+      if (!editorState.selectionRange || !documentId || isCreatingComment)
+        return;
 
       setIsCreatingComment(true);
 
@@ -886,7 +1109,10 @@ const DocumentEditor = ({
         const commentId = await createComment({
           documentId,
           content,
-          range: { from: selectionRange.from, to: selectionRange.to },
+          range: {
+            from: editorState.selectionRange.from,
+            to: editorState.selectionRange.to,
+          },
         });
 
         if (commentId) {
@@ -901,7 +1127,7 @@ const DocumentEditor = ({
         setIsCreatingComment(false);
       }
     },
-    [selectionRange, documentId, createComment, isCreatingComment],
+    [editorState.selectionRange, documentId, createComment, isCreatingComment],
   );
 
   const handleSidebarCommentClick = useCallback(
@@ -926,7 +1152,7 @@ const DocumentEditor = ({
         }
 
         // Hide selection menu before jumping to comment
-        setShowSelectionMenu(false);
+        editorActionsState.setShowSelectionMenu(false);
 
         // Focus editor and scroll to the comment range
         editor.view.focus();
@@ -1009,7 +1235,12 @@ const DocumentEditor = ({
         mark.assignedTo?.email === "unassigned";
 
       if (!isAssigned) {
-        console.warn("[HandleMarkClick] Mark not assigned to user:", mark.assignedTo?.email, "vs", currentUser.email);
+        console.warn(
+          "[HandleMarkClick] Mark not assigned to user:",
+          mark.assignedTo?.email,
+          "vs",
+          currentUser.email,
+        );
         return;
       }
 
@@ -1019,20 +1250,23 @@ const DocumentEditor = ({
         return;
       }
 
-      debug("[HandleMarkClick] Opening panel for mark:", { markId, type: mark.type });
+      debug("[HandleMarkClick] Opening panel for mark:", {
+        markId,
+        type: mark.type,
+      });
 
       // Open signature panel
       if (currentUser?.email) {
         setSignatureContext({
           type: mark.type,
-          // @ts-ignore
+          // @ts-expect-error
           email: currentUser.email,
           markId,
         });
         setIsSignaturePanelOpen(true);
       }
     },
-    [signatureMarks, currentUser, editor]
+    [signatureMarks, currentUser, editor],
   );
 
   // Set up event listener for signature mark clicks
@@ -1042,10 +1276,13 @@ const DocumentEditor = ({
       handleMarkClick(markId);
     };
 
-    window.addEventListener('signature-mark-click', handleSignatureMarkClick);
+    window.addEventListener("signature-mark-click", handleSignatureMarkClick);
 
     return () => {
-      window.removeEventListener('signature-mark-click', handleSignatureMarkClick);
+      window.removeEventListener(
+        "signature-mark-click",
+        handleSignatureMarkClick,
+      );
     };
   }, [handleMarkClick]);
 
@@ -1075,15 +1312,20 @@ const DocumentEditor = ({
       // Determine which marks to sign
       // If bulkSign is true and we have pendingMarkIds, sign all of them
       // Otherwise, sign just the single mark that was clicked
-      const marksToSign = bulkSign && pendingMarkIds ? pendingMarkIds : [markId];
+      const marksToSign =
+        bulkSign && pendingMarkIds ? pendingMarkIds : [markId];
 
       // Update all applicable marks in editor
-      console.log("[SignatureComplete] Updating marks:", marksToSign, newSignature);
+      console.log(
+        "[SignatureComplete] Updating marks:",
+        marksToSign,
+        newSignature,
+      );
       let updateCount = 0;
       for (const mId of marksToSign) {
         const updateSuccess = editor.commands.updateSignatureMark(mId, {
           status: "signed",
-          // @ts-ignore
+          // @ts-expect-error
           signature: newSignature,
         });
         if (updateSuccess) {
@@ -1092,11 +1334,17 @@ const DocumentEditor = ({
       }
 
       if (updateCount === 0) {
-        console.error("[SignatureComplete] Failed to update any signature marks in editor");
+        console.error(
+          "[SignatureComplete] Failed to update any signature marks in editor",
+        );
         setSignatureContext(null);
         return;
       }
-      console.log("[SignatureComplete]", updateCount, "mark(s) updated successfully in editor");
+      console.log(
+        "[SignatureComplete]",
+        updateCount,
+        "mark(s) updated successfully in editor",
+      );
 
       // Add signature to document signatures array (only once, used for all marks)
       const updatedSignatures = [
@@ -1105,11 +1353,12 @@ const DocumentEditor = ({
       ];
 
       // Update signature request status if applicable (mark entire request as signed)
-      const updatedSignatureRequests = documentData.signatureRequests?.map((req) =>
-        (req.userId === currentUser.id || req.email === currentUser.email) &&
-        req.status === "pending"
-          ? { ...req, status: "signed" as const }
-          : req
+      const updatedSignatureRequests = documentData.signatureRequests?.map(
+        (req) =>
+          (req.userId === currentUser.id || req.email === currentUser.email) &&
+          req.status === "pending"
+            ? { ...req, status: "signed" as const }
+            : req,
       );
 
       // Extract all current marks from editor (after update)
@@ -1118,17 +1367,22 @@ const DocumentEditor = ({
 
         // Save to database
         updateDocument(documentData._id, {
-          // @ts-ignore
+          // @ts-expect-error
           signatures: updatedSignatures,
-          // @ts-ignore
+          // @ts-expect-error
           signatureMarks: currentMarks,
           signatureRequests: updatedSignatureRequests,
+        }).then((success) => {
+          if (success) {
+            // Mark as saved since signature update was successful
+            editorActions.markAsSaved();
+          }
         });
       }, 0);
 
       setSignatureContext(null);
     },
-    [documentData, currentUser, editor, updateDocument, signatureContext]
+    [documentData, currentUser, editor, updateDocument, signatureContext],
   );
 
   const handleUnlockDocument = useCallback(async () => {
@@ -1143,10 +1397,11 @@ const DocumentEditor = ({
     }));
 
     // Reset signature requests to 'pending' status
-    const resetRequests = documentData.signatureRequests?.map((request) => ({
-      ...request,
-      status: "pending" as const,
-    })) || [];
+    const resetRequests =
+      documentData.signatureRequests?.map((request) => ({
+        ...request,
+        status: "pending" as const,
+      })) || [];
 
     // Update marks in editor
     currentMarks.forEach((mark: any) => {
@@ -1156,12 +1411,17 @@ const DocumentEditor = ({
       });
     });
 
-    await updateDocument(documentData._id, {
+    const success = await updateDocument(documentData._id, {
       signatures: [],
-      // @ts-ignore
+      // @ts-expect-error
       signatureMarks: resetMarks,
       signatureRequests: resetRequests,
     });
+
+    if (success) {
+      // Mark as saved since unlock operation was successful
+      editorActions.markAsSaved();
+    }
 
     setShowUnlockDialog(false);
   }, [documentData, canUnlockDocument, editor, updateDocument]);
@@ -1241,10 +1501,10 @@ const DocumentEditor = ({
         return;
       }
 
-      setShowSelectionMenu(false);
+      editorActionsState.setShowSelectionMenu(false);
     };
 
-    if (showSelectionMenu) {
+    if (editorState.showSelectionMenu) {
       // Use a slight delay to prevent immediate closing
       const timeoutId = setTimeout(() => {
         document.addEventListener("mousedown", handleClickOutside);
@@ -1255,7 +1515,7 @@ const DocumentEditor = ({
         document.removeEventListener("mousedown", handleClickOutside);
       };
     }
-  }, [showSelectionMenu]);
+  }, [editorState.showSelectionMenu]);
 
   // Cleanup YJS document on unmount
   useEffect(() => {
@@ -1276,20 +1536,26 @@ const DocumentEditor = ({
   /**
    * Helper function: Calculate responsive right margin based on open sidebars
    * Sidebars: Signatures (320px), Comments (320px), AI Chat (320px)
+   * Mobile (< md): No margin (sidebars overlay)
+   * Desktop (md+): Apply margin to push content
    * Returns tailwind margin class
    * Memoized to avoid recalculation on every render
    */
   const getSidebarMargin = useMemo(() => {
     const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
     const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
-    const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
+    const aiOpen = editorState.isAIPanelOpen ? 1 : 0;
     const totalOpen = sigsOpen + commentsOpen + aiOpen;
 
-    if (totalOpen === 0) return "mr-0";
-    if (totalOpen === 1) return "mr-80"; // 320px
-    if (totalOpen === 2) return "mr-[640px]"; // 640px
-    return "mr-[960px]"; // 960px (all 3 sidebars)
-  }, [isSignatureSidebarOpen, isCommentsSidebarOpen, editorUI.isAIPanelOpen]);
+    if (totalOpen === 0) return "md:mr-0";
+    if (totalOpen === 1) return "md:mr-80"; // 320px
+    if (totalOpen === 2) return "md:mr-[640px]"; // 640px
+    return "md:mr-[960px]"; // 960px (all 3 sidebars)
+  }, [
+    isSignatureSidebarOpen,
+    isCommentsSidebarOpen,
+    editorState.isAIPanelOpen,
+  ]);
 
   // Show loading state while document is loading
   if (isLoadingDocument) {
@@ -1315,121 +1581,132 @@ const DocumentEditor = ({
 
   return (
     <Fragment>
-      {/* Editor Toolbar - Original Layout (Formatting Only) */}
-      <div
-        className={cn(
-          "sticky top-0 z-[40] bg-sidebar shadow-sm- border-b transition-all duration-300 ease-in-out",
-          getSidebarMargin,
-        )}
-      >
+      {/* Editor Toolbar - Original Layout (Formatting Only) - Hidden in preview mode */}
+      {!previewMode && (
         <div
-          className="w-full"
+          className={cn(
+            "sticky top-0 z-[40] bg-sidebar shadow-sm- border-b transition-all duration-300 ease-in-out",
+            getSidebarMargin,
+          )}
         >
-          <div className="flex items-center w-full py-1 gap-2">
-            <div className="flex-1 min-w-0">
-              {permissions.canEdit && !isDocumentLocked && (
-                <Suspense
-                  fallback={
-                    <div className="h-12 bg-neutral-200 animate-pulse" />
-                  }
-                >
-                  <EditorControls canEdit={permissions.canEdit} forceSave={forceSave} saveStatus={saveStatus} />
-                </Suspense>
-              )}
-              {isDocumentLocked && (
-                <div className="flex items-center gap-2 px-4 py-2 text-sm">
-                  <Lock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Document is locked - All signatures collected</span>
-                  {canUnlockDocument && (
-                    <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowUnlockDialog(true)}
-                        className="ml-2"
-                      >
-                        Unlock Document
-                      </Button>
+          <div className="w-full">
+            <div className="flex items-center w-full py-1 gap-2">
+              <div className="flex-1 min-w-0">
+                {permissions.canEdit && !isDocumentLocked && (
+                  <Suspense
+                    fallback={
+                      <div className="h-12 bg-neutral-200 animate-pulse" />
+                    }
+                  >
+                    <EditorControls
+                      canEdit={permissions.canEdit}
+                      forceSave={forceSave}
+                      saveStatus={saveStatus}
+                    />
+                  </Suspense>
+                )}
+                {isDocumentLocked && (
+                  <div className="flex items-center gap-2 px-4 py-2 text-sm">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">
+                      Document is locked - Signature(s) applied
+                    </span>
+                    {canUnlockDocument && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowUnlockDialog(true)}
+                          className="ml-2"
+                        >
+                          Unlock Document
+                        </Button>
 
-                      {/* Confirmation Dialog for Unlocking */}
-                      <Dialog open={showUnlockDialog} onOpenChange={setShowUnlockDialog}>
-                        <DialogContent className="bg-background border border-border shadow-lg">
-                          <DialogHeader>
-                            <DialogTitle>Confirm Document Unlock</DialogTitle>
-                            <DialogDescription>
-                              This action will clear all signatures and revert the document to its unsigned state.
-                              All signature marks will be converted back to pending status.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <DialogFooter>
-                            <Button
-                              variant="outline"
-                              onClick={() => setShowUnlockDialog(false)}
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              onClick={handleUnlockDocument}
-                            >
-                              Confirm Unlock
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    </>
-                  )}
-                </div>
-              )}
+                        {/* Confirmation Dialog for Unlocking */}
+                        <Dialog
+                          open={showUnlockDialog}
+                          onOpenChange={setShowUnlockDialog}
+                        >
+                          <DialogContent className="bg-background border border-border shadow-lg">
+                            <DialogHeader>
+                              <DialogTitle>Confirm Document Unlock</DialogTitle>
+                              <DialogDescription>
+                                This action will clear all signatures and revert
+                                the document to its unsigned state. All
+                                signature marks will be converted back to
+                                pending status.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                              <Button
+                                variant="outline"
+                                onClick={() => setShowUnlockDialog(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                onClick={handleUnlockDocument}
+                              >
+                                Confirm Unlock
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Document Content Area */}
-      <div
-        ref={editorContainerRef}
-        className={cn(
-          "overflow-y-auto p-2 md:p-8 transition-all bg-secondary/70 duration-300 relative",
-          getSidebarMargin,
-        )}
-      >
-        <div className="max-w-4xl mx-auto relative">
-          <EditorContent editor={editor} className="w-full h-full bg-white" />
-        </div>
+      <div ref={editorContainerRef}>
+        <EditorPageContainer showDebug={false}>
+          <EditorContent editor={editor} className="w-full" />
+        </EditorPageContainer>
       </div>
 
-      {/* Status Bar */}
-      <div
-        className={cn(
-          "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
-          getSidebarMargin,
-        )}
-      >
-        <Suspense
-          fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}
+      {/* Status Bar - Hidden in preview mode */}
+      {!previewMode && (
+        <div
+          className={cn(
+            "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
+            getSidebarMargin,
+          )}
         >
-          <EditorStatusBar />
-        </Suspense>
-      </div>
+          <Suspense
+            fallback={<div className="h-8 bg-neutral-100 animate-pulse" />}
+          >
+            <EditorStatusBar />
+          </Suspense>
+        </div>
+      )}
 
-      {/* AI Components */}
-      <Suspense fallback={null}>
-        <AIFab />
-      </Suspense>
-      <Suspense fallback={null}>
-        <EditorAIChatPanel canEdit={permissions.canEdit} isDocumentLocked={isDocumentLocked} />
-      </Suspense>
+      {/* AI Components - Hidden in preview mode */}
+      {!previewMode && (
+        <>
+          <Suspense fallback={null}>
+            <EditorAIChatPanel
+              canEdit={permissions.canEdit}
+              isDocumentLocked={isDocumentLocked}
+            />
+          </Suspense>
+        </>
+      )}
 
-      {/* Floating Sign Button for Signers */}
-      {userSignatureRequest && !hasUserSigned && (
+      {/* Floating Sign Button for Signers - Hidden in preview mode */}
+      {!previewMode && userSignatureRequest && !hasUserSigned && (
         <button
           onClick={() => {
             // Get all pending marks assigned to current user
             const myPendingMarks = signatureMarks.filter(
               (mark) =>
                 mark.status === "pending" &&
-                mark.assignedTo?.email === currentUser?.email
+                mark.assignedTo?.email === currentUser?.email,
             );
 
             // If user has pending marks, set context for bulk signing
@@ -1453,7 +1730,7 @@ const DocumentEditor = ({
             (() => {
               const sigsOpen = isSignatureSidebarOpen ? 1 : 0;
               const commentsOpen = isCommentsSidebarOpen ? 1 : 0;
-              const aiOpen = editorUI.isAIPanelOpen ? 1 : 0;
+              const aiOpen = editorUIState.get().isAIPanelOpen ? 1 : 0;
               const totalOpen = sigsOpen + commentsOpen + aiOpen;
               if (totalOpen === 0) return "right-6";
               if (totalOpen === 1) return "right-[336px]"; // 320px + 16px
@@ -1468,46 +1745,54 @@ const DocumentEditor = ({
         </button>
       )}
 
-      {/* Selection Menu - Show Ask Lexa & Comment for all, other features for editors only */}
-      {/* @ts-ignore */}
-      <SelectionMenu
-        isVisible={showSelectionMenu}
-        position={selectionMenuPosition}
-        onComment={handleCommentClick}
-        // @ts-ignore
-        onExplain={permissions.canEdit ? handleExplainClick : undefined}
-        // @ts-ignore
-        onAskLexa={permissions.canEdit && !isDocumentLocked ? handleAskLexaClick : undefined}
-        onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
-        onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
-      />
+      {/* Selection Menu - Hidden in preview mode */}
+      {!previewMode && (
+        <>
+          {/* @ts-ignore */}
+          <SelectionMenu
+            isVisible={editorState.showSelectionMenu}
+            position={editorState.selectionMenuPosition}
+            onComment={handleCommentClick}
+            // @ts-expect-error
+            onExplain={permissions.canEdit ? handleExplainClick : undefined}
+            // @ts-expect-error
+            onAskLoomLegal={
+              permissions.canEdit && !isDocumentLocked
+                ? handleAskLoomLegalClick
+                : undefined
+            }
+            onSummarize={permissions.canEdit ? handleSummarizeClick : undefined}
+            onAnalyze={permissions.canEdit ? handleAnalyzeClick : undefined}
+          />
 
-      {/* Analysis Dialog - Only for editors */}
-      {permissions.canEdit && (
-        <AnalysisDialog
-          isOpen={showAnalysisDialog}
-          onClose={() => setShowAnalysisDialog(false)}
-          data={analysisData}
-        />
+          {/* Analysis Dialog - Only for editors */}
+          {permissions.canEdit && (
+            <AnalysisDialog
+              isOpen={showAnalysisDialog}
+              onClose={() => setShowAnalysisDialog(false)}
+              data={analysisData}
+            />
+          )}
+
+          {/* Collaboration Avatars */}
+          <CollaborationAvatars provider={provider} />
+
+          {/* Comment Dialog */}
+          <CommentDialog
+            isOpen={showCommentDialog}
+            selectedText={editorState.selectionRange?.text || ""}
+            onClose={() => {
+              setShowCommentDialog(false);
+              editorActionsState.setSelectionRange(null);
+            }}
+            onSubmit={handleCreateComment}
+            isSubmitting={isCreatingComment}
+          />
+        </>
       )}
 
-      {/* Collaboration Avatars */}
-      <CollaborationAvatars provider={provider} />
-
-      {/* Comment Dialog */}
-      <CommentDialog
-        isOpen={showCommentDialog}
-        selectedText={selectionRange?.text || ""}
-        onClose={() => {
-          setShowCommentDialog(false);
-          setSelectionRange(null);
-        }}
-        onSubmit={handleCreateComment}
-        isSubmitting={isCreatingComment}
-      />
-
-      {/* Flag Tooltip */}
-      {flagTooltip && (
+      {/* Flag Tooltip - Hidden in preview mode */}
+      {!previewMode && flagTooltip && (
         <div
           data-flag-tooltip
           className="fixed z-50 bg-background border border-border shadow-lg rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150"
@@ -1568,52 +1853,61 @@ const DocumentEditor = ({
         </div>
       )}
 
-      {/* Comments Sidebar */}
-      <CommentsSidebar
-        comments={comments}
-        isOpen={isCommentsSidebarOpen}
-        onClose={() => editorActions.setCommentsSidebarOpen(false)}
-        onCommentClick={handleSidebarCommentClick}
-        onResolve={handleResolveComment}
-        onDelete={handleDeleteComment}
-        onEdit={handleEditComment}
-        onReply={handleReplyComment}
-        currentUserId={currentUser?.id || ""}
-        activeCommentId={activeCommentId}
-      />
-
-      {/* Signature Sidebar - for document owners/editors to manage signature marks, or signers to see marks */}
-      {((permissions.canEdit && !isDocumentLocked) || userSignatureRequest) && (
-        <SignatureSidebar
-          signatureRequests={documentData?.signatureRequests}
-          signatureMarks={signatureMarks}
-          canAddMarks={permissions.canEdit && !isDocumentLocked}
-          isDocumentLocked={isDocumentLocked}
+      {/* Comments Sidebar - Hidden in preview mode */}
+      {!previewMode && (
+        <CommentsSidebar
+          comments={comments}
+          isOpen={isCommentsSidebarOpen}
+          onClose={() => editorActions.setCommentsSidebarOpen(false)}
+          onCommentClick={handleSidebarCommentClick}
+          onResolve={handleResolveComment}
+          onDelete={handleDeleteComment}
+          onEdit={handleEditComment}
+          onReply={handleReplyComment}
+          currentUserId={currentUser?.id || ""}
+          activeCommentId={activeCommentId}
         />
       )}
 
-      {/* Signature Panel */}
-      <SignaturePanel
-        isOpen={isSignaturePanelOpen}
-        onClose={() => {
-          setIsSignaturePanelOpen(false);
-          setSignatureContext(null);
-          // Ensure editor returns to normal state and is focused
-          if (editor) {
-            editor.commands.focus();
+      {/* Signature Sidebar - Hidden in preview mode */}
+      {!previewMode &&
+        ((permissions.canEdit && !isDocumentLocked) ||
+          userSignatureRequest) && (
+          <SignatureSidebar
+            document={documentData}
+            signatureRequests={documentData?.signatureRequests}
+            signatureMarks={signatureMarks}
+            canAddMarks={permissions.canEdit && !isDocumentLocked}
+            isDocumentLocked={isDocumentLocked}
+          />
+        )}
+
+      {/* Signature Panel - Hidden in preview mode */}
+      {!previewMode && (
+        <SignaturePanel
+          isOpen={isSignaturePanelOpen}
+          onClose={() => {
+            setIsSignaturePanelOpen(false);
+            setSignatureContext(null);
+            // Ensure editor returns to normal state and is focused
+            if (editor) {
+              editor.commands.focus();
+            }
+          }}
+          onPlaceSignature={(dataUrl, signatureType) =>
+            handleSignatureComplete(dataUrl, signatureType)
           }
-        }}
-        onPlaceSignature={(dataUrl, signatureType) =>
-          handleSignatureComplete(dataUrl, signatureType)
-        }
-        document={documentData}
-        signatureCount={documentData?.signatures?.length || 0}
-        isSignatureRequest={!!userSignatureRequest}
-        signatureType={signatureContext?.type}
-        zoneEmail={signatureContext?.email}
-        affectedZonesCount={1}
-        signatureContext={signatureContext}
-      />
+          document={documentData}
+          signatureCount={documentData?.signatures?.length || 0}
+          isSignatureRequest={!!userSignatureRequest}
+          signatureType={signatureContext?.type}
+          zoneEmail={signatureContext?.email}
+          affectedZonesCount={1}
+          signatureContext={signatureContext}
+        />
+      )}
+      {/* Page Settings Dialog */}
+      <PageSettingsDialog />
     </Fragment>
   );
 };

@@ -1,9 +1,12 @@
 import { atom, computed } from "nanostores";
-import { v4 } from "uuid";
 import type { IListItem } from "@/components/shared/ui/list-view";
-import { useCollection } from "@/hooks/use-collection";
-import cloudStore from "@/lib/cloudstore";
 import { $auth } from "./auth";
+import { $collections } from "./collections";
+import {
+  createDocument,
+  updateDocument,
+  deleteDocument,
+} from "@/lib/firestore-service";
 
 // CloudStore document interface
 interface CloudStoreDocument {
@@ -106,24 +109,38 @@ export const documentsActions = {
     try {
       documentsActions.setLoading(true);
 
-      const newDoc: CloudStoreDocument = {
-        id: v4(),
-        name,
-        ownerId: authState.user.id,
-        itemType,
-        timestamp: {
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
+      const docData = {
+        title: name,
+        owner: authState.user!.id,
         sharing: {
           isShared: false,
           sharedWith: [],
+          settings: {
+            allowEditorsShare: false,
+            editorsCanDownload: false,
+            viewersCanDownload: false,
+          },
         },
         tags: [],
         category: itemType === "folder" ? "Folder" : "Document",
+        pages: [],
+        currentPage: 0,
+        wordCount: 0,
+        location: "",
+        parents: [],
+        permissions: {
+          canRead: true,
+          canWrite: true,
+          canDelete: true,
+          canShare: true,
+        },
+        meta: {
+          type: { mime: "text/html", extension: "html" },
+          size: 0,
+        },
       };
 
-      await cloudStore.collection("documents").insert(newDoc);
+      await createDocument(docData);
       return true;
     } catch (error) {
       documentsActions.setError(
@@ -139,15 +156,10 @@ export const documentsActions = {
     try {
       documentsActions.setLoading(true);
 
-      await cloudStore
-        .collection("documents")
-        .update(cloudStore.query.where("id", "EQUAL", id), {
-          ...updates,
-          timestamp: {
-            ...updates.timestamp,
-            updatedAt: new Date().toISOString(),
-          },
-        });
+      await updateDocument(id, {
+        ...(updates as Partial<Document>),
+        updatedAt: new Date().toISOString(),
+      });
       return true;
     } catch (error) {
       documentsActions.setError(
@@ -163,9 +175,7 @@ export const documentsActions = {
     try {
       documentsActions.setLoading(true);
 
-      await cloudStore
-        .collection("documents")
-        .remove(cloudStore.query.where("id", "EQUAL", id));
+      await deleteDocument(id);
       return true;
     } catch (error) {
       documentsActions.setError(
@@ -200,23 +210,26 @@ export const documentsActions = {
 
 // Hook to use CloudStore collection with reactive updates
 export const getDocumentsCollection = () => {
+  // Use the unified collections store instead of individual watcher
   const authState = $auth.get();
 
-  // Only query user's documents or shared documents
-  const query = authState.user
-    ? cloudStore.query
-        .where("ownerId", "EQUAL", authState.user.id)
-        .orderBy("timestamp.updatedAt", "DESCENDING")
-    : null;
+  // Filter documents by owner if user is authenticated
+  if (authState.user) {
+    const allDocs = $collections.get().documents;
+    const filteredDocs = allDocs.filter(
+      (doc: any) => doc.owner === authState.user.id,
+    );
 
-  const collection = query
-    ? useCollection(cloudStore.collection("documents"), query)
-    : null;
-
-  // Update state when collection changes
-  if (collection?.collection) {
-    documentsActions.setCollection(collection.collection);
+    return {
+      collection: filteredDocs,
+      isLoading: $collections.get().isLoading.documents,
+      error: $collections.get().errors.documents,
+    };
   }
 
-  return collection;
+  return {
+    collection: [],
+    isLoading: true,
+    error: null,
+  };
 };

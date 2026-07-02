@@ -2,8 +2,8 @@ import { useStore } from "@nanostores/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreateFolderDialog } from "@/components/ui/confirmation-dialog";
-import { useCloudStore } from "@/hooks/use-cloudstore";
 import { useFolders } from "@/hooks/use-folders";
+import { createFolder } from "@/lib/firestore-service";
 import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
 import { FoldersView } from "./folders-view";
@@ -28,7 +28,6 @@ export function LiveFoldersView({
   mode = "folder-contents",
 }: LiveListViewProps) {
   const { folders, isLoading } = useFolders(parent, mode);
-  const { createFolder } = useCloudStore();
   const { user } = useStore($auth);
   const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -53,14 +52,23 @@ export function LiveFoldersView({
 
       if (folderId) {
         setShowCreateFolderDialog(false);
-        showToast.success("Folder created", `"${name}" has been created successfully`);
+        showToast.success(
+          "Folder created",
+          `"${name}" has been created successfully`,
+        );
         // Navigate to the newly created folder
         router.push(`/folder/${folderId}`);
       } else {
-        showToast.error("Failed to create folder", "Please check your connection and try again");
+        showToast.error(
+          "Failed to create folder",
+          "Please check your connection and try again",
+        );
       }
     } catch (error) {
-      showToast.error("Failed to create folder", "An unexpected error occurred");
+      showToast.error(
+        "Failed to create folder",
+        "An unexpected error occurred",
+      );
     } finally {
       setIsCreating(false);
     }
@@ -82,7 +90,7 @@ export function LiveFoldersView({
         enableRename={true}
         enableShare={true}
         enableCopy={false}
-        enableDownload={true}
+        enableDownload={false}
         enableDelete={true}
       />
       <CreateFolderDialog

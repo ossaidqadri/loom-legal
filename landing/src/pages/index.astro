@@ -1,42 +1,44 @@
 ---
-// Changed names, to avoid ambiguity
-import LandingLayout from "@/layouts/landing-layout.astro";
-import Hero from "@/components/landing/hero.astro";
-import FeaturesList from "@/components/landing/features-list.astro";
-import Companies from "@/components/landing/companies.astro";
-import BigFeature from "@/components/landing/big-feature.astro";
-import SideFeatures from "@/components/landing/side-features.astro";
-import TestimonialsGrid from "@/components/landing/testimonials-grid.astro";
-import FAQ from "@/components/landing/faq.astro";
-import MagicBentoCards from "@/components/landing/magic-bento-cards.astro";
-import BlogPreview from "@/components/landing/blog-preview.astro";
+import '@/styles/global.css';
+import Header from '@/components/sections/Header.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Stats from '@/components/interactive/Stats.tsx';
+import ClientLogos from '@/components/interactive/ClientLogos.tsx';
+import Features from '@/components/sections/Features.astro';
+import TimelineSteps from '@/components/interactive/TimelineSteps.tsx';
+import Integrations from '@/components/sections/Integrations.astro';
+import FeaturesAdvanced from '@/components/sections/FeaturesAdvanced.astro';
+import Pricing from '@/components/interactive/Pricing.tsx';
+import AppShowcase from '@/components/sections/AppShowcase.astro';
+import CTA from '@/components/sections/CTA.astro';
+import Footer from '@/components/sections/Footer.astro';
 ---
 
-<LandingLayout title="Lexa">
-  <!-- 1. hero Section -->
-  <Hero />
-  
-  <!-- 2. companies Section -->
-  <Companies />
-  
-  <!-- 3. Communication Features Section -->
-  <!--FeaturesList -->
-  
-  <!-- 6. Collaboration Section -->
-  <BigFeature />
-  
-  <!-- 6.5. Magic Bento Cards Section -->
-  <MagicBentoCards />
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Your AI Chief Legal Officer - First Self-Aware AI-legal Agent" />
+    <title>Lexa - Your AI Chief Legal Officer</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  </head>
+  <body>
+    <Header />
 
-  <!-- 6.75. Blog Preview Section -->
-  <BlogPreview />
+    <main>
+      <Hero />
+      <Stats client:visible />
+      <ClientLogos client:visible />
+      <Features />
+      <TimelineSteps client:visible />
+      <Integrations />
+      <FeaturesAdvanced />
+      <Pricing client:visible />
+      <AppShowcase />
+      <CTA />
+    </main>
 
-  <!-- 7. Productivity Section -->
-  <SideFeatures />
-  
-  <!-- 9. Testimonials Slider Section -->
-  <TestimonialsGrid />
-  
-  <!-- 11. f-a-q Section -->
-  <FAQ />
-</LandingLayout>
+    <Footer />
+  </body>
+</html>

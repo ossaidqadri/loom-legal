@@ -9,14 +9,16 @@ export async function loadEssentialExtensions() {
   const [
     { default: StarterKit },
     { default: Underline },
-    { TextStyle, FontSize },
+    { TextStyle },
     { default: Color },
+    { default: Highlight },
     { default: ListItem },
   ] = await Promise.all([
     import("@tiptap/starter-kit"),
     import("@tiptap/extension-underline"),
     import("@tiptap/extension-text-style"),
     import("@tiptap/extension-color"),
+    import("@tiptap/extension-highlight"),
     import("@tiptap/extension-list-item"),
   ]);
 
@@ -24,8 +26,8 @@ export async function loadEssentialExtensions() {
     StarterKit,
     Underline,
     TextStyle,
-    FontSize,
     Color,
+    Highlight,
     ListItem,
   };
 }
@@ -49,24 +51,16 @@ export async function loadCollaborationExtensions() {
 }
 
 /**
- * Load table extensions (pagination and tables)
- * These are needed for document layout but can be loaded separately
+ * Load table extensions
+ * TableKit is used for document table layout
  */
 export async function loadTableExtensions() {
-  const {
-    PaginationPlus,
-    TablePlus,
-    TableRowPlus,
-    TableCellPlus,
-    TableHeaderPlus,
-  } = await import("tiptap-pagination-plus");
+  const [{ TableKit }] = await Promise.all([
+    import("@/components/tiptap-node/table-node/extensions/table-node-extension"),
+  ]);
 
   return {
-    PaginationPlus,
-    TablePlus,
-    TableRowPlus,
-    TableCellPlus,
-    TableHeaderPlus,
+    TableKit,
   };
 }
 
@@ -75,18 +69,24 @@ export async function loadTableExtensions() {
  * These are project-specific extensions
  */
 export async function loadCustomExtensions() {
-  const [{ RedFlag, GreenFlag }, { FontFamily }, { CustomHeading }] =
+  const [{ RedFlag, GreenFlag }, { FontFamily }, { FontSize }, { CustomHeading }, { LineHeight }, { PageBreak }] =
     await Promise.all([
       import("./extensions/flag-mark"),
       import("./extensions/font-family"),
+      import("./extensions/font-size"),
       import("./extensions/custom-heading"),
+      import("./extensions/line-height"),
+      import("./extensions/page-break"),
     ]);
 
   return {
     RedFlag,
     GreenFlag,
     FontFamily,
+    FontSize,
     CustomHeading,
+    LineHeight,
+    PageBreak,
   };
 }
 

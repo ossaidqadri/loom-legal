@@ -188,143 +188,147 @@ export function AppSearch({
         }
       }}
     >
-      <PopoverTrigger asChild>
-        {children || (
-          <Button
-            onKeyUp={(e) => e.preventDefault()}
-            variant="ghost"
-            tabIndex={-1}
-            className={cn(
-              "relative h-10 w-full justify-start text-sm items-center px-3 text-sm text-muted-foreground border bg-background ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-lg",
-              open ? "rounded-b-none border-b-0 hover:shadow-sm hover:bg-neutral-100 scale-105 ring-neutral-300" : "",
-              className,
-            )}
-            type="button"
-            onMouseDown={(e) => e.preventDefault()} // Prevents focus loss
-          >
-            <span
-              className="flex items-center w-full gap-2 text-muted-foreground"
+      <div className={open ? "mx-2 md:mx-0" : ""}>
+        <PopoverTrigger asChild>
+          {children || (
+            <Button
+              onKeyUp={(e) => e.preventDefault()}
+              variant="ghost"
               tabIndex={-1}
-            >
-              <Search className="size-4 " aria-hidden="true" />
-              <Input
-                ref={inputRef}
-                value={query}
-                onChange={handleInputChange}
-                placeholder={placeholder}
-                autoFocus={false}
-                className="border-0 bg-transparent shadow-none w-full focus-visible:ring-0"
-                tabIndex={-1}
-                aria-label="Search documents, folders, and templates"
-                aria-expanded={open}
-                aria-haspopup="listbox"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-activedescendant={
-                  results.length > 0
-                    ? `search-option-${selectedIndex}`
-                    : undefined
-                }
-              />
-            </span>
-            <kbd
               className={cn(
-                "animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium  sm:flex",
-                open ? "opacity-0" : "opacity-100",
+                "glass-button-primitive relative h-10 w-full justify-start text-sm items-center px-3 text-sm text-muted-foreground border bg-background/70 ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-lg",
+                open
+                  ? "rounded-b-none border-b-0 hover:shadow-sm hover:bg-background/70 scale-105 ring-neutral-300"
+                  : "",
+                className,
               )}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()} // Prevents focus loss
             >
-              {shortcut.map((key, index) => (
-                <React.Fragment key={key}>
-                  {index > 0 && "+"}
-                  <span>{key}</span>
-                </React.Fragment>
-              ))}
-            </kbd>
-          </Button>
-        )}
-      </PopoverTrigger>
-      <PopoverContent
-        align="center"
-        sideOffset={0} // Removes the gap
-        className="glass-button-primitive bg-transparent backdrop-blur-sm overflow-hidden rounded-b-lg rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
-        // hideCloseButton
-      >
-        {/*  Search Results */}
-        <div
-          className="max-h-96 overflow-y-auto p-1"
-          role="listbox"
-          aria-label="Search results"
-        >
-          {results.length > 0 ? (
-            results.map((item, index) => {
-              const IconComponent = getIconByType(item.type, item.icon);
-              const isSelected = selectedIndex === index;
-
-              return (
-                <button
-                  key={item.id}
-                  ref={(el) => {
-                    optionRefs.current[index] = el;
-                  }}
-                  id={`search-option-${index}`}
-                  onClick={() => {
-                    item.onClick();
-                    // Don't close search for search-type actions on judgments page
-                    if (!item.id.startsWith("search-")) {
-                      searchActions.close();
-                    }
-                  }}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring",
-                    isSelected
-                      ? "bg-accent text-accent-foreground"
-                      : "hover:bg-accent hover:text-accent-foreground",
-                  )}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-label={`${item.title} - ${item.type}${item.description ? ` - ${item.description}` : ""}`}
+              <span
+                className="flex items-center w-full gap-2 text-muted-foreground"
+                tabIndex={-1}
+              >
+                <Search className="size-4 " aria-hidden="true" />
+                <Input
+                  ref={inputRef}
+                  value={query}
+                  onChange={handleInputChange}
+                  placeholder={placeholder}
+                  autoFocus={false}
+                  className="border-0 bg-transparent shadow-none w-full focus-visible:ring-0"
                   tabIndex={-1}
-                >
-                  <span
-                    className={cn(
-                      "flex-shrink-0",
-                      isSelected
-                        ? "text-accent-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <IconComponent className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate">{item.title}</div>
-                    {item.subtitle && (
-                      <div className="text-xs text-muted-foreground truncate">
-                        {item.subtitle}
-                      </div>
-                    )}
-                    {item.description && (
-                      <div className="text-xs text-muted-foreground/70 truncate">
-                        {item.description}
-                      </div>
-                    )}
-                  </div>
-                  {item.type && (
-                    <span className="text-xs text-muted-foreground/50 capitalize">
-                      {item.type}
-                    </span>
-                  )}
-                </button>
-              );
-            })
-          ) : (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-              {query
-                ? "No results found."
-                : "Type to search documents, folders, templates..."}
-            </div>
+                  aria-label="Search documents, folders, and templates"
+                  aria-expanded={open}
+                  aria-haspopup="listbox"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    results.length > 0
+                      ? `search-option-${selectedIndex}`
+                      : undefined
+                  }
+                />
+              </span>
+              <kbd
+                className={cn(
+                  "animate-fade-in pointer-events-none ml-auto hidden h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium  sm:flex",
+                  open ? "opacity-0" : "opacity-100",
+                )}
+              >
+                {shortcut.map((key, index) => (
+                  <React.Fragment key={key}>
+                    {index > 0 && "+"}
+                    <span>{key}</span>
+                  </React.Fragment>
+                ))}
+              </kbd>
+            </Button>
           )}
-        </div>
-      </PopoverContent>
+        </PopoverTrigger>
+        <PopoverContent
+          align="center"
+          sideOffset={0} // Removes the gap
+          className="glass-button-primitive bg-background/50 overflow-hidden rounded-b-lg rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
+          // hideCloseButton
+        >
+          {/*  Search Results */}
+          <div
+            className="max-h-96 overflow-y-auto p-1"
+            role="listbox"
+            aria-label="Search results"
+          >
+            {results.length > 0 ? (
+              results.map((item, index) => {
+                const IconComponent = getIconByType(item.type, item.icon);
+                const isSelected = selectedIndex === index;
+
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      optionRefs.current[index] = el;
+                    }}
+                    id={`search-option-${index}`}
+                    onClick={() => {
+                      item.onClick();
+                      // Don't close search for search-type actions on judgments page
+                      if (!item.id.startsWith("search-")) {
+                        searchActions.close();
+                      }
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring",
+                      isSelected
+                        ? "bg-accent text-accent-foreground"
+                        : "hover:bg-accent hover:text-accent-foreground",
+                    )}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-label={`${item.title} - ${item.type}${item.description ? ` - ${item.description}` : ""}`}
+                    tabIndex={-1}
+                  >
+                    <span
+                      className={cn(
+                        "flex-shrink-0",
+                        isSelected
+                          ? "text-accent-foreground"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      <IconComponent className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium truncate">{item.title}</div>
+                      {item.subtitle && (
+                        <div className="text-xs text-muted-foreground truncate">
+                          {item.subtitle}
+                        </div>
+                      )}
+                      {item.description && (
+                        <div className="text-xs text-muted-foreground/70 truncate">
+                          {item.description}
+                        </div>
+                      )}
+                    </div>
+                    {item.type && (
+                      <span className="text-xs text-muted-foreground/50 capitalize">
+                        {item.type}
+                      </span>
+                    )}
+                  </button>
+                );
+              })
+            ) : (
+              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+                {query
+                  ? "No results found."
+                  : "Type to search documents, folders, templates..."}
+              </div>
+            )}
+          </div>
+        </PopoverContent>
+      </div>
     </Popover>
   );
 }

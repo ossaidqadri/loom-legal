@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { AuthInitializer } from "@/components/common/auth-init";
+import { AuthSync } from "@/components/common/auth-sync";
 import { SettingsDialog } from "@/components/common/setting-dialog";
-import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { OfflineBanner } from "@/components/common/offline-banner";
+import { ServiceWorkerUpdatePrompt } from "@/components/common/sw-update-prompt";
 // Initialize global CloudStore watchers (subscription starts automatically)
-import "@/state/cloudstore-data";
+// import "@/state/cloudstore-data";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   // const isDevelopment = process.env.NODE_ENV === "development";
@@ -17,7 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   //   // Console redirect for development
   //   if (isDevelopment && debugMode) {
   //     // Add console redirect logic if needed
-  //     console.log("Lexa UI initialized in development mode");
+  //     console.log("Loom Legal UI initialized in development mode");
   //   }
 
   //   // Load Stats.js for development
@@ -49,12 +50,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <AuthInitializer />
+      <AuthSync />
       <SettingsDialog />
       <Toaster />
-      <OnboardingProvider>
-        {children}
-      </OnboardingProvider>
+      <OfflineBanner />
+      <ServiceWorkerUpdatePrompt />
+      {children}
     </>
   );
 }

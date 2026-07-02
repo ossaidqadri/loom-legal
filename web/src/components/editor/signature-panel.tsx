@@ -17,7 +17,10 @@ import { cn } from "@/lib/utils";
 interface SignaturePanelProps {
   isOpen: boolean;
   onClose: () => void;
-  onPlaceSignature: (dataUrl: string, signatureType: "signature" | "initial") => void;
+  onPlaceSignature: (
+    dataUrl: string,
+    signatureType: "signature" | "initial",
+  ) => void;
   document: Document | null;
   signatureCount: number;
   isSignatureRequest?: boolean;
@@ -84,7 +87,9 @@ export function SignaturePanel({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MousePointer className="w-5 h-5" />
-            {signatureType === "signature" ? "Sign with Signature" : "Sign with Initial"}
+            {signatureType === "signature"
+              ? "Sign with Signature"
+              : "Sign with Initial"}
           </DialogTitle>
           <DialogDescription>
             {signatureType === "signature"
@@ -97,7 +102,10 @@ export function SignaturePanel({
             )}
             {signatureContext?.bulkSign && signatureContext?.pendingMarkIds && (
               <span className="block mt-2 text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
-                ℹ️ This signature will be applied to all {signatureContext.pendingMarkIds.length} pending mark{signatureContext.pendingMarkIds.length !== 1 ? "s" : ""} for you
+                ℹ️ This signature will be applied to all{" "}
+                {signatureContext.pendingMarkIds.length} pending mark
+                {signatureContext.pendingMarkIds.length !== 1 ? "s" : ""} for
+                you
               </span>
             )}
           </DialogDescription>
@@ -107,7 +115,10 @@ export function SignaturePanel({
           {/* Signature count badge */}
           {signatureCount > 0 && (
             <div className="flex items-center gap-2">
-              <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+              <span
+                className="text-white text-xs px-2 py-1 rounded-full"
+                style={{ backgroundColor: "var(--lexa-primary)" }}
+              >
                 {signatureCount} signature{signatureCount > 1 ? "s" : ""} on
                 document
               </span>
@@ -163,7 +174,8 @@ export function SignaturePanel({
                     disabled={!signActive}
                     onClick={placeSignature}
                     variant="default"
-                    className="bg-primary/40 hover:bg-primary/50"
+                    className="text-white"
+                    style={{ backgroundColor: "var(--lexa-primary)" }}
                   >
                     Sign Mark
                   </Button>

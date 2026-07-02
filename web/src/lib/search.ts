@@ -231,7 +231,7 @@ const searchableTemplates: SearchableItem[] = templatesData.map(
     type: "template" as any,
     tags: template.tags,
     category: template.group,
-    path: `/new?template=${template.id}`,
+    path: `/document/new/templates?template=${template.id}`,
     meta: template,
   }),
 );

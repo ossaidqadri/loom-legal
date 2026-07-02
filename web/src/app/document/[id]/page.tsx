@@ -2,14 +2,14 @@
 
 import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 import { $auth } from "@/state/auth";
 import { editorUIState } from "@/state/editor";
 import { searchActions } from "@/state/search";
-import { useCloudStore } from "@/hooks/use-cloudstore";
-import cloudStore from "@/lib/cloudstore";
 import type { Document } from "@shared-types";
+import { $collections } from "@/state/collections";
+import { onboardingToasts } from "@/lib/onboarding-toasts";
 
 // Lazy load heavy components
 const Editor = dynamic(() => import("@/components/editor/editor"), {
@@ -40,6 +40,7 @@ export default function DocumentPage({
   params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const authState = useStore($auth);
   // const { getDocument } = useCloudStore();
   const [documentId, setDocumentId] = React.useState<string | null>(null);
@@ -60,23 +61,18 @@ export default function DocumentPage({
 
   // Update page title when document data is available
   useEffect(() => {
-    if (!documentId || !cloudStore) return;
+    if (!documentId) return;
 
-    // Set up a watcher for the document
-    const documentsCollection = cloudStore.collection("documents");
-    const query = cloudStore.query.where("_id", "EQUAL", documentId);
-
-    const unwatch = documentsCollection.watch(query, ({ collection }: { collection: any[] }) => {
-      const doc = collection[0] as Document | undefined;
+    // Subscribe to collections store to get document updates for page title
+    const unsubscribe = $collections.subscribe((collections) => {
+      const doc = collections?.documents?.find((d) => d._id === documentId);
       if (doc) {
-        document.title = `${doc.title} | Lexa Document Editor`;
+        document.title = `${doc.title} | Loom Legal Document Editor`;
       }
     });
 
     return () => {
-      if (unwatch && typeof unwatch.stop === "function") {
-        unwatch.stop();
-      }
+      unsubscribe();
     };
   }, [documentId]);
 
@@ -105,7 +101,10 @@ export default function DocumentPage({
 
       // Only apply padding on desktop (md breakpoint = 768px)
       const isDesktop = window.innerWidth >= 768;
-      const totalSidebarWidth = isDesktop ? (state.isAIPanelOpen ? 320 : 0) + (state.isCommentsSidebarOpen ? 320 : 0) : 0;
+      const totalSidebarWidth = isDesktop
+        ? (state.isAIPanelOpen ? 320 : 0) +
+          (state.isCommentsSidebarOpen ? 320 : 0)
+        : 0;
 
       if (header) {
         header.style.paddingRight = `${totalSidebarWidth}px`;
@@ -117,6 +116,22 @@ export default function DocumentPage({
       unsubscribe();
     };
   }, [authState.user, authState.isLoading, documentId, router, isChecking]);
+
+  // Editor onboarding
+  useEffect(() => {
+    const isOnboarding = searchParams.get("onboarding") === "true";
+    const templateSelected =
+      localStorage.getItem("lexa-onboarding-template-selected") === "true";
+
+    if (isOnboarding && templateSelected && documentId) {
+      setTimeout(() => {
+        onboardingToasts.editor.start(() => {
+          localStorage.setItem("lexa-onboarding-editor-completed", "true");
+          router.push("/home?onboarding=fileManagement");
+        });
+      }, 2000);
+    }
+  }, [searchParams, documentId, router]);
 
   if (isChecking || authState.isLoading || !authState.user || !documentId) {
     return (
@@ -133,10 +148,7 @@ export default function DocumentPage({
       hideSearch={true}
       editorHeaderContent={<EditorHeaderContent documentId={documentId} />}
     >
-      <Editor
-        documentId={documentId}
-        hocusPocusHost="http://localhost:4321"
-      />
+      <Editor documentId={documentId} />
     </ReactHome>
   );
 }

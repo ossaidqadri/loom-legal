@@ -1,10 +1,9 @@
-import { Suspense } from "react";
-import ResetPasswordClient from "./reset-password-client";
+import { UserProfile } from '@clerk/nextjs'
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-svh items-center justify-center">Loading...</div>}>
-      <ResetPasswordClient />
-    </Suspense>
-  );
+    <div className="flex min-h-svh items-center justify-center p-4">
+      <UserProfile />
+    </div>
+  )
 }

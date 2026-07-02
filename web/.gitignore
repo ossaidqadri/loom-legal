@@ -11,6 +11,7 @@
 !.yarn/versions
 qwen.md
 pnpm-lock.yaml
+package-lock.json
 CLAUDE.md
 # testing`no mn
 /coverage
@@ -31,6 +32,7 @@ npm-debug.log*
 test-results
 playwright-report
 yarn-debug.log*
+claude.md
 yarn-error.log*
 .pnpm-debug.log*
 
@@ -46,4 +48,14 @@ yarn-error.log*
 next-env.d.ts
 .env
 
-pnpm-lock.yaml
+pnpm-lock.yamlbunfig.toml
+
+
+# Authentication tokens
+.npmrc
+
+# Firebase admin SDK (contains credentials)
+/loom-legal-74e14-firebase-adminsdk-fbsvc-259ac0e917.json
+
+# clerk configuration (can include secrets)
+/.clerk/

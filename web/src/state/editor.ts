@@ -1,9 +1,12 @@
 import type { Editor } from "@tiptap/react";
 import { atom, computed } from "nanostores";
 import { debounce } from "../lib/utils";
+import { generatePaginationConfig } from "../lib/page-config";
+import type { PageSettings } from "../lib/page-config";
 
 // Editor instance
 export const editorInstance = atom<Editor | null>(null);
+export const $pageSettingsDialogOpen = atom<boolean>(false);
 
 // AI prompt state
 export const aiPromptState = atom({
@@ -55,6 +58,7 @@ export const editorUIState = atom({
   saveStatus: "idle" as "idle" | "saving" | "saved" | "error",
   lastSaved: null as Date | null,
   saveErrorMessage: null as string | null,
+  hasUnsavedChanges: false,
 });
 
 // Editor format state for toolbar buttons
@@ -70,6 +74,10 @@ export const editorFormatState = atom({
   isHeading1: false,
   isHeading2: false,
   isTable: false,
+  isAlignLeft: false,
+  isAlignCenter: false,
+  isAlignRight: false,
+  isAlignJustify: false,
 });
 
 // Computed values
@@ -93,6 +101,33 @@ export const canRedo = computed(editorInstance, (editor) => {
     return false;
   }
 });
+
+// Computed pagination config from page settings
+// Uses a simplified single margin system
+export const paginationConfig = computed(pageSettingsState, (settings) => {
+  const pageSettings: PageSettings = {
+    pageSize: settings.pageSize as any,
+    orientation: settings.orientation as any,
+    margins: {
+      top: settings.marginTop,
+      right: settings.marginRight,
+      bottom: settings.marginBottom,
+      left: settings.marginLeft,
+    },
+    customDimensions:
+      settings.pageSize === "custom"
+        ? { width: settings.customWidth, height: settings.customHeight }
+        : undefined,
+  };
+
+  const config = generatePaginationConfig(pageSettings, {
+    pageGap: 20,
+    pageBreakBackground: "var(--secondary)",
+  });
+
+  return config;
+});
+
 // Actions
 export const editorActions = {
   // Editor management
@@ -131,6 +166,10 @@ export const editorActions = {
         isHeading1: editor.isActive("heading", { level: 1 }),
         isHeading2: editor.isActive("heading", { level: 2 }),
         isTable: editor.isActive("table"),
+        isAlignLeft: editor.isActive({ textAlign: "left" }),
+        isAlignCenter: editor.isActive({ textAlign: "center" }),
+        isAlignRight: editor.isActive({ textAlign: "right" }),
+        isAlignJustify: editor.isActive({ textAlign: "justify" }),
       });
 
       // Update table controls visibility
@@ -247,22 +286,130 @@ export const editorActions = {
 
   setParagraph: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setParagraph().run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setParagraph();
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading1: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 1 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 1 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setHeading2: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 2 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 2 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
+  },
+
+  setHeading3: () => {
+    const editor = editorInstance.get();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 3 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
+  },
+
+  setHeading4: () => {
+    const editor = editorInstance.get();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 4 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
+  },
+
+  setHeading5: () => {
+    const editor = editorInstance.get();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 5 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
+  },
+
+  setHeading6: () => {
+    const editor = editorInstance.get();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 6 });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   setSubtitle: () => {
     const editor = editorInstance.get();
-    editor?.chain().focus().setHeading({ level: 2 }).run();
+    if (!editor) return;
+
+    // Get current font family before changing node type
+    const attrs = editor.getAttributes("textStyle");
+    const fontFamily = attrs.fontFamily;
+
+    // Apply typography change and reapply font family in a single chain
+    const chain = editor.chain().focus().setHeading({ level: 2, class: "subtitle" });
+    if (fontFamily) {
+      chain.setFontFamily(fontFamily);
+    }
+    chain.run();
   },
 
   // Text alignment
@@ -342,7 +489,9 @@ export const editorActions = {
       ...current,
       isSignatureSidebarOpen: isOpen,
       // When closing the sidebar, also disable placement mode to avoid leaving editor in signing state
-      isSignaturePlacementMode: isOpen ? current.isSignaturePlacementMode : false,
+      isSignaturePlacementMode: isOpen
+        ? current.isSignaturePlacementMode
+        : false,
     });
   },
 
@@ -428,7 +577,7 @@ export const editorActions = {
         signedBy: { userId: string; email: string; name: string };
         signedAt: string;
       };
-    }>
+    }>,
   ) => {
     const editor = editorInstance.get();
     if (editor && !editor.isDestroyed) {
@@ -444,10 +593,69 @@ export const editorActions = {
   },
 
   // Insert signature at cursor position (legacy support)
-  insertSignature: (attributes: { signatureId: string; type: "signature" | "initial"; dataUrl: string }) => {
+  insertSignature: (attributes: {
+    signatureId: string;
+    type: "signature" | "initial";
+    dataUrl: string;
+  }) => {
     const editor = editorInstance.get();
     if (editor && !editor.isDestroyed) {
       editor.commands.setSignature(attributes);
     }
+  },
+
+  // Text color
+  setColor: (color: string) => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setColor(color).run();
+  },
+
+  unsetColor: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().unsetColor().run();
+  },
+
+  // Page breaks
+  insertPageBreak: () => {
+    const editor = editorInstance.get();
+    editor?.chain().focus().setPageBreak().run();
+  },
+
+  // Table of Contents
+  insertTableOfContents: () => {
+    const editor = editorInstance.get();
+    if (editor) {
+      editor.chain().focus().insertTableOfContents().run();
+    }
+  },
+
+  // Unsaved changes tracking
+  markAsChanged: () => {
+    const current = editorUIState.get();
+    if (!current.hasUnsavedChanges && current.saveStatus !== "saving") {
+      editorUIState.set({
+        ...current,
+        hasUnsavedChanges: true,
+      });
+    }
+  },
+
+  markAsSaved: () => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      hasUnsavedChanges: false,
+      saveStatus: "saved",
+      lastSaved: new Date(),
+    });
+  },
+
+  saveFailed: () => {
+    const current = editorUIState.get();
+    editorUIState.set({
+      ...current,
+      saveStatus: "error",
+      hasUnsavedChanges: true, // Keep unsaved changes flag since save failed
+    });
   },
 };

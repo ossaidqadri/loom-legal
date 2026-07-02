@@ -17,6 +17,10 @@ const typographyOptions = [
   { value: "normal", label: "Normal text" },
   { value: "heading1", label: "Heading 1" },
   { value: "heading2", label: "Heading 2" },
+  { value: "heading3", label: "Heading 3" },
+  { value: "heading4", label: "Heading 4" },
+  { value: "heading5", label: "Heading 5" },
+  { value: "heading6", label: "Heading 6" },
   { value: "subtitle", label: "Subtitle" },
 ];
 
@@ -42,6 +46,10 @@ export function TypographySelector({
       }
       if (attrs.level === 1) return "heading1";
       if (attrs.level === 2) return "heading2";
+      if (attrs.level === 3) return "heading3";
+      if (attrs.level === 4) return "heading4";
+      if (attrs.level === 5) return "heading5";
+      if (attrs.level === 6) return "heading6";
     }
 
     return "normal";
@@ -58,6 +66,18 @@ export function TypographySelector({
         break;
       case "heading2":
         editorActions.setHeading2();
+        break;
+      case "heading3":
+        editorActions.setHeading3();
+        break;
+      case "heading4":
+        editorActions.setHeading4();
+        break;
+      case "heading5":
+        editorActions.setHeading5();
+        break;
+      case "heading6":
+        editorActions.setHeading6();
         break;
       case "subtitle":
         editorActions.setSubtitle();
@@ -99,9 +119,17 @@ export function TypographySelector({
                   ? "text-base sm:text-lg font-semibold leading-none"
                   : option.value === "heading2"
                     ? "text-sm sm:text-base font-semibold leading-none"
-                    : option.value === "subtitle"
-                      ? "text-sm sm:text-base font-medium text-muted-foreground leading-none"
-                      : "text-xs sm:text-sm leading-none"
+                    : option.value === "heading3"
+                      ? "text-sm font-semibold leading-none"
+                      : option.value === "heading4"
+                        ? "text-sm font-medium leading-none"
+                        : option.value === "heading5"
+                          ? "text-xs sm:text-sm font-medium leading-none"
+                          : option.value === "heading6"
+                            ? "text-xs font-medium leading-none"
+                            : option.value === "subtitle"
+                              ? "text-sm sm:text-base font-medium text-muted-foreground leading-none"
+                              : "text-xs sm:text-sm leading-none"
               }
             >
               {option.label}

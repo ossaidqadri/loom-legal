@@ -29,6 +29,13 @@ export type {
   ILegalDocument,
 } from "./api/document";
 export type {
+  ITemplate,
+  ITemplateAccessResponse,
+  ITemplatesAPIResponse,
+  TemplateTier,
+  UserPlan,
+} from "./api/templates";
+export type {
   IAnalysis,
   IAnalysisCreateInput,
   IGreenFlag,
@@ -193,6 +200,39 @@ export interface DocumentCreateInput {
   format?: string;
   folderId?: string;
   pageSettings?: any;
+}
+
+export interface ChatMessage {
+  id: string;
+  chatId: string;
+  role: "user" | "assistant";
+  content: string;
+  sequence: number;
+  reasoning?: string;
+  sources?: Array<{ title: string; url: string }>;
+  attachments?: Array<{
+    name: string;
+    size: number;
+    type: string;
+    isUploading?: boolean;
+    hasError?: boolean;
+  }>;
+  createdAt: string | Date;
+}
+
+export interface ChatConversation {
+  id: string;
+  title: string;
+  ownerId: string;
+  preview: string;
+  starred: boolean;
+  tags: string[];
+  sourceFileIds: string[];
+  createdAt: string | Date;
+  updatedAt: string | Date;
+  lastMessageAt?: string | Date | null;
+  messageCount?: number;
+  messages?: ChatMessage[];
 }
 
 // UI types

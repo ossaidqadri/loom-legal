@@ -1,5 +1,4 @@
 import { useStore } from "@nanostores/react";
-import cloudStore from "@repo/shadcn-ui/lib/cloudstore";
 import { $auth } from "@repo/shadcn-ui/state/auth";
 import {
   ArrowDown,
@@ -11,12 +10,16 @@ import {
   MessageSquare,
   PlusIcon,
   Shield,
-  Sparkles,
   Users,
+  PlayCircle,
+  Upload,
+  Folder,
 } from "lucide-react";
 import type * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { onboardingActions } from "@/state/onboarding";
 import {
   Accordion,
   AccordionContent,
@@ -32,10 +35,12 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
-import { useCloudStore } from "@/hooks/use-cloudstore";
+import { createFolder } from "@/lib/firestore-service";
+import { useDocumentUpload } from "@/hooks/use-document-upload";
 import { showToast } from "@/lib/toast";
-import { onboardingActions } from "@/state/onboarding";
+import { $collections } from "@/state/collections";
 import { Button } from "../../ui/button";
 import { CreateFolderDialog } from "../../ui/confirmation-dialog";
 import {
@@ -44,6 +49,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
+import { computed } from "nanostores";
 
 const data = {
   user: {
@@ -52,7 +58,7 @@ const data = {
     avatar: "/avatars/avatar-3.png",
   },
   navMain: [],
-  lexaEssentials: [
+  loomLegalEssentials: [
     {
       title: "Vault",
       url: "/vault",
@@ -64,7 +70,7 @@ const data = {
       icon: Users,
     },
     {
-      title: "Ask Lexa",
+      title: "Ask Loom Legal",
       url: "/chat",
       icon: MessageSquare,
     },
@@ -91,12 +97,14 @@ export function AppSidebar({
   pathname: string;
   folderId?: string;
 }) {
-  const { createDocument, createFolder, isReady } = useCloudStore();
+  const isReady = true;
   const authState = useStore($auth);
   const [isCreating, setIsCreating] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
   const [showCreateFolderDialog, setShowCreateFolderDialog] = useState(false);
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadFiles, isUploading, uploadingFiles } = useDocumentUpload();
 
   // Give auth state time to initialize
   useEffect(() => {
@@ -142,7 +150,10 @@ export function AppSidebar({
         );
       } else {
         setShowCreateFolderDialog(false);
-        showToast.success("Folder created", `"${name}" has been created successfully`);
+        showToast.success(
+          "Folder created",
+          `"${name}" has been created successfully`,
+        );
       }
     } catch (error) {
       showToast.error(
@@ -165,12 +176,57 @@ export function AppSidebar({
     router.push(`/document/new/templates?folderId=${targetFolderId}`);
   };
 
-  const handleQuickStart = (e?: React.MouseEvent) => {
+  const handleReplayOnboarding = (e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
 
-    console.log("Quick Start: Restarting onboarding tour");
-    onboardingActions.restartTour();
+    onboardingActions.restart();
+    toast.info("Starting onboarding guide");
+    router.push("/document/new/templates?onboarding=true");
+  };
+
+  const handleUploadClick = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
+    if (isChecking || !authState.user || authState.isLoading) return;
+
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    try {
+      const targetFolderId = folderId || authState.user?.id;
+      const results = await uploadFiles(files, targetFolderId);
+
+      const successCount = results.filter((r) => r.success).length;
+      const errorCount = results.filter((r) => !r.success).length;
+
+      if (successCount > 0) {
+        showToast.success(
+          "Upload successful",
+          `${successCount} document${successCount > 1 ? "s" : ""} uploaded successfully`,
+        );
+      }
+
+      if (errorCount > 0) {
+        const firstError = results.find((r) => !r.success)?.error;
+        showToast.error(
+          "Upload failed",
+          firstError ||
+            `${errorCount} document${errorCount > 1 ? "s" : ""} failed to upload`,
+        );
+      }
+    } catch (error) {
+      showToast.error("Upload failed", "An unexpected error occurred");
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
   };
 
   return (
@@ -179,8 +235,21 @@ export function AppSidebar({
         <SidebarMenu className="p-0">
           <SidebarMenuItem className="px-2">
             <SidebarMenuButton asChild>
-              <a href="/home" className="flex items-center gap-2">
-                <img src="/logo-black.svg" alt="Lexa" className="h-6 w-auto" />
+              <a
+                href="/home"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  const sidebar = document.querySelector('[data-mobile="true"]');
+                  if (sidebar) {
+                    // Close mobile sidebar when clicking on logo
+                    const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                    if (closeBtn) {
+                      (closeBtn as HTMLButtonElement).click();
+                    }
+                  }
+                }}
+              >
+                <img src="/logo-new.svg" alt="Loom Legal" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -189,37 +258,31 @@ export function AppSidebar({
 
       <SidebarContent className="flex flex-col">
         <div className="px-2 mt-4">
-          <div className="flex items-center">
-            <Button
-              variant="ghost"
-              className={"border border-r-1 rounded-r-none"}
-              onClick={(e) => handleNewDocument(e)}
-              disabled={isChecking || !authState.user || authState.isLoading}
-            >
-              {" "}
-              <div className="relative z-10 flex items-center gap-2 font-medium">
-                <PlusIcon className="w-4 h-4 " />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <SidebarMenuButton
+                className="w-full"
+                disabled={isChecking || !authState.user || authState.isLoading}
+              >
+                <PlusIcon className="w-4 h-4" />
+                <span>New</span>
+              </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem onClick={(e) => handleNewDocument(e)}>
+                <FileText className="w-4 h-4 mr-2" />
                 New Document
-              </div>
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className={"border rounded-l-none border-l-0 px-2"}
-                >
-                  <ArrowDown className="" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
-                  Create Folder
-                </DropdownMenuItem>
-                {/* <DropdownMenuItem>Create doc</DropdownMenuItem>
-                <DropdownMenuItem>Create thingy</DropdownMenuItem> */}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => handleNewFolder(e)}>
+                <Folder className="w-4 h-4 mr-2" />
+                New Folder
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => handleUploadClick(e)}>
+                <Upload className="w-4 h-4 mr-2" />
+                Upload File
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         {/* <NavMain items={data.navMain} /> */}
         <div className="px-2">
@@ -227,12 +290,23 @@ export function AppSidebar({
             tooltip={"Home"}
             asChild
             className={
-              pathname === "/home"
-                ? "bg-accent text-accent-foreground"
-                : ""
+              pathname === "/home" ? "bg-accent text-accent-foreground" : ""
             }
           >
-            <a href={"/home"} className="flex items-center justify-between">
+            <a
+              href={"/home"}
+              className="flex items-center justify-between"
+              onClick={() => {
+                const sidebar = document.querySelector('[data-mobile="true"]');
+                if (sidebar) {
+                  // Close mobile sidebar when clicking on navigation link
+                  const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                  if (closeBtn) {
+                    (closeBtn as HTMLButtonElement).click();
+                  }
+                }
+              }}
+            >
               <div className="flex items-center gap-2">
                 <HomeIcon className="w-4 h-4 " />
                 <span>Home</span>
@@ -248,27 +322,26 @@ export function AppSidebar({
           >
             <AccordionItem value="essentials" className="border-none">
               <AccordionTrigger className="text-sm font-medium text-muted-foreground py-2 px-0 hover:no-underline">
-                Lexa Essentials
+                Loom Legal Essentials
               </AccordionTrigger>
               <AccordionContent className="px-0 pb-2">
                 <div>
-                  <SidebarMenuButton
-                    asChild
-                    onClick={handleQuickStart}
-                  >
-                    <a className="flex items-center justify-between cursor-pointer">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 " />
-                        <span>Quick Start</span>
-                      </div>
-                    </a>
-                  </SidebarMenuButton>
-                  {data.lexaEssentials.map((item) => (
-                    <SidebarMenuButton
-                      key={item.title}
-                      asChild
-                    >
-                      <a href={item.url} className="flex items-center justify-between">
+                  {data.loomLegalEssentials.map((item) => (
+                    <SidebarMenuButton key={item.title} asChild>
+                      <a
+                        href={item.url}
+                        className="flex items-center justify-between"
+                        onClick={() => {
+                          const sidebar = document.querySelector('[data-mobile="true"]');
+                          if (sidebar) {
+                            // Close mobile sidebar when clicking on navigation link
+                            const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                            if (closeBtn) {
+                              (closeBtn as HTMLButtonElement).click();
+                            }
+                          }
+                        }}
+                      >
                         <div className="flex items-center gap-2">
                           <item.icon className="w-4 h-4 " />
                           <span>{item.title}</span>
@@ -299,37 +372,87 @@ export function AppSidebar({
             </AccordionItem> */}
           </Accordion>
           <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-            Lexa Pro
+            Loom Legal Pro
           </span>
 
           <div className="space-y-1 pt-1.5">
             <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="/home#pricing">
+              <a
+                href="https://loom.legal"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  const sidebar = document.querySelector('[data-mobile="true"]');
+                  if (sidebar) {
+                    // Close mobile sidebar when clicking on navigation link
+                    const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                    if (closeBtn) {
+                      (closeBtn as HTMLButtonElement).click();
+                    }
+                  }
+                }}
+              >
                 <ArrowUpRight className="w-4 h-4 " />
-                <span>Lexa Pro</span>
+                <span>Loom Legal Pro</span>
                 {/* DO NOT REMOVE (for claude) */}
-                {/* <GradientText className="font-bold" text="Lexa Pro" /> */}
-              </a>
-            </SidebarMenuButton>
-            <SidebarMenuButton asChild className="w-full justify-start">
-              <a href="/about">
-                <InfoIcon className="w-4 h-4 " />
-                <span>About Lexa Pro</span>
+                {/* <GradientText className="font-bold" text="Loom Legal Pro" /> */}
               </a>
             </SidebarMenuButton>
           </div>
           <span className="text-sm font-medium text-muted-foreground py-1.5 px-0 hover:no-underline">
-            About Lexa
+            About Loom Legal
           </span>
 
           <div className="space-y-1 pt-1.5">
+            <SidebarMenuButton asChild className="w-full justify-start">
+              <a
+                href="https://loom.legal/about"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  const sidebar = document.querySelector('[data-mobile="true"]');
+                  if (sidebar) {
+                    // Close mobile sidebar when clicking on navigation link
+                    const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                    if (closeBtn) {
+                      (closeBtn as HTMLButtonElement).click();
+                    }
+                  }
+                }}
+              >
+                <InfoIcon className="w-4 h-4 " />
+                <span>About Loom Legal Pro</span>
+              </a>
+            </SidebarMenuButton>
+            <SidebarMenuButton
+              asChild
+              className="w-full justify-start"
+              onClick={handleReplayOnboarding}
+            >
+              <button type="button">
+                <PlayCircle className="w-4 h-4 " />
+                <span>Getting Started Guide</span>
+              </button>
+            </SidebarMenuButton>
             {data.otherMenus.map((item) => (
               <SidebarMenuButton
                 key={item.title}
                 asChild
                 className="w-full justify-start"
               >
-                <a href={item.url}>
+                <a
+                  href={item.url}
+                  onClick={() => {
+                    const sidebar = document.querySelector('[data-mobile="true"]');
+                    if (sidebar) {
+                      // Close mobile sidebar when clicking on navigation link
+                      const closeBtn = sidebar.querySelector('button[data-slot="sheet-close"]');
+                      if (closeBtn) {
+                        (closeBtn as HTMLButtonElement).click();
+                      }
+                    }
+                  }}
+                >
                   <item.icon className="w-4 h-4 " />
                   <span>{item.title}</span>
                 </a>
@@ -347,27 +470,68 @@ export function AppSidebar({
         onConfirm={handleCreateFolderConfirm}
         isLoading={isCreating}
       />
+
+      {/* Hidden file input for upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".doc,.docx,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
+        multiple
+        onChange={handleFileChange}
+        className="hidden"
+        aria-label="Upload document files"
+      />
+
+      {/* Upload Progress Indicator */}
+      {isUploading && uploadingFiles.size > 0 && (
+        <div
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-card dark:bg-card rounded-xl shadow-2xl border border-border p-4 min-w-[300px] max-w-[90vw] sm:max-w-[400px]"
+          role="status"
+          aria-live="polite"
+          aria-label="Upload progress"
+        >
+          <h4 className="font-semibold text-sm mb-3 text-foreground">
+            Uploading Documents
+          </h4>
+          <div className="space-y-3">
+            {Array.from(uploadingFiles.entries()).map(([id, fileInfo]) => (
+              <div key={id} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="truncate max-w-[200px] text-foreground">
+                    {fileInfo.name}
+                  </span>
+                  <span className="text-muted-foreground font-medium">
+                    {fileInfo.progress}%
+                  </span>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                  <div
+                    className="bg-primary h-2 rounded-full transition-all duration-300 ease-out"
+                    style={{ width: `${fileInfo.progress}%` }}
+                    role="progressbar"
+                    aria-valuenow={fileInfo.progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </Sidebar>
   );
 }
 
 export function AccountStorage() {
-  const [size, setSize] = useState(0);
   const authState = useStore($auth);
-  useEffect(() => {
-    if (!authState.user || authState.isLoading) return;
-    cloudStore
-      .collection("documents")
-      .watch(
-        cloudStore.query
-          .where("owner", "EQUAL", authState.user.id)
-          .orderBy("timestamp.updatedAt", "DESCENDING"),
-        (d: any) => {
-          if (d.error) return;
-          setSize(d.collection.length);
-        },
-      );
-  }, [authState.user, authState.isLoading]);
+  const documents = useStore(
+    computed($collections, (state: { documents: any }) => state.documents),
+  );
+  console.log(documents, "documents");
+  // Calculate size based on collections store with null safety
+  const size = documents?.length ?? 0;
+
   return (
     <div className="px-2 py-3 border-t">
       <div className="flex items-center justify-between mb-1.5">

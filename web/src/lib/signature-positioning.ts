@@ -54,7 +54,7 @@ export function getPageDimensions(pageSettings?: any): PageDimensions {
  */
 export function getAbsolutePosition(
   zone: SignatureZone,
-  pageDimensions: PageDimensions
+  pageDimensions: PageDimensions,
 ): AbsolutePosition {
   const { pageHeight, pageGap } = pageDimensions;
 
@@ -82,8 +82,11 @@ export function getPageRelativePosition(
   absoluteY: number,
   width: number,
   height: number,
-  pageDimensions: PageDimensions
-): { pageNumber: number; position: { x: number; y: number; width: number; height: number } } {
+  pageDimensions: PageDimensions,
+): {
+  pageNumber: number;
+  position: { x: number; y: number; width: number; height: number };
+} {
   const { pageHeight, pageGap } = pageDimensions;
 
   // Calculate which page this Y coordinate falls on
@@ -128,7 +131,7 @@ export function getPageRelativePosition(
  */
 export function getTotalDocumentHeight(
   pageCount: number,
-  pageDimensions: PageDimensions
+  pageDimensions: PageDimensions,
 ): number {
   const { pageHeight, pageGap } = pageDimensions;
 
@@ -141,7 +144,7 @@ export function getTotalDocumentHeight(
  */
 export function getZonesForUser(
   zones: SignatureZone[] | undefined,
-  userEmail: string
+  userEmail: string,
 ): SignatureZone[] {
   if (!zones) return [];
   return zones.filter((zone) => zone.assignedTo.email === userEmail);
@@ -154,15 +157,15 @@ export function getZonesForUser(
 export function getSignatureForZone(
   zone: SignatureZone,
   // @ts-ignore
-  signatures: Document["signatures"]
-// @ts-ignore
+  signatures: Document["signatures"],
+  // @ts-ignore
 ): Document["signatures"][number] | undefined {
   if (!signatures) return undefined;
 
   // @ts-ignore
   return signatures.find(
     (sig) =>
-      sig.signedBy.email === zone.assignedTo.email && sig.type === zone.type
+      sig.signedBy.email === zone.assignedTo.email && sig.type === zone.type,
   );
 }
 
@@ -171,7 +174,7 @@ export function getSignatureForZone(
  */
 export function areAllUserZonesSigned(
   zones: SignatureZone[] | undefined,
-  userEmail: string
+  userEmail: string,
 ): boolean {
   const userZones = getZonesForUser(zones, userEmail);
   if (userZones.length === 0) return false;

@@ -40,6 +40,9 @@ export class DocumentAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -73,6 +76,9 @@ export class DocumentAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -96,6 +102,9 @@ export class DocumentAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -124,6 +133,9 @@ export class DocumentAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -148,6 +160,9 @@ export class DocumentAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -177,6 +192,9 @@ export class DocumentAPIService {
         },
       );
 
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {
@@ -206,6 +224,9 @@ export class DocumentAPIService {
       const response = await fetch(
         `${this.baseUrl}${API_CONFIG.BACKEND.ENDPOINTS.HEALTH}`,
       );
+      if (!response.ok) {
+        return { success: false, error: `HTTP ${response.status}` };
+      }
       return await response.json();
     } catch (error) {
       return {

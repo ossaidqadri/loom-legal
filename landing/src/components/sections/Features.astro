@@ -1,0 +1,99 @@
+---
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { FloatingElement } from '@/components/interactive/FloatingElement';
+import { CollaborationAvatars } from '@/components/interactive/CollaborationAvatars';
+import { Image } from 'astro:assets';
+import feature1 from '@/assets/features/feature-1.png';
+import feature2 from '@/assets/features/feature-2.gif';
+import feature3 from '@/assets/features/feature-3.png';
+import avatar1 from '@/assets/features/avatar-1.jpg';
+import avatar2 from '@/assets/features/avatar-2.jpg';
+import avatar3 from '@/assets/features/avatar-3.jpg';
+import avatar4 from '@/assets/features/avatar-4.jpg';
+import avatar5 from '@/assets/features/avatar-5.jpg';
+
+const features = [
+  {
+    title: 'Intuitive drag & drop editor',
+    description: 'Create legally binding contracts effortlessly with a user-friendly interface.',
+    image: feature1,
+    animated: true,
+    type: 'floating',
+  },
+  {
+    title: 'Advanced e-signing',
+    description: 'Only e-signing platform that can save you in legal courts as a solid evidence.',
+    image: feature2,
+    animated: false,
+  },
+  {
+    title: 'Real-time collaboration',
+    description: 'Work seamlessly with your team, get instant feedback.',
+    image: feature3,
+    animated: true,
+    type: 'collaboration',
+  },
+];
+
+const avatars = [
+  { src: avatar1, alt: 'Team member 1' },
+  { src: avatar2, alt: 'Team member 2' },
+  { src: avatar3, alt: 'Team member 3' },
+  { src: avatar4, alt: 'Team member 4' },
+  { src: avatar5, alt: 'Team member 5' },
+];
+---
+
+<section class="section-spacing bg-background">
+  <div class="container-wide">
+    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12 md:mb-16">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-5 md:mb-6">
+        <span class="blur-text">The</span>
+        <span class="blur-text"> ultimate</span>
+        <span class="blur-text"> toolkit</span>
+        <span class="blur-text"> for</span>
+        <span class="blur-text text-gradient"> SMEs</span>
+        <br />
+        <span class="blur-text">&</span>
+        <span class="blur-text"> Law</span>
+        <span class="blur-text"> Firms</span>
+      </h2>
+      <p class="text-sm sm:text-base md:text-lg text-muted-foreground">
+        Everything you need to create, prototype, and collaborate—all in a<br />
+        single, easy-to-use platform.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 md:gap-8">
+      {features.map((feature, index) => (
+        <Card client:visible class="group">
+          <div class="aspect-[4/3] overflow-hidden rounded-t-2xl bg-muted relative">
+            {feature.animated && feature.type === 'floating' ? (
+              <FloatingElement
+                client:visible
+                iconSrc="/assets/features/feature-1-word-icon.png"
+                toolbarSrc="/assets/features/feature-1-toolbar-image.png"
+              />
+            ) : feature.animated && feature.type === 'collaboration' ? (
+              <CollaborationAvatars
+                client:visible
+                avatars={avatars}
+                backgroundSrc="/assets/features/feature-3.png"
+              />
+            ) : (
+              <Image
+                src={feature.image}
+                alt={feature.title}
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            )}
+          </div>
+          <CardHeader>
+            <CardTitle>{feature.title}</CardTitle>
+            <CardDescription>{feature.description}</CardDescription>
+          </CardHeader>
+        </Card>
+      ))}
+    </div>
+  </div>
+</section>

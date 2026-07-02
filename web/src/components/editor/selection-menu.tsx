@@ -15,7 +15,7 @@ interface SelectionMenuProps {
   position: { x: number; y: number };
   onComment: () => void;
   onExplain?: () => void;
-  onAskLexa: () => void;
+  onAskLoomLegal: () => void;
   onSummarize?: () => void;
   onAnalyze?: () => void;
 }
@@ -25,7 +25,7 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
   position,
   onComment,
   onExplain,
-  onAskLexa,
+  onAskLoomLegal,
   onSummarize,
   onAnalyze,
 }) => {
@@ -76,8 +76,8 @@ export const SelectionMenu: React.FC<SelectionMenuProps> = ({
   const actions = [
     {
       icon: Sparkles,
-      label: "Ask Lexa",
-      onClick: onAskLexa,
+      label: "Ask Loom Legal",
+      onClick: onAskLoomLegal,
     },
     onSummarize && {
       icon: LibraryBig,

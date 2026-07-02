@@ -3,42 +3,35 @@ import { useFolders } from "@repo/shadcn-ui/hooks/use-folders";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import cloudStore from "@/lib/cloudstore";
+import { createFolder } from "@/lib/firestore-service";
 import { $auth } from "@/state/auth";
 
 export function CreateFolderTest() {
   const [folderName, setFolderName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { user } = useStore($auth);
-  const { folders } = useFolders(undefined);
 
   const handleCreateFolder = async () => {
-    if (!folderName.trim() || !cloudStore || !user) return;
+    if (!folderName.trim() || !user) return;
 
     setIsCreating(true);
-    setError(null);
 
     try {
-      const foldersCollection = cloudStore.collection("folders");
-      await foldersCollection.add({
+      await createFolder({
         name: folderName.trim(),
-        parent: user.id,
         tags: [],
         category: "general",
         parents: [user.id],
         permissions: {
           owner: user.id,
-          viewers: [],
-          editors: [],
+          sharedWith: [],
+          canRead: true,
+          canWrite: true,
+          canDelete: true,
         },
         meta: {
           fileCount: 0,
           color: "#3b82f6",
-        },
-        timestamp: {
-          createdAt: Date.now(),
-          modifiedAt: Date.now(),
         },
       });
       setFolderName("");

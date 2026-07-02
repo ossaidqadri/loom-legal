@@ -15,6 +15,7 @@ export interface IAnalysis {
   id: string;
   documentId: string;
   userId: string;
+  owner: string;
   perspective: "client" | "contractor" | "general";
   contractType: string;
   selectedText: string;

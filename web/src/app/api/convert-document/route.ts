@@ -1,7 +1,13 @@
-import * as mammoth from "mammoth";
 import { NextResponse } from "next/server";
-
-export const dynamic = 'force-dynamic';
+import { API } from "@/lib/env";
+import jwt from "jsonwebtoken";
+import { validateTipTapDocument } from "@/lib/tiptap-validation";
+import {
+  categorizeConversionError,
+  getErrorMessage,
+} from "@/lib/conversion-errors";
+import { extractImagesFromDocx } from "@/lib/docx-image-extractor";
+import { postProcessTipTapContent } from "@/lib/docx-post-processor";
 
 export async function POST(request: Request) {
   try {
@@ -11,245 +17,251 @@ export async function POST(request: Request) {
     if (!file) {
       return NextResponse.json(
         { success: false, error: "No file provided" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    // Validate file type
     const allowedTypes = [
-      "application/pdf",
       "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ];
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Invalid file type. Only PDF and Word documents are supported.",
+          error: "Invalid file type. Only Word documents (.doc, .docx) are supported.",
         },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    // Convert file to buffer
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    let htmlContent: string;
-    let plainText: string;
-
-    // Convert based on file type
-    if (file.type === "application/pdf") {
-      // Dynamic import for pdf-parse to avoid build issues with DOMMatrix
-      const pdfParse = require("pdf-parse");
-      // Parse PDF
-      const pdfData = await pdfParse(buffer);
-      plainText = pdfData.text;
-
-      // Convert plain text to basic HTML paragraphs
-      const paragraphs = plainText
-        .split("\n\n")
-        .filter((p) => p.trim().length > 0)
-        .map((p) => `<p>${p.trim().replace(/\n/g, " ")}</p>`)
-        .join("");
-
-      htmlContent = paragraphs || "<p></p>";
-    } else {
-      // Parse Word document
-      const result = await mammoth.convertToHtml({ buffer } as any);
-      htmlContent = result.value;
-      plainText = result.value.replace(/<[^>]*>/g, ""); // Strip HTML for plain text
+    if (!API.TIPTAP_APP_ID || !API.TIPTAP_SECRET_KEY) {
+      console.error("[convert-document] Missing TipTap credentials:", {
+        hasAppId: !!API.TIPTAP_APP_ID,
+        hasSecretKey: !!API.TIPTAP_SECRET_KEY,
+        conversionUrl: API.TIPTAP_CONVERSION_URL,
+      });
+      throw new Error(
+        "TipTap API credentials not configured. Please set TIPTAP_APP_ID and TIPTAP_SECRET_KEY environment variables.",
+      );
     }
 
-    // Convert HTML to TipTap JSON format
-    const tiptapContent = htmlToTipTapJSON(htmlContent);
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        html: htmlContent,
-        plainText: plainText,
-        tiptapContent: tiptapContent,
-        wordCount: plainText.split(/\s+/).filter((w) => w.length > 0).length,
-        fileName: file.name,
+    const jwtToken = jwt.sign(
+      {
+        appId: API.TIPTAP_APP_ID,
       },
+      API.TIPTAP_SECRET_KEY,
+      {
+        expiresIn: "1h",
+      },
+    );
+
+    const MAX_RETRIES = 2;
+    const BASE_DELAY = 1000;
+    const MAX_DELAY = 10000;
+
+    console.log("[convert-document] Starting conversion:", {
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      conversionUrl: API.TIPTAP_CONVERSION_URL,
+      nodeEnv: process.env.NODE_ENV,
+      imageStrategy: "local extraction only (no callback)",
     });
+
+    // Extract images from DOCX locally (primary image source)
+    console.log("[convert-document] Extracting images from DOCX...");
+    const fileArrayBuffer = await file.arrayBuffer();
+    const extractionResult = await extractImagesFromDocx(fileArrayBuffer);
+    console.log("[convert-document] Image extraction complete:", {
+      imageCount: extractionResult.images.size,
+      relationshipCount: extractionResult.relationships.size,
+      errors: extractionResult.errors,
+    });
+
+    let lastError: any;
+    let attempt = 0;
+
+    while (attempt <= MAX_RETRIES) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 300000);
+
+      try {
+        const tiptapFormData = new FormData();
+        tiptapFormData.append("file", file);
+        // Don't use callback URL - images extracted locally instead
+        tiptapFormData.append("verbose", "7");
+
+        const response = await fetch(
+          `${API.TIPTAP_CONVERSION_URL}/v2/convert/import`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${jwtToken}`,
+              "X-App-Id": API.TIPTAP_APP_ID,
+            },
+            body: tiptapFormData,
+            signal: controller.signal,
+          },
+        );
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          let errorMessage = `TipTap conversion error: ${response.status}`;
+          let errorDetails;
+
+          try {
+            const errorJson = await response.json();
+            errorMessage = errorJson.error || errorJson.message || errorMessage;
+            errorDetails = errorJson;
+          } catch (e) {
+            // JSON parse failed, use status text
+          }
+
+          const error = new Error(errorMessage);
+          (error as any).statusCode = response.status;
+          (error as any).details = errorDetails;
+          throw error;
+        }
+
+        const result = await response.json();
+
+        if (result.logs) {
+          if (result.logs.info?.length > 0) {
+            console.log("[convert-document] Info:", result.logs.info);
+          }
+          if (result.logs.warn?.length > 0) {
+            console.warn("[convert-document] Warnings:", result.logs.warn);
+          }
+          if (result.logs.error?.length > 0) {
+            console.error("[convert-document] Errors:", result.logs.error);
+          }
+        }
+
+        if (!result.data || !result.data.content) {
+          throw new Error("Invalid response from TipTap: missing data.content");
+        }
+
+        const tiptapContent = result.data.content;
+
+        const validationResult = validateTipTapDocument(tiptapContent);
+
+        if (!validationResult.valid) {
+          console.error(
+            "[convert-document] Validation errors:",
+            validationResult.errors,
+          );
+          throw new Error(
+            `Invalid TipTap structure: ${validationResult.errors.join(", ")}`,
+          );
+        }
+
+        if (validationResult.warnings.length > 0) {
+          console.warn(
+            "[convert-document] Validation warnings:",
+            validationResult.warnings,
+          );
+        }
+
+        // Post-process to inject any missing images
+        const postProcessed = postProcessTipTapContent(
+          tiptapContent,
+          extractionResult.images
+        );
+
+        console.log("[convert-document] Post-processing result:", {
+          imagesRestored: postProcessed.imagesRestored,
+          imagesAlreadyPresent: postProcessed.imagesAlreadyPresent,
+          warnings: postProcessed.warnings,
+        });
+
+        const finalContent = postProcessed.content;
+        const wordCount = countWords(finalContent);
+
+        return NextResponse.json({
+          success: true,
+          data: {
+            content: finalContent,
+            wordCount: wordCount,
+            fileName: file.name,
+            metadata: {
+              wordCount,
+              ...validationResult.metadata,
+            },
+            details: {},
+            piiDetections: [],
+            html: "",
+            plainText: "",
+          },
+        });
+      } catch (fetchError: any) {
+        clearTimeout(timeoutId);
+        lastError = fetchError;
+
+        console.error(`[convert-document] Attempt ${attempt + 1} failed:`, {
+          error: fetchError instanceof Error ? fetchError.message : String(fetchError),
+          statusCode: fetchError?.statusCode,
+          name: fetchError?.name,
+        });
+
+        const conversionError = categorizeConversionError(fetchError);
+
+        if (attempt < MAX_RETRIES && conversionError.retryable) {
+          const delay = Math.min(BASE_DELAY * Math.pow(2, attempt), MAX_DELAY);
+          console.log(
+            `[convert-document] Retrying after ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`,
+          );
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          attempt++;
+          continue;
+        }
+
+        console.error("[convert-document] Max retries reached or non-retryable error");
+        break;
+      }
+    }
+
+    throw lastError;
+
   } catch (error) {
-    console.error("Document conversion error:", error);
+    console.error("[convert-document] Conversion failed:", {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      errorObject: error,
+    });
+
+    const conversionError = categorizeConversionError(error);
+    const errorMessage = getErrorMessage(conversionError.type);
+
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error ? error.message : "Failed to convert document",
+        error: errorMessage.title,
+        description: errorMessage.description,
+        suggestion: errorMessage.suggestion,
+        retryable: conversionError.retryable,
+        technical: error instanceof Error ? error.message : String(error),
+        details: conversionError.details,
       },
-      { status: 500 },
+      { status: conversionError.statusCode || 500 },
     );
   }
 }
 
-// Helper function to convert HTML to TipTap JSON format (optimized)
-function htmlToTipTapJSON(html: string): any {
-  const content: any[] = [];
+function countWords(tiptapContent: any): number {
+  let count = 0;
 
-  // Single regex to match block elements
-  const blockPattern = /<(p|h1|h2|h3|ul|ol)([^>]*)>([\s\S]*?)<\/\1>/gi;
-  let match;
-
-  // Use exec for better performance than match + forEach
-  while ((match = blockPattern.exec(html)) !== null) {
-    const [_fullMatch, tag, attributes, innerHtml] = match;
-
-    const textAlign = extractTextAlign(attributes);
-
-    if (tag === "p") {
-      const textContent = parseInlineContent(innerHtml);
-      if (textContent.length > 0) {
-        const node: any = { type: "paragraph", content: textContent };
-        if (textAlign) node.attrs = { textAlign };
-        content.push(node);
-      }
-    } else if (tag === "h1" || tag === "h2") {
-      const textContent = parseInlineContent(innerHtml);
-      if (textContent.length > 0) {
-        const level = tag === "h1" ? 1 : 2;
-        const node: any = {
-          type: "heading",
-          attrs: { level },
-          content: textContent,
-        };
-        if (textAlign) node.attrs.textAlign = textAlign;
-        content.push(node);
-      }
-    } else if (tag === "ul" || tag === "ol") {
-      const items = innerHtml.match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || [];
-      const listItems = items
-        .map((li) => {
-          const liContent = li.replace(/<\/?li[^>]*>/gi, "");
-          const textContent = parseInlineContent(liContent);
-          return textContent.length > 0
-            ? {
-                type: "listItem",
-                content: [{ type: "paragraph", content: textContent }],
-              }
-            : null;
-        })
-        .filter(Boolean);
-
-      if (listItems.length > 0) {
-        content.push({
-          type: tag === "ul" ? "bulletList" : "orderedList",
-          content: listItems,
-        });
-      }
+  function traverse(node: any) {
+    if (node.type === "text" && node.text) {
+      count += node.text.split(/\s+/).filter((word: string) => word.length > 0).length;
+    }
+    if (node.content && Array.isArray(node.content)) {
+      node.content.forEach(traverse);
     }
   }
 
-  // Fallback: if no blocks found, treat as plain text paragraphs
-  if (content.length === 0) {
-    const lines = html.split(/\n\n+/).filter((l) => l.trim());
-    for (const line of lines) {
-      const textContent = parseInlineContent(line.trim());
-      if (textContent.length > 0) {
-        content.push({ type: "paragraph", content: textContent });
-      }
-    }
-  }
-
-  // Final fallback
-  if (content.length === 0) {
-    content.push({ type: "paragraph", content: [] });
-  }
-
-  return { type: "doc", content };
-}
-
-// Parse inline content with formatting (bold, italic, line breaks) - optimized
-function parseInlineContent(html: string): any[] {
-  if (!html) return [];
-
-  const result: any[] = [];
-
-  // Handle line breaks - split by <br> tags
-  const segments = html.split(/<br\s*\/?>/i);
-
-  for (let i = 0; i < segments.length; i++) {
-    if (i > 0) {
-      result.push({ type: "hardBreak" });
-    }
-
-    const trimmed = segments[i].trim();
-    if (trimmed) {
-      processInlineFormatting(trimmed, result);
-    }
-  }
-
-  return result;
-}
-
-// Extract text alignment from HTML attributes (optimized)
-function extractTextAlign(attributes: string): string | null {
-  if (!attributes) return null;
-
-  // Check class attribute (mammoth output: class="center", class="right")
-  if (
-    attributes.includes('class="center"') ||
-    attributes.includes("class='center'")
-  ) {
-    return "center";
-  }
-  if (
-    attributes.includes('class="right"') ||
-    attributes.includes("class='right'")
-  ) {
-    return "right";
-  }
-
-  // Check align attribute (HTML: align="center")
-  const alignMatch = attributes.match(
-    /align=["']?(left|center|right|justify)["']?/i,
-  );
-  if (alignMatch) {
-    return alignMatch[1].toLowerCase();
-  }
-
-  // Check style attribute (CSS: style="text-align: center")
-  const styleMatch = attributes.match(
-    /text-align:\s*(left|center|right|justify)/i,
-  );
-  if (styleMatch) {
-    return styleMatch[1].toLowerCase();
-  }
-
-  return null;
-}
-
-// Process inline formatting - optimized with single regex
-function processInlineFormatting(html: string, result: any[]): void {
-  // Pattern to match: bold tags, italic tags, or plain text
-  const pattern = /<(strong|b)>(.*?)<\/\1>|<(em|i)>(.*?)<\/\3>|([^<]+)/gi;
-  let match;
-
-  while ((match = pattern.exec(html)) !== null) {
-    if (match[1]) {
-      // Bold text (<strong> or <b>)
-      const text = match[2];
-      if (text) {
-        result.push({ type: "text", text, marks: [{ type: "bold" }] });
-      }
-    } else if (match[3]) {
-      // Italic text (<em> or <i>)
-      const text = match[4];
-      if (text) {
-        result.push({ type: "text", text, marks: [{ type: "italic" }] });
-      }
-    } else if (match[5]) {
-      // Plain text
-      const text = match[5];
-      if (text) {
-        result.push({ type: "text", text });
-      }
-    }
-  }
+  traverse(tiptapContent);
+  return count;
 }

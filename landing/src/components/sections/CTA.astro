@@ -1,0 +1,65 @@
+---
+import { Button } from '@/components/ui/button';
+import WaitlistButton from '@/components/interactive/WaitlistButton';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faAppStore, faGooglePlay } from '@fortawesome/free-brands-svg-icons';
+import { Image } from 'astro:assets';
+import dashboard from '@/assets/cta/dashboard.png';
+
+export interface Props {
+  showImage?: boolean;
+}
+
+const { showImage = true }: Props = Astro.props;
+---
+
+<section class="section-spacing bg-gradient-dark text-white">
+  <div class="container-wide">
+    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12 md:mb-16">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-5 md:mb-6">
+        <span class="blur-text">Take</span>
+        <span class="blur-text"> your</span>
+        <span class="blur-text text-gradient"> Legal</span>
+        <span class="blur-text"> workflow</span>
+        <span class="blur-text"> to</span>
+        <br />
+        <span class="blur-text">the</span>
+        <span class="blur-text"> next</span>
+        <span class="blur-text"> level</span>
+      </h2>
+
+      <p class="text-xs sm:text-sm md:text-base lg:text-lg text-white/70 mb-6 sm:mb-7 md:mb-8">
+        Supercharge your workflow with Legally binding contracts and<br />
+        effortless collaboration—perfect for small teams.
+      </p>
+
+      <div class="flex flex-row items-center justify-center gap-3 sm:gap-4">
+        <WaitlistButton
+          client:visible
+          buttonText="Get Started"
+          showIcon={false}
+        />
+        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0 bg-white hover:bg-gray-100 border-white/10">
+          <span class="flex items-center justify-center w-full h-full text-black" style="color: black">
+            <FontAwesomeIcon icon={faAppStore} className="w-5 h-5 sm:w-6 sm:h-6" />
+          </span>
+        </Button>
+        <Button client:visible variant="outline" size="lg" class="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex-shrink-0 bg-white hover:bg-gray-100 border-white/10">
+          <span class="flex items-center justify-center w-full h-full text-[#01875f]" style="color: #01875f">
+            <FontAwesomeIcon icon={faGooglePlay} className="w-5 h-5 sm:w-6 sm:h-6" />
+          </span>
+        </Button>
+      </div>
+    </div>
+
+    {showImage && (
+      <div class="relative max-w-5xl mx-auto px-4 sm:px-0">
+        <Image
+          src={dashboard}
+          alt="Dashboard Preview"
+          class="w-full h-auto rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl"
+        />
+      </div>
+    )}
+  </div>
+</section>

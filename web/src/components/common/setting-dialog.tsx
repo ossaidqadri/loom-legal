@@ -1,3 +1,4 @@
+import { useClerk } from "@clerk/nextjs";
 import { useStore } from "@nanostores/react";
 import { RefreshCw, Settings, Shield } from "lucide-react";
 import * as React from "react";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
-import { $auth, auth } from "@/state/auth";
+import { $auth } from "@/state/auth";
 import {
   $settingsDialogState,
   $settingsState,
@@ -80,8 +81,8 @@ function GeneralSettings() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      updateSettings({ name: editValue });
+                    onClick={async () => {
+                      await updateSettings({ name: editValue });
                       setEditingField(null);
                     }}
                   >
@@ -136,8 +137,8 @@ function GeneralSettings() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      updateSettings({ email: editValue });
+                    onClick={async () => {
+                      await updateSettings({ email: editValue });
                       setEditingField(null);
                     }}
                   >
@@ -157,7 +158,8 @@ function GeneralSettings() {
                 </p>
               )}
             </div>
-            {editingField !== "email" && (
+            {/* Email edit button temporarily disabled */}
+            {/* {editingField !== "email" && (
               <Button
                 variant="outline"
                 size="sm"
@@ -169,12 +171,12 @@ function GeneralSettings() {
               >
                 Edit
               </Button>
-            )}
+            )} */}
           </div>
         </div>
 
-        {/* Phone */}
-        <div className="space-y-2 py-3 border-b border-border/50">
+        {/* Phone number field temporarily disabled */}
+        {/* <div className="space-y-2 py-3 border-b border-border/50">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <Label className="text-sm font-medium text-foreground">
@@ -228,13 +230,14 @@ function GeneralSettings() {
               </Button>
             )}
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
 }
 
 function SecuritySettings() {
+  const { signOut } = useClerk();
   const [confirmAction, setConfirmAction] = React.useState<string | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = React.useState("");
 
@@ -258,8 +261,7 @@ function SecuritySettings() {
                       variant="outline"
                       size="sm"
                       onClick={async () => {
-                        await auth.logout();
-                        closeSettingsDialog();
+                        await signOut();
                       }}
                     >
                       Yes, log out
@@ -321,11 +323,12 @@ function SecuritySettings() {
                             alert(
                               "Account deletion initiated. You will receive an email confirmation.",
                             );
-                            await auth.logout();
-                            closeSettingsDialog();
+                            await signOut();
                           } catch (error) {
                             console.error("Error deleting account:", error);
-                            alert("Failed to delete account. Please try again.");
+                            alert(
+                              "Failed to delete account. Please try again.",
+                            );
                           }
                         }}
                       >

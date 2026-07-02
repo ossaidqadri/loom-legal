@@ -72,11 +72,5 @@ export function FolderIcon({
 }: FolderIconProps) {
   const IconComponent = getFolderIcon(folder);
 
-  return (
-    <IconComponent
-      className={className}
-      style={style}
-      {...props}
-    />
-  );
+  return <IconComponent className={className} style={style} {...props} />;
 }

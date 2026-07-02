@@ -1,19 +1,27 @@
 import { Badge } from "@repo/shadcn-ui/components/ui/badge";
 import { Button } from "@repo/shadcn-ui/components/ui/button";
-import { 
-  CheckCircleIcon, 
-  CircleIcon, 
-  ClockIcon, 
+import {
+  CheckCircleIcon,
+  CircleIcon,
+  ClockIcon,
   ChevronDownIcon,
-  WrenchIcon, 
-  XCircleIcon 
+  WrenchIcon,
+  XCircleIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@repo/shadcn-ui/lib/utils";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@repo/shadcn-ui/components/ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@repo/shadcn-ui/components/ui/collapsible";
 import { Task, TaskContent, TaskTrigger } from "./task";
 
-export type ToolStatus = "input-streaming" | "input-available" | "output-available" | "output-error";
+export type ToolStatus =
+  | "input-streaming"
+  | "input-available"
+  | "output-available"
+  | "output-error";
 
 export type ToolProps = {
   status: ToolStatus;
@@ -21,7 +29,14 @@ export type ToolProps = {
   description: string;
 } & ComponentProps<typeof Collapsible>;
 
-export const Tool = ({ status, title, description, children, className, ...props }: ToolProps) => {
+export const Tool = ({
+  status,
+  title,
+  description,
+  children,
+  className,
+  ...props
+}: ToolProps) => {
   const icons = {
     "input-streaming": <CircleIcon className="size-4 " />,
     "input-available": <ClockIcon className="size-4 animate-pulse " />,
@@ -37,7 +52,10 @@ export const Tool = ({ status, title, description, children, className, ...props
   } as const;
 
   return (
-    <Collapsible className={cn("overflow-hidden rounded-lg border p-0", className)} {...props}>
+    <Collapsible
+      className={cn("overflow-hidden rounded-lg border p-0", className)}
+      {...props}
+    >
       <div className="flex items-start justify-between p-4">
         <div>
           <h4 className="text-sm font-semibold">{title}</h4>
@@ -66,7 +84,12 @@ export type ToolTasksProps = {
   }[];
 } & ComponentProps<typeof Collapsible>;
 
-export const ToolTasks = ({ title, description, tasks, ...props }: ToolTasksProps) => {
+export const ToolTasks = ({
+  title,
+  description,
+  tasks,
+  ...props
+}: ToolTasksProps) => {
   const status: ToolStatus = tasks.some((task) => task.status === "error")
     ? "output-error"
     : tasks.some((task) => task.status === "running")
@@ -89,9 +112,7 @@ export const ToolTasks = ({ title, description, tasks, ...props }: ToolTasksProp
               {tasks.map((task) => (
                 <Task key={task.id}>
                   <TaskTrigger title={task.title} />
-                  <TaskContent>
-                    {task.description}
-                  </TaskContent>
+                  <TaskContent>{task.description}</TaskContent>
                 </Task>
               ))}
             </div>

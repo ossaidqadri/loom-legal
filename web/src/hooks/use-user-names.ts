@@ -1,8 +1,8 @@
 import { useStore } from "@nanostores/react";
 import type { Document } from "@shared-types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { $auth } from "@/state/auth";
-import { $documents } from "@/state/cloudstore-data";
+import { $collections } from "@/state/collections";
 import { useSharedDocuments } from "./use-shared-documents";
 
 interface UserData {
@@ -24,8 +24,9 @@ interface UserData {
 export function useUserNames() {
   const [userCache, setUserCache] = useState<Map<string, UserData>>(new Map());
   const { user: currentUser } = useStore($auth);
-  const ownedDocuments = useStore($documents);
+  const collections = useStore($collections);
   const { documents: sharedDocuments } = useSharedDocuments();
+  const cacheRef = useRef<Map<string, UserData>>(new Map());
 
   // Build cache from ALL documents (owned + shared)
   useEffect(() => {
@@ -41,7 +42,10 @@ export function useUserNames() {
     }
 
     // Process all documents (owned + shared)
-    const allDocuments = [...ownedDocuments, ...sharedDocuments];
+    const allDocuments = [
+      ...(collections?.documents || []),
+      ...sharedDocuments,
+    ];
 
     allDocuments.forEach((doc: Document) => {
       // Process all users in sharedWith (including owner)
@@ -73,8 +77,35 @@ export function useUserNames() {
       }
     });
 
-    setUserCache(newCache);
-  }, [ownedDocuments, sharedDocuments, currentUser]);
+    // Only update state if the cache actually changed
+    const cacheChanged = !mapsAreEqual(cacheRef.current, newCache);
+
+    if (cacheChanged) {
+      cacheRef.current = newCache;
+      setUserCache(newCache);
+    }
+  }, [collections, sharedDocuments, currentUser]);
+
+  // Helper function to compare two maps for equality
+  function mapsAreEqual(
+    map1: Map<string, UserData>,
+    map2: Map<string, UserData>,
+  ): boolean {
+    if (map1.size !== map2.size) return false;
+
+    for (const [key, value] of map1) {
+      const otherValue = map2.get(key);
+      if (
+        !otherValue ||
+        value.id !== otherValue.id ||
+        value.displayName !== otherValue.displayName ||
+        value.email !== otherValue.email
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   /**
    * Get user display name
@@ -108,7 +139,7 @@ export function useUserNames() {
 
       return "Unknown User";
     },
-    [userCache, currentUser]
+    [userCache, currentUser],
   );
 
   /**
@@ -153,7 +184,7 @@ export function useUserNames() {
 
       return "U";
     },
-    [userCache, currentUser]
+    [userCache, currentUser],
   );
 
   return {

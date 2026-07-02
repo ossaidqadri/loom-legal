@@ -55,7 +55,7 @@ export function getMarginBlockers(
   pageNumber: number,
   pageWidth: number,
   pageHeight: number,
-  margins: { top: number; right: number; bottom: number; left: number } // in inches
+  margins: { top: number; right: number; bottom: number; left: number }, // in inches
 ): BlockedRegion[] {
   const marginTopPx = inchesToPixels(margins.top);
   const marginRightPx = inchesToPixels(margins.right);
@@ -109,7 +109,7 @@ export function getMarginBlockers(
  */
 export function getPageGapBlockers(
   pageCount: number,
-  pageDimensions: PageDimensions
+  pageDimensions: PageDimensions,
 ): BlockedRegion[] {
   const { pageHeight, pageGap } = pageDimensions;
   const blockers: BlockedRegion[] = [];
@@ -140,7 +140,7 @@ export function getReservedAreaBlockers(
   pageWidth: number,
   pageHeight: number,
   headerHeight: number = 0, // pixels
-  footerHeight: number = 0 // pixels
+  footerHeight: number = 0, // pixels
 ): BlockedRegion[] {
   const blockers: BlockedRegion[] = [];
 
@@ -180,7 +180,7 @@ export function validateZonePosition(
   pageHeight: number,
   margins: PageMargins,
   headerHeight: number = 0,
-  footerHeight: number = 0
+  footerHeight: number = 0,
 ): ValidationResult {
   const blockedRegions: BlockedRegion[] = [];
 
@@ -189,7 +189,7 @@ export function validateZonePosition(
     pageNumber,
     pageWidth,
     pageHeight,
-    margins
+    margins,
   );
   for (const blocker of marginBlockers) {
     if (rectanglesOverlap(pageRelativePosition, blocker)) {
@@ -203,7 +203,7 @@ export function validateZonePosition(
     pageWidth,
     pageHeight,
     headerHeight,
-    footerHeight
+    footerHeight,
   );
   for (const blocker of reservedBlockers) {
     if (rectanglesOverlap(pageRelativePosition, blocker)) {
@@ -225,7 +225,9 @@ export function validateZonePosition(
   }
 
   if (blockedRegions.length > 0) {
-    const blockerTypes = blockedRegions.map((b) => b.label || b.type).join(", ");
+    const blockerTypes = blockedRegions
+      .map((b) => b.label || b.type)
+      .join(", ");
     return {
       isValid: false,
       blockedBy: blockedRegions,
@@ -243,7 +245,7 @@ export function isInPageGap(
   absoluteY: number,
   height: number,
   pageCount: number,
-  pageDimensions: PageDimensions
+  pageDimensions: PageDimensions,
 ): boolean {
   const gapBlockers = getPageGapBlockers(pageCount, pageDimensions);
 
@@ -268,7 +270,7 @@ export function findNearestValidPosition(
   pageHeight: number,
   margins: PageMargins,
   headerHeight: number = 0,
-  footerHeight: number = 0
+  footerHeight: number = 0,
 ): Rectangle | null {
   // Try original position first
   const validation = validateZonePosition(
@@ -278,7 +280,7 @@ export function findNearestValidPosition(
     pageHeight,
     margins,
     headerHeight,
-    footerHeight
+    footerHeight,
   );
 
   if (validation.isValid) {
@@ -318,7 +320,7 @@ export function findNearestValidPosition(
       pageHeight,
       margins,
       headerHeight,
-      footerHeight
+      footerHeight,
     );
     if (tryValidation.isValid) {
       return tryPos;
@@ -338,7 +340,7 @@ export function getAllBlockedRegions(
   pageHeight: number,
   margins: PageMargins,
   headerHeight: number = 0,
-  footerHeight: number = 0
+  footerHeight: number = 0,
 ): BlockedRegion[] {
   return [
     ...getMarginBlockers(pageNumber, pageWidth, pageHeight, margins),
@@ -347,7 +349,7 @@ export function getAllBlockedRegions(
       pageWidth,
       pageHeight,
       headerHeight,
-      footerHeight
+      footerHeight,
     ),
   ];
 }

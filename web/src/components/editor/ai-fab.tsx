@@ -29,14 +29,15 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
       <div
         className={cn(
           "relative h-full w-full overflow-hidden",
+          "glass-button-primitive backdrop-blur-sm",
           "rounded-xl transition-all duration-300 ease-in-out",
           "shadow-lg hover:shadow-xl",
           "group-hover:rounded-full group-hover:scale-110",
           "flex items-center justify-center",
-          "bg-primary hover:bg-primary/90", // Use same color as default button (like share button)
+          "text-white",
         )}
+        style={{ backgroundColor: "var(--lexa-primary)" }}
       >
-
         <div className="relative z-10 flex items-center justify-center">
           {isOpen ? (
             <X
