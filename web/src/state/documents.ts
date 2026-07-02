@@ -115,6 +115,11 @@ export const documentsActions = {
         sharing: {
           isShared: false,
           sharedWith: [],
+          settings: {
+            allowEditorsShare: false,
+            editorsCanDownload: false,
+            viewersCanDownload: false,
+          },
         },
         tags: [],
         category: itemType === "folder" ? "Folder" : "Document",

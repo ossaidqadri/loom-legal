@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@/state/auth";
 import { $collections } from "@/state/collections";
-import type { ChatConversation } from "./use-cloudstore";
+import type { ChatConversation } from "@/shared-types";
 
 export function useChats() {
   const authState = useStore($auth);

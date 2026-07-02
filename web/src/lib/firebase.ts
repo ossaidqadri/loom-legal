@@ -20,8 +20,8 @@ import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   getFirestore,
   type Firestore,
-  PersistentLocalCache,
-  PersistentCache,
+  persistentLocalCache,
+  CACHE_SIZE_UNLIMITED,
 } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -38,13 +38,10 @@ const app: FirebaseApp =
   getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0]!;
 
 // Initialize Firestore with persistent IndexedDB cache (offline support)
-// PersistentLocalCache.newerCache() uses the most recent cache implementation
-// with no size limit (CACHE_SIZE_UNLIMITED) for offline-first editing
+// persistentLocalCache() enables offline-first editing with no size limit
 const db: Firestore = getFirestore(app, {
-  localCache: PersistentLocalCache.newerCache().withSettings({
-    // @ts-expect-error - CACHE_SIZE_UNLIMITED is a valid cache size setting
-    cacheSizeBytes: PersistentCache.CACHE_SIZE_UNLIMITED,
-  }),
+  localCache: persistentLocalCache(),
+  cacheSizeBytes: CACHE_SIZE_UNLIMITED,
 });
 
 export { db, app };

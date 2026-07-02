@@ -246,7 +246,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   const debouncedSearch = useDebounce(performSearch, 300);
 
   const handleCreateChat = useCallback(async () => {
-    const newChatId = await createChat();
+    const newChatId = await createChat({ title: "New Chat", messages: [], owner: authState.user.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
     if (newChatId) {
       // Use proper navigation instead of hard reload
       router.push(`/chat/${newChatId}`);
@@ -345,7 +345,7 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   }, [chats, searchQuery]);
 
   return (
-    <div className="w-80 h-full bg-background/95 flex flex-col rounded-tl-lg">
+    <div className="glass-button-primitive w-80 h-full bg-background/95 backdrop-blur-sm flex flex-col rounded-tl-lg">
       {/* Header */}
       <div className="border-b bg-muted/30 py-2 px-2 rounded-tl-lg flex-shrink-0">
         <div className="flex items-center gap-2">

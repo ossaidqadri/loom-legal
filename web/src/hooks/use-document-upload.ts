@@ -176,7 +176,7 @@ export function useDocumentUpload() {
         }, 1000);
       }
     },
-    [user, validateFile, createDocument],
+    [user, validateFile],
   );
 
   const uploadFiles = useCallback(

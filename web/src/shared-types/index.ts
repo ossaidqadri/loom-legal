@@ -202,6 +202,30 @@ export interface DocumentCreateInput {
   pageSettings?: any;
 }
 
+export interface ChatConversation {
+  id: string;
+  title: string;
+  messages: Array<{
+    id: string;
+    content: string;
+    role: "user" | "assistant";
+    timestamp: string | Date;
+    reasoning?: string;
+    sources?: Array<{ title: string; url: string }>;
+    isThinking?: boolean;
+    attachments?: Array<{
+      name: string;
+      size: number;
+      type: string;
+      isUploading?: boolean;
+      hasError?: boolean;
+    }>;
+  }>;
+  owner: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // UI types
 export type {
   IConfirmationDialog,

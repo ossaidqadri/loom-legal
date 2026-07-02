@@ -9,15 +9,12 @@ import { $auth } from "@/state/auth";
 export function CreateFolderTest() {
   const [folderName, setFolderName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { user } = useStore($auth);
-  const { folders } = useFolders(undefined);
 
   const handleCreateFolder = async () => {
     if (!folderName.trim() || !user) return;
 
     setIsCreating(true);
-    setError(null);
 
     try {
       await createFolder({

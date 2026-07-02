@@ -37,7 +37,7 @@ import type {
   ICommentReply,
   ICommentReplyInput,
 } from "@shared-types";
-import type { ChatConversation } from "@/hooks/use-cloudstore";
+import type { ChatConversation } from "@/shared-types";
 
 // ---------------------------------------------------------------------------
 // Helpers

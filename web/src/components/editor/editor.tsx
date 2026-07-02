@@ -95,6 +95,15 @@ const debug = (...args: any[]) => DEBUG && console.log("[Editor]", ...args);
 const debugError = (...args: any[]) =>
   DEBUG && console.error("[Editor]", ...args);
 
+// Deterministic color generation from userId for stable cursor colors
+function stringToColor(str: string): string {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return `hsl(${Math.abs(hash) % 360}, 70%, 50%)`;
+}
+
 // Helper function to extract signature marks from editor content
 const extractSignatureMarksFromEditor = (editor: any) => {
   if (!editor || editor.isDestroyed) return [];
@@ -207,7 +216,7 @@ const DocumentEditor = ({
 
     // Set awareness user info
     const userName = currentUser?.displayName || currentUser?.email || "Anonymous User";
-    const userColor = `#${Math.floor(Math.random() * 16777215).toString(16)}`;
+    const userColor = stringToColor(userId);
     wsProvider.awareness.setLocalStateField("user", {
       id: userId,
       name: userName,
@@ -458,7 +467,7 @@ const DocumentEditor = ({
                   currentUser?.displayName ||
                   currentUser?.email ||
                   "Anonymous User",
-                color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+                color: stringToColor(userId),
               },
             }),
             Collaboration.configure({
@@ -567,7 +576,7 @@ const DocumentEditor = ({
     provider.awareness.setLocalStateField("user", {
       id: userId,
       name: userName,
-      color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+      color: stringToColor(userId),
     });
 
     debug("Updated collaboration user info:", { id: userId, name: userName });
@@ -1594,7 +1603,7 @@ const DocumentEditor = ({
       {!previewMode && (
         <div
           className={cn(
-            "sticky bottom-0 bg-background/10 border-t transition-all duration-300",
+            "sticky bottom-0 bg-background/10 backdrop-blur-sm border-t transition-all duration-300",
             getSidebarMargin,
           )}
         >

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getChat, updateChat, deleteChat } from "@/lib/firestore-service";
+import { updateChat, deleteChat } from "@/lib/firestore-service";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { $isRightSidebarOpen, aiChatActions } from "@/state/ai-chat";
@@ -41,7 +41,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
   const { user: currentUser } = useStore($auth);
   const _userInitials = getUserInitials();
   const isRightSidebarOpen = useStore($isRightSidebarOpen);
-  // getChat, updateChat, deleteChat are now imported from firestore-service
+  // updateChat, deleteChat are now imported from firestore-service
   const [chatTitle, setChatTitle] = useState<string>("New Chat");
   const [isRenaming, setIsRenaming] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
@@ -74,7 +74,7 @@ export function SiteHeader({ chatId }: SiteHeaderProps) {
 
     // Cleanup: Unsubscribe on unmount or chatId change
     return () => {
-      if (typeof unsubscribe === "function") {
+      if (unsubscribe) {
         unsubscribe();
       }
     };

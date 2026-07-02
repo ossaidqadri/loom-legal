@@ -136,7 +136,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           if (!mounted) return;
 
           if (!chat) {
-            const createdChatId = await createChat(chatId);
+            const createdChatId = await createChat({ id: chatId, title: "New Chat", messages: [], owner: currentUser.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
             if (!mounted) return;
 
             if (!createdChatId) {
@@ -311,7 +311,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         aiChatActions.setCurrentChatId(newChatId);
         isChatJustCreated = true;
 
-        const createdChatId = await createChat(newChatId);
+        const createdChatId = await createChat({ id: newChatId, title: "New Chat", messages: [], owner: currentUser.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
         if (!createdChatId) {
           console.error("Failed to create new chat - CloudStore may not be ready");
           aiChatActions.setInputValue(messageContent);
@@ -640,7 +640,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     >
       {/* Drag Overlay */}
       {isDragOver && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
           <div className="text-center">
             <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
               <Upload className="w-8 h-8 text-blue-600" />

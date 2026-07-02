@@ -779,7 +779,7 @@ export const ListView = React.memo(function ListView({
               : {
                   sharing: {
                     isShared: true,
-                    sharedWith: [{ userId: "public", access: "viewer" as const }],
+                    sharedWith: [{ email: "public", access: "viewer" as const }],
                   },
                 };
           return i.itemType === "folder"
@@ -1271,7 +1271,7 @@ export const ListView = React.memo(function ListView({
             <CollapsibleTrigger asChild>
               <Button
                 variant="ghost"
-                className="-shadow-sm border gap-2 pl-0"
+                className="glass-button-primitive -shadow-sm border gap-2 pl-0"
               >
                 <h2 className="text-lg font-semibold">{headlineText}</h2>
                 <ChevronDown

@@ -37,7 +37,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { createDocument, createFolder } from "@/lib/firestore-service";
+import { createFolder } from "@/lib/firestore-service";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
 import { showToast } from "@/lib/toast";
 import { $collections } from "@/state/collections";

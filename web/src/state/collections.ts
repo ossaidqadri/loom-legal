@@ -11,7 +11,7 @@
 
 import { map, onMount } from "nanostores";
 import type { Document, IFolderItem, IComment, IAnalysis } from "@shared-types";
-import type { ChatConversation } from "@/hooks/use-cloudstore";
+import type { ChatConversation } from "@/shared-types";
 import { $auth, registerLogoutCleanup } from "./auth";
 import {
   collection,

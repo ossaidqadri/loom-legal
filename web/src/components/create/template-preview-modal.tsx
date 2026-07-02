@@ -109,7 +109,6 @@ export function TemplatePreviewModal({
           <div className="flex-1 overflow-y-auto overflow-x-hidden bg-neutral-100 [&::-webkit-scrollbar]:w-3 [&::-webkit-scrollbar-track]:bg-neutral-200 [&::-webkit-scrollbar-thumb]:bg-neutral-400 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-neutral-200 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-500">
             <Editor
               documentId={`template-preview-${template.id}`}
-              hocusPocusHost=""
               hideHeaderRow={true}
               previewMode={true}
               initialContent={template.content}
