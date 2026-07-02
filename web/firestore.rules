@@ -13,6 +13,10 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function isChatOwner(chatId) {
+      return isAuthenticated() && get(/databases/$(database)/documents/chats/$(chatId)).data.ownerId == request.auth.uid;
+    }
+
     // ---------------------------------------------------------------------------
     // documents collection
     // Documents belong to a single owner. Anyone with an active share can read.
@@ -52,10 +56,14 @@ service cloud.firestore {
     // Only the owner can read/write their chats.
     // ---------------------------------------------------------------------------
     match /chats/{chatId} {
-      allow read: if isAuthenticated() && resource.data.owner == request.auth.uid;
-      allow create: if isAuthenticated() && request.resource.data.owner == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.owner == request.auth.uid;
-      allow delete: if isAuthenticated() && resource.data.owner == request.auth.uid;
+      allow read: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow read, create, update, delete: if isChatOwner(chatId);
+      }
     }
 
     // ---------------------------------------------------------------------------

@@ -9,21 +9,20 @@
  * Cleanup: watchers are stopped on logout via registerLogoutCleanup().
  */
 
-import { map, onMount } from "nanostores";
-import type { Document, IFolderItem, IComment, IAnalysis } from "@shared-types";
-import type { ChatConversation } from "@/shared-types";
-import { $auth, registerLogoutCleanup } from "./auth";
+import type { Document, IFolderItem } from "@shared-types";
 import {
   collection,
-  doc,
-  query,
-  where,
-  orderBy,
   onSnapshot,
+  orderBy,
+  query,
   type Unsubscribe,
+  where,
 } from "firebase/firestore";
+import { map } from "nanostores";
 import { db } from "@/lib/firebase";
 import { toChatConversation } from "@/lib/firebase/converters";
+import type { ChatConversation } from "@/shared-types";
+import { $auth, registerLogoutCleanup } from "./auth";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -159,7 +158,10 @@ let breadcrumbsUnsubscribe: Unsubscribe | null = null;
 // ---------------------------------------------------------------------------
 
 function setLoading(key: keyof CollectionsState["isLoading"], value: boolean) {
-  $collections.setKey("isLoading", { ...$collections.get().isLoading, [key]: value });
+  $collections.setKey("isLoading", {
+    ...$collections.get().isLoading,
+    [key]: value,
+  });
 }
 
 function setError(key: keyof CollectionsState["errors"], error: string | null) {
@@ -182,7 +184,9 @@ function initializeDocumentsWatcher(userId: string): void {
   documentsUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const docs = snapshot.docs.map((d) => ({ _id: d.id, ...d.data() } as Document));
+      const docs = snapshot.docs.map(
+        (d) => ({ _id: d.id, ...d.data() }) as Document,
+      );
       $collections.setKey("documents", docs);
       setLoading("documents", false);
       setError("documents", null);
@@ -207,7 +211,9 @@ function initializeFoldersWatcher(userId: string): void {
   foldersUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const folders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as IFolderItem));
+      const folders = snapshot.docs.map(
+        (d) => ({ id: d.id, ...d.data() }) as IFolderItem,
+      );
       $collections.setKey("folders", folders);
       setLoading("folders", false);
       setError("folders", null);
@@ -250,12 +256,17 @@ function initializeCommentsWatcher(): void {
 
   // Comments are scoped to documents client-side; start with a general watcher
   // that loads all comments. Individual components filter by documentId.
-  const q = query(collection(db, "comments"), orderBy("timestamp.createdAt", "desc"));
+  const q = query(
+    collection(db, "comments"),
+    orderBy("timestamp.createdAt", "desc"),
+  );
 
   commentsUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const allComments = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Comment));
+      const allComments = snapshot.docs.map(
+        (d) => ({ id: d.id, ...d.data() }) as Comment,
+      );
       $collections.setKey("comments", allComments);
       setLoading("comments", false);
       setError("comments", null);
@@ -280,7 +291,9 @@ function initializeAnalysesWatcher(userId: string): void {
   analysesUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const analyses = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Analysis));
+      const analyses = snapshot.docs.map(
+        (d) => ({ id: d.id, ...d.data() }) as Analysis,
+      );
       $collections.setKey("analyses", analyses);
       setLoading("analyses", false);
       setError("analyses", null);
@@ -306,7 +319,7 @@ function initializeSharedWithMeWatcher(userEmail: string): void {
     q,
     (snapshot) => {
       const shared = snapshot.docs
-        .map((d) => ({ _id: d.id, ...d.data() } as Document))
+        .map((d) => ({ _id: d.id, ...d.data() }) as Document)
         .filter((doc) => {
           // Filter: user is in the sharedWith list with active status
           return (
@@ -459,7 +472,8 @@ export function getDocumentsInFolder(folderId: string) {
       .get()
       .documents.filter(
         (doc) =>
-          doc.location === folderId || (doc.parents as string[])?.includes(folderId),
+          doc.location === folderId ||
+          (doc.parents as string[])?.includes(folderId),
       ),
   );
 }

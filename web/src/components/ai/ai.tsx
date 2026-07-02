@@ -148,10 +148,14 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     let mounted = true;
 
     const loadChatData = async () => {
-      if (!chatId || typeof chatId !== "string" || !currentUser) return;
+      if (!chatId || typeof chatId !== "string" || !currentUser) {
+        setMessages([]);
+        return;
+      }
 
       try {
         aiChatActions.setIsLoadingChat(true);
+        setMessages([]);
         const chat = await getChat(chatId);
         if (!mounted) return;
 
@@ -165,6 +169,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         }
       } catch (_error) {
         // Silent fail
+        if (mounted) {
+          setMessages([]);
+        }
       } finally {
         if (mounted) {
           aiChatActions.setIsLoadingChat(false);

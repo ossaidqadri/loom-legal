@@ -1,18 +1,14 @@
 "use client";
 
-import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
+import { type FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
+import { type Auth, connectAuthEmulator, getAuth } from "firebase/auth";
 import {
   CACHE_SIZE_UNLIMITED,
   connectFirestoreEmulator,
+  type Firestore,
   getFirestore,
   persistentLocalCache,
-  type Firestore,
 } from "firebase/firestore";
-import {
-  connectAuthEmulator,
-  getAuth,
-  type Auth,
-} from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,

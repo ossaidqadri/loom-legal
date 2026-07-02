@@ -33,7 +33,10 @@ export async function ensureFirebaseSession(): Promise<boolean> {
         throw new Error(`Failed to mint Firebase session: ${response.status}`);
       }
 
-      const payload = (await response.json()) as { token?: string; uid?: string };
+      const payload = (await response.json()) as {
+        token?: string;
+        uid?: string;
+      };
       if (!payload.token || !payload.uid) {
         throw new Error("Invalid Firebase custom token response");
       }

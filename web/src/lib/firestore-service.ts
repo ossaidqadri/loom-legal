@@ -9,58 +9,50 @@
  * This file handles only CRUD operations (create, get, update, delete).
  */
 
-import { nanoid } from "nanoid";
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  orderBy,
-  writeBatch,
-  serverTimestamp,
-  type DocumentData,
-  type QuerySnapshot,
-  type DocumentSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
-import {
-  chatDocRef,
-  chatMessagesCollectionRef,
-  chatMessagesQuery,
-} from "@/lib/firebase/paths";
-import { toChatMessage } from "@/lib/firebase/converters";
 import type {
   Document,
-  IFolderItem,
   IAnalysis,
   IAnalysisCreateInput,
   IComment,
   ICommentCreateInput,
   ICommentReply,
-  ICommentReplyInput,
+  IFolderItem,
 } from "@shared-types";
+import {
+  type DocumentData,
+  type DocumentSnapshot,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from "firebase/firestore";
+import { nanoid } from "nanoid";
+import { toChatMessage } from "@/lib/firebase/converters";
+import {
+  chatDocRef,
+  chatMessagesCollectionRef,
+  chatMessagesQuery,
+} from "@/lib/firebase/paths";
 import type { ChatConversation } from "@/shared-types";
+import { db } from "./firebase";
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 /** Convert a Firestore doc snapshot to a typed object with the doc id as `_id`. */
-function snapToDoc<T extends DocumentData>(snap: DocumentSnapshot<T>): T & { _id: string } | null {
+function snapToDoc<T extends DocumentData>(
+  snap: DocumentSnapshot<T>,
+): (T & { _id: string }) | null {
   if (!snap.exists()) return null;
   return { _id: snap.id, ...snap.data() } as T & { _id: string };
 }
 
 /** Convert a Firestore query snapshot to a typed array with doc ids. */
-function snapsToDocs<T extends DocumentData>(snaps: QuerySnapshot<T>): Array<T & { _id: string }> {
-  return snaps.docs.map((d) => ({ _id: d.id, ...d.data() } as T & { _id: string }));
-}
-
 // ---------------------------------------------------------------------------
 // Document operations
 // ---------------------------------------------------------------------------
@@ -93,8 +85,13 @@ export async function createDocument(
     // Build pages array from initialContent — Firestore requires pages field
     const pageId = nanoid();
     const rawContent = data.initialContent ?? "";
-    const textContent = String(rawContent).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const wordCount = textContent ? textContent.split(/\s+/).filter(Boolean).length : 0;
+    const textContent = String(rawContent)
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const wordCount = textContent
+      ? textContent.split(/\s+/).filter(Boolean).length
+      : 0;
 
     const pages = [
       {
@@ -315,13 +312,17 @@ export async function getChat(id: string): Promise<ChatConversation | null> {
         ? data.tags.filter((tag): tag is string => typeof tag === "string")
         : [],
       sourceFileIds: Array.isArray(data.sourceFileIds)
-        ? data.sourceFileIds.filter((fileId): fileId is string => typeof fileId === "string")
+        ? data.sourceFileIds.filter(
+            (fileId): fileId is string => typeof fileId === "string",
+          )
         : [],
       createdAt: data.createdAt ?? new Date(),
       updatedAt: data.updatedAt ?? new Date(),
       lastMessageAt: data.lastMessageAt ?? null,
       messageCount:
-        typeof data.messageCount === "number" ? data.messageCount : messagesSnap.size,
+        typeof data.messageCount === "number"
+          ? data.messageCount
+          : messagesSnap.size,
       messages: messagesSnap.docs.map((messageSnap) =>
         toChatMessage(messageSnap),
       ),
@@ -434,8 +435,12 @@ export async function saveChatThread(
       });
     });
 
-    const firstUserMessage = messages.find((message) => message.role === "user");
-    const firstText = firstUserMessage ? extractMessageText(firstUserMessage) : "";
+    const firstUserMessage = messages.find(
+      (message) => message.role === "user",
+    );
+    const firstText = firstUserMessage
+      ? extractMessageText(firstUserMessage)
+      : "";
     const words = firstText.trim().split(/\s+/).filter(Boolean);
     const title =
       firstText.trim().length === 0
@@ -544,7 +549,7 @@ export async function addReplyToComment(
 export async function updateCommentContent(
   commentId: string,
   content: string,
-  existingComment: IComment,
+  _existingComment: IComment,
 ): Promise<boolean> {
   try {
     const timestamp = new Date().toISOString();
@@ -561,7 +566,7 @@ export async function updateCommentContent(
 
 export async function resolveComment(
   commentId: string,
-  existingComment: IComment,
+  _existingComment: IComment,
 ): Promise<boolean> {
   try {
     const timestamp = new Date().toISOString();

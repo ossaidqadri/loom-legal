@@ -2,7 +2,10 @@
 
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useRef } from "react";
-import { clearFirebaseSession, ensureFirebaseSession } from "@/lib/firebase/auth-client";
+import {
+  clearFirebaseSession,
+  ensureFirebaseSession,
+} from "@/lib/firebase/auth-client";
 import { syncClerkUser } from "@/state/auth";
 
 export function AuthSync() {

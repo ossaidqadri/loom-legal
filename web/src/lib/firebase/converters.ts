@@ -5,7 +5,12 @@ function serializeDate(value: unknown): string | Date | null {
   if (!value) return null;
   if (value instanceof Date) return value;
   if (typeof value === "string") return value;
-  if (typeof value === "object" && value && "toDate" in value && typeof (value as { toDate?: () => Date }).toDate === "function") {
+  if (
+    typeof value === "object" &&
+    value &&
+    "toDate" in value &&
+    typeof (value as { toDate?: () => Date }).toDate === "function"
+  ) {
     return (value as { toDate: () => Date }).toDate();
   }
   return null;
@@ -22,14 +27,19 @@ export function toChatConversation(
     ownerId: typeof data.ownerId === "string" ? data.ownerId : "",
     preview: typeof data.preview === "string" ? data.preview : "",
     starred: Boolean(data.starred),
-    tags: Array.isArray(data.tags) ? data.tags.filter((tag): tag is string => typeof tag === "string") : [],
+    tags: Array.isArray(data.tags)
+      ? data.tags.filter((tag): tag is string => typeof tag === "string")
+      : [],
     sourceFileIds: Array.isArray(data.sourceFileIds)
-      ? data.sourceFileIds.filter((fileId): fileId is string => typeof fileId === "string")
+      ? data.sourceFileIds.filter(
+          (fileId): fileId is string => typeof fileId === "string",
+        )
       : [],
     createdAt: serializeDate(data.createdAt) ?? new Date(),
     updatedAt: serializeDate(data.updatedAt) ?? new Date(),
     lastMessageAt: serializeDate(data.lastMessageAt),
-    messageCount: typeof data.messageCount === "number" ? data.messageCount : undefined,
+    messageCount:
+      typeof data.messageCount === "number" ? data.messageCount : undefined,
   };
 }
 
