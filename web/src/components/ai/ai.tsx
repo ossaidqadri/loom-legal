@@ -42,8 +42,6 @@ import { cn } from "@/lib/utils";
 import {
   $currentChatId,
   $isLoadingChat,
-  $isStreaming,
-  $isTyping,
   aiChatActions,
 } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
@@ -110,8 +108,6 @@ const buildChatTitle = (text: string): string => {
 };
 
 const AI = ({ id: chatId }: { id: string | number | undefined }) => {
-  const isTyping = useStore($isTyping);
-  const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
   const currentChatId = useStore($currentChatId);
   const isLoadingChat = useStore($isLoadingChat);
@@ -119,6 +115,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     sendMessage: aiSdkSend,
     setMessages,
     messages,
+    status,
   } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onFinish: async ({ messages: finishedMessages }) => {
@@ -306,7 +303,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     },
   ];
 
-  const isDisabled = isTyping || isStreaming || isLoadingChat;
+  const isDisabled = status === "streaming" || status === "submitted" || isLoadingChat;
+  const isStreaming = status === "streaming" || status === "submitted";
 
   return (
     <section
@@ -363,16 +361,13 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                       <PromptInputActionMenu>
                         <PromptInputActionMenuTrigger />
                         <PromptInputActionMenuContent>
-                          <PromptInputActionAddAttachments
-                            accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                            multiple
-                          />
+                          <PromptInputActionAddAttachments />
                         </PromptInputActionMenuContent>
                       </PromptInputActionMenu>
                       <PromptInputSubmit
                         disabled={isDisabled}
                         variant={"ghost"}
-                        status={isTyping || isStreaming ? "streaming" : "ready"}
+                        status={status}
                       />
                     </div>
                   </PromptInput>
@@ -440,16 +435,13 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   <PromptInputActionMenu>
                     <PromptInputActionMenuTrigger />
                     <PromptInputActionMenuContent>
-                      <PromptInputActionAddAttachments
-                        accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                        multiple
-                      />
+                      <PromptInputActionAddAttachments />
                     </PromptInputActionMenuContent>
                   </PromptInputActionMenu>
                   <PromptInputSubmit
                     disabled={isDisabled}
                     variant={"ghost"}
-                    status={isTyping || isStreaming ? "streaming" : "ready"}
+                    status={status}
                   />
                 </div>
               </PromptInput>

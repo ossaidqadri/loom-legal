@@ -10,8 +10,6 @@ export type UploadedFile = {
 };
 
 export const $inputValue = atom<string>("");
-export const $isTyping = atom<boolean>(false);
-export const $isStreaming = atom<boolean>(false);
 export const $uploadedFiles = atom<UploadedFile[]>([]);
 export const $isRightSidebarOpen = atom<boolean>(false);
 
@@ -24,14 +22,6 @@ export const $isLoadingChat = atom<boolean>(false);
 export const aiChatActions = {
   setInputValue: (value: string) => {
     $inputValue.set(value);
-  },
-
-  setIsTyping: (typing: boolean) => {
-    $isTyping.set(typing);
-  },
-
-  setIsStreaming: (streaming: boolean) => {
-    $isStreaming.set(streaming);
   },
 
   addUploadedFile: (file: UploadedFile) => {
@@ -64,8 +54,6 @@ export const aiChatActions = {
 
   resetChatState: () => {
     $inputValue.set("");
-    $isTyping.set(false);
-    $isStreaming.set(false);
     $uploadedFiles.set([]);
     $currentAssistantMessageId.set(null);
   },

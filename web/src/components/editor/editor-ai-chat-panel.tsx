@@ -30,7 +30,6 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
-import { $inputValue, $isStreaming, $isTyping, aiChatActions } from "@/state/ai-chat";
 
 interface EditorAIChatPanelProps {
   chatId?: string | number;
@@ -47,10 +46,7 @@ export function EditorAIChatPanel({
   const isOpen = useStore(
     computed(editorUIState, (state) => state.isAIPanelOpen),
   );
-  const inputValue = useStore($inputValue);
-  const isTyping = useStore($isTyping);
-  const isStreaming = useStore($isStreaming);
-  const { messages, sendMessage: aiSdkSend } = useChat({
+  const { messages, sendMessage: aiSdkSend, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -61,18 +57,13 @@ export function EditorAIChatPanel({
   const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
 
   const handleSubmit = useCallback(
-    async (e?: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
-      if (e && "preventDefault" in e) e.preventDefault();
-
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || isStreaming || isTyping) return;
-
-      const messageContent = inputValue.trim();
-      if (!messageContent) return;
-
-      aiChatActions.setInputValue("");
-      aiSdkSend({ text: messageContent });
+    async (message: { text: string }) => {
+      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || status === "streaming" || status === "submitted") return;
+      const { text } = message;
+      if (!text.trim()) return;
+      aiSdkSend({ text });
     },
-    [inputValue, isTyping, isStreaming, aiSdkSend],
+    [status, aiSdkSend],
   );
 
   const handleInsert = useCallback((content: string) => {
@@ -91,15 +82,8 @@ export function EditorAIChatPanel({
   }, []);
 
   const handleSuggestedQuestion = useCallback((question: string) => {
-    aiChatActions.setInputValue(question);
-    // Focus the PromptInput textarea after setting the input value
-    setTimeout(() => {
-      const textarea = document.querySelector(
-        "[data-prompt-textarea]",
-      ) as HTMLTextAreaElement | null;
-      textarea?.focus();
-    }, 0);
-  }, []);
+    aiSdkSend({ text: question });
+  }, [aiSdkSend]);
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -247,15 +231,13 @@ export function EditorAIChatPanel({
               <div className="space-y-2">
                 <PromptInput onSubmit={handleSubmit}>
                   <PromptInputTextarea
-                    value={inputValue}
-                    onChange={(e) => aiChatActions.setInputValue(e.target.value)}
                     placeholder="Ask about your document..."
-                    disabled={isTyping || isStreaming}
+                    disabled={status === "streaming" || status === "submitted"}
                     data-prompt-textarea
                     className="min-h-[44px] max-h-32 resize-none flex-1 text-sm focus:ring-2 focus:ring-primary/20 border-border/50 bg-background/50 rounded-lg px-3 py-2"
                   />
                   <PromptInputSubmit
-                    disabled={!inputValue.trim() || isTyping || isStreaming}
+                    disabled={status === "streaming" || status === "submitted"}
                     aria-label="Send message"
                   >
                     <Sparkles className="h-6 w-6" />
