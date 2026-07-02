@@ -36,7 +36,6 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { API_CONFIG } from "@/lib/api-config";
 import { createChat, getChat, saveChatThread } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import {
@@ -186,7 +185,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
   const handleSubmit = useCallback(
     async (message: PromptInputMessage) => {
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
       const { text } = message;
       if (!text.trim()) return;
       if (!currentUser) return;
@@ -262,7 +260,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
   const handleSuggestionClick = useCallback(
     async (suggestion: string) => {
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
       if (!currentUser) return;
 
       let currentChatId = $currentChatId.get();
