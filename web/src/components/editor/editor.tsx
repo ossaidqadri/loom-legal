@@ -139,6 +139,7 @@ const DocumentEditor = ({
   // Yjs document ref - will be set via getOrCreateYjsDoc
   const yDocRef = useRef<Y.Doc | null>(null);
   const [provider, setProvider] = useState<WebsocketProvider | null>(null);
+  const [collaborationDoc, setCollaborationDoc] = useState<Y.Doc | null>(null);
   const [documentData, setDocumentData] = useState<Document | null>(null);
   const [isLoadingDocument, setIsLoadingDocument] = useState(true);
   const [documentError, setDocumentError] = useState<string | null>(null);
@@ -224,30 +225,40 @@ const DocumentEditor = ({
     );
 
     yDocRef.current = yDoc;
+    setCollaborationDoc(yDoc);
     setProvider(wsProvider);
 
-    // Set awareness user info
-    const userName =
-      currentUser?.displayName || currentUser?.email || "Anonymous User";
-    const userColor = stringToColor(userId);
-    wsProvider.awareness.setLocalStateField("user", {
-      id: userId,
-      name: userName,
-      color: userColor,
-    });
-
-    // Track connection status
-    const handleStatus = ({ status }: { status: string }) => {
-      editorUIState.set({
-        ...editorUIState.get(),
-        isConnected: status === "connected",
+    if (wsProvider) {
+      // Set awareness user info
+      const userName =
+        currentUser?.displayName || currentUser?.email || "Anonymous User";
+      const userColor = stringToColor(userId);
+      wsProvider.awareness.setLocalStateField("user", {
+        id: userId,
+        name: userName,
+        color: userColor,
       });
-    };
-    wsProvider.on("status", handleStatus);
+
+      // Track connection status
+      const handleStatus = ({ status }: { status: string }) => {
+        editorUIState.set({
+          ...editorUIState.get(),
+          isConnected: status === "connected",
+        });
+      };
+      wsProvider.on("status", handleStatus);
+
+      return () => {
+        wsProvider.off("status", handleStatus);
+        destroyYjsDoc(documentId);
+        setCollaborationDoc(null);
+        setProvider(null);
+      };
+    }
 
     return () => {
-      wsProvider.off("status", handleStatus);
       destroyYjsDoc(documentId);
+      setCollaborationDoc(null);
       setProvider(null);
     };
   }, [documentId, previewMode, currentUser]);
@@ -497,22 +508,26 @@ const DocumentEditor = ({
         SignatureNode,
         SignatureMark,
         // Conditionally include collaboration extensions only when not in preview mode
-        ...(previewMode
+        ...(previewMode || !collaborationDoc
           ? []
           : [
-              CollaborationCaret.configure({
-                provider: provider,
-                user: {
-                  id: currentUser?.id || "anonymous",
-                  name:
-                    currentUser?.displayName ||
-                    currentUser?.email ||
-                    "Anonymous User",
-                  color: stringToColor(collaborationUserId),
-                },
-              }),
+              ...(provider
+                ? [
+                    CollaborationCaret.configure({
+                      provider,
+                      user: {
+                        id: currentUser?.id || "anonymous",
+                        name:
+                          currentUser?.displayName ||
+                          currentUser?.email ||
+                          "Anonymous User",
+                        color: stringToColor(collaborationUserId),
+                      },
+                    }),
+                  ]
+                : []),
               Collaboration.configure({
-                document: yDocRef.current,
+                document: collaborationDoc,
               }),
               CommentExtension.configure({
                 documentId: documentId,
@@ -596,6 +611,7 @@ const DocumentEditor = ({
       isDocumentLocked,
       previewMode,
       collaborationUserId,
+      collaborationDoc,
     ],
   ); // Recreate when provider becomes available or pagination config changes
 

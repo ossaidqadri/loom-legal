@@ -12,9 +12,9 @@
  *   destroyYjsDoc(documentId)  // call on editor unmount
  */
 
-import * as Y from "yjs";
-import { WebsocketProvider } from "y-websocket";
 import { IndexeddbPersistence } from "y-indexeddb";
+import { WebsocketProvider } from "y-websocket";
+import * as Y from "yjs";
 
 // ---------------------------------------------------------------------------
 // State
@@ -35,7 +35,7 @@ const ydocs = new Map<string, Y.Doc>();
 
 export interface YjsDocHandle {
   yDoc: Y.Doc;
-  provider: WebsocketProvider;
+  provider: WebsocketProvider | null;
   persistence: IndexeddbPersistence;
 }
 
@@ -52,7 +52,11 @@ export function getOrCreateYjsDoc(
   wsUrl?: string,
 ): YjsDocHandle {
   // Return existing instances if already created
-  if (providers.has(documentId) && ydocs.has(documentId) && persistences.has(documentId)) {
+  if (
+    providers.has(documentId) &&
+    ydocs.has(documentId) &&
+    persistences.has(documentId)
+  ) {
     return {
       yDoc: ydocs.get(documentId)!,
       provider: providers.get(documentId)!,
@@ -100,7 +104,7 @@ export function getOrCreateYjsDoc(
 
   return {
     yDoc,
-    provider: providers.get(documentId)!,
+    provider: providers.get(documentId) ?? null,
     persistence: persistences.get(documentId)!,
   };
 }
