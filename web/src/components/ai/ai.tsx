@@ -23,8 +23,7 @@ import {
   PromptInputActionMenu,
   PromptInputActionMenuTrigger,
   PromptInputActionMenuContent,
-  PromptInputBody,
-  PromptInputHeader,
+  PromptInputProvider,
   usePromptInputAttachments,
   type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input";
@@ -119,7 +118,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   });
   const [isDragOver, setIsDragOver] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
-  const [inputValue, setInputValue] = useState("");
 
   // Set currentChatId atom when chatId prop changes
   useEffect(() => {
@@ -334,6 +332,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         <ConversationContent>
           {messages.length === 0 ? (
             <ConversationEmptyState>
+              <PromptInputProvider>
               <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
                 <div className="text-center">
                   <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
@@ -346,18 +345,11 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   onSubmit={handleSubmit}
                   className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
                 >
-                  <PromptInputHeader>
-                    <AttachmentList />
-                  </PromptInputHeader>
-                  <PromptInputBody>
-                    <PromptInputTextarea
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      placeholder="Message Loom Legal AI..."
-                      disabled={isDisabled}
-                      className="transition-colors duration-200"
-                    />
-                  </PromptInputBody>
+                  <PromptInputTextarea
+                    placeholder="Message Loom Legal AI..."
+                    disabled={isDisabled}
+                    className="transition-colors duration-200"
+                  />
                   <div className="flex items-center gap-x-2 pr-1">
                     <PromptInputActionMenu>
                       <PromptInputActionMenuTrigger />
@@ -375,6 +367,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                     />
                   </div>
                 </PromptInput>
+
+                {/* Attachment list — sibling of PromptInput, inside same provider context */}
+                <AttachmentList />
 
                 {/* Suggested Prompts */}
                 {/* // TODO: apply glass-button-primitive */}
@@ -395,6 +390,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   Loom Legal AI can make mistakes. Check important info.
                 </div>
               </div>
+              </PromptInputProvider>
             </ConversationEmptyState>
           ) : (
             messages.map((message, messageIndex) =>
@@ -416,24 +412,18 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
       {/* Fixed bottom input when messages exist */}
       {messages.length > 0 && (
+        <PromptInputProvider>
         <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
           <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
             <PromptInput
               onSubmit={handleSubmit}
               className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
             >
-              <PromptInputHeader>
-                <AttachmentList />
-              </PromptInputHeader>
-              <PromptInputBody>
-                <PromptInputTextarea
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Message Loom Legal AI..."
-                  disabled={isDisabled}
-                  className="transition-colors duration-200"
-                />
-              </PromptInputBody>
+              <PromptInputTextarea
+                placeholder="Message Loom Legal AI..."
+                disabled={isDisabled}
+                className="transition-colors duration-200"
+              />
               <div className="flex items-center gap-x-1 pr-4">
                 <PromptInputActionMenu>
                   <PromptInputActionMenuTrigger />
@@ -451,12 +441,14 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                 />
               </div>
             </PromptInput>
+            <AttachmentList />
 
             <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
               Loom Legal AI can make mistakes. Check important info.
             </div>
           </div>
         </div>
+        </PromptInputProvider>
       )}
     </div>
   );
