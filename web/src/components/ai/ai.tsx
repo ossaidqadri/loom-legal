@@ -21,8 +21,17 @@ import {
   PromptInputTextarea,
   PromptInputProvider,
   PromptInputActionAddAttachments,
+  PromptInputActionMenu,
+  PromptInputActionMenuTrigger,
+  PromptInputActionMenuContent,
   usePromptInputAttachments,
 } from "@/components/ai-elements/prompt-input";
+import {
+  Attachments,
+  Attachment,
+  AttachmentPreview,
+  AttachmentRemove,
+} from "@/components/ai-elements/attachments";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Upload } from "lucide-react";
 import { nanoid } from "nanoid";
@@ -86,28 +95,21 @@ const _MessagesSkeleton = () => (
 
 // Attachment list rendered inside the PromptInput area
 const AttachmentList = () => {
-  const { attachments, remove } = usePromptInputAttachments();
-  if (!attachments.length) return null;
+  const { files, remove } = usePromptInputAttachments();
+  if (!files.length) return null;
   return (
-    <div className="mb-2 flex flex-wrap gap-2">
-      {attachments.map((file) => (
-        <div
+    <Attachments variant="inline">
+      {files.map((file) => (
+        <Attachment
           key={file.id}
-          className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg border border-border text-sm"
+          data={file}
+          onRemove={() => remove(file.id)}
         >
-          <span className="truncate max-w-[200px]">{file.filename}</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => remove(file.id)}
-            className="h-5 w-5 rounded-full hover:bg-accent ml-1"
-          >
-            ×
-          </Button>
-        </div>
+          <AttachmentPreview />
+          <AttachmentRemove />
+        </Attachment>
       ))}
-    </div>
+    </Attachments>
   );
 };
 
@@ -351,10 +353,15 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                       className="transition-colors duration-200"
                     />
                     <div className="flex items-center gap-x-2 pr-1">
-                      <PromptInputActionAddAttachments
-                        accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                        multiple
-                      />
+                      <PromptInputActionMenu>
+                        <PromptInputActionMenuTrigger />
+                        <PromptInputActionMenuContent>
+                          <PromptInputActionAddAttachments
+                            accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                            multiple
+                          />
+                        </PromptInputActionMenuContent>
+                      </PromptInputActionMenu>
                       <PromptInputSubmit
                         disabled={
                           !inputValue.trim() ||
@@ -425,10 +432,15 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   className="transition-colors duration-200"
                 />
                 <div className="flex items-center gap-x-1 pr-4">
-                  <PromptInputActionAddAttachments
-                    accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                    multiple
-                  />
+                  <PromptInputActionMenu>
+                    <PromptInputActionMenuTrigger />
+                    <PromptInputActionMenuContent>
+                      <PromptInputActionAddAttachments
+                        accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                        multiple
+                      />
+                    </PromptInputActionMenuContent>
+                  </PromptInputActionMenu>
                   <PromptInputSubmit
                     disabled={
                       !inputValue.trim() ||
