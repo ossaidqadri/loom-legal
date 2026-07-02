@@ -4,17 +4,18 @@ import type { Document } from "@shared-types";
 import { Collaboration } from "@tiptap/extension-collaboration";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
+import { Link } from "@tiptap/extension-link";
 import ListItem from "@tiptap/extension-list-item";
+import { TableOfContents } from "@tiptap/extension-table-of-contents";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
-import { Link } from "@tiptap/extension-link";
 import { Underline } from "@tiptap/extension-underline";
-import { TableOfContents } from "@tiptap/extension-table-of-contents";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Lock, PenTool, X as XIcon } from "lucide-react";
 import { nanoid } from "nanoid";
 import { computed } from "nanostores";
+import { useRouter } from "next/navigation";
 import {
   Fragment,
   lazy,
@@ -25,12 +26,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { useRouter } from "next/navigation";
 import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
-import { SignatureNode } from "./extensions/signature-node";
-import { SignatureMark } from "./extensions/signature-mark";
-import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
+import type { WebsocketProvider } from "y-websocket";
 import * as Y from "yjs";
+import { Image } from "@/components/tiptap-node/image-node/image-node-extension";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,39 +40,45 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { updateDocument, getDocument } from "@/lib/firestore-service";
-import { getOrCreateYjsDoc, destroyYjsDoc, isConnected, YjsDocHandle } from "@/lib/yjs-doc";
-import type { WebsocketProvider } from "y-websocket";
 import { useComments } from "@/hooks/use-comments";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
-import { useEditorState } from "@/hooks/use-editor-state";
-import { useEditorContent } from "@/hooks/use-editor-content";
 import { useEditorComments } from "@/hooks/use-editor-comments";
-import { cn } from "@/lib/utils";
+import { useEditorContent } from "@/hooks/use-editor-content";
+import { useEditorState } from "@/hooks/use-editor-state";
+import { getDocument, updateDocument } from "@/lib/firestore-service";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { showToast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import {
+  destroyYjsDoc,
+  getOrCreateYjsDoc,
+  isConnected,
+  YjsDocHandle,
+} from "@/lib/yjs-doc";
 import { aiChatActions } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
-import { editorActions, editorUIState } from "@/state/editor";
 import { $collections } from "@/state/collections";
+import { editorActions, editorUIState } from "@/state/editor";
 import { AnalysisDialog } from "./analysis-dialog";
 import { CollaborationAvatars } from "./collaboration-avatars";
 import { CommentDialog } from "./comment-dialog";
 import { CommentsSidebar } from "./comments/comments-sidebar";
-import { SignatureSidebar } from "./signature-sidebar";
 import { EditorControls } from "./editor-controls";
+import { EditorPageContainer } from "./editor-page-container";
+import { CommentExtension } from "./extensions/comment-extension";
 import { CustomHeading } from "./extensions/custom-heading";
 import { GreenFlag, RedFlag } from "./extensions/flag-mark";
 import { FontFamily } from "./extensions/font-family";
 import { FontSize } from "./extensions/font-size";
 import { LineHeight } from "./extensions/line-height";
 import { PageBreak } from "./extensions/page-break";
-import { Image } from "@/components/tiptap-node/image-node/image-node-extension";
-import { CommentExtension } from "./extensions/comment-extension";
+import { SignatureMark } from "./extensions/signature-mark";
+import { SignatureNode } from "./extensions/signature-node";
+import { PageSettingsDialog } from "./page-settings-dialog";
 import { SelectionMenu } from "./selection-menu";
 import { SignaturePanel } from "./signature-panel";
-import { PageSettingsDialog } from "./page-settings-dialog";
-import { EditorPageContainer } from "./editor-page-container";
+import { SignatureSidebar } from "./signature-sidebar";
+
 const EditorAIChatPanel = lazy(() =>
   import("./editor-ai-chat-panel").then((m) => ({
     default: m.EditorAIChatPanel,
@@ -169,7 +175,8 @@ const DocumentEditor = ({
 
   // Destructure values from the hooks
   const { isAIPanelOpen } = editorState;
-  const { setSelectionRange, setSelectionMenuPosition, setShowSelectionMenu } = editorActionsState;
+  const { setSelectionRange, setSelectionMenuPosition, setShowSelectionMenu } =
+    editorActionsState;
 
   // Signature mark state
   const [isSignaturePanelOpen, setIsSignaturePanelOpen] = useState(false);
@@ -195,7 +202,10 @@ const DocumentEditor = ({
   } = useComments(documentId);
 
   // Use the new comment management hook (after comments and updateComment are defined)
-  const { handleCommentRangeUpdates } = useEditorComments(comments, updateComment);
+  const { handleCommentRangeUpdates } = useEditorComments(
+    comments,
+    updateComment,
+  );
 
   // Initialize Yjs document and provider
   useEffect(() => {
@@ -208,13 +218,17 @@ const DocumentEditor = ({
     }
 
     const userId = currentUser?.id || "anonymous";
-    const { yDoc, provider: wsProvider } = getOrCreateYjsDoc(documentId, userId);
+    const { yDoc, provider: wsProvider } = getOrCreateYjsDoc(
+      documentId,
+      userId,
+    );
 
     yDocRef.current = yDoc;
     setProvider(wsProvider);
 
     // Set awareness user info
-    const userName = currentUser?.displayName || currentUser?.email || "Anonymous User";
+    const userName =
+      currentUser?.displayName || currentUser?.email || "Anonymous User";
     const userColor = stringToColor(userId);
     wsProvider.awareness.setLocalStateField("user", {
       id: userId,
@@ -224,7 +238,10 @@ const DocumentEditor = ({
 
     // Track connection status
     const handleStatus = ({ status }: { status: string }) => {
-      editorUIState.set({ ...editorUIState.get(), isConnected: status === "connected" });
+      editorUIState.set({
+        ...editorUIState.get(),
+        isConnected: status === "connected",
+      });
     };
     wsProvider.on("status", handleStatus);
 
@@ -258,10 +275,9 @@ const DocumentEditor = ({
 
     setIsLoadingDocument(true);
 
-    // Subscribe to collections store to get document updates
-    const unsubscribe = $collections.subscribe((collections) => {
-      const doc = collections?.documents?.find((d) => d._id === documentId);
+    let cancelled = false;
 
+    const applyDocument = (doc: Document) => {
       if (doc) {
         // Check access: owner OR shared with user (active status only)
         const isOwner = doc.owner === currentUser.id;
@@ -308,7 +324,19 @@ const DocumentEditor = ({
         }
 
         setIsLoadingDocument(false);
-      } else {
+      }
+    };
+
+    const loadDocumentById = async () => {
+      try {
+        const doc = await getDocument(documentId);
+        if (cancelled) return;
+
+        if (doc) {
+          applyDocument(doc);
+          return;
+        }
+
         // Document not found yet. It might be syncing.
         // Don't fail immediately. Wait for a grace period.
         if (!notFoundTimeoutRef.current) {
@@ -324,10 +352,27 @@ const DocumentEditor = ({
             notFoundTimeoutRef.current = null;
           }, 4000); // 4 second grace period for fresh uploads
         }
+      } catch (error) {
+        if (cancelled) return;
+        console.error("[Editor] Failed to load document:", error);
+        setDocumentError("Failed to load document");
+        setIsLoadingDocument(false);
+      }
+    };
+
+    void loadDocumentById();
+
+    // Subscribe to collections store to keep the direct document read updated.
+    const unsubscribe = $collections.subscribe((collections) => {
+      const doc = collections?.documents?.find((d) => d._id === documentId);
+
+      if (doc) {
+        applyDocument(doc);
       }
     });
 
     return () => {
+      cancelled = true;
       unsubscribe();
       if (notFoundTimeoutRef.current) {
         clearTimeout(notFoundTimeoutRef.current);
@@ -438,8 +483,8 @@ const DocumentEditor = ({
           openOnClick: true,
           autolink: true,
           HTMLAttributes: {
-            target: '_blank',
-            rel: 'noopener noreferrer nofollow',
+            target: "_blank",
+            rel: "noopener noreferrer nofollow",
           },
         }),
         TableOfContents,
@@ -453,32 +498,32 @@ const DocumentEditor = ({
         ...(previewMode
           ? []
           : [
-            CollaborationCaret.configure({
-              provider: provider,
-              user: {
-                id: currentUser?.id || "anonymous",
-                name:
-                  currentUser?.displayName ||
-                  currentUser?.email ||
-                  "Anonymous User",
-                color: stringToColor(userId),
-              },
-            }),
-            Collaboration.configure({
-              document: yDocRef.current,
-            }),
-            CommentExtension.configure({
-              documentId: documentId,
-              onCommentClick: (commentId: string) => {
-                // Handler for when a comment mark is clicked - highlight in sidebar
-                handleSidebarCommentClick(commentId);
-              },
-              onOpenSidebar: () => {
-                // Handler to open sidebar when comment is clicked
-                editorActions.setCommentsSidebarOpen(true);
-              },
-            }),
-          ]),
+              CollaborationCaret.configure({
+                provider: provider,
+                user: {
+                  id: currentUser?.id || "anonymous",
+                  name:
+                    currentUser?.displayName ||
+                    currentUser?.email ||
+                    "Anonymous User",
+                  color: stringToColor(userId),
+                },
+              }),
+              Collaboration.configure({
+                document: yDocRef.current,
+              }),
+              CommentExtension.configure({
+                documentId: documentId,
+                onCommentClick: (commentId: string) => {
+                  // Handler for when a comment mark is clicked - highlight in sidebar
+                  handleSidebarCommentClick(commentId);
+                },
+                onOpenSidebar: () => {
+                  // Handler to open sidebar when comment is clicked
+                  editorActions.setCommentsSidebarOpen(true);
+                },
+              }),
+            ]),
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;
@@ -491,7 +536,11 @@ const DocumentEditor = ({
           const selectedText = state.doc.textBetween(from, to, "");
           if (selectedText.trim()) {
             editorActions.setSelectedText(selectedText);
-            editorActionsState.setSelectionRange({ from, to, text: selectedText });
+            editorActionsState.setSelectionRange({
+              from,
+              to,
+              text: selectedText,
+            });
 
             // Show menu after selection
             setTimeout(() => {
@@ -539,12 +588,7 @@ const DocumentEditor = ({
       editable: previewMode ? false : permissions.canEdit && !isDocumentLocked,
       editorProps,
     },
-    [
-      provider,
-      permissions.canEdit,
-      isDocumentLocked,
-      previewMode,
-    ],
+    [provider, permissions.canEdit, isDocumentLocked, previewMode],
   ); // Recreate when provider becomes available or pagination config changes
 
   // Properly clean up editor instance on unmount
@@ -575,10 +619,9 @@ const DocumentEditor = ({
     debug("Updated collaboration user info:", { id: userId, name: userName });
   }, [provider, currentUser]);
 
-
   // Sync saved signature marks back into the editor when document data changes
   useEffect(() => {
-    // @ts-ignore
+    // @ts-expect-error
     if (!editor || editor.isDestroyed || !documentData?.signatureMarks) return;
 
     // Helper function to extract signature marks from editor content
@@ -597,7 +640,7 @@ const DocumentEditor = ({
       return marks;
     };
 
-    // @ts-ignore
+    // @ts-expect-error
     const dbMarks = documentData.signatureMarks;
     const editorMarks = extractSignatureMarksFromEditor(editor);
 
@@ -643,7 +686,7 @@ const DocumentEditor = ({
         }
       });
     }
-    // @ts-ignore
+    // @ts-expect-error
   }, [editor, documentData?.signatureMarks]);
 
   // Expose pending signers to window for inline mark context menu access
@@ -749,7 +792,9 @@ const DocumentEditor = ({
   }, [editor, documentData?.pages?.[0]?.content, provider?.synced]);
 
   // Yjs-based save state
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -766,7 +811,9 @@ const DocumentEditor = ({
       const base64Content = btoa(String.fromCharCode(...stateVector));
 
       const success = await updateDocument(documentId, {
-        pages: [{ id: "1", content: base64Content, format: "html", pageNumber: 1 }],
+        pages: [
+          { id: "1", content: base64Content, format: "html", pageNumber: 1 },
+        ],
         updatedAt: new Date(),
       });
 
@@ -886,7 +933,10 @@ const DocumentEditor = ({
       );
 
       if (!response.ok) {
-        console.error("Failed to explain: AI service returned", response.status);
+        console.error(
+          "Failed to explain: AI service returned",
+          response.status,
+        );
         return;
       }
       const data = await response.json();
@@ -938,7 +988,10 @@ const DocumentEditor = ({
       );
 
       if (!response.ok) {
-        console.error("Failed to summarize: AI service returned", response.status);
+        console.error(
+          "Failed to summarize: AI service returned",
+          response.status,
+        );
         return;
       }
       const data = await response.json();
@@ -981,7 +1034,10 @@ const DocumentEditor = ({
       );
 
       if (!response.ok) {
-        console.error("Failed to analyze contract: AI service returned", response.status);
+        console.error(
+          "Failed to analyze contract: AI service returned",
+          response.status,
+        );
         return;
       }
       const data = await response.json();
@@ -1044,7 +1100,8 @@ const DocumentEditor = ({
   // Comment handlers
   const handleCreateComment = useCallback(
     async (content: string) => {
-      if (!editorState.selectionRange || !documentId || isCreatingComment) return;
+      if (!editorState.selectionRange || !documentId || isCreatingComment)
+        return;
 
       setIsCreatingComment(true);
 
@@ -1052,7 +1109,10 @@ const DocumentEditor = ({
         const commentId = await createComment({
           documentId,
           content,
-          range: { from: editorState.selectionRange.from, to: editorState.selectionRange.to },
+          range: {
+            from: editorState.selectionRange.from,
+            to: editorState.selectionRange.to,
+          },
         });
 
         if (commentId) {
@@ -1199,7 +1259,7 @@ const DocumentEditor = ({
       if (currentUser?.email) {
         setSignatureContext({
           type: mark.type,
-          // @ts-ignore
+          // @ts-expect-error
           email: currentUser.email,
           markId,
         });
@@ -1264,7 +1324,7 @@ const DocumentEditor = ({
       for (const mId of marksToSign) {
         const updateSuccess = editor.commands.updateSignatureMark(mId, {
           status: "signed",
-          // @ts-ignore
+          // @ts-expect-error
           signature: newSignature,
         });
         if (updateSuccess) {
@@ -1295,7 +1355,7 @@ const DocumentEditor = ({
       const updatedSignatureRequests = documentData.signatureRequests?.map(
         (req) =>
           (req.userId === currentUser.id || req.email === currentUser.email) &&
-            req.status === "pending"
+          req.status === "pending"
             ? { ...req, status: "signed" as const }
             : req,
       );
@@ -1306,9 +1366,9 @@ const DocumentEditor = ({
 
         // Save to database
         updateDocument(documentData._id, {
-          // @ts-ignore
+          // @ts-expect-error
           signatures: updatedSignatures,
-          // @ts-ignore
+          // @ts-expect-error
           signatureMarks: currentMarks,
           signatureRequests: updatedSignatureRequests,
         }).then((success) => {
@@ -1352,7 +1412,7 @@ const DocumentEditor = ({
 
     const success = await updateDocument(documentData._id, {
       signatures: [],
-      // @ts-ignore
+      // @ts-expect-error
       signatureMarks: resetMarks,
       signatureRequests: resetRequests,
     });
@@ -1490,7 +1550,11 @@ const DocumentEditor = ({
     if (totalOpen === 1) return "md:mr-80"; // 320px
     if (totalOpen === 2) return "md:mr-[640px]"; // 640px
     return "md:mr-[960px]"; // 960px (all 3 sidebars)
-  }, [isSignatureSidebarOpen, isCommentsSidebarOpen, editorState.isAIPanelOpen]);
+  }, [
+    isSignatureSidebarOpen,
+    isCommentsSidebarOpen,
+    editorState.isAIPanelOpen,
+  ]);
 
   // Show loading state while document is loading
   if (isLoadingDocument) {
@@ -1567,8 +1631,9 @@ const DocumentEditor = ({
                               <DialogTitle>Confirm Document Unlock</DialogTitle>
                               <DialogDescription>
                                 This action will clear all signatures and revert
-                                the document to its unsigned state. All signature
-                                marks will be converted back to pending status.
+                                the document to its unsigned state. All
+                                signature marks will be converted back to
+                                pending status.
                               </DialogDescription>
                             </DialogHeader>
                             <DialogFooter>
@@ -1687,9 +1752,9 @@ const DocumentEditor = ({
             isVisible={editorState.showSelectionMenu}
             position={editorState.selectionMenuPosition}
             onComment={handleCommentClick}
-            // @ts-ignore
+            // @ts-expect-error
             onExplain={permissions.canEdit ? handleExplainClick : undefined}
-            // @ts-ignore
+            // @ts-expect-error
             onAskLoomLegal={
               permissions.canEdit && !isDocumentLocked
                 ? handleAskLoomLegalClick
@@ -1735,7 +1800,7 @@ const DocumentEditor = ({
             top: flagTooltip.position.y,
             maxWidth: "320px",
           }}
-          onMouseEnter={() => { }}
+          onMouseEnter={() => {}}
           onMouseLeave={() => setFlagTooltip(null)}
         >
           <div
@@ -1755,12 +1820,13 @@ const DocumentEditor = ({
                     {flagTooltip.type === "red" ? "Red Flag" : "Green Flag"}
                   </h4>
                   <span
-                    className={`text-xs px-1.5 py-0.5 rounded ${flagTooltip.severity === "high"
-                      ? "bg-red-200 text-red-800"
-                      : flagTooltip.severity === "medium"
-                        ? "bg-yellow-200 text-yellow-800"
-                        : "bg-blue-200 text-blue-800"
-                      }`}
+                    className={`text-xs px-1.5 py-0.5 rounded ${
+                      flagTooltip.severity === "high"
+                        ? "bg-red-200 text-red-800"
+                        : flagTooltip.severity === "medium"
+                          ? "bg-yellow-200 text-yellow-800"
+                          : "bg-blue-200 text-blue-800"
+                    }`}
                   >
                     {flagTooltip.severity}
                   </span>
@@ -1840,8 +1906,7 @@ const DocumentEditor = ({
         />
       )}
       {/* Page Settings Dialog */}
-      <PageSettingsDialog
-      />
+      <PageSettingsDialog />
     </Fragment>
   );
 };

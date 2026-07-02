@@ -315,3 +315,48 @@ Result:
 - `TemplatePreviewModal` passed `showCloseButton` through to the Radix dialog
   DOM node; removing that prop fixes the React warning.
 - Verified with `bunx biome check --write` on touched files and `bun run build`.
+
+## Active Audit: Firestore Document Creation, Home, and Vault Wiring
+
+- [x] Load local Firebase and Clerk skills.
+- [x] Compare the create/open document flow to current Firestore rules.
+- [x] Compare Home/Vault watchers to current Firestore rules.
+- [x] Prove real Firebase Auth + Firestore can create/read/delete a document
+      with the current rule shape.
+- [x] Patch editor open flow to read `documents/{id}` directly instead of
+      depending only on the global documents list.
+- [x] Patch folder creation to write the rule/query-required `permissions.owner`
+      and parent fields.
+- [x] Stop global shared-doc and analysis watcher permission mismatches under
+      the current rules.
+- [ ] Finish the larger schema cleanup from compatibility fields
+      (`owner`, `permissions.owner`, `ownerId`) to the planned `ownerId`
+      model.
+
+Result:
+
+- Real backend capability is confirmed: a disposable custom-token Firebase user
+  successfully created, read, and deleted a document in `loom-legal-74e14`
+  using the current `documents/{id}` rule shape where `owner == request.auth.uid`.
+- The immediate create/open path is viable when `createDocument()` writes the
+  `owner` field and the app is running the latest bundle.
+- The editor now reads `documents/{id}` directly before relying on the global
+  collection listener, so a freshly-created document can open even if the
+  global list is delayed.
+- Home and Vault are wired to Firestore through `state/collections.ts`,
+  `use-documents.ts`, and `use-folders.ts`, but they are still compatibility
+  wired: documents use `owner`, folders use `permissions.owner`, and chats use
+  `ownerId`.
+- Folder creation now writes `permissions.owner`, `parents`, `tags`, and `meta`
+  defaults so new folders satisfy the current rules and client filters.
+- The legacy broad shared-doc query was disabled because current rules cannot
+  authorize a collection query that fetches every shared document and filters
+  client-side. Analyses now query/write `owner` to match their current rules.
+- This means the app can work against the current deployed rules, but the big
+  CloudStore-to-Firebase migration is not architecturally finished. The
+  original clean plan still requires normalizing documents/folders to the
+  `ownerId`/`parentFolderId`/`ancestorFolderIds` model and then tightening
+  rules around that model.
+- `DialogContent` now owns and strips the `showCloseButton` prop before it
+  reaches Radix/DOM, so existing callers such as the share dialog do not leak an
+  invalid React DOM attribute.

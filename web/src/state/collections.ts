@@ -284,7 +284,7 @@ function initializeAnalysesWatcher(userId: string): void {
 
   const q = query(
     collection(db, "analyses"),
-    where("userId", "==", userId),
+    where("owner", "==", userId),
     orderBy("timestamp.createdAt", "desc"),
   );
 
@@ -306,42 +306,15 @@ function initializeAnalysesWatcher(userId: string): void {
   );
 }
 
-function initializeSharedWithMeWatcher(userEmail: string): void {
+function initializeSharedWithMeWatcher(): void {
   if (sharedWithMeUnsubscribe) sharedWithMeUnsubscribe();
 
-  const q = query(
-    collection(db, "documents"),
-    where("sharing.isShared", "==", true),
-    orderBy("updatedAt", "desc"),
-  );
-
-  sharedWithMeUnsubscribe = onSnapshot(
-    q,
-    (snapshot) => {
-      const shared = snapshot.docs
-        .map((d) => ({ _id: d.id, ...d.data() }) as Document)
-        .filter((doc) => {
-          // Filter: user is in the sharedWith list with active status
-          return (
-            doc.owner !== userEmail &&
-            doc.sharing?.sharedWith?.some(
-              (s: { userId?: string; email?: string; status: string }) =>
-                s.status === "active" &&
-                ((s.userId && s.userId === userEmail) ||
-                  (s.email && s.email === userEmail)),
-            )
-          );
-        });
-      $collections.setKey("sharedWithMe", shared as SharedWithMeDocument[]);
-      setLoading("sharedWithMe", false);
-      setError("sharedWithMe", null);
-    },
-    (error) => {
-      console.error("[Collections] sharedWithMe watcher error:", error);
-      setError("sharedWithMe", error.message);
-      setLoading("sharedWithMe", false);
-    },
-  );
+  // The legacy CloudStore-era query fetched every shared document and filtered
+  // client-side. Firestore rules cannot authorize that query per user, so keep
+  // this loaded-empty until the sharing schema exposes a queryable per-user key.
+  $collections.setKey("sharedWithMe", []);
+  setLoading("sharedWithMe", false);
+  setError("sharedWithMe", null);
 }
 
 function initializeBreadcrumbsWatcher(): void {
@@ -363,14 +336,13 @@ export function initializeCollectionWatchers(): void {
   }
 
   const userId = authState.user.id;
-  const userEmail = authState.user.email || "";
 
   initializeDocumentsWatcher(userId);
   initializeFoldersWatcher(userId);
   initializeChatsWatcher(userId);
   initializeCommentsWatcher();
   initializeAnalysesWatcher(userId);
-  initializeSharedWithMeWatcher(userEmail);
+  initializeSharedWithMeWatcher();
   initializeBreadcrumbsWatcher();
 }
 

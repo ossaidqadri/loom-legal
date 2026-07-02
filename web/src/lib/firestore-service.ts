@@ -77,8 +77,18 @@ export async function getDocument(id: string): Promise<Document | null> {
  * Create a new document.
  * Returns the generated document ID.
  */
+type CreateDocumentInput = Partial<
+  Omit<Document, "_id" | "createdAt" | "updatedAt" | "lastSaved">
+> & {
+  _id?: string;
+  folderId?: string;
+  format?: string;
+  initialContent?: unknown;
+  title: string;
+};
+
 export async function createDocument(
-  data: Omit<Document, "_id" | "createdAt" | "updatedAt" | "lastSaved">,
+  data: CreateDocumentInput,
 ): Promise<string | null> {
   try {
     if (!auth.currentUser) {
@@ -92,6 +102,14 @@ export async function createDocument(
 
     const id = data._id || nanoid();
     const now = new Date().toISOString();
+    const parentFolder = data.location ?? data.folderId ?? owner;
+    const parents = data.parents?.length ? data.parents : [parentFolder];
+    const {
+      folderId: _folderId,
+      format: _format,
+      initialContent: _initialContent,
+      ...documentData
+    } = data;
 
     // Build pages array from initialContent — Firestore requires pages field
     const pageId = nanoid();
@@ -114,7 +132,7 @@ export async function createDocument(
     ];
 
     await setDoc(doc(db, "documents", id), {
-      ...data,
+      ...documentData,
       _id: id,
       owner,
       pages,
@@ -135,8 +153,8 @@ export async function createDocument(
         canDelete: true,
         canShare: true,
       },
-      location: data.location ?? "",
-      parents: data.parents ?? [],
+      location: parentFolder,
+      parents,
       tags: data.tags ?? [],
       meta: data.meta ?? {
         type: { mime: "application/octet-stream", extension: "docx" },
@@ -230,15 +248,47 @@ export async function getFolder(id: string): Promise<IFolderItem | null> {
   }
 }
 
+type CreateFolderInput = Partial<Omit<IFolderItem, "id">> & {
+  id?: string;
+  folderId?: string;
+  name: string;
+  category: string;
+};
+
 export async function createFolder(
-  data: Omit<IFolderItem, "id">,
+  data: CreateFolderInput,
 ): Promise<string | null> {
   try {
+    if (!auth.currentUser) {
+      await ensureFirebaseSession();
+    }
+
+    const owner = data.permissions?.owner ?? auth.currentUser?.uid;
+    if (!owner) {
+      throw new Error("Cannot create folder before Firebase Auth is ready");
+    }
+
     const id = data.id || nanoid();
     const now = new Date().toISOString();
+    const parentFolder = data.folderId ?? data.parents?.at(-1) ?? owner;
+    const { folderId: _folderId, ...folderData } = data;
     await setDoc(doc(db, "folders", id), {
-      ...data,
+      ...folderData,
       id,
+      parents: data.parents?.length ? data.parents : [parentFolder],
+      tags: data.tags ?? [],
+      meta: data.meta ?? {
+        fileCount: 0,
+        color: "#64748b",
+      },
+      permissions: data.permissions ?? {
+        owner,
+        canRead: true,
+        canWrite: true,
+        canDelete: true,
+        canShare: true,
+        sharedWith: [],
+      },
       timestamp: {
         createdAt: now,
         updatedAt: now,
@@ -619,6 +669,7 @@ export async function createAnalysis(
       id,
       documentId: data.documentId,
       userId,
+      owner: userId,
       perspective: data.perspective,
       contractType: data.contractType,
       selectedText: data.selectedText,
