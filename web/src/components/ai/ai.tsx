@@ -42,6 +42,29 @@ import {
 import { $auth } from "@/state/auth";
 import { MessageItem } from "./message-item";
 
+// Convert UIMessage (useChat format) to ChatMessage (app format) for rendering.
+// useChat returns messages with parts[], but MessageItem expects content: string.
+const uiMessageToChatMessage = (msg: {
+  id: string;
+  role: string;
+  parts?: Array<{ type: string; text?: string }>;
+}): ChatMessage => {
+  // Extract text from UIMessage parts
+  const text =
+    msg.parts?.find((p) => p.type === "text")?.text ??
+    msg.parts
+      ?.filter((p) => p.type !== "tool-invocation")
+      .map((p) => ("text" in p ? p.text : ""))
+      .join("") ??
+    "";
+  return {
+    id: msg.id,
+    content: text,
+    role: msg.role as "user" | "assistant",
+    timestamp: new Date(),
+  };
+};
+
 const transformSources = (sources: string[] | undefined) => {
   if (!sources?.length) return undefined;
   return sources.map((source) => ({ title: source, url: `#${source}` }));
@@ -118,10 +141,11 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         if (!mounted) return;
 
         if (chat?.messages && chat.messages.length > 0) {
+          // Convert ChatMessage (Firestore) to UIMessage (useChat) for hydration.
           const formattedMessages = chat.messages.map((msg) => ({
             id: msg.id,
             role: msg.role as "user" | "assistant",
-            content: msg.content,
+            parts: [{ type: "text" as const, text: msg.content }],
           }));
           setMessages(formattedMessages);
         }
@@ -455,12 +479,12 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
               ))}
             </div>
           ) : messages.length > 0 ? (
-            // Messages list
+            // Messages list - convert UIMessage to ChatMessage format for rendering
             <div className="transition-opacity duration-200">
               {messages.map((message, index) => (
                 <MessageItem
                   key={message.id}
-                  message={message}
+                  message={uiMessageToChatMessage(message)}
                   onRetry={
                     message.role === "assistant"
                       ? () => handleRetry(index)
@@ -592,6 +616,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                   ].map((suggestion, index) => (
                     <Button
                       key={index}
+                      variant="ghost"
+                      className="glass-button-primitive"
                       onClick={() => sendMessage(suggestion.prompt)}
                     >
                       {suggestion.title}
