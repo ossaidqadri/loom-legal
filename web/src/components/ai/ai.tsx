@@ -28,7 +28,6 @@ import {
   PromptInputTextarea,
 } from "@/components/ui/shadcn-io/ai/prompt-input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { VoiceDialog } from "@/components/voice/voice-dialog";
 import { updateChat, getChat, createChat } from "@/lib/firestore-service";
 import { useAIConnection } from "@/hooks/use-ai-connection";
 import { API_CONFIG } from "@/lib/api-config";
@@ -106,7 +105,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [_dragCounter, setDragCounter] = useState(0);
   const [previousMessages, setPreviousMessages] = useState<any[]>([]);
-  const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
 
   // Set currentChatId atom when chatId prop changes
   useEffect(() => {
@@ -913,16 +911,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         </div>
       )}
 
-      {/* Voice Dialog */}
-      <VoiceDialog
-        open={voiceDialogOpen}
-        onOpenChange={setVoiceDialogOpen}
-        assistantId={
-          process.env.NEXT_PUBLIC_UPLIFT_ASSISTANT_ID ||
-          "514d0240-9a48-4055-aaeb-6009a7334ac0"
-        }
-      />
-    </div>
+      </div>
   );
 };
 

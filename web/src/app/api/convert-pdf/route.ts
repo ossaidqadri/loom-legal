@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { ExtendClient } from "extend-ai";
-import { API } from "@/lib/env";
+import { generateText } from "ai";
+import { openaiProvider } from "@/lib/ai/providers";
+import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { chunksToTipTap } from "@/lib/markdown-to-tiptap";
 import {
@@ -32,103 +33,89 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!API.EXTEND_AI_TOKEN) {
-      console.error("[convert-pdf] Missing Extend AI token");
-      throw new Error(
-        "Extend AI token not configured. Please set EXTEND_AI_TOKEN environment variable.",
-      );
-    }
-
     console.log("[convert-pdf] Starting conversion:", {
       fileName: file.name,
       fileSize: file.size,
       fileType: file.type,
     });
 
-    const client = new ExtendClient({
-      token: API.EXTEND_AI_TOKEN,
-      extendApiVersion: "2025-04-21",
-    });
-
+    // Extract text from PDF using pdfjs-dist via LangChain PDFLoader
+    console.log("[convert-pdf] Loading PDF with pdfjs-dist...");
     const fileBuffer = await file.arrayBuffer();
-    const fileBlob = new Blob([fileBuffer], { type: file.type });
+    const tempFilePath = `/tmp/${file.name}`;
 
-    console.log("[convert-pdf] Uploading file to Extend AI...");
+    // Write buffer to temp file for LangChain loader
+    const fs = await import("fs");
+    const path = await import("path");
+    const os = await import("os");
 
-    const uploadResult = await client.file.upload(fileBlob);
+    const tempDir = os.tmpdir();
+    const tempFilePath = path.join(tempDir, `pdf-${Date.now()}-${file.name}`);
+    fs.writeFileSync(tempFilePath, Buffer.from(fileBuffer));
 
-    if (!uploadResult.success || !uploadResult.file) {
-      throw new Error("File upload failed: Invalid response from Extend AI");
-    }
-
-    const fileId = uploadResult.file.id;
-
-    console.log("[convert-pdf] File uploaded:", { fileId });
-
-    console.log("[convert-pdf] Starting PDF parsing with maximum capability...");
-    const parseResult = await client.parse({
-      responseType: "json",
-      file: {
-        fileId,
-        fileName: file.name,
-      },
-      config: {
-        target: "markdown",
-        chunkingStrategy: {
-          type: "section",
-          options: {
-            minCharacters: 100,
-            maxCharacters: 4000,
-          },
-        },
-        blockOptions: {
-          figures: {
-            enabled: true,
-            figureImageClippingEnabled: true,
-          },
-          tables: {
-            enabled: true,
-            targetFormat: "markdown",
-            tableHeaderContinuationEnabled: true,
-          },
-          text: {
-            signatureDetectionEnabled: true,
-          },
-        },
-        advancedOptions: {
-          pageRotationEnabled: true,
-          agenticOcrEnabled: true,
-        },
-      },
+    const loader = new PDFLoader(tempFilePath, {
+      parsedItemSeparator: " ",
     });
 
-    console.log("[convert-pdf] Parsing complete:", {
-      chunks: parseResult.chunks?.length || 0,
-    });
+    const docs = await loader.load();
 
-    if (!parseResult.chunks || parseResult.chunks.length === 0) {
-      throw new Error("No content extracted from PDF");
+    // Clean up temp file
+    fs.unlinkSync(tempFilePath);
+
+    console.log("[convert-pdf] PDF loaded, pages:", docs.length);
+
+    // Combine all page text into single document
+    const extractedText = docs
+      .map((doc) => doc.pageContent)
+      .join("\n\n--- Page Break ---\n\n");
+
+    if (!extractedText || extractedText.trim().length === 0) {
+      throw new Error("No text extracted from PDF");
     }
 
-    console.log("[convert-pdf] Extracting images from blocks...");
+    console.log("[convert-pdf] Extracted text length:", extractedText.length);
+
+    // Convert text to markdown using GPT-4o-mini
+    console.log("[convert-pdf] Converting to markdown with gpt-4o-mini...");
+    const result = await generateText({
+      model: openaiProvider("gpt-4o-mini"),
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: `Convert the following document to clean markdown. Preserve headings, lists, tables, and formatting. Remove any OCR artifacts or garbled text. If there are sections, use proper markdown headers.\n\n${extractedText}`,
+            },
+          ],
+        },
+      ],
+      maxOutputTokens: 8192,
+    });
+
+    const markdownContent = result.text;
+
+    console.log("[convert-pdf] Markdown generated, length:", markdownContent.length);
+
+    // Convert markdown to chunks format (simulating Extend AI chunk structure)
+    const chunks = [
+      {
+        id: "chunk-1",
+        content: markdownContent,
+        blocks: [],
+      },
+    ];
+
+    // Extract images from markdown (basic extraction - Extend AI provided figure blocks)
     const images: Array<{ url: string; alt: string }> = [];
-    for (const chunk of parseResult.chunks) {
-      if (chunk.blocks) {
-        for (const block of chunk.blocks) {
-          if (block.type === "figure" && (block.details as any)?.imageUrl) {
-            images.push({
-              url: (block.details as any).imageUrl,
-              alt: block.content || "Figure from PDF",
-            });
-          }
-        }
-      }
-    }
+
+    // For now, we'll skip image extraction since we're not getting figure blocks from LLM
+    // A more sophisticated implementation could use vision capabilities
 
     console.log("[convert-pdf] Found images:", { count: images.length });
 
     console.log("[convert-pdf] Converting markdown to TipTap...");
-    const tiptapResult = chunksToTipTap(parseResult.chunks, images);
+    const tiptapResult = chunksToTipTap(chunks, images);
 
     if (!tiptapResult.success) {
       throw new Error(
@@ -161,7 +148,7 @@ export async function POST(request: Request) {
 
     console.log("[convert-pdf] Conversion successful:", {
       wordCount,
-      chunks: parseResult.chunks.length,
+      chunks: chunks.length,
     });
 
     return NextResponse.json({
@@ -172,11 +159,11 @@ export async function POST(request: Request) {
         fileName: file.name,
         metadata: {
           wordCount,
-          chunks: parseResult.chunks.length,
+          chunks: chunks.length,
           ...validationResult.metadata,
         },
         details: {
-          fileId,
+          fileId: `pdf-${Date.now()}`,
         },
       },
     });
