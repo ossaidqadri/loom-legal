@@ -1,70 +1,108 @@
 import { atom, computed } from "nanostores";
 
-const STORAGE_KEY = "loom-legal-onboarding-completed";
-const STARTED_KEY = "loom-legal-onboarding-started";
-const SKIPPED_KEY = "loom-legal-onboarding-skipped";
+export type OnboardingStep = 0 | 1 | 2 | 3 | 4;
 
-export const onboardingState = atom({
+export interface OnboardingState {
+  currentStep: OnboardingStep;
+  isActive: boolean;
+  hasCompletedOnboarding: boolean;
+  isLoading: boolean;
+}
+
+const initialState: OnboardingState = {
+  currentStep: 0,
   isActive: false,
-  currentStep: "welcome",
-  completedSteps: [] as string[],
   hasCompletedOnboarding: false,
+  isLoading: false,
+};
+
+export const $onboarding = atom<OnboardingState>(initialState);
+
+export const $onboardingProgress = computed($onboarding, (state) => {
+  const totalSteps = 4;
+  return {
+    current: state.currentStep,
+    total: totalSteps,
+    percentage: state.currentStep > 0 ? (state.currentStep / totalSteps) * 100 : 0,
+  };
 });
 
-export const isOnboardingActive = computed(
-  onboardingState,
-  (s) => s.isActive && !s.hasCompletedOnboarding,
-);
-
 export const onboardingActions = {
-  start: () => {
-    onboardingState.set({ ...onboardingState.get(), isActive: true });
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STARTED_KEY, "true");
-    }
-  },
-
-  complete: () => {
-    onboardingState.set({
-      ...onboardingState.get(),
-      isActive: false,
-      hasCompletedOnboarding: true,
-    });
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, "true");
-    }
-  },
-
-  skip: () => {
-    onboardingState.set({
-      ...onboardingState.get(),
-      isActive: false,
-      hasCompletedOnboarding: true,
-    });
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, "true");
-      localStorage.setItem(SKIPPED_KEY, "true");
-    }
-  },
-
-  restart: () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(STARTED_KEY);
-      localStorage.removeItem(SKIPPED_KEY);
-    }
-    onboardingState.set({
+  startTour(): void {
+    const state = $onboarding.get();
+    console.log("Onboarding: Starting tour");
+    $onboarding.set({
+      ...state,
       isActive: true,
-      currentStep: "welcome",
-      completedSteps: [],
+      currentStep: 1,
       hasCompletedOnboarding: false,
     });
   },
 
-  hasCompleted: (): boolean => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem(STORAGE_KEY) === "true";
+  nextStep(): void {
+    const state = $onboarding.get();
+    if (state.currentStep < 4) {
+      const nextStep = (state.currentStep + 1) as OnboardingStep;
+      console.log(`Onboarding: Moving to step ${nextStep}`);
+      $onboarding.set({
+        ...state,
+        currentStep: nextStep,
+      });
+    } else {
+      this.completeTour();
     }
-    return false;
+  },
+
+  completeStep(stepNumber: OnboardingStep): void {
+    const state = $onboarding.get();
+    if (state.currentStep === stepNumber) {
+      this.nextStep();
+    }
+  },
+
+  skipTour(): void {
+    console.log("Onboarding: Tour skipped by user");
+    this.completeTour();
+  },
+
+  completeTour(): void {
+    console.log("Onboarding: Tour completed");
+    $onboarding.set({
+      currentStep: 0,
+      isActive: false,
+      hasCompletedOnboarding: true,
+      isLoading: false,
+    });
+  },
+
+  restartTour(): void {
+    const state = $onboarding.get();
+    console.log("Onboarding: Restarting tour from Quick Start");
+    $onboarding.set({
+      ...state,
+      isActive: true,
+      currentStep: 1,
+    });
+  },
+
+  setLoading(loading: boolean): void {
+    const state = $onboarding.get();
+    $onboarding.set({
+      ...state,
+      isLoading: loading,
+    });
+  },
+
+  reset(): void {
+    console.log("Onboarding: Resetting state");
+    $onboarding.set(initialState);
+  },
+
+  setState(newState: Partial<OnboardingState>): void {
+    const state = $onboarding.get();
+    $onboarding.set({
+      ...state,
+      ...newState,
+    });
   },
 };
