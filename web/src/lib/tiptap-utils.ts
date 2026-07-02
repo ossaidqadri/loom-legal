@@ -559,6 +559,37 @@ export function selectCurrentBlockContent(editor: Editor) {
 }
 
 /**
+ * Extracts all signature marks from a Tiptap editor instance.
+ * @param editor - The Tiptap editor instance
+ * @returns Array of signature mark attributes
+ */
+export function extractSignatureMarksFromEditor(editor: Editor | null): Array<{
+  id: string;
+  type: "signature" | "initial";
+  status: string;
+  assignedTo?: { email: string; name?: string };
+  signature?: unknown;
+}> {
+  if (!editor || editor.isDestroyed) return [];
+
+  const marks: Array<{
+    id: string;
+    type: "signature" | "initial";
+    status: string;
+    assignedTo?: { email: string; name?: string };
+    signature?: unknown;
+  }> = [];
+
+  editor.state.doc.nodesBetween(0, editor.state.doc.content.size, (node) => {
+    if (node.type.name === "signatureMark") {
+      marks.push(node.attrs);
+    }
+  });
+
+  return marks;
+}
+
+/**
  * Retrieves all nodes of specified types from the current selection.
  * @param selection The current editor selection
  * @param allowedNodeTypes An array of node type names to look for (e.g., ["image", "table"])

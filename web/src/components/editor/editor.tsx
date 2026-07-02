@@ -26,7 +26,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
+import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import type { WebsocketProvider } from "y-websocket";
 import * as Y from "yjs";
 import { Image } from "@/components/tiptap-node/image-node/image-node-extension";
@@ -46,6 +46,7 @@ import { useEditorComments } from "@/hooks/use-editor-comments";
 import { useEditorContent } from "@/hooks/use-editor-content";
 import { useEditorState } from "@/hooks/use-editor-state";
 import { getDocument, updateDocument } from "@/lib/firestore-service";
+import { extractSignatureMarksFromEditor } from "@/lib/tiptap-utils";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { showToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -108,22 +109,6 @@ function stringToColor(str: string): string {
   }
   return `hsl(${Math.abs(hash) % 360}, 70%, 50%)`;
 }
-
-// Helper function to extract signature marks from editor content
-const extractSignatureMarksFromEditor = (editor: any) => {
-  if (!editor || editor.isDestroyed) return [];
-
-  const marks: any[] = [];
-  const { doc } = editor.state;
-
-  doc.nodesBetween(0, doc.content.size, (node: any) => {
-    if (node.type.name === "signatureMark") {
-      marks.push(node.attrs);
-    }
-  });
-
-  return marks;
-};
 
 const DocumentEditor = ({
   documentId,
@@ -249,6 +234,7 @@ const DocumentEditor = ({
       wsProvider.on("status", handleStatus);
 
       return () => {
+        // Unsubscribe events BEFORE destroying resources (correct cleanup order)
         wsProvider.off("status", handleStatus);
         destroyYjsDoc(documentId);
         setCollaborationDoc(null);
@@ -256,12 +242,13 @@ const DocumentEditor = ({
       };
     }
 
+    // No WebSocket provider — still return cleanup for local Y.Doc
     return () => {
       destroyYjsDoc(documentId);
       setCollaborationDoc(null);
       setProvider(null);
     };
-  }, [documentId, previewMode, currentUser]);
+  }, [documentId, previewMode, currentUser?.id, currentUser?.displayName, currentUser?.email]);
 
   // Load document from unified collections store
   useEffect(() => {
@@ -612,6 +599,7 @@ const DocumentEditor = ({
       previewMode,
       collaborationUserId,
       collaborationDoc,
+      documentId,
     ],
   ); // Recreate when provider becomes available or pagination config changes
 
@@ -641,28 +629,12 @@ const DocumentEditor = ({
     });
 
     debug("Updated collaboration user info:", { id: userId, name: userName });
-  }, [provider, currentUser]);
+  }, [provider, currentUser?.id, currentUser?.displayName, currentUser?.email]);
 
   // Sync saved signature marks back into the editor when document data changes
   useEffect(() => {
     // @ts-expect-error
     if (!editor || editor.isDestroyed || !documentData?.signatureMarks) return;
-
-    // Helper function to extract signature marks from editor content
-    const extractSignatureMarksFromEditor = (editor: any) => {
-      if (!editor || editor.isDestroyed) return [];
-
-      const marks: any[] = [];
-      const { doc } = editor.state;
-
-      doc.nodesBetween(0, doc.content.size, (node: any) => {
-        if (node.type.name === "signatureMark") {
-          marks.push(node.attrs);
-        }
-      });
-
-      return marks;
-    };
 
     // @ts-expect-error
     const dbMarks = documentData.signatureMarks;
@@ -730,7 +702,7 @@ const DocumentEditor = ({
 
   // Load initial content when editor and document are ready
   useEffect(() => {
-    if (!editor) {
+    if (!editor || editor.isDestroyed) {
       console.log("[Editor] Waiting for editor to initialize...");
       return;
     }
@@ -783,37 +755,25 @@ const DocumentEditor = ({
         providerSynced: provider?.synced,
       });
 
-      setTimeout(() => {
-        if (!editor || editor.isDestroyed) {
-          console.log("[Editor] Editor destroyed, aborting content load");
-          return;
-        }
-
-        if (!editor.view || !editor.view.dom) {
-          console.log("[Editor] Editor view not ready, aborting content load");
-          return;
-        }
-
-        try {
-          editor.commands.setContent(content);
-          console.log("[Editor] Content loaded successfully", {
-            htmlLength: editor.getHTML().length,
-            textLength: editor.getText().length,
-          });
-        } catch (error) {
-          console.error("[Editor] Failed to set content:", error);
-          showToast.error(
-            "Content Load Failed",
-            "Could not load the document content. Try refreshing the page.",
-          );
-        }
-      }, 500);
+      try {
+        editor.commands.setContent(content);
+        console.log("[Editor] Content loaded successfully", {
+          htmlLength: editor.getHTML().length,
+          textLength: editor.getText().length,
+        });
+      } catch (error) {
+        console.error("[Editor] Failed to set content:", error);
+        showToast.error(
+          "Content Load Failed",
+          "Could not load the document content. Try refreshing the page.",
+        );
+      }
     } else {
       debug("Editor already has content, skipping load", {
         currentTextLength: currentText.length,
       });
     }
-  }, [editor, documentData?.pages?.[0]?.content, provider?.synced]);
+  }, [editor, editor?.isDestroyed, documentData?.pages?.[0]?.content, provider?.synced]);
 
   // Yjs-based save state
   const [saveStatus, setSaveStatus] = useState<

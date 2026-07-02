@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Editor } from "@tiptap/react";
 import { useStore } from "@nanostores/react";
 import { editorInstance } from "@/state/editor";
+import { extractSignatureMarksFromEditor } from "@/lib/tiptap-utils";
 
 /**
  * Custom hook to manage editor content and related operations
@@ -9,22 +10,6 @@ import { editorInstance } from "@/state/editor";
 export function useEditorContent() {
   const editor = useStore(editorInstance);
   const [signatureMarks, setSignatureMarks] = useState<any[]>([]);
-
-  // Helper function to extract signature marks from editor content
-  const extractSignatureMarksFromEditor = useCallback((editor: any) => {
-    if (!editor || editor.isDestroyed) return [];
-
-    const marks: any[] = [];
-    const { doc } = editor.state;
-
-    doc.nodesBetween(0, doc.content.size, (node: any) => {
-      if (node.type.name === "signatureMark") {
-        marks.push(node.attrs);
-      }
-    });
-
-    return marks;
-  }, []);
 
   // Debounced function to update signature marks
   const updateSignatureMarks = useCallback(() => {
@@ -53,7 +38,7 @@ export function useEditorContent() {
         }
       }
     };
-  }, [editor, extractSignatureMarksFromEditor]);
+  }, [editor]);
 
   // Effect to listen to editor updates for signature marks
   useEffect(() => {
