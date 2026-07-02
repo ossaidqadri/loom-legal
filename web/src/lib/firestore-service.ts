@@ -65,6 +65,23 @@ function snapToDoc<T extends DocumentData>(
  */
 export async function getDocument(id: string): Promise<Document | null> {
   try {
+    if (typeof window !== "undefined") {
+      const response = await fetch(`/api/documents/${id}`, {
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const payload = (await response.json()) as {
+        success?: boolean;
+        data?: Document;
+      };
+
+      return payload.success && payload.data ? payload.data : null;
+    }
+
     const snap = await getDoc(doc(db, "documents", id));
     return snapToDoc<Document>(snap);
   } catch (error) {
@@ -91,80 +108,25 @@ export async function createDocument(
   data: CreateDocumentInput,
 ): Promise<string | null> {
   try {
-    if (!auth.currentUser) {
-      await ensureFirebaseSession();
-    }
-
-    const owner = data.owner ?? auth.currentUser?.uid;
-    if (!owner) {
-      throw new Error("Cannot create document before Firebase Auth is ready");
-    }
-
-    const id = data._id || nanoid();
-    const now = new Date().toISOString();
-    const parentFolder = data.location ?? data.folderId ?? owner;
-    const parents = data.parents?.length ? data.parents : [parentFolder];
-    const {
-      folderId: _folderId,
-      format: _format,
-      initialContent: _initialContent,
-      ...documentData
-    } = data;
-
-    // Build pages array from initialContent — Firestore requires pages field
-    const pageId = nanoid();
-    const rawContent = data.initialContent ?? "";
-    const textContent = String(rawContent)
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const wordCount = textContent
-      ? textContent.split(/\s+/).filter(Boolean).length
-      : 0;
-
-    const pages = [
-      {
-        id: pageId,
-        content: rawContent || "",
-        format: data.format ?? "docx",
-        pageNumber: 1,
+    const response = await fetch("/api/documents", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
       },
-    ];
-
-    await setDoc(doc(db, "documents", id), {
-      ...documentData,
-      _id: id,
-      owner,
-      pages,
-      currentPage: 1,
-      wordCount,
-      sharing: data.sharing ?? {
-        isShared: false,
-        sharedWith: [],
-        settings: {
-          allowEditorsShare: false,
-          editorsCanDownload: false,
-          viewersCanDownload: false,
-        },
-      },
-      permissions: data.permissions ?? {
-        canRead: true,
-        canWrite: true,
-        canDelete: true,
-        canShare: true,
-      },
-      location: parentFolder,
-      parents,
-      tags: data.tags ?? [],
-      meta: data.meta ?? {
-        type: { mime: "application/octet-stream", extension: "docx" },
-        size: 0,
-      },
-      createdAt: now,
-      updatedAt: now,
-      lastSaved: now,
+      body: JSON.stringify(data),
     });
-    return id;
+
+    if (!response.ok) {
+      throw new Error(`Failed to create document: ${response.status}`);
+    }
+
+    const payload = (await response.json()) as {
+      success?: boolean;
+      id?: string;
+    };
+
+    return payload.success && payload.id ? payload.id : null;
   } catch (error) {
     console.error("[Firestore] createDocument error:", error);
     return null;

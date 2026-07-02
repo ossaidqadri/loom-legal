@@ -8,3 +8,4 @@
 - When a same-origin API fetch fails with `Unexpected token '<'`, check Clerk proxy redirects before debugging JSON parsing; signed-in users must not be redirected away from public API routes.
 - When a client Firestore create spins or silently fails, compare the written document fields against deployed rules; the write must include the exact ownership field the rules require.
 - When a shadcn/Radix wrapper supports a convenience prop such as `showCloseButton`, define it on the wrapper and destructure it before spreading props to the primitive; do not leave custom wrapper props to leak onto DOM nodes.
+- When a Firestore list counter increments but the awaited write never resolves, treat it as a possible local-cache pending write; verify the real backend before calling the write successful.
