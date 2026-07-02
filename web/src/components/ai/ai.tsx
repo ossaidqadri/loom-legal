@@ -19,12 +19,14 @@ import {
   PromptInput,
   PromptInputSubmit,
   PromptInputTextarea,
-  PromptInputProvider,
   PromptInputActionAddAttachments,
   PromptInputActionMenu,
   PromptInputActionMenuTrigger,
   PromptInputActionMenuContent,
+  PromptInputBody,
+  PromptInputHeader,
   usePromptInputAttachments,
+  type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input";
 import {
   Attachments,
@@ -35,12 +37,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Upload } from "lucide-react";
 import { nanoid } from "nanoid";
-import {
-  type FormEventHandler,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { updateChat, getChat, createChat } from "@/lib/firestore-service";
 import { useChat } from "@ai-sdk/react";
@@ -49,7 +46,6 @@ import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 import {
   $currentChatId,
-  $inputValue,
   $isLoadingChat,
   $isStreaming,
   $isTyping,
@@ -114,7 +110,6 @@ const AttachmentList = () => {
 };
 
 const AI = ({ id: chatId }: { id: string | number | undefined }) => {
-  const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
@@ -123,7 +118,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const [isDragOver, setIsDragOver] = useState(false);
-  const [_dragCounter, setDragCounter] = useState(0);
+  const [dragCounter, setDragCounter] = useState(0);
+  const [inputValue, setInputValue] = useState("");
 
   // Set currentChatId atom when chatId prop changes
   useEffect(() => {
@@ -144,7 +140,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         if (!mounted) return;
 
         if (chat?.messages && chat.messages.length > 0) {
-          // Convert Firestore messages to UIMessage (useChat) format for hydration.
           const formattedMessages = chat.messages.map((msg) => ({
             id: msg.id,
             role: msg.role as "user" | "assistant",
@@ -191,10 +186,11 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     [updateChat],
   );
 
-  const sendMessage = useCallback(
-    async (messageContent: string) => {
+  const handleSubmit = useCallback(
+    async (message: PromptInputMessage) => {
       if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
-      if (!messageContent.trim()) return;
+      const { text } = message;
+      if (!text.trim()) return;
 
       let currentChatId = $currentChatId.get();
       if (!currentChatId) {
@@ -210,37 +206,24 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         });
       }
 
-      aiChatActions.setInputValue("");
-
       if (messages.length === 0) {
-        updateChatMetadata(messageContent);
+        updateChatMetadata(text);
       }
 
-      aiSdkSend({ text: messageContent });
+      // Clear local input state after form reset captures the value
+      setInputValue("");
+
+      aiSdkSend({ text });
     },
     [aiSdkSend, createChat, currentUser, updateChatMetadata, messages.length],
-  );
-
-  const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(
-    async (event) => {
-      event.preventDefault();
-      const messageContent = $inputValue.get().trim();
-      const isCurrentlyStreaming = $isStreaming.get();
-      const isCurrentlyTyping = $isTyping.get();
-      if (!messageContent || isCurrentlyStreaming || isCurrentlyTyping) return;
-      await sendMessage(messageContent);
-    },
-    [sendMessage],
   );
 
   const handleRetry = useCallback(
     (messageIndex: number) => {
       const userMessage = messages[messageIndex - 1];
       if (userMessage && userMessage.role === "user") {
-        // Remove messages after the user message (the failed assistant response)
         const trimmedMessages = messages.slice(0, messageIndex);
         setMessages(trimmedMessages);
-        // Re-send the user message
         const textPart = userMessage.parts?.find((p) => p.type === "text");
         if (textPart && "text" in textPart) {
           aiSdkSend({ text: textPart.text });
@@ -276,9 +259,26 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
 
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
-      sendMessage(suggestion);
+      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
+
+      let currentChatId = $currentChatId.get();
+      if (!currentChatId) {
+        currentChatId = nanoid();
+        aiChatActions.setCurrentChatId(currentChatId);
+        createChat({
+          id: currentChatId,
+          title: "New Chat",
+          messages: [],
+          owner: currentUser.id,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+
+      updateChatMetadata(suggestion);
+      aiSdkSend({ text: suggestion });
     },
-    [sendMessage],
+    [aiSdkSend, createChat, currentUser, updateChatMetadata],
   );
 
   const suggestions = [
@@ -300,171 +300,165 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     },
   ];
 
+  const isDisabled = isTyping || isStreaming || isLoadingChat;
+
   return (
-    <PromptInputProvider>
-      <div
-        className={cn(
-          "h-screen flex flex-col relative overflow-hidden",
-          isDragOver && "bg-green-700 border-2 border-dashed border-green-600",
-        )}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-      >
-        {/* Drag Overlay */}
-        {isDragOver && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
-            <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
-                <Upload className="w-8 h-8 text-blue-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-blue-900 mb-2">
-                Drop files to upload
-              </h3>
-              <p className="text-blue-700 text-sm">
-                Release to upload files to the chat
-              </p>
+    <div
+      className={cn(
+        "h-screen flex flex-col relative overflow-hidden",
+        isDragOver && "bg-green-700 border-2 border-dashed border-green-600",
+      )}
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+    >
+      {/* Drag Overlay */}
+      {isDragOver && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+              <Upload className="w-8 h-8 text-blue-600" />
             </div>
+            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              Drop files to upload
+            </h3>
+            <p className="text-blue-700 text-sm">
+              Release to upload files to the chat
+            </p>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Conversation with AI Elements */}
-        <Conversation className="flex-1 min-h-0">
-          <ConversationContent>
-            {messages.length === 0 ? (
-              <ConversationEmptyState>
-                <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
-                  <div className="text-center">
-                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-                      {getTimeBasedGreeting()},{" "}
-                      {currentUser?.displayName?.split(" ")[0] || "there"}
-                    </h1>
-                  </div>
+      {/* Conversation with AI Elements */}
+      <Conversation className="flex-1 min-h-0">
+        <ConversationContent>
+          {messages.length === 0 ? (
+            <ConversationEmptyState>
+              <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
+                <div className="text-center">
+                  <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
+                    {getTimeBasedGreeting()},{" "}
+                    {currentUser?.displayName?.split(" ")[0] || "there"}
+                  </h1>
+                </div>
 
-                  <PromptInput
-                    onSubmit={handleSubmit}
-                    className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
-                  >
+                <PromptInput
+                  onSubmit={handleSubmit}
+                  className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
+                >
+                  <PromptInputHeader>
+                    <AttachmentList />
+                  </PromptInputHeader>
+                  <PromptInputBody>
                     <PromptInputTextarea
                       value={inputValue}
-                      onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                      onChange={(e) => setInputValue(e.target.value)}
                       placeholder="Message Loom Legal AI..."
-                      disabled={isTyping || isStreaming || isLoadingChat}
+                      disabled={isDisabled}
                       className="transition-colors duration-200"
                     />
-                    <div className="flex items-center gap-x-2 pr-1">
-                      <PromptInputActionMenu>
-                        <PromptInputActionMenuTrigger />
-                        <PromptInputActionMenuContent>
-                          <PromptInputActionAddAttachments
-                            accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                            multiple
-                          />
-                        </PromptInputActionMenuContent>
-                      </PromptInputActionMenu>
-                      <PromptInputSubmit
-                        disabled={
-                          !inputValue.trim() ||
-                          isTyping ||
-                          isStreaming ||
-                          isLoadingChat
-                        }
-                        variant={"ghost"}
-                        status={isTyping || isStreaming ? "streaming" : "ready"}
-                      />
-                    </div>
-                  </PromptInput>
-
-                  {/* Attachment list */}
-                  <AttachmentList />
-
-                  {/* Suggested Prompts */}
-                  {/* // TODO: apply glass-button-primitive */}
-                  <Suggestions>
-                    {suggestions.map((s, index) => (
-                      <Suggestion
-                        key={index}
-                        suggestion={s.prompt}
-                        onClick={handleSuggestionClick}
-                      >
-                        {s.title}
-                      </Suggestion>
-                    ))}
-                  </Suggestions>
-
-                  {/* Disclaimer text */}
-                  <div className="text-xs text-muted-foreground text-center">
-                    Loom Legal AI can make mistakes. Check important info.
+                  </PromptInputBody>
+                  <div className="flex items-center gap-x-2 pr-1">
+                    <PromptInputActionMenu>
+                      <PromptInputActionMenuTrigger />
+                      <PromptInputActionMenuContent>
+                        <PromptInputActionAddAttachments
+                          accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                          multiple
+                        />
+                      </PromptInputActionMenuContent>
+                    </PromptInputActionMenu>
+                    <PromptInputSubmit
+                      disabled={!inputValue.trim() || isDisabled}
+                      variant={"ghost"}
+                      status={isTyping || isStreaming ? "streaming" : "ready"}
+                    />
                   </div>
-                </div>
-              </ConversationEmptyState>
-            ) : (
-              messages.map((message, messageIndex) =>
-                message.parts.map((part, partIndex) => {
-                  if (part.type !== "text") return null;
-                  return (
-                    <Message key={`${message.id}-${partIndex}`} from={message.role}>
-                      <MessageContent>
-                        <MessageResponse>{part.text}</MessageResponse>
-                      </MessageContent>
-                    </Message>
-                  );
-                }),
-              )
-            )}
-          </ConversationContent>
-          <ConversationScrollButton />
-        </Conversation>
+                </PromptInput>
 
-        {/* Fixed bottom input when messages exist */}
-        {messages.length > 0 && (
-          <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-            <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
-              <PromptInput
-                onSubmit={handleSubmit}
-                className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
-              >
+                {/* Suggested Prompts */}
+                {/* // TODO: apply glass-button-primitive */}
+                <Suggestions>
+                  {suggestions.map((s, index) => (
+                    <Suggestion
+                      key={index}
+                      suggestion={s.prompt}
+                      onClick={handleSuggestionClick}
+                    >
+                      {s.title}
+                    </Suggestion>
+                  ))}
+                </Suggestions>
+
+                {/* Disclaimer text */}
+                <div className="text-xs text-muted-foreground text-center">
+                  Loom Legal AI can make mistakes. Check important info.
+                </div>
+              </div>
+            </ConversationEmptyState>
+          ) : (
+            messages.map((message, messageIndex) =>
+              message.parts.map((part, partIndex) => {
+                if (part.type !== "text") return null;
+                return (
+                  <Message key={`${message.id}-${partIndex}`} from={message.role}>
+                    <MessageContent>
+                      <MessageResponse>{part.text}</MessageResponse>
+                    </MessageContent>
+                  </Message>
+                );
+              }),
+            )
+          )}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+
+      {/* Fixed bottom input when messages exist */}
+      {messages.length > 0 && (
+        <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
+          <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
+            <PromptInput
+              onSubmit={handleSubmit}
+              className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
+            >
+              <PromptInputHeader>
+                <AttachmentList />
+              </PromptInputHeader>
+              <PromptInputBody>
                 <PromptInputTextarea
                   value={inputValue}
-                  onChange={(e) => aiChatActions.setInputValue(e.target.value)}
+                  onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Message Loom Legal AI..."
-                  disabled={isTyping || isStreaming || isLoadingChat}
+                  disabled={isDisabled}
                   className="transition-colors duration-200"
                 />
-                <div className="flex items-center gap-x-1 pr-4">
-                  <PromptInputActionMenu>
-                    <PromptInputActionMenuTrigger />
-                    <PromptInputActionMenuContent>
-                      <PromptInputActionAddAttachments
-                        accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                        multiple
-                      />
-                    </PromptInputActionMenuContent>
-                  </PromptInputActionMenu>
-                  <PromptInputSubmit
-                    disabled={
-                      !inputValue.trim() ||
-                      isTyping ||
-                      isStreaming ||
-                      isLoadingChat
-                    }
-                    variant={"ghost"}
-                    status={isTyping || isStreaming ? "streaming" : "ready"}
-                  />
-                </div>
-              </PromptInput>
-
-              {/* Attachment list */}
-              <AttachmentList />
-
-              <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
-                Loom Legal AI can make mistakes. Check important info.
+              </PromptInputBody>
+              <div className="flex items-center gap-x-1 pr-4">
+                <PromptInputActionMenu>
+                  <PromptInputActionMenuTrigger />
+                  <PromptInputActionMenuContent>
+                    <PromptInputActionAddAttachments
+                      accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                      multiple
+                    />
+                  </PromptInputActionMenuContent>
+                </PromptInputActionMenu>
+                <PromptInputSubmit
+                  disabled={!inputValue.trim() || isDisabled}
+                  variant={"ghost"}
+                  status={isTyping || isStreaming ? "streaming" : "ready"}
+                />
               </div>
+            </PromptInput>
+
+            <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
+              Loom Legal AI can make mistakes. Check important info.
             </div>
           </div>
-        )}
-      </div>
-    </PromptInputProvider>
+        </div>
+      )}
+    </div>
   );
 };
 
