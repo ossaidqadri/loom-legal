@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateText } from "ai";
 import { openaiProvider } from "@/lib/ai/providers";
-import { getDocument } from "pdfjs-dist";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { chunksToTipTap } from "@/lib/markdown-to-tiptap";
 import {
@@ -39,8 +38,9 @@ export async function POST(request: Request) {
       fileType: file.type,
     });
 
-    // Extract text from PDF using pdfjs-dist
+    // Extract text from PDF using pdfjs-dist (dynamic import to avoid DOMMatrix SSR errors)
     console.log("[convert-pdf] Loading PDF with pdfjs-dist...");
+    const { getDocument } = await import("pdfjs-dist");
     const fileBuffer = await file.arrayBuffer();
 
     const pdf = await getDocument({ data: new Uint8Array(fileBuffer) }).promise;
