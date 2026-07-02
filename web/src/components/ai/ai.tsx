@@ -23,7 +23,8 @@ import {
 } from "@/components/ui/shadcn-io/ai/prompt-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { updateChat, getChat, createChat } from "@/lib/firestore-service";
-import { useChat, DefaultChatTransport } from "@ai-sdk/react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 import {
