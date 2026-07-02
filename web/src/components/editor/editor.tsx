@@ -439,6 +439,8 @@ const DocumentEditor = ({
     [],
   );
 
+  const collaborationUserId = currentUser?.id || "anonymous";
+
   const editor = useEditor(
     {
       immediatelyRender: false,
@@ -506,7 +508,7 @@ const DocumentEditor = ({
                     currentUser?.displayName ||
                     currentUser?.email ||
                     "Anonymous User",
-                  color: stringToColor(userId),
+                  color: stringToColor(collaborationUserId),
                 },
               }),
               Collaboration.configure({
@@ -588,7 +590,13 @@ const DocumentEditor = ({
       editable: previewMode ? false : permissions.canEdit && !isDocumentLocked,
       editorProps,
     },
-    [provider, permissions.canEdit, isDocumentLocked, previewMode],
+    [
+      provider,
+      permissions.canEdit,
+      isDocumentLocked,
+      previewMode,
+      collaborationUserId,
+    ],
   ); // Recreate when provider becomes available or pagination config changes
 
   // Properly clean up editor instance on unmount
