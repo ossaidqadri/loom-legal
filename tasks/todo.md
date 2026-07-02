@@ -22,7 +22,7 @@
 - [x] Fetch current Firebase docs with ctx7.
 - [x] Fan out subagents for schema, auth/rules, and Next boundaries.
 - [x] Produce no-compatibility target architecture.
-- [ ] Wait for user approval before implementation.
+- [x] Implement the Clerk-to-Firebase auth bridge and Firestore chat persistence rewrite.
 
 ## Target Decision
 
@@ -286,3 +286,12 @@ Clerk + Firebase bridge and Firestore model:
 6. Use ctx7 for current Firebase/Clerk/Next API details before implementation.
 7. Do not preserve old CloudStore runtime shapes, aliases, fallback reads, or
    mixed timestamp formats.
+
+## Review
+
+- Implemented the Firebase custom-token bridge at `web/src/app/api/firebase/custom-token/route.ts`.
+- Added browser/admin Firebase modules and connected Clerk sync to Firebase Auth.
+- Reworked chat persistence from embedded messages to `chats/{chatId}/messages/{messageId}`.
+- Updated Firestore rules and indexes for the new chat owner model.
+- Verified with `bunx biome check` on the touched files and `bun run build` in `web/`.
+- Deployed the missing Firebase Auth target (`anonymous`) to `loom-legal-74e14`; the custom-token exchange now returns 200 instead of `CONFIGURATION_NOT_FOUND`.

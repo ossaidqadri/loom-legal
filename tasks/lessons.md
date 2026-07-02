@@ -3,3 +3,5 @@
 - When a user says a local skill exists but it is not in the advertised skill list, inspect the local skill directories directly before concluding it is unavailable.
 - When the user confirms a native Firebase CLI is installed and logged in, use the native `firebase` command for Firebase context instead of defaulting to `bunx` or `npx`.
 - When Clerk UI/components are a product requirement, do not frame removing Clerk as the only clean option; plan a Clerk UI plus Firebase Auth bridge and make the tradeoff explicit.
+- When bridging Clerk to Firebase and reworking AI chat persistence, verify current local skills and current SDK docs first so the auth handoff and `useChat` lifecycle match the actual library contract.
+- When Firebase custom-token sign-in returns `auth/configuration-not-found`, verify the project actually has an `auth` target in `firebase.json` and deploy that auth config before changing the client-side sign-in flow.

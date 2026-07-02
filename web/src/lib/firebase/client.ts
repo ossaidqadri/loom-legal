@@ -34,12 +34,8 @@ let emulatorsConnected = false;
 function connectEmulators(): void {
   if (emulatorsConnected || typeof window === "undefined") return;
 
-  const { hostname } = window.location;
   const useEmulators =
-    process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATORS === "true" ||
-    hostname === "localhost" ||
-    hostname === "127.0.0.1";
-
+    process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATORS === "true";
   if (!useEmulators) return;
 
   try {
