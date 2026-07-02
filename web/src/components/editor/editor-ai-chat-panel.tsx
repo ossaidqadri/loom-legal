@@ -5,22 +5,20 @@ import {
   editorInstance,
   editorUIState,
 } from "@repo/shadcn-ui/state/editor";
-import { MessageSquare, Send, Sparkles, X } from "lucide-react";
-import { nanoid } from "nanoid";
+import { Send, Sparkles, X } from "lucide-react";
 import { computed } from "nanostores";
 import {
   type FormEventHandler,
   useCallback,
   useEffect,
   useRef,
-  useState,
 } from "react";
 import { MessageItem } from "@/components/ai/message-item";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { useAIConnection } from "@/hooks/use-ai-connection";
+import { useChat, DefaultChatTransport } from "@ai-sdk/react";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 import {
@@ -28,9 +26,7 @@ import {
   $isStreaming,
   $isTyping,
   $messages,
-  $uploadedFiles,
   aiChatActions,
-  type ChatMessage,
 } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
 
@@ -60,10 +56,9 @@ export function EditorAIChatPanel({
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
-  const { sendMessage: sendAIMessage, subscribe } = useAIConnection();
-  const [currentAssistantMessageId, setCurrentAssistantMessageId] = useState<
-    string | null
-  >(null);
+  const { sendMessage: aiSdkSend } = useChat({
+    transport: new DefaultChatTransport({ api: "/api/chat" }),
+  });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -71,51 +66,6 @@ export function EditorAIChatPanel({
   const canAccessAI = canEdit && !isDocumentLocked;
 
   const handleCloseAIPanel = () => editorActions.setAIPanelOpen(false);
-
-  // Set up event listeners using subscription
-  useEffect(() => {
-    if (!chatId || typeof chatId !== "string") return;
-
-    const handleStreamDelta = ({ id, content }: any) => {
-      const messageId = currentAssistantMessageId || id;
-      if (messageId) {
-        aiChatActions.updateMessage(messageId, {
-          content: content,
-          isThinking: false,
-        });
-      }
-    };
-
-    const handleMessage = ({ id, content, data }: any) => {
-      const messageId = currentAssistantMessageId || id;
-      if (messageId) {
-        const finalContent = content?.endsWith("```")
-          ? content.slice(0, -3)
-          : content;
-
-        aiChatActions.updateMessage(messageId, {
-          content: finalContent,
-          isThinking: false,
-          sources: data?.first_doc?.sources
-            ? transformSources(data.first_doc.sources)
-            : undefined,
-        });
-      }
-
-      aiChatActions.setIsTyping(false);
-      aiChatActions.setIsStreaming(false);
-      setCurrentAssistantMessageId(null);
-    };
-
-    const unsubscribe = subscribe(chatId, {
-      onmessage: handleMessage,
-      onstreamdelta: handleStreamDelta,
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, [chatId, subscribe]);
 
   const handleSubmit = useCallback(
     async (e: FormEventHandler<HTMLFormElement> | React.FormEvent) => {
@@ -125,69 +75,13 @@ export function EditorAIChatPanel({
         return;
       }
 
-      if (!chatId || typeof chatId !== "string") {
-        console.error("Invalid chatId for editor AI chat");
-        return;
-      }
-
       const messageContent = inputValue.trim();
       if (!messageContent) return;
 
-      const currentUploadedFiles = $uploadedFiles.get();
-      const fileIds = currentUploadedFiles.map((f) => f.id).filter(Boolean);
-
-      const attachments = currentUploadedFiles.map((file) => ({
-        name: file.name,
-        size: file.size,
-        type: file.type,
-      }));
-
-      const userMessage: ChatMessage = {
-        id: nanoid(),
-        content: messageContent,
-        role: "user",
-        timestamp: new Date(),
-        attachments: attachments.length > 0 ? attachments : undefined,
-      };
-
-      const assistantMessageId = nanoid();
-      const assistantMessage: ChatMessage = {
-        id: assistantMessageId,
-        content: "",
-        role: "assistant",
-        timestamp: new Date(),
-        isThinking: true,
-      };
-
-      aiChatActions.addMessage(userMessage);
-      aiChatActions.addMessage(assistantMessage);
       aiChatActions.setInputValue("");
-      aiChatActions.setIsTyping(true);
-      setCurrentAssistantMessageId(assistantMessageId);
-
-      try {
-        sendAIMessage(
-          chatId,
-          assistantMessageId,
-          messageContent,
-          fileIds.length > 0 ? fileIds : undefined,
-        );
-        aiChatActions.setIsStreaming(true);
-
-        if (fileIds.length > 0) {
-          fileIds.forEach((fileId) => aiChatActions.removeUploadedFile(fileId));
-        }
-      } catch (_error) {
-        aiChatActions.updateMessage(assistantMessageId, {
-          content: "Sorry, I encountered an error. Please try again.",
-          isThinking: false,
-        });
-        aiChatActions.setIsTyping(false);
-        aiChatActions.setIsStreaming(false);
-        setCurrentAssistantMessageId(null);
-      }
+      aiSdkSend({ text: messageContent });
     },
-    [inputValue, isTyping, isStreaming, chatId, sendAIMessage],
+    [inputValue, isTyping, isStreaming, aiSdkSend],
   );
 
   const handleInsert = useCallback((content: string) => {

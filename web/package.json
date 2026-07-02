@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.5",
+    "@ai-sdk/react": "^4.0.12",
     "@ariakit/react": "^0.4.20",
     "@clerk/nextjs": "^7.5.12",
     "@clerk/ui": "^1.24.1",

@@ -1,18 +1,12 @@
 "use client";
 import { useStore } from "@nanostores/react";
 import {
-  Building,
   File,
-  Mic,
   Paperclip,
-  Scale,
-  Shield,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useRouter } from "next/navigation";
 import {
   type FormEventHandler,
   useCallback,
@@ -29,11 +23,10 @@ import {
 } from "@/components/ui/shadcn-io/ai/prompt-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { updateChat, getChat, createChat } from "@/lib/firestore-service";
-import { useAIConnection } from "@/hooks/use-ai-connection";
+import { useChat, DefaultChatTransport } from "@ai-sdk/react";
 import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 import {
-  $currentAssistantMessageId,
   $currentChatId,
   $inputValue,
   $isLoadingChat,
@@ -90,17 +83,16 @@ const _MessagesSkeleton = () => (
 );
 
 const AI = ({ id: chatId }: { id: string | number | undefined }) => {
-  const router = useRouter();
-  const messages = useStore($messages);
   const inputValue = useStore($inputValue);
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const uploadedFiles = useStore($uploadedFiles);
   const { user: currentUser } = useStore($auth);
-  const currentAssistantMessageId = useStore($currentAssistantMessageId);
   const isLoadingChat = useStore($isLoadingChat);
   const currentChatId = useStore($currentChatId);
-  const { sendMessage: sendAIMessage, subscribe } = useAIConnection();
+  const { sendMessage: aiSdkSend, setMessages, messages } = useChat({
+    transport: new DefaultChatTransport({ api: "/api/chat" }),
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [_dragCounter, setDragCounter] = useState(0);
@@ -113,63 +105,27 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     }
   }, [chatId]);
 
-  // Load chat data (no adapter initialization needed)
+  // Load chat data from Firestore and set into useChat
   useEffect(() => {
     let mounted = true;
 
     const loadChatData = async () => {
+      if (!chatId || typeof chatId !== "string" || !currentUser) return;
+
       try {
-        const currentMessages = $messages.get();
-
-        if (currentMessages.length > 0) {
-          aiChatActions.setIsLoadingChat(true);
-          setPreviousMessages(currentMessages);
-        }
-
-        let newMessages: any[] = [];
-
-        if (chatId && typeof chatId === "string" && currentUser) {
-          const chat = await getChat(chatId);
-
-          if (!mounted) return;
-
-          if (!chat) {
-            const createdChatId = await createChat({ id: chatId, title: "New Chat", messages: [], owner: currentUser.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-            if (!mounted) return;
-
-            if (!createdChatId) {
-              console.error("Failed to create chat - CloudStore may not be ready");
-              aiChatActions.setIsLoadingChat(false);
-              return;
-            }
-            newMessages = [];
-          } else {
-            if (chat.messages && chat.messages.length > 0) {
-              newMessages = chat.messages.map((msg) => ({
-                ...msg,
-                timestamp: new Date(msg.timestamp),
-              }));
-            }
-          }
-        } else if (!chatId) {
-          newMessages = [];
-        }
-
+        const chat = await getChat(chatId);
         if (!mounted) return;
 
-        aiChatActions.resetChatState();
-        newMessages.forEach((message) => {
-          aiChatActions.addMessage(message);
-        });
-
-        aiChatActions.setIsLoadingChat(false);
-        setPreviousMessages([]);
-      } catch (_error) {
-        if (mounted) {
-          aiChatActions.setIsTyping(false);
-          aiChatActions.setIsStreaming(false);
-          aiChatActions.setIsLoadingChat(false);
+        if (chat?.messages && chat.messages.length > 0) {
+          const formattedMessages = chat.messages.map((msg) => ({
+            id: msg.id,
+            role: msg.role as "user" | "assistant",
+            content: msg.content,
+          }));
+          setMessages(formattedMessages);
         }
+      } catch (_error) {
+        // Silent fail
       }
     };
 
@@ -178,88 +134,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     return () => {
       mounted = false;
     };
-  }, [chatId, currentUser, createChat, getChat]);
+  }, [chatId, currentUser, getChat, setMessages]);
 
-  // Set up event listeners using subscription
-  useEffect(() => {
-    if (!currentChatId || typeof currentChatId !== "string") return;
-
-    const handleStreamDelta = ({ id, content }: any) => {
-      const messageId = currentAssistantMessageId || id;
-      if (messageId) {
-        aiChatActions.updateMessage(messageId, {
-          content: content,
-          isThinking: false,
-        });
-      }
-    };
-
-    const handleMessage = ({ id, content, data }: any) => {
-      const messageId = currentAssistantMessageId || id;
-      if (messageId) {
-        const finalContent = content?.endsWith("```")
-          ? content.slice(0, -3)
-          : content;
-
-        aiChatActions.updateMessage(messageId, {
-          content: finalContent,
-          isThinking: false,
-          sources: data?.first_doc?.sources
-            ? transformSources(data.first_doc.sources)
-            : undefined,
-        });
-
-        const saveUpdatedMessages = async () => {
-          const chatId = $currentChatId.get();
-          if (!chatId || typeof chatId !== "string") return;
-
-          try {
-            const allMessages = $messages.get();
-            const messagesToSave = allMessages.map((msg) => ({
-              id: msg.id,
-              content: msg.content,
-              role: msg.role,
-              timestamp: msg.timestamp.toISOString(),
-              ...(msg.attachments && msg.attachments.length > 0
-                ? { attachments: msg.attachments }
-                : {}),
-            }));
-
-            await updateChat(chatId, {
-              messages: messagesToSave,
-              lastMessageAt: new Date().toISOString(),
-            });
-          } catch (_error) {
-            // Silent fail
-          }
-        };
-
-        saveUpdatedMessages();
-      }
-
-      aiChatActions.setIsTyping(false);
-      aiChatActions.setIsStreaming(false);
-      aiChatActions.setCurrentAssistantMessageId(null);
-
-      const chatId = $currentChatId.get();
-      if (
-        typeof window !== "undefined" &&
-        window.location.pathname === "/chat" &&
-        chatId
-      ) {
-        router.push(`/chat/${chatId}`);
-      }
-    };
-
-    const unsubscribe = subscribe(currentChatId, {
-      onmessage: handleMessage,
-      onstreamdelta: handleStreamDelta,
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, [currentChatId, subscribe, updateChat, router]);
 
   // Update chat title and preview when messages change
   const updateChatMetadata = useCallback(
@@ -290,130 +166,38 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   );
 
   const sendMessage = useCallback(
-    async (messageContent: string, skipUserMessage = false) => {
-      const isCurrentlyStreaming = $isStreaming.get();
-      const isCurrentlyTyping = $isTyping.get();
-
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || isCurrentlyStreaming || isCurrentlyTyping) {
+    async (messageContent: string, _skipUserMessage = false) => {
+      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) {
         return;
       }
 
       if (!messageContent.trim()) return;
 
       let currentChatId = $currentChatId.get();
-      let isChatJustCreated = false;
-
       if (!currentChatId) {
-        const newChatId = nanoid();
-        currentChatId = newChatId;
-        aiChatActions.setCurrentChatId(newChatId);
-        isChatJustCreated = true;
-
-        const createdChatId = await createChat({ id: newChatId, title: "New Chat", messages: [], owner: currentUser.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-        if (!createdChatId) {
-          console.error("Failed to create new chat - CloudStore may not be ready");
-          aiChatActions.setInputValue(messageContent);
-          return;
-        }
+        currentChatId = nanoid();
+        aiChatActions.setCurrentChatId(currentChatId);
+        await createChat({
+          id: currentChatId,
+          title: "New Chat",
+          messages: [],
+          owner: currentUser.id,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
       }
 
-      const currentUploadedFiles = $uploadedFiles.get();
-      const fileIds = currentUploadedFiles.map((f) => f.id).filter(Boolean);
-      console.log("=== SEND MESSAGE DEBUG ===");
-      console.log("Message:", messageContent);
-      console.log("Uploaded files:", currentUploadedFiles);
-      console.log("File IDs to send:", fileIds);
-      console.log(
-        "Will send file_id:",
-        fileIds.length > 0 ? fileIds[0] : "none",
-      );
-
-      const attachments = currentUploadedFiles.map((file) => ({
-        name: file.name,
-        size: file.size,
-        type: file.type,
-      }));
-
-      if (!skipUserMessage) {
-        const userMessage: ChatMessage = {
-          id: nanoid(),
-          content: messageContent,
-          role: "user",
-          timestamp: new Date(),
-          attachments: attachments.length > 0 ? attachments : undefined,
-        };
-        aiChatActions.addMessage(userMessage);
-      }
-
-      const assistantMessageId = nanoid();
-      const assistantMessage: ChatMessage = {
-        id: assistantMessageId,
-        content: "",
-        role: "assistant",
-        timestamp: new Date(),
-        isThinking: true,
-      };
-
-      aiChatActions.addMessage(assistantMessage);
       aiChatActions.setInputValue("");
-      aiChatActions.setIsTyping(true);
-      aiChatActions.setCurrentAssistantMessageId(assistantMessageId);
 
-      if (isChatJustCreated || $messages.get().length <= 2) {
+      // Update chat title on first message
+      if (messages.length === 0) {
         updateChatMetadata(messageContent);
       }
 
-      try {
-        sendAIMessage(
-          currentChatId,
-          assistantMessageId,
-          messageContent,
-          fileIds.length > 0 ? fileIds : undefined,
-        );
-        aiChatActions.setIsStreaming(true);
-
-        if (fileIds.length > 0) {
-          fileIds.forEach((fileId) => aiChatActions.removeUploadedFile(fileId));
-        }
-      } catch (_error) {
-        aiChatActions.updateMessage(assistantMessageId, {
-          content: "Sorry, I encountered an error. Please try again.",
-          isThinking: false,
-        });
-        aiChatActions.setIsTyping(false);
-        aiChatActions.setIsStreaming(false);
-        aiChatActions.setCurrentAssistantMessageId(null);
-        return;
-      }
-
-      if (currentChatId) {
-        try {
-          const allMessages = $messages.get();
-          const messagesToSave = allMessages.map((msg) => ({
-            id: msg.id,
-            content: msg.content,
-            role: msg.role,
-            timestamp: msg.timestamp.toISOString(),
-            ...(msg.attachments && msg.attachments.length > 0
-              ? { attachments: msg.attachments }
-              : {}),
-          }));
-
-          await updateChat(currentChatId, {
-            messages: messagesToSave,
-            lastMessageAt: new Date().toISOString(),
-          });
-        } catch (_error) {
-          console.error("Failed to save messages to CloudStore:", _error);
-        }
-      }
+      // Send via useChat - it handles streaming, message state, etc.
+      aiSdkSend({ text: messageContent });
     },
-    [
-      updateChatMetadata,
-      updateChat,
-      createChat,
-      sendAIMessage,
-    ],
+    [aiSdkSend, createChat, currentUser, updateChatMetadata, messages.length],
   );
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(

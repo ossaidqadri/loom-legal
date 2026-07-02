@@ -1,7 +1,6 @@
 import { offlineQueue } from "@/lib/offline-queue";
 import { documentAPI } from "./document-api";
 import { fileManagementAPI } from "./file-management-api";
-import { aiChatAPI } from "./ai-chat-api";
 import { toast } from "sonner";
 
 interface QueuedOperation {
@@ -69,7 +68,8 @@ export const offlineSyncService = {
   },
 
   async syncAiMessage(operation: QueuedOperation) {
-    const { message, conversationId } = operation.payload;
-    await aiChatAPI.sendMessage(message, conversationId);
+    // AI SDK handles chat via HTTP streaming — offline queuing for streaming
+    // responses needs redesign. For now, drop the operation.
+    console.warn("AI offline sync not supported with AI SDK streaming:", operation);
   }
 };
