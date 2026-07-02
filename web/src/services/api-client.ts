@@ -53,16 +53,19 @@ export class ApiClient {
 
     try {
       const response = await fetch(url, config);
-      const data = await response.json();
 
       if (!response.ok) {
-        throw new ApiError(
-          data.message || `HTTP ${response.status}`,
-          response.status,
-          data.error || "request_failed",
-        );
+        let message = `HTTP ${response.status}`;
+        try {
+          const err = await response.json();
+          message = err.message || message;
+        } catch {
+          // response body wasn't JSON — use status text
+        }
+        throw new ApiError(message, response.status, "request_failed");
       }
 
+      const data = await response.json();
       return data;
     } catch (error) {
       if (error instanceof ApiError) {

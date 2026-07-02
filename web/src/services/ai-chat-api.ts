@@ -451,6 +451,9 @@ export class AIChatAPIService {
     const response = await fetch(
       `${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.CHATS}/${targetUserId}`,
     );
+    if (!response.ok) {
+      throw new Error(`Failed to get chat history: ${response.status}`);
+    }
     return await response.json();
   }
 
@@ -462,6 +465,9 @@ export class AIChatAPIService {
     const response = await fetch(
       `${API_CONFIG.AI.BASE_URL}${API_CONFIG.AI.ENDPOINTS.MESSAGES}/${targetUserId}/${chatId}`,
     );
+    if (!response.ok) {
+      throw new Error(`Failed to get chat messages: ${response.status}`);
+    }
     return await response.json();
   }
 

@@ -892,6 +892,10 @@ const DocumentEditor = ({
         },
       );
 
+      if (!response.ok) {
+        console.error("Failed to explain: AI service returned", response.status);
+        return;
+      }
       const data = await response.json();
       editor
         .chain()
@@ -940,6 +944,10 @@ const DocumentEditor = ({
         },
       );
 
+      if (!response.ok) {
+        console.error("Failed to summarize: AI service returned", response.status);
+        return;
+      }
       const data = await response.json();
       editor
         .chain()
@@ -979,6 +987,10 @@ const DocumentEditor = ({
         },
       );
 
+      if (!response.ok) {
+        console.error("Failed to analyze contract: AI service returned", response.status);
+        return;
+      }
       const data = await response.json();
 
       // Apply inline marks for flags
