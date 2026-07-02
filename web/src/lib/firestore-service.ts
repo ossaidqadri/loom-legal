@@ -82,9 +82,50 @@ export async function createDocument(
   try {
     const id = data._id || nanoid();
     const now = new Date().toISOString();
+
+    // Build pages array from initialContent — Firestore requires pages field
+    const pageId = nanoid();
+    const rawContent = data.initialContent ?? "";
+    const textContent = String(rawContent).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const wordCount = textContent ? textContent.split(/\s+/).filter(Boolean).length : 0;
+
+    const pages = [
+      {
+        id: pageId,
+        content: rawContent || "",
+        format: data.format ?? "docx",
+        pageNumber: 1,
+      },
+    ];
+
     await setDoc(doc(db, "documents", id), {
       ...data,
       _id: id,
+      pages,
+      currentPage: 1,
+      wordCount,
+      sharing: data.sharing ?? {
+        isShared: false,
+        sharedWith: [],
+        settings: {
+          allowEditorsShare: false,
+          editorsCanDownload: false,
+          viewersCanDownload: false,
+        },
+      },
+      permissions: data.permissions ?? {
+        canRead: true,
+        canWrite: true,
+        canDelete: true,
+        canShare: true,
+      },
+      location: data.location ?? "",
+      parents: data.parents ?? [],
+      tags: data.tags ?? [],
+      meta: data.meta ?? {
+        type: { mime: "application/octet-stream", extension: "docx" },
+        size: 0,
+      },
       createdAt: now,
       updatedAt: now,
       lastSaved: now,

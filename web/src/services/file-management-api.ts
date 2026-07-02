@@ -72,15 +72,15 @@ export class FileManagementAPIService {
         },
       );
 
-      const result = await response.json();
-
       if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
         return {
           success: false,
-          error: result.detail || result.message || "File upload failed",
+          error: err.detail || err.message || "File upload failed",
         };
       }
 
+      const result = await response.json();
       return {
         success: true,
         data: result,
@@ -107,16 +107,15 @@ export class FileManagementAPIService {
         },
       );
 
-      const result = await response.json();
-
       if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
         return {
           success: false,
-          error:
-            result.detail || result.message || "Failed to delete vector store",
+          error: err.detail || err.message || "Failed to delete vector store",
         };
       }
 
+      const result = await response.json();
       return {
         success: true,
         data: result,
@@ -148,15 +147,15 @@ export class FileManagementAPIService {
         },
       );
 
-      const result = await response.json();
-
       if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
         return {
           success: false,
-          error: result.detail || result.message || "Failed to delete file",
+          error: err.detail || err.message || "Failed to delete file",
         };
       }
 
+      const result = await response.json();
       return {
         success: true,
         data: result,
@@ -186,15 +185,15 @@ export class FileManagementAPIService {
         },
       );
 
-      const result = await response.json();
-
       if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
         return {
           success: false,
-          error: result.detail || result.message || "Text summarization failed",
+          error: err.detail || err.message || "Text summarization failed",
         };
       }
 
+      const result = await response.json();
       return {
         success: true,
         data: result,
@@ -214,6 +213,9 @@ export class FileManagementAPIService {
       const response = await fetch(
         `${this.baseUrl}${API_CONFIG.AI.ENDPOINTS.HEALTH}`,
       );
+      if (!response.ok) {
+        return { success: false, data: null };
+      }
       const result = await response.json();
       return {
         success: response.ok,

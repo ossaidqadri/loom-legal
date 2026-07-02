@@ -506,6 +506,11 @@ export function Templates({
         }
 
         const response = await fetch(`/api/templates?${params.toString()}`);
+        if (!response.ok) {
+          console.error("[Templates] Failed to fetch templates:", response.status);
+          setIsLoadingTemplates(false);
+          return;
+        }
         const result = await response.json();
 
         if (result.success) {
@@ -541,6 +546,10 @@ export function Templates({
 
       try {
         const response = await fetch(`/api/templates/${templateId}`);
+        if (!response.ok) {
+          console.error("[Templates] Failed to fetch template:", response.status);
+          return;
+        }
         const result = await response.json();
 
         if (result.success && result.data) {
