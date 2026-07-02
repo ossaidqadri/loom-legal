@@ -83,13 +83,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: false,
   cacheComponents: false,
-  turbopack: {
-    resolveAlias: {
-      // Shim @tiptap/extension-table for packages (tiptap-pagination-plus)
-      // that import it with a default export which v3.x removed
-      "@tiptap/extension-table": require.resolve("./src/shims/tiptap-extension-table.ts"),
-    },
-  },
+  turbopack: {},
   typescript: {
     ignoreBuildErrors: true,
   },

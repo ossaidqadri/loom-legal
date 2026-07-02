@@ -51,20 +51,15 @@ export async function loadCollaborationExtensions() {
 }
 
 /**
- * Load table extensions (pagination and tables)
- * These are needed for document layout but can be loaded separately
+ * Load table extensions
+ * TableKit is used for document table layout
  */
 export async function loadTableExtensions() {
-  const [
-    { PaginationPlus },
-    { TableKit },
-  ] = await Promise.all([
-    import("tiptap-pagination-plus"),
+  const [{ TableKit }] = await Promise.all([
     import("@/components/tiptap-node/table-node/extensions/table-node-extension"),
   ]);
 
   return {
-    PaginationPlus,
     TableKit,
   };
 }

@@ -27,7 +27,6 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CollaborationCaret } from "tiptap-collaboration-caret-plus";
-import { PaginationPlus } from "tiptap-pagination-plus";
 import { SignatureNode } from "./extensions/signature-node";
 import { SignatureMark } from "./extensions/signature-mark";
 import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
@@ -169,7 +168,7 @@ const DocumentEditor = ({
   const { signatureMarks, setSignatureMarks } = useEditorContent();
 
   // Destructure values from the hooks
-  const { currentPaginationConfig, isAIPanelOpen } = editorState;
+  const { isAIPanelOpen } = editorState;
   const { setSelectionRange, setSelectionMenuPosition, setShowSelectionMenu } = editorActionsState;
 
   // Signature mark state
@@ -450,11 +449,6 @@ const DocumentEditor = ({
         TableKit,
         SignatureNode,
         SignatureMark,
-        PaginationPlus.configure({
-          ...currentPaginationConfig,
-          onPageCountChange: (t: number) =>
-            editorUIState.set({ ...editorUIState.get(), totalPages: t }),
-        }),
         // Conditionally include collaboration extensions only when not in preview mode
         ...(previewMode
           ? []
@@ -549,7 +543,6 @@ const DocumentEditor = ({
       provider,
       permissions.canEdit,
       isDocumentLocked,
-      currentPaginationConfig,
       previewMode,
     ],
   ); // Recreate when provider becomes available or pagination config changes

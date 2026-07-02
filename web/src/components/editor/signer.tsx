@@ -9,15 +9,9 @@ import StarterKit from "@tiptap/starter-kit";
 import { Download, MousePointer, RotateCcw, XIcon } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
-import {
-  PaginationPlus,
-  TableCellPlus,
-  TableHeaderPlus,
-  TablePlus,
-  TableRowPlus,
-} from "tiptap-pagination-plus";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { cn } from "@/lib/utils";
-import { editorActions, editorUIState, paginationConfig } from "@/state/editor";
+import { editorActions } from "@/state/editor";
 import { Button } from "../ui/button";
 
 const DocumentEditor = ({
@@ -38,9 +32,6 @@ const DocumentEditor = ({
       height: number;
     }>
   >([]);
-
-  // Subscribe to pagination config from page settings
-  const currentPaginationConfig = useStore(paginationConfig);
 
   // Memoize editor props
   const editorProps = useMemo(
@@ -124,15 +115,7 @@ const DocumentEditor = ({
         FontSize,
         Color,
         ListItem,
-        TablePlus,
-        TableRowPlus,
-        TableCellPlus,
-        TableHeaderPlus,
-        PaginationPlus.configure({
-          ...currentPaginationConfig,
-          onPageCountChange: (t: number) =>
-            editorUIState.set({ ...editorUIState.get(), totalPages: t }),
-        }),
+        TableKit,
       ],
       onSelectionUpdate: debounce(({ editor }) => {
         const { view, state } = editor;

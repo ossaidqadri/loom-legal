@@ -66,12 +66,7 @@ import {
   PiWrench,
   PiX,
 } from "react-icons/pi";
-import {
-  TableCellPlus,
-  TableHeaderPlus,
-  TablePlus,
-  TableRowPlus,
-} from "tiptap-pagination-plus";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { TemplatePreviewModal } from "@/components/create/template-preview-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -356,10 +351,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
           alignments: ["left", "center", "right", "justify"],
           defaultAlignment: "left",
         }),
-        TablePlus,
-        TableRowPlus,
-        TableCellPlus,
-        TableHeaderPlus,
+        TableKit,
       ],
       content: content || "",
       editable: false,

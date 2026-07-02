@@ -10,8 +10,6 @@
   "scripts": {
     "dev": "next dev --turbopack --port 4321",
     "build:caret": "cd ../packages/tiptap-collaboration-caret-plus && bun install && bun run build",
-    "build:pagination": "cd ../packages/tiptap-pagination-plus && bun install && bun run build",
-    "build:extension-pagination": "cd ../packages/tiptap-extension-pagination && bun install && bun run build",
     "build": "bun run build:dependencies && next build",
     "build:dependencies": "bun install",
     "start": "next start",
@@ -134,7 +132,6 @@
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.11",
     "tiptap-collaboration-caret-plus": "https://github.com/otherdev-git/releases/releases/download/tiptap-collaboration-caret-plus/tiptap-collaboration-caret-plus-0.1.1.tgz",
-    "tiptap-pagination-plus": "https://github.com/otherdev-git/releases/releases/download/v1.1.7/tiptap-pagination-plus-1.1.7.tgz",
     "typescript": "^5.9.2",
     "use-stick-to-bottom": "^1.1.1",
     "uuid": "^13.0.0",
