@@ -29,6 +29,7 @@ export function AIFab({ hasUnreadMessages = false, className }: AIFabProps) {
       <div
         className={cn(
           "relative h-full w-full overflow-hidden",
+          "glass-button-primitive backdrop-blur-sm",
           "rounded-xl transition-all duration-300 ease-in-out",
           "shadow-lg hover:shadow-xl",
           "group-hover:rounded-full group-hover:scale-110",

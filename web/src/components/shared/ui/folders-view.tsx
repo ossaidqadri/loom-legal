@@ -580,7 +580,7 @@ export function FoldersView({
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="gap-2 pl-0 -shadow-sm border"
+                  className="glass-button-primitive gap-2 pl-0 -shadow-sm border"
                 >
                   <h2 className="text-lg font-semibold">{headlineText}</h2>
                   <ChevronDown
@@ -648,7 +648,7 @@ export function FoldersView({
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="gap-2 pl-0 border"
+                  className="glass-button-primitive gap-2 pl-0 border"
                 >
                   <h2 className="text-lg font-semibold">{headlineText}</h2>
                   <ChevronDown
@@ -797,7 +797,7 @@ export function FoldersView({
           <CollapsibleTrigger asChild>
             <Button
               variant="ghost"
-              className="gap-2 pl-0 -shadow-sm border"
+              className="glass-button-primitive gap-2 pl-0 -shadow-sm border"
             >
               <h2 className="text-lg font-semibold">{headlineText}</h2>
               <ChevronDown

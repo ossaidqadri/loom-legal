@@ -30,7 +30,7 @@ export function Banner() {
         <div className="mt-6">
           <Button
             variant="ghost"
-            className="border gap-2"
+            className="glass-button-primitive border gap-2 bg-white/15 text-white hover:bg-white/25 hover:text-white"
             onClick={() => window.open('https://app.loom.legal', '_blank')}
           >
             About Loom Legal

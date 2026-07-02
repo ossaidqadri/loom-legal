@@ -196,9 +196,9 @@ export function AppSearch({
               variant="ghost"
               tabIndex={-1}
               className={cn(
-                "relative h-10 w-full justify-start text-sm items-center px-3 text-sm text-muted-foreground border bg-background ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-lg",
+                "glass-button-primitive relative h-10 w-full justify-start text-sm items-center px-3 text-sm text-muted-foreground border bg-background/70 ring-1 ring-neutral-200 hover:ring-neutral-300 rounded-lg",
                 open
-                  ? "rounded-b-none border-b-0 hover:shadow-sm hover:bg-neutral-100 scale-105 ring-neutral-300"
+                  ? "rounded-b-none border-b-0 hover:shadow-sm hover:bg-background/70 scale-105 ring-neutral-300"
                   : "",
                 className,
               )}
@@ -249,7 +249,7 @@ export function AppSearch({
         <PopoverContent
           align="center"
           sideOffset={0} // Removes the gap
-          className="bg-background overflow-hidden rounded-b-lg rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
+          className="glass-button-primitive bg-background/50 overflow-hidden rounded-b-lg rounded-t-none border-t -border-border/50 m-0 top-0 p-0 w-[var(--radix-popover-trigger-width)]"
           // hideCloseButton
         >
           {/*  Search Results */}

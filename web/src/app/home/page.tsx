@@ -183,7 +183,7 @@ function HomePageContent() {
         {/* Drag Overlay */}
         {isDragOver && (
           <div
-            className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 dark:bg-background/50 pointer-events-none"
+            className="absolute inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-background/50 dark:bg-background/50 pointer-events-none"
             role="status"
             aria-live="polite"
             aria-label="Drop zone active"

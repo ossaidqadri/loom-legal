@@ -166,8 +166,7 @@ export default function RootLayout({
         <ClerkProvider appearance={{ theme: shadcn }}>
           <Providers>{children}</Providers>
         </ClerkProvider>
-        {/* Glass filter disabled */}
-        {/* <svg style={{ display: "none" }}>
+        <svg aria-hidden="true" focusable="false" style={{ display: "none" }}>
           <filter
             id="glass-primitive-frosted"
             x="-20%"
@@ -216,7 +215,7 @@ export default function RootLayout({
 
             <feBlend in="glassy" in2="light" mode="screen"></feBlend>
           </filter>
-        </svg> */}
+        </svg>
       </body>
     </html>
   );

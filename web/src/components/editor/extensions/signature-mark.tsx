@@ -133,7 +133,7 @@ const SignatureMarkView = ({
         className={cn(
           "mx-1 inline-block bg-muted/40 relative group overflow-hidden",
           "w-48 h-20 rounded-xl",
-          "border",
+          "glass-button-primitive border",
           "hover:shadow-sm hover:bg-muted",
           "transition-all duration-150 cursor-pointer select-none",
         )}
@@ -154,7 +154,7 @@ const SignatureMarkView = ({
 
         {/* Checkmark indicator */}
         <div
-          className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold"
+          className="absolute top-2 right-2 w-5 h-5 rounded-full backdrop-blur-sm flex items-center justify-center text-white text-xs font-bold"
           style={{ backgroundColor: "var(--lexa-primary)" }}
         >
           ✓
@@ -164,7 +164,7 @@ const SignatureMarkView = ({
       // Pending state - liquid glass style placeholder
       <span
         className={cn(
-          "mx-1 border bg-muted/40 inline-block relative group overflow-hidden",
+          "mx-1 glass-button-primitive border bg-muted/40 inline-block relative group overflow-hidden",
           "w-48 h-20 rounded-xl hover:bg-muted",
           // "border border-white/30",
           "transition-all duration-300 cursor-move select-none",
