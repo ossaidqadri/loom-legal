@@ -1,21 +1,19 @@
 import { streamText, createUIMessageStreamResponse, toUIMessageStream } from 'ai';
 import { minimax } from 'vercel-minimax-ai-provider';
+import { convertToModelMessages, validateUIMessages } from 'ai';
 
 export async function POST(req: Request) {
   const { messages } = await req.json();
 
-  // Filter out any messages with missing or undefined content that would
-  // fail AI SDK's strict message schema validation (UserContent/AssistantContent
-  // only accept string | Array<Part>, never undefined).
-  const validMessages = (messages ?? []).filter(
-    (msg: { role: string; content?: unknown }) =>
-      msg.content != null &&
-      (typeof msg.content === "string" || Array.isArray(msg.content)),
-  );
+  // Validate and convert UI messages (from useChat) to ModelMessages (for streamText).
+  // useChat sends UIMessage format (with parts array), but streamText expects
+  // ModelMessage format (with content: string | Array<Part>).
+  const validatedMessages = await validateUIMessages({ messages });
+  const modelMessages = await convertToModelMessages(validatedMessages);
 
   const result = streamText({
     model: minimax('MiniMax-M2.7'),
-    messages: validMessages,
+    messages: modelMessages,
     system: 'You are a legal assistant for Loom Legal...',
     maxOutputTokens: 4096,
   });
