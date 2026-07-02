@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateText } from "ai";
 import { openaiProvider } from "@/lib/ai/providers";
-import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
+import { getDocument } from "pdfjs-dist";
 import { validateTipTapDocument } from "@/lib/tiptap-validation";
 import { chunksToTipTap } from "@/lib/markdown-to-tiptap";
 import {
@@ -39,35 +39,24 @@ export async function POST(request: Request) {
       fileType: file.type,
     });
 
-    // Extract text from PDF using pdfjs-dist via LangChain PDFLoader
+    // Extract text from PDF using pdfjs-dist
     console.log("[convert-pdf] Loading PDF with pdfjs-dist...");
     const fileBuffer = await file.arrayBuffer();
-    const tempFilePath = `/tmp/${file.name}`;
 
-    // Write buffer to temp file for LangChain loader
-    const fs = await import("fs");
-    const path = await import("path");
-    const os = await import("os");
+    const pdf = await getDocument({ data: new Uint8Array(fileBuffer) }).promise;
+    const pages: string[] = [];
 
-    const tempDir = os.tmpdir();
-    const tempFilePath = path.join(tempDir, `pdf-${Date.now()}-${file.name}`);
-    fs.writeFileSync(tempFilePath, Buffer.from(fileBuffer));
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items
+        .map((item: { str?: string }) => item.str ?? "")
+        .join(" ");
+      pages.push(pageText);
+    }
 
-    const loader = new PDFLoader(tempFilePath, {
-      parsedItemSeparator: " ",
-    });
-
-    const docs = await loader.load();
-
-    // Clean up temp file
-    fs.unlinkSync(tempFilePath);
-
-    console.log("[convert-pdf] PDF loaded, pages:", docs.length);
-
-    // Combine all page text into single document
-    const extractedText = docs
-      .map((doc) => doc.pageContent)
-      .join("\n\n--- Page Break ---\n\n");
+    const extractedText = pages.join("\n\n--- Page Break ---\n\n");
+    console.log("[convert-pdf] PDF loaded, pages:", pdf.numPages);
 
     if (!extractedText || extractedText.trim().length === 0) {
       throw new Error("No text extracted from PDF");
