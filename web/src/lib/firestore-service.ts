@@ -39,6 +39,7 @@ import {
 } from "@/lib/firebase/paths";
 import type { ChatConversation } from "@/shared-types";
 import { db } from "./firebase";
+import { auth } from "./firebase/client";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -79,6 +80,11 @@ export async function createDocument(
   data: Omit<Document, "_id" | "createdAt" | "updatedAt" | "lastSaved">,
 ): Promise<string | null> {
   try {
+    const owner = data.owner ?? auth.currentUser?.uid;
+    if (!owner) {
+      throw new Error("Cannot create document before Firebase Auth is ready");
+    }
+
     const id = data._id || nanoid();
     const now = new Date().toISOString();
 
@@ -105,6 +111,7 @@ export async function createDocument(
     await setDoc(doc(db, "documents", id), {
       ...data,
       _id: id,
+      owner,
       pages,
       currentPage: 1,
       wordCount,

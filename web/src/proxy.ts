@@ -6,8 +6,15 @@ const isPublic = createRouteMatcher([
   '/auth/onboard',
   '/auth/forgot-password',
   '/auth/reset-password',
-  '/api/templates',
+  '/api/templates(.*)',
   '/offline',
+])
+
+const isAuthPage = createRouteMatcher([
+  '/auth/login',
+  '/auth/onboard',
+  '/auth/forgot-password',
+  '/auth/reset-password',
 ])
 
 export default clerkMiddleware(async (auth, req) => {
@@ -17,7 +24,7 @@ export default clerkMiddleware(async (auth, req) => {
     return redirectToSignIn({ returnBackUrl: req.url })
   }
 
-  if (isAuthenticated && isPublic(req)) {
+  if (isAuthenticated && isAuthPage(req)) {
     return NextResponse.redirect(new URL('/home', req.url))
   }
 })

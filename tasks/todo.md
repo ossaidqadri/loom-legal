@@ -295,3 +295,11 @@ Clerk + Firebase bridge and Firestore model:
 - Updated Firestore rules and indexes for the new chat owner model.
 - Verified with `bunx biome check` on the touched files and `bun run build` in `web/`.
 - Deployed the missing Firebase Auth target (`anonymous`) to `loom-legal-74e14`; the custom-token exchange now returns 200 instead of `CONFIGURATION_NOT_FOUND`.
+
+## Active Bug: Document Creation and Templates
+
+- [ ] Reproduce the blank document and templates API responses locally.
+- [ ] Identify which route returns HTML instead of JSON.
+- [ ] Patch the narrow route/client mismatch causing blank document creation and template listing failures.
+- [ ] Verify with direct route checks and `bun run build`.
+- [ ] Record the root cause and result here.
