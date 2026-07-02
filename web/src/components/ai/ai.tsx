@@ -1,5 +1,16 @@
 "use client";
+import { useChat } from "@ai-sdk/react";
 import { useStore } from "@nanostores/react";
+import { DefaultChatTransport } from "ai";
+import { Upload } from "lucide-react";
+import { nanoid } from "nanoid";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Attachment,
+  AttachmentPreview,
+  AttachmentRemove,
+  Attachments,
+} from "@/components/ai-elements/attachments";
 import {
   Conversation,
   ConversationContent,
@@ -12,36 +23,21 @@ import {
   MessageResponse,
 } from "@/components/ai-elements/message";
 import {
-  Suggestions,
-  Suggestion,
-} from "@/components/ai-elements/suggestion";
-import {
   PromptInput,
-  PromptInputSubmit,
-  PromptInputTextarea,
   PromptInputActionAddAttachments,
   PromptInputActionMenu,
-  PromptInputActionMenuTrigger,
   PromptInputActionMenuContent,
-  PromptInputProvider,
-  usePromptInputAttachments,
+  PromptInputActionMenuTrigger,
   type PromptInputMessage,
+  PromptInputProvider,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  usePromptInputAttachments,
 } from "@/components/ai-elements/prompt-input";
-import {
-  Attachments,
-  Attachment,
-  AttachmentPreview,
-  AttachmentRemove,
-} from "@/components/ai-elements/attachments";
+import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Upload } from "lucide-react";
-import { nanoid } from "nanoid";
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { updateChat, getChat, createChat } from "@/lib/firestore-service";
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
 import { API_CONFIG } from "@/lib/api-config";
+import { createChat, getChat, updateChat } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import {
   $currentChatId,
@@ -95,11 +91,7 @@ const AttachmentList = () => {
   return (
     <Attachments variant="inline">
       {files.map((file) => (
-        <Attachment
-          key={file.id}
-          data={file}
-          onRemove={() => remove(file.id)}
-        >
+        <Attachment key={file.id} data={file} onRemove={() => remove(file.id)}>
           <AttachmentPreview />
           <AttachmentRemove />
         </Attachment>
@@ -113,11 +105,15 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
   const isLoadingChat = useStore($isLoadingChat);
-  const { sendMessage: aiSdkSend, setMessages, messages } = useChat({
+  const {
+    sendMessage: aiSdkSend,
+    setMessages,
+    messages,
+  } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragCounter, setDragCounter] = useState(0);
+  const [_dragCounter, setDragCounter] = useState(0);
 
   // Set currentChatId atom when chatId prop changes
   useEffect(() => {
@@ -158,31 +154,28 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   }, [chatId, currentUser, setMessages]);
 
   // Update chat title and preview when messages change
-  const updateChatMetadata = useCallback(
-    async (userMessage: string) => {
-      const currentChatId = $currentChatId.get();
-      if (!currentChatId || typeof currentChatId !== "string") return;
+  const updateChatMetadata = useCallback(async (userMessage: string) => {
+    const currentChatId = $currentChatId.get();
+    if (!currentChatId || typeof currentChatId !== "string") return;
 
-      try {
-        const words = userMessage.trim().split(/\s+/);
-        const title =
-          words.length <= 3
-            ? userMessage.trim()
-            : `${words.slice(0, 3).join(" ")}...`;
-        const preview =
-          userMessage.slice(0, 120) + (userMessage.length > 120 ? "..." : "");
+    try {
+      const words = userMessage.trim().split(/\s+/);
+      const title =
+        words.length <= 3
+          ? userMessage.trim()
+          : `${words.slice(0, 3).join(" ")}...`;
+      const preview =
+        userMessage.slice(0, 120) + (userMessage.length > 120 ? "..." : "");
 
-        await updateChat(currentChatId, {
-          title,
-          preview,
-          lastMessageAt: new Date().toISOString(),
-        });
-      } catch (_error) {
-        // Silent fail
-      }
-    },
-    [updateChat],
-  );
+      await updateChat(currentChatId, {
+        title,
+        preview,
+        lastMessageAt: new Date().toISOString(),
+      });
+    } catch (_error) {
+      // Silent fail
+    }
+  }, []);
 
   const handleSubmit = useCallback(
     async (message: PromptInputMessage) => {
@@ -208,15 +201,12 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         updateChatMetadata(text);
       }
 
-      // Clear local input state after form reset captures the value
-      setInputValue("");
-
       aiSdkSend({ text });
     },
-    [aiSdkSend, createChat, currentUser, updateChatMetadata, messages.length],
+    [aiSdkSend, currentUser, updateChatMetadata, messages.length],
   );
 
-  const handleRetry = useCallback(
+  const _handleRetry = useCallback(
     (messageIndex: number) => {
       const userMessage = messages[messageIndex - 1];
       if (userMessage && userMessage.role === "user") {
@@ -276,7 +266,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       updateChatMetadata(suggestion);
       aiSdkSend({ text: suggestion });
     },
-    [aiSdkSend, createChat, currentUser, updateChatMetadata],
+    [aiSdkSend, currentUser, updateChatMetadata],
   );
 
   const suggestions = [
@@ -301,7 +291,8 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const isDisabled = isTyping || isStreaming || isLoadingChat;
 
   return (
-    <div
+    <section
+      aria-label="Chat area"
       className={cn(
         "h-screen flex flex-col relative overflow-hidden",
         isDragOver && "bg-green-700 border-2 border-dashed border-green-600",
@@ -333,71 +324,74 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
           {messages.length === 0 ? (
             <ConversationEmptyState>
               <PromptInputProvider>
-              <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
-                <div className="text-center">
-                  <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-                    {getTimeBasedGreeting()},{" "}
-                    {currentUser?.displayName?.split(" ")[0] || "there"}
-                  </h1>
-                </div>
-
-                <PromptInput
-                  onSubmit={handleSubmit}
-                  className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
-                >
-                  <PromptInputTextarea
-                    placeholder="Message Loom Legal AI..."
-                    disabled={isDisabled}
-                    className="transition-colors duration-200"
-                  />
-                  <div className="flex items-center gap-x-2 pr-1">
-                    <PromptInputActionMenu>
-                      <PromptInputActionMenuTrigger />
-                      <PromptInputActionMenuContent>
-                        <PromptInputActionAddAttachments
-                          accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                          multiple
-                        />
-                      </PromptInputActionMenuContent>
-                    </PromptInputActionMenu>
-                    <PromptInputSubmit
-                      disabled={!inputValue.trim() || isDisabled}
-                      variant={"ghost"}
-                      status={isTyping || isStreaming ? "streaming" : "ready"}
-                    />
+                <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
+                  <div className="text-center">
+                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
+                      {getTimeBasedGreeting()},{" "}
+                      {currentUser?.displayName?.split(" ")[0] || "there"}
+                    </h1>
                   </div>
-                </PromptInput>
 
-                {/* Attachment list — sibling of PromptInput, inside same provider context */}
-                <AttachmentList />
+                  <PromptInput
+                    onSubmit={handleSubmit}
+                    className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
+                  >
+                    <PromptInputTextarea
+                      placeholder="Message Loom Legal AI..."
+                      disabled={isDisabled}
+                      className="transition-colors duration-200"
+                    />
+                    <div className="flex items-center gap-x-2 pr-1">
+                      <PromptInputActionMenu>
+                        <PromptInputActionMenuTrigger />
+                        <PromptInputActionMenuContent>
+                          <PromptInputActionAddAttachments
+                            accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                            multiple
+                          />
+                        </PromptInputActionMenuContent>
+                      </PromptInputActionMenu>
+                      <PromptInputSubmit
+                        disabled={isDisabled}
+                        variant={"ghost"}
+                        status={isTyping || isStreaming ? "streaming" : "ready"}
+                      />
+                    </div>
+                  </PromptInput>
 
-                {/* Suggested Prompts */}
-                {/* // TODO: apply glass-button-primitive */}
-                <Suggestions>
-                  {suggestions.map((s, index) => (
-                    <Suggestion
-                      key={index}
-                      suggestion={s.prompt}
-                      onClick={handleSuggestionClick}
-                    >
-                      {s.title}
-                    </Suggestion>
-                  ))}
-                </Suggestions>
+                  {/* Attachment list — sibling of PromptInput, inside same provider context */}
+                  <AttachmentList />
 
-                {/* Disclaimer text */}
-                <div className="text-xs text-muted-foreground text-center">
-                  Loom Legal AI can make mistakes. Check important info.
+                  {/* Suggested Prompts */}
+                  {/* // TODO: apply glass-button-primitive */}
+                  <Suggestions>
+                    {suggestions.map((s) => (
+                      <Suggestion
+                        key={s.title}
+                        suggestion={s.prompt}
+                        onClick={handleSuggestionClick}
+                      >
+                        {s.title}
+                      </Suggestion>
+                    ))}
+                  </Suggestions>
+
+                  {/* Disclaimer text */}
+                  <div className="text-xs text-muted-foreground text-center">
+                    Loom Legal AI can make mistakes. Check important info.
+                  </div>
                 </div>
-              </div>
               </PromptInputProvider>
             </ConversationEmptyState>
           ) : (
-            messages.map((message, messageIndex) =>
+            messages.map((message, _messageIndex) =>
               message.parts.map((part, partIndex) => {
                 if (part.type !== "text") return null;
                 return (
-                  <Message key={`${message.id}-${partIndex}`} from={message.role}>
+                  <Message
+                    key={`${message.id}-${partIndex}`}
+                    from={message.role}
+                  >
                     <MessageContent>
                       <MessageResponse>{part.text}</MessageResponse>
                     </MessageContent>
@@ -413,44 +407,44 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       {/* Fixed bottom input when messages exist */}
       {messages.length > 0 && (
         <PromptInputProvider>
-        <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-          <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
-            <PromptInput
-              onSubmit={handleSubmit}
-              className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
-            >
-              <PromptInputTextarea
-                placeholder="Message Loom Legal AI..."
-                disabled={isDisabled}
-                className="transition-colors duration-200"
-              />
-              <div className="flex items-center gap-x-1 pr-4">
-                <PromptInputActionMenu>
-                  <PromptInputActionMenuTrigger />
-                  <PromptInputActionMenuContent>
-                    <PromptInputActionAddAttachments
-                      accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
-                      multiple
-                    />
-                  </PromptInputActionMenuContent>
-                </PromptInputActionMenu>
-                <PromptInputSubmit
-                  disabled={!inputValue.trim() || isDisabled}
-                  variant={"ghost"}
-                  status={isTyping || isStreaming ? "streaming" : "ready"}
+          <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
+            <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
+              <PromptInput
+                onSubmit={handleSubmit}
+                className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
+              >
+                <PromptInputTextarea
+                  placeholder="Message Loom Legal AI..."
+                  disabled={isDisabled}
+                  className="transition-colors duration-200"
                 />
-              </div>
-            </PromptInput>
-            <AttachmentList />
+                <div className="flex items-center gap-x-1 pr-4">
+                  <PromptInputActionMenu>
+                    <PromptInputActionMenuTrigger />
+                    <PromptInputActionMenuContent>
+                      <PromptInputActionAddAttachments
+                        accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png"
+                        multiple
+                      />
+                    </PromptInputActionMenuContent>
+                  </PromptInputActionMenu>
+                  <PromptInputSubmit
+                    disabled={isDisabled}
+                    variant={"ghost"}
+                    status={isTyping || isStreaming ? "streaming" : "ready"}
+                  />
+                </div>
+              </PromptInput>
+              <AttachmentList />
 
-            <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
-              Loom Legal AI can make mistakes. Check important info.
+              <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
+                Loom Legal AI can make mistakes. Check important info.
+              </div>
             </div>
           </div>
-        </div>
         </PromptInputProvider>
       )}
-    </div>
+    </section>
   );
 };
 
