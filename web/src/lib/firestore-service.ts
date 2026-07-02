@@ -39,6 +39,7 @@ import {
 } from "@/lib/firebase/paths";
 import type { ChatConversation } from "@/shared-types";
 import { db } from "./firebase";
+import { ensureFirebaseSession } from "./firebase/auth-client";
 import { auth } from "./firebase/client";
 
 // ---------------------------------------------------------------------------
@@ -80,6 +81,10 @@ export async function createDocument(
   data: Omit<Document, "_id" | "createdAt" | "updatedAt" | "lastSaved">,
 ): Promise<string | null> {
   try {
+    if (!auth.currentUser) {
+      await ensureFirebaseSession();
+    }
+
     const owner = data.owner ?? auth.currentUser?.uid;
     if (!owner) {
       throw new Error("Cannot create document before Firebase Auth is ready");

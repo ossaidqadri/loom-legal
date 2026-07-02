@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useStore } from "@nanostores/react";
+import type { TemplateTier, UserPlan } from "@shared-types/api/templates";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { PiSpinner } from "react-icons/pi";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { $auth } from "@/state/auth";
 import { canAccessTemplate } from "@/lib/templates/access-control";
+import { $auth } from "@/state/auth";
 import { TemplateUpgradeModal } from "./template-upgrade-modal";
-import type { TemplateTier, UserPlan } from "@shared-types/api/templates";
 
 const Editor = dynamic(() => import("@/components/editor/editor"), {
   ssr: false,
@@ -77,10 +77,7 @@ export function TemplatePreviewModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent
-          className="w-[95vw] max-w-[95vw] sm:max-w-[90vw] md:max-w-6xl lg:max-w-7xl h-[85vh] sm:h-[90vh] max-h-[90vh] flex flex-col p-0 gap-0 bg-background"
-          showCloseButton={true}
-        >
+        <DialogContent className="w-[95vw] max-w-[95vw] sm:max-w-[90vw] md:max-w-6xl lg:max-w-7xl h-[85vh] sm:h-[90vh] max-h-[90vh] flex flex-col p-0 gap-0 bg-background">
           <DialogHeader className="px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 md:pt-6 pb-2 sm:pb-3 border-b space-y-1.5 sm:space-y-2 shrink-0">
             <div className="space-y-1 sm:space-y-1.5">
               <DialogTitle className="text-lg sm:text-xl md:text-2xl break-words line-clamp-2">

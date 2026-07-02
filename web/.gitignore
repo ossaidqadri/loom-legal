@@ -54,5 +54,8 @@ pnpm-lock.yamlbunfig.toml
 # Authentication tokens
 .npmrc
 
+# Firebase admin SDK (contains credentials)
+/loom-legal-74e14-firebase-adminsdk-fbsvc-259ac0e917.json
+
 # clerk configuration (can include secrets)
 /.clerk/

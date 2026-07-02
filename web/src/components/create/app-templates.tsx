@@ -6,11 +6,9 @@ import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { onboardingActions } from "@/state/onboarding";
-import { onboardingToasts } from "@/lib/onboarding-toasts";
 import type { IconType } from "react-icons";
 import {
   PiAirplane,
@@ -66,8 +64,8 @@ import {
   PiWrench,
   PiX,
 } from "react-icons/pi";
-import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { TemplatePreviewModal } from "@/components/create/template-preview-modal";
+import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,7 +78,10 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createDocument } from "@/lib/firestore-service";
+import { onboardingToasts } from "@/lib/onboarding-toasts";
+import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
+import { onboardingActions } from "@/state/onboarding";
 
 interface TemplateCardProps {
   id: string;
@@ -300,11 +301,9 @@ const _getTemplateIcon = (category: string, title: string): IconType => {
 };
 
 const TemplateCard: React.FC<TemplateCardProps> = ({
-  id,
   title,
   description,
   category,
-  tags,
   content,
   tier,
   onClick,
@@ -439,6 +438,17 @@ interface TemplatesProps {
   templateId?: string | null;
 }
 
+const SKELETON_CARD_KEYS = [
+  "skeleton-1",
+  "skeleton-2",
+  "skeleton-3",
+  "skeleton-4",
+  "skeleton-5",
+  "skeleton-6",
+  "skeleton-7",
+  "skeleton-8",
+];
+
 export function Templates({
   folderId,
   isOnboarding = false,
@@ -470,11 +480,6 @@ export function Templates({
     };
   }, []);
 
-  // DEBUG: Track createDocument function changes
-  useEffect(() => {
-    console.log(`[Templates] createDocument function reference CHANGED`);
-  }, [createDocument]);
-
   // Onboarding toasts
   useEffect(() => {
     if (isOnboarding) {
@@ -499,7 +504,10 @@ export function Templates({
 
         const response = await fetch(`/api/templates?${params.toString()}`);
         if (!response.ok) {
-          console.error("[Templates] Failed to fetch templates:", response.status);
+          console.error(
+            "[Templates] Failed to fetch templates:",
+            response.status,
+          );
           setIsLoadingTemplates(false);
           return;
         }
@@ -528,7 +536,7 @@ export function Templates({
     };
 
     fetchTemplates();
-  }, [currentPage, templatesPerPage, selectedTag]);
+  }, [currentPage, selectedTag]);
 
   // Auto-open template preview when templateId is provided (e.g., from search)
   useEffect(() => {
@@ -539,7 +547,10 @@ export function Templates({
       try {
         const response = await fetch(`/api/templates/${templateId}`);
         if (!response.ok) {
-          console.error("[Templates] Failed to fetch template:", response.status);
+          console.error(
+            "[Templates] Failed to fetch template:",
+            response.status,
+          );
           return;
         }
         const result = await response.json();
@@ -599,6 +610,7 @@ export function Templates({
         router.push(url);
       } else {
         console.error("[Templates] Failed to create document from template");
+        showToast.error("Document creation failed", "Please try again.");
         setIsCreatingFromPreview(false);
       }
     } catch (error) {
@@ -606,6 +618,7 @@ export function Templates({
         "[Templates] Error creating document from template:",
         error,
       );
+      showToast.error("Document creation failed", "Please try again.");
       setIsCreatingFromPreview(false);
     }
   };
@@ -637,9 +650,12 @@ export function Templates({
           ? `/document/${docId}?onboarding=true`
           : `/document/${docId}`;
         router.push(url);
+      } else {
+        showToast.error("Document creation failed", "Please try again.");
       }
     } catch (error) {
       console.error("Failed to create blank document:", error);
+      showToast.error("Document creation failed", "Please try again.");
     } finally {
       setLoadingTemplateId(null);
     }
@@ -712,9 +728,7 @@ export function Templates({
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {isLoadingTemplates &&
-          [...new Array(8)].map((_, index) => (
-            <SkeletonCard key={`skeleton-${index}`} />
-          ))}
+          SKELETON_CARD_KEYS.map((key) => <SkeletonCard key={key} />)}
         {!isLoadingTemplates && (
           <Card
             className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
