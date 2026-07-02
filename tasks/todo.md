@@ -298,8 +298,20 @@ Clerk + Firebase bridge and Firestore model:
 
 ## Active Bug: Document Creation and Templates
 
-- [ ] Reproduce the blank document and templates API responses locally.
-- [ ] Identify which route returns HTML instead of JSON.
-- [ ] Patch the narrow route/client mismatch causing blank document creation and template listing failures.
-- [ ] Verify with direct route checks and `bun run build`.
-- [ ] Record the root cause and result here.
+- [x] Reproduce the blank document and templates API responses locally.
+- [x] Identify which route returns HTML instead of JSON.
+- [x] Patch the narrow route/client mismatch causing blank document creation and template listing failures.
+- [x] Verify with focused Biome checks and `bun run build`.
+- [x] Record the root cause and result here.
+
+Result:
+
+- Templates were failing because Clerk proxy treated `/api/templates` as public,
+  then redirected authenticated users from that API route to `/home`; the client
+  tried to parse the returned HTML page as JSON.
+- Blank/template document creation was failing because the Firestore write did
+  not include the `owner` field required by current Firestore rules and
+  watchers.
+- `TemplatePreviewModal` passed `showCloseButton` through to the Radix dialog
+  DOM node; removing that prop fixes the React warning.
+- Verified with `bunx biome check --write` on touched files and `bun run build`.
