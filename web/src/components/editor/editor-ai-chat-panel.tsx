@@ -46,7 +46,7 @@ export function EditorAIChatPanel({
   const isOpen = useStore(
     computed(editorUIState, (state) => state.isAIPanelOpen),
   );
-  const { messages, sendMessage: aiSdkSend, status } = useChat({
+  const { messages, sendMessage: aiSdkSend, status, stop } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -192,13 +192,23 @@ export function EditorAIChatPanel({
                   messages.map((message, messageIndex) =>
                     message.parts.map((part, partIndex) => {
                       if (part.type !== "text") return null;
+                      const isLastAssistantMessage =
+                        message.role === "assistant" &&
+                        messageIndex === messages.length - 1;
                       return (
                         <Message
                           key={`${message.id}-${partIndex}`}
                           from={message.role}
                         >
                           <MessageContent>
-                            <MessageResponse>{part.text}</MessageResponse>
+                            <MessageResponse
+                              isAnimating={
+                                isLastAssistantMessage &&
+                                (status === "streaming" || status === "submitted")
+                              }
+                            >
+                              {part.text}
+                            </MessageResponse>
                           </MessageContent>
                         </Message>
                       );
@@ -239,6 +249,7 @@ export function EditorAIChatPanel({
                   <PromptInputSubmit
                     disabled={status === "streaming" || status === "submitted"}
                     aria-label="Send message"
+                    onStop={stop}
                   >
                     <Sparkles className="h-6 w-6" />
                   </PromptInputSubmit>

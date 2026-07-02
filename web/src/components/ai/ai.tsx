@@ -116,6 +116,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     setMessages,
     messages,
     status,
+    stop,
   } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onFinish: async ({ messages: finishedMessages }) => {
@@ -368,6 +369,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
                         disabled={isDisabled}
                         variant={"ghost"}
                         status={status}
+                        onStop={stop}
                       />
                     </div>
                   </PromptInput>
@@ -397,16 +399,26 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
               </PromptInputProvider>
             </ConversationEmptyState>
           ) : (
-            messages.map((message, _messageIndex) =>
+            messages.map((message, messageIndex) =>
               message.parts.map((part, partIndex) => {
                 if (part.type !== "text") return null;
+                const isLastAssistantMessage =
+                  message.role === "assistant" &&
+                  messageIndex === messages.length - 1;
                 return (
                   <Message
                     key={`${message.id}-${partIndex}`}
                     from={message.role}
                   >
                     <MessageContent>
-                      <MessageResponse>{part.text}</MessageResponse>
+                      <MessageResponse
+                        isAnimating={
+                          isLastAssistantMessage &&
+                          (status === "streaming" || status === "submitted")
+                        }
+                      >
+                        {part.text}
+                      </MessageResponse>
                     </MessageContent>
                   </Message>
                 );
