@@ -26,6 +26,7 @@ import { createChat, deleteChat, updateChat } from "@/lib/firestore-service";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API_CONFIG } from "@/lib/api-config";
 import { $uploadedFiles, aiChatActions } from "@/state/ai-chat";
+import { $auth } from "@/state/auth";
 
 export interface AIPanelProps {
   isLoading?: boolean;
@@ -68,6 +69,7 @@ const EmptyConversations = ({ onCreateChat }: { onCreateChat: () => void }) => (
 
 export const AIPanel = ({ chatId }: AIPanelProps) => {
   const uploadedFiles = useStore($uploadedFiles);
+  const authState = useStore($auth);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredChats, setFilteredChats] = useState<any[]>([]);
@@ -246,12 +248,21 @@ export const AIPanel = ({ chatId }: AIPanelProps) => {
   const debouncedSearch = useDebounce(performSearch, 300);
 
   const handleCreateChat = useCallback(async () => {
-    const newChatId = await createChat({ title: "New Chat", messages: [], owner: authState.user.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    if (!authState.user) return;
+
+    const newChatId = await createChat({
+      title: "New Chat",
+      ownerId: authState.user.id,
+      preview: "",
+      starred: false,
+      tags: [],
+      sourceFileIds: [],
+    });
     if (newChatId) {
       // Use proper navigation instead of hard reload
       router.push(`/chat/${newChatId}`);
     }
-  }, [createChat, router]);
+  }, [authState.user, createChat, router]);
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -21,12 +21,19 @@ import {
   query,
   where,
   orderBy,
+  writeBatch,
   serverTimestamp,
   type DocumentData,
   type QuerySnapshot,
   type DocumentSnapshot,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import {
+  chatDocRef,
+  chatMessagesCollectionRef,
+  chatMessagesQuery,
+} from "@/lib/firebase/paths";
+import { toChatMessage } from "@/lib/firebase/converters";
 import type {
   Document,
   IFolderItem,
@@ -290,8 +297,35 @@ export async function duplicateFolder(
 
 export async function getChat(id: string): Promise<ChatConversation | null> {
   try {
-    const snap = await getDoc(doc(db, "chats", id));
-    return snapToDoc<ChatConversation>(snap);
+    const [chatSnap, messagesSnap] = await Promise.all([
+      getDoc(chatDocRef(id)),
+      getDocs(chatMessagesQuery(id)),
+    ]);
+
+    if (!chatSnap.exists()) return null;
+
+    const data = chatSnap.data();
+    return {
+      id: chatSnap.id,
+      title: typeof data.title === "string" ? data.title : "New Chat",
+      ownerId: typeof data.ownerId === "string" ? data.ownerId : "",
+      preview: typeof data.preview === "string" ? data.preview : "",
+      starred: Boolean(data.starred),
+      tags: Array.isArray(data.tags)
+        ? data.tags.filter((tag): tag is string => typeof tag === "string")
+        : [],
+      sourceFileIds: Array.isArray(data.sourceFileIds)
+        ? data.sourceFileIds.filter((fileId): fileId is string => typeof fileId === "string")
+        : [],
+      createdAt: data.createdAt ?? new Date(),
+      updatedAt: data.updatedAt ?? new Date(),
+      lastMessageAt: data.lastMessageAt ?? null,
+      messageCount:
+        typeof data.messageCount === "number" ? data.messageCount : messagesSnap.size,
+      messages: messagesSnap.docs.map((messageSnap) =>
+        toChatMessage(messageSnap),
+      ),
+    };
   } catch (error) {
     console.error("[Firestore] getChat error:", error);
     return null;
@@ -299,15 +333,29 @@ export async function getChat(id: string): Promise<ChatConversation | null> {
 }
 
 export async function createChat(
-  data: Omit<ChatConversation, "id">,
+  data: Pick<ChatConversation, "title" | "ownerId"> &
+    Partial<
+      Omit<
+        ChatConversation,
+        "id" | "title" | "ownerId" | "createdAt" | "updatedAt"
+      >
+    > & {
+      id?: string;
+    },
 ): Promise<string | null> {
   try {
     const id = data.id || nanoid();
-    await setDoc(doc(db, "chats", id), {
-      ...data,
-      id,
-      createdAt: data.createdAt || new Date().toISOString(),
-      updatedAt: data.updatedAt || new Date().toISOString(),
+    await setDoc(chatDocRef(id), {
+      title: data.title,
+      ownerId: data.ownerId,
+      preview: data.preview ?? "",
+      starred: data.starred ?? false,
+      tags: data.tags ?? [],
+      sourceFileIds: data.sourceFileIds ?? [],
+      messageCount: data.messageCount ?? 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      lastMessageAt: data.lastMessageAt ?? null,
     });
     return id;
   } catch (error) {
@@ -318,12 +366,14 @@ export async function createChat(
 
 export async function updateChat(
   id: string,
-  updates: Partial<ChatConversation>,
+  updates: Partial<
+    Omit<ChatConversation, "id" | "ownerId" | "createdAt" | "updatedAt">
+  >,
 ): Promise<boolean> {
   try {
-    await updateDoc(doc(db, "chats", id), {
+    await updateDoc(chatDocRef(id), {
       ...updates,
-      updatedAt: new Date().toISOString(),
+      updatedAt: serverTimestamp(),
     });
     return true;
   } catch (error) {
@@ -334,10 +384,85 @@ export async function updateChat(
 
 export async function deleteChat(id: string): Promise<boolean> {
   try {
-    await deleteDoc(doc(db, "chats", id));
+    const existingMessages = await getDocs(chatMessagesQuery(id));
+    const batch = writeBatch(db);
+
+    existingMessages.docs.forEach((messageSnap) => {
+      batch.delete(messageSnap.ref);
+    });
+
+    batch.delete(chatDocRef(id));
+    await batch.commit();
     return true;
   } catch (error) {
     console.error("[Firestore] deleteChat error:", error);
+    return false;
+  }
+}
+
+type ChatThreadMessageInput = {
+  id: string;
+  role: "user" | "assistant";
+  parts: Array<{ type: string; text?: string }>;
+};
+
+function extractMessageText(message: ChatThreadMessageInput): string {
+  const textPart = message.parts.find((part) => part.type === "text");
+  return textPart && typeof textPart.text === "string" ? textPart.text : "";
+}
+
+export async function saveChatThread(
+  chatId: string,
+  messages: ChatThreadMessageInput[],
+): Promise<boolean> {
+  try {
+    const batch = writeBatch(db);
+    const existingMessages = await getDocs(chatMessagesQuery(chatId));
+
+    existingMessages.docs.forEach((messageSnap) => {
+      batch.delete(messageSnap.ref);
+    });
+
+    messages.forEach((message, index) => {
+      const messageRef = doc(chatMessagesCollectionRef(chatId), message.id);
+      batch.set(messageRef, {
+        chatId,
+        role: message.role,
+        content: extractMessageText(message),
+        sequence: index,
+        createdAt: serverTimestamp(),
+      });
+    });
+
+    const firstUserMessage = messages.find((message) => message.role === "user");
+    const firstText = firstUserMessage ? extractMessageText(firstUserMessage) : "";
+    const words = firstText.trim().split(/\s+/).filter(Boolean);
+    const title =
+      firstText.trim().length === 0
+        ? "New Chat"
+        : words.length <= 3
+          ? firstText.trim()
+          : `${words.slice(0, 3).join(" ")}...`;
+
+    const preview =
+      firstText.slice(0, 120) + (firstText.length > 120 ? "..." : "");
+
+    batch.set(
+      chatDocRef(chatId),
+      {
+        title,
+        preview,
+        messageCount: messages.length,
+        lastMessageAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    await batch.commit();
+    return true;
+  } catch (error) {
+    console.error("[Firestore] saveChatThread error:", error);
     return false;
   }
 }

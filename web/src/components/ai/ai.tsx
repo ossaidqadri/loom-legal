@@ -37,7 +37,7 @@ import {
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { API_CONFIG } from "@/lib/api-config";
-import { createChat, getChat, updateChat } from "@/lib/firestore-service";
+import { createChat, getChat, saveChatThread } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import {
   $currentChatId,
@@ -100,10 +100,20 @@ const AttachmentList = () => {
   );
 };
 
+const buildChatPreview = (text: string): string =>
+  text.slice(0, 120) + (text.length > 120 ? "..." : "");
+
+const buildChatTitle = (text: string): string => {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "New Chat";
+  return words.length <= 3 ? text.trim() : `${words.slice(0, 3).join(" ")}...`;
+};
+
 const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const isTyping = useStore($isTyping);
   const isStreaming = useStore($isStreaming);
   const { user: currentUser } = useStore($auth);
+  const currentChatId = useStore($currentChatId);
   const isLoadingChat = useStore($isLoadingChat);
   const {
     sendMessage: aiSdkSend,
@@ -111,6 +121,17 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     messages,
   } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
+    onFinish: async ({ messages: finishedMessages }) => {
+      if (!currentChatId) return;
+      await saveChatThread(
+        currentChatId,
+        finishedMessages as Array<{
+          id: string;
+          role: "user" | "assistant";
+          parts: Array<{ type: string; text?: string }>;
+        }>,
+      );
+    },
   });
   const [isDragOver, setIsDragOver] = useState(false);
   const [_dragCounter, setDragCounter] = useState(0);
@@ -130,6 +151,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       if (!chatId || typeof chatId !== "string" || !currentUser) return;
 
       try {
+        aiChatActions.setIsLoadingChat(true);
         const chat = await getChat(chatId);
         if (!mounted) return;
 
@@ -143,6 +165,10 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         }
       } catch (_error) {
         // Silent fail
+      } finally {
+        if (mounted) {
+          aiChatActions.setIsLoadingChat(false);
+        }
       }
     };
 
@@ -153,35 +179,12 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     };
   }, [chatId, currentUser, setMessages]);
 
-  // Update chat title and preview when messages change
-  const updateChatMetadata = useCallback(async (userMessage: string) => {
-    const currentChatId = $currentChatId.get();
-    if (!currentChatId || typeof currentChatId !== "string") return;
-
-    try {
-      const words = userMessage.trim().split(/\s+/);
-      const title =
-        words.length <= 3
-          ? userMessage.trim()
-          : `${words.slice(0, 3).join(" ")}...`;
-      const preview =
-        userMessage.slice(0, 120) + (userMessage.length > 120 ? "..." : "");
-
-      await updateChat(currentChatId, {
-        title,
-        preview,
-        lastMessageAt: new Date().toISOString(),
-      });
-    } catch (_error) {
-      // Silent fail
-    }
-  }, []);
-
   const handleSubmit = useCallback(
     async (message: PromptInputMessage) => {
       if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
       const { text } = message;
       if (!text.trim()) return;
+      if (!currentUser) return;
 
       let currentChatId = $currentChatId.get();
       if (!currentChatId) {
@@ -190,20 +193,27 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         await createChat({
           id: currentChatId,
           title: "New Chat",
-          messages: [],
-          owner: currentUser.id,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          ownerId: currentUser.id,
+          preview: buildChatPreview(text),
+          starred: false,
+          tags: [],
+          sourceFileIds: [],
         });
-      }
-
-      if (messages.length === 0) {
-        updateChatMetadata(text);
+      } else if (messages.length === 0) {
+        await createChat({
+          id: currentChatId,
+          title: buildChatTitle(text),
+          ownerId: currentUser.id,
+          preview: buildChatPreview(text),
+          starred: false,
+          tags: [],
+          sourceFileIds: [],
+        });
       }
 
       aiSdkSend({ text });
     },
-    [aiSdkSend, currentUser, updateChatMetadata, messages.length],
+    [aiSdkSend, currentUser, messages.length],
   );
 
   const _handleRetry = useCallback(
@@ -246,27 +256,28 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   }, []);
 
   const handleSuggestionClick = useCallback(
-    (suggestion: string) => {
+    async (suggestion: string) => {
       if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
+      if (!currentUser) return;
 
       let currentChatId = $currentChatId.get();
       if (!currentChatId) {
         currentChatId = nanoid();
         aiChatActions.setCurrentChatId(currentChatId);
-        createChat({
+        await createChat({
           id: currentChatId,
           title: "New Chat",
-          messages: [],
-          owner: currentUser.id,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          ownerId: currentUser.id,
+          preview: buildChatPreview(suggestion),
+          starred: false,
+          tags: [],
+          sourceFileIds: [],
         });
       }
 
-      updateChatMetadata(suggestion);
       aiSdkSend({ text: suggestion });
     },
-    [aiSdkSend, currentUser, updateChatMetadata],
+    [aiSdkSend, currentUser],
   );
 
   const suggestions = [

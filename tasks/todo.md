@@ -218,6 +218,11 @@ should be considered for single-field index exemptions if not queried.
    - Add Firebase Admin server module.
    - Add `/api/firebase/custom-token`.
    - Add Firebase client Auth module with `signInWithCustomToken`.
+   - Preserve the recent AI Elements/Vercel AI SDK chat UI contract:
+     `web/src/components/ai/ai.tsx` now uses `useChat` for transient streamed
+     messages and no longer has a global `$messages` nanostore. Chat persistence
+     should bridge that UI state to Firestore message subcollections instead of
+     restoring embedded `chat.messages` compatibility.
    - Ensure Firestore listeners wait for Firebase Auth, not only Clerk state.
    - Ensure Firebase signs out on Clerk sign-out.
 

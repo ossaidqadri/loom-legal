@@ -235,3 +235,8 @@ Consider single-field index exemptions for large unqueried text/content fields.
 - Use Bun for package management and scripts.
 - Use ctx7 before implementing Firebase, Clerk, Next, or AI SDK API details.
 - Do not add `Co-Authored-By: Claude` to commits.
+- Recent commits migrated chat UI to AI Elements plus Vercel AI SDK `useChat`.
+  The global `$messages` nanostore was removed, and the UI now keeps streamed
+  messages in `useChat` state. The Firestore rewrite must preserve that UI
+  contract while moving persistence from old embedded `chat.messages`/ISO-string
+  writes to `chats/{chatId}/messages/{messageId}` with server timestamps.

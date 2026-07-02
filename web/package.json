@@ -102,6 +102,7 @@
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
     "firebase": "^12.15.0",
+    "firebase-admin": "^14.1.0",
     "fuse.js": "^7.1.0",
     "harden-react-markdown": "^1.0.5",
     "idb-keyval": "^6.2.2",

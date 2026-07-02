@@ -11,7 +11,7 @@ export function useChats() {
   // Filter chats by owner if user is authenticated
   const userChats = useMemo(() => {
     return authState.user && collections?.chats && Array.isArray(collections.chats)
-      ? collections.chats.filter((chat) => chat.owner === authState.user.id)
+      ? collections.chats.filter((chat) => chat.ownerId === authState.user.id)
       : [];
   }, [authState.user, collections?.chats]);
 

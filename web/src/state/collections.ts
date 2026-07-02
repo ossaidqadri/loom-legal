@@ -23,6 +23,7 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { toChatConversation } from "@/lib/firebase/converters";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -224,14 +225,14 @@ function initializeChatsWatcher(userId: string): void {
 
   const q = query(
     collection(db, "chats"),
-    where("owner", "==", userId),
+    where("ownerId", "==", userId),
     orderBy("updatedAt", "desc"),
   );
 
   chatsUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const chats = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as ChatConversation));
+      const chats = snapshot.docs.map((d) => toChatConversation(d));
       $collections.setKey("chats", chats);
       setLoading("chats", false);
       setError("chats", null);
