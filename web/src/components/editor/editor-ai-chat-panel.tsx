@@ -28,7 +28,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 
 interface EditorAIChatPanelProps {
@@ -58,7 +57,7 @@ export function EditorAIChatPanel({
 
   const handleSubmit = useCallback(
     async (message: { text: string }) => {
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || status === "streaming" || status === "submitted") return;
+      if (status === "streaming" || status === "submitted") return;
       const { text } = message;
       if (!text.trim()) return;
       aiSdkSend({ text });

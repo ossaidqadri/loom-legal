@@ -40,7 +40,6 @@ import { createChat, getChat, saveChatThread } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 import {
   $currentChatId,
-  $isLoadingChat,
   aiChatActions,
 } from "@/state/ai-chat";
 import { $auth } from "@/state/auth";
@@ -109,7 +108,6 @@ const buildChatTitle = (text: string): string => {
 const AI = ({ id: chatId }: { id: string | number | undefined }) => {
   const { user: currentUser } = useStore($auth);
   const currentChatId = useStore($currentChatId);
-  const isLoadingChat = useStore($isLoadingChat);
   const {
     sendMessage: aiSdkSend,
     setMessages,
@@ -151,7 +149,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       }
 
       try {
-        aiChatActions.setIsLoadingChat(true);
         setMessages([]);
         const chat = await getChat(chatId);
         if (!mounted) return;
@@ -168,10 +165,6 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         // Silent fail
         if (mounted) {
           setMessages([]);
-        }
-      } finally {
-        if (mounted) {
-          aiChatActions.setIsLoadingChat(false);
         }
       }
     };
@@ -301,8 +294,7 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     },
   ];
 
-  const isDisabled = status === "streaming" || status === "submitted" || isLoadingChat;
-  const isStreaming = status === "streaming" || status === "submitted";
+  const isDisabled = status === "streaming" || status === "submitted";
 
   return (
     <section
