@@ -13,6 +13,7 @@ import type { Document, IFolderItem } from "@shared-types";
 import {
   collection,
   onSnapshot,
+  orderBy,
   query,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -27,6 +28,7 @@ import { toChatConversation } from "@/lib/firebase/converters";
 import type { ChatConversation } from "@/shared-types";
 import { $auth, registerLogoutCleanup } from "./auth";
 import { ensureFirebaseSession } from "@/lib/firebase/auth-client";
+import { db } from "@/lib/firebase/client";
 
 // ---------------------------------------------------------------------------
 // Types
