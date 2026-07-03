@@ -6,6 +6,7 @@ const isPublic = createRouteMatcher([
   "/auth/onboard",
   "/auth/forgot-password",
   "/auth/reset-password",
+  "/__clerk/(.*)",
   "/api/templates(.*)",
   "/offline",
 ]);

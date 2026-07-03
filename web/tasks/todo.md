@@ -227,3 +227,20 @@ Use existing icon components or lucide-react icons (`Download`, `Upload`).
 | `src/components/tiptap-ui/docx-import-button.tsx` | **New** — import DOCX |
 | `src/lib/tiptap-utils.ts` | Fix placeholder image 404 |
 | `src/app/document/[id]/page.tsx` | Page title |
+
+# Plan: Clerk/Auth Log Export Diagnosis
+
+## Context
+User supplied `D:\download\lexa-ui-log-export-2026-07-03T12-38-42.json` and explicitly asked to use local Clerk skills. Goal is to inspect the export, identify the root cause, patch only the necessary code, and verify before calling it done.
+
+## Checklist
+- [x] Load relevant local Clerk skill guidance and confirm installed Clerk SDK version
+- [x] Parse the log export for recurring auth, middleware, API, and client runtime failures
+- [x] Trace the dominant failure back to current source files
+- [x] Apply the smallest correct fix, keeping Clerk UI/session plus Firebase bridge architecture intact
+- [x] Run focused verification and capture the result
+
+## Review
+The export showed repeated `/__clerk/npm/@clerk/...` requests failing as 307 redirects to `/auth/login` and earlier 404s. Current Clerk docs confirm `/__clerk/(.*)` should remain in the matcher for Clerk frontend API/proxy routes, so the fix is to allow that internal Clerk path through the custom public-route guard instead of redirecting it as an app page. Patched `src/proxy.ts` by adding `/__clerk/(.*)` to `isPublic`.
+
+Verification: `bun run build` passed. `bunx biome check src\proxy.ts` passed after formatting that file. Repo-wide `bun run lint` still fails on existing unrelated Biome issues across many files.
