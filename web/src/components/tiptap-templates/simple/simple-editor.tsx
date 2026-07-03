@@ -13,7 +13,6 @@ import { Superscript } from "@tiptap/extension-superscript";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Typography } from "@tiptap/extension-typography";
-import { Underline } from "@tiptap/extension-underline";
 import { Tiptap, useEditor } from "@tiptap/react";
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit";
@@ -219,7 +218,6 @@ export function SimpleEditor() {
       Typography,
       Superscript,
       Subscript,
-      Underline,
       Placeholder.configure({
         placeholder: "Start typing…",
         includeChildren: true,
