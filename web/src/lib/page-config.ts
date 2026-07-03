@@ -52,6 +52,7 @@ export interface PageSettings {
 
 export interface PaginationPlusConfig {
   pageHeight: number; // pixels
+  pageWidth: number; // pixels
   pageGap: number; // pixels
   pageGapBorderSize: number; // pixels
   pageBreakBackground: string;
@@ -231,6 +232,7 @@ export function generatePaginationConfig(
 
   return {
     pageHeight: dimensions.height,
+    pageWidth: dimensions.width,
     pageGap,
     pageGapBorderSize: 1,
     pageBreakBackground,
