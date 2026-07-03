@@ -38,6 +38,7 @@ import "@/components/tiptap-node/paragraph-node/paragraph-node.css";
 import { ArrowLeftIcon } from "@/components/tiptap-icons/arrow-left-icon";
 import { HighlighterIcon } from "@/components/tiptap-icons/highlighter-icon";
 import { LinkIcon } from "@/components/tiptap-icons/link-icon";
+import { Settings } from "lucide-react";
 // --- Components ---
 import { ThemeToggle } from "@/components/tiptap-templates/simple/theme-toggle";
 import { BlockquoteButton } from "@/components/tiptap-ui/blockquote-button";
@@ -84,11 +85,15 @@ const MainToolbarContent = ({
   onLinkClick,
   isMobile,
   editor,
+  paginationEnabled,
+  onPaginationChange,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
   editor: Editor;
+  paginationEnabled: boolean;
+  onPaginationChange: (enabled: boolean) => void;
 }) => {
   return (
     <>
@@ -153,7 +158,11 @@ const MainToolbarContent = ({
 
       <ToolbarGroup>
         <PageSizeSelect editor={editor} />
-        <PaginationSwitch editor={editor} />
+        <PaginationSwitch
+          editor={editor}
+          enabled={paginationEnabled}
+          onChange={onPaginationChange}
+        />
         <HeaderFooterDialog editor={editor} />
       </ToolbarGroup>
 
@@ -171,9 +180,15 @@ const MainToolbarContent = ({
 const MobileToolbarContent = ({
   type,
   onBack,
+  editor,
+  paginationEnabled,
+  onPaginationChange,
 }: {
-  type: "highlighter" | "link";
+  type: "highlighter" | "link" | "pagination";
   onBack: () => void;
+  editor: Editor;
+  paginationEnabled: boolean;
+  onPaginationChange: (enabled: boolean) => void;
 }) => (
   <>
     <ToolbarGroup>
@@ -181,8 +196,10 @@ const MobileToolbarContent = ({
         <ArrowLeftIcon className="tiptap-button-icon" />
         {type === "highlighter" ? (
           <HighlighterIcon className="tiptap-button-icon" />
-        ) : (
+        ) : type === "link" ? (
           <LinkIcon className="tiptap-button-icon" />
+        ) : (
+          <Settings className="tiptap-button-icon" />
         )}
       </Button>
     </ToolbarGroup>
@@ -191,8 +208,16 @@ const MobileToolbarContent = ({
 
     {type === "highlighter" ? (
       <ColorHighlightPopoverContent />
-    ) : (
+    ) : type === "link" ? (
       <LinkContent />
+    ) : (
+      <PaginationSwitch
+        editor={editor}
+        enabled={paginationEnabled}
+        onChange={onPaginationChange}
+        variant="sheet"
+        className="w-full"
+      />
     )}
   </>
 );
@@ -200,9 +225,10 @@ const MobileToolbarContent = ({
 export function SimpleEditor() {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
-  const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">(
+  const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link" | "pagination">(
     "main",
   );
+  const [paginationEnabled, setPaginationEnabled] = useState(true);
   const toolbarRef = useRef<HTMLDivElement>(null);
 
   const editor = useEditor({
@@ -305,11 +331,22 @@ export function SimpleEditor() {
               onLinkClick={() => setMobileView("link")}
               isMobile={isMobile}
               editor={editor}
+              paginationEnabled={paginationEnabled}
+              onPaginationChange={setPaginationEnabled}
             />
           ) : (
             <MobileToolbarContent
-              type={mobileView === "highlighter" ? "highlighter" : "link"}
+              type={
+                mobileView === "highlighter"
+                  ? "highlighter"
+                  : mobileView === "link"
+                    ? "link"
+                    : "pagination"
+              }
               onBack={() => setMobileView("main")}
+              editor={editor}
+              paginationEnabled={paginationEnabled}
+              onPaginationChange={setPaginationEnabled}
             />
           )}
         </Toolbar>
