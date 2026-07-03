@@ -82,11 +82,6 @@ const pwaConfig = withPWA({
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: false,
-  cacheComponents: false,
-  turbopack: {},
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",
@@ -110,7 +105,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  compress: true,
 };
 
 export default pwaConfig(bundleAnalyzer(nextConfig));

@@ -30,7 +30,7 @@ export const API = {
 export const SECURITY = {
   ALLOWED_ORIGINS:
     process.env.NEXT_PUBLIC_ALLOWED_ORIGINS ??
-    "http://localhost:4321,http://localhost:3000",
+    "http://localhost:3000",
 } as const;
 
 export const FEATURES = {
