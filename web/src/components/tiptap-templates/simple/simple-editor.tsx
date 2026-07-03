@@ -63,9 +63,11 @@ import { useCursorVisibility } from "@/hooks/use-cursor-visibility";
 // --- Pagination UI ---
 import { PageSizeSelect } from "@/components/tiptap-ui/page-size-select";
 import { HeaderFooterDialog } from "@/components/tiptap-ui/header-footer-dialog";
+import { PageSetup } from "@/components/tiptap-ui/page-setup";
 // --- Hooks ---
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
 import { useWindowSize } from "@/hooks/use-window-size";
+import { usePaginationConfig } from "@/hooks/use-pagination-config";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
@@ -83,11 +85,13 @@ const MainToolbarContent = ({
   onLinkClick,
   isMobile,
   editor,
+  title,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
   editor: Editor;
+  title: string;
 }) => {
   return (
     <>
@@ -152,7 +156,16 @@ const MainToolbarContent = ({
 
       <ToolbarGroup>
         <PageSizeSelect editor={editor} />
+        <PageSetup />
         <HeaderFooterDialog editor={editor} />
+      </ToolbarGroup>
+
+      <Spacer />
+
+      <ToolbarGroup>
+        <span className="text-sm font-medium text-foreground/70 px-2 truncate max-w-[200px]">
+          {title}
+        </span>
       </ToolbarGroup>
 
       <Spacer />
@@ -195,9 +208,14 @@ const MobileToolbarContent = ({
   </>
 );
 
-export function SimpleEditor() {
+interface SimpleEditorProps {
+  title?: string;
+}
+
+export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps) {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
+  const paginationConfig = usePaginationConfig();
   const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">(
     "main",
   );
@@ -244,12 +262,12 @@ export function SimpleEditor() {
       Color,
       PaginationPlus.configure({
         enabled: true,
-        pageHeight: PAGE_SIZES.A4.pageHeight,
-        pageWidth: PAGE_SIZES.A4.pageWidth,
-        marginTop: 76,
-        marginBottom: 76,
-        marginLeft: 76,
-        marginRight: 76,
+        pageHeight: paginationConfig.pageHeight,
+        pageWidth: paginationConfig.pageWidth,
+        marginTop: paginationConfig.marginTop,
+        marginBottom: paginationConfig.marginBottom,
+        marginLeft: paginationConfig.marginLeft,
+        marginRight: paginationConfig.marginRight,
         pageGap: 50,
         contentMarginTop: 10,
         contentMarginBottom: 10,
@@ -303,6 +321,7 @@ export function SimpleEditor() {
               onLinkClick={() => setMobileView("link")}
               isMobile={isMobile}
               editor={editor}
+              title={title}
             />
           ) : (
             <MobileToolbarContent
@@ -312,7 +331,11 @@ export function SimpleEditor() {
           )}
         </Toolbar>
 
-        <Tiptap.Content className="simple-editor-content" />
+        <div className="tiptap-page-wrapper">
+          <div className="tiptap-page">
+            <Tiptap.Content className="simple-editor-content" />
+          </div>
+        </div>
       </Tiptap>
     </div>
   );
