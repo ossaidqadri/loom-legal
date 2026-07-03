@@ -13,7 +13,7 @@ import { Superscript } from "@tiptap/extension-superscript";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Typography } from "@tiptap/extension-typography";
-import { Tiptap, useEditor } from "@tiptap/react";
+import { Tiptap, useEditor, type Editor } from "@tiptap/react";
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
@@ -62,12 +62,19 @@ import { MarkButton } from "@/components/tiptap-ui/mark-button";
 import { TextAlignButton } from "@/components/tiptap-ui/text-align-button";
 import { UndoRedoButton } from "@/components/tiptap-ui/undo-redo-button";
 import { useCursorVisibility } from "@/hooks/use-cursor-visibility";
+// --- Pagination UI ---
+import { PaginationSwitch } from "@/components/tiptap-ui/pagination-switch";
+import { PageSizeSelect } from "@/components/tiptap-ui/page-size-select";
+import { HeaderFooterDialog } from "@/components/tiptap-ui/header-footer-dialog";
 // --- Hooks ---
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
 import { useWindowSize } from "@/hooks/use-window-size";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
+
+// --- Pagination ---
+import { PaginationPlus, PAGE_SIZES } from "tiptap-pagination-plus";
 
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.css";
@@ -78,10 +85,12 @@ const MainToolbarContent = ({
   onHighlighterClick,
   onLinkClick,
   isMobile,
+  editor,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
+  editor: Editor;
 }) => {
   return (
     <>
@@ -140,6 +149,14 @@ const MainToolbarContent = ({
 
       <ToolbarGroup>
         <ImageUploadButton text="Add" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <PageSizeSelect editor={editor} />
+        <PaginationSwitch editor={editor} />
+        <HeaderFooterDialog editor={editor} />
       </ToolbarGroup>
 
       <Spacer />
@@ -231,6 +248,24 @@ export function SimpleEditor() {
       Color,
       Dropcursor,
       Gapcursor,
+      PaginationPlus.configure({
+        enabled: true,
+        pageHeight: PAGE_SIZES.A4.pageHeight,
+        pageWidth: PAGE_SIZES.A4.pageWidth,
+        marginTop: 76,
+        marginBottom: 76,
+        marginLeft: 76,
+        marginRight: 76,
+        pageGap: 50,
+        contentMarginTop: 10,
+        contentMarginBottom: 10,
+        pageBreakBackground: "#ffffff",
+        pageGapBorderColor: "#e5e5e5",
+        headerRight: "Page {page}",
+        headerLeft: "",
+        footerRight: "",
+        footerLeft: "",
+      }),
       ImageUploadNode.configure({
         accept: "image/*",
         maxSize: MAX_FILE_SIZE,
@@ -273,6 +308,7 @@ export function SimpleEditor() {
               onHighlighterClick={() => setMobileView("highlighter")}
               onLinkClick={() => setMobileView("link")}
               isMobile={isMobile}
+              editor={editor}
             />
           ) : (
             <MobileToolbarContent

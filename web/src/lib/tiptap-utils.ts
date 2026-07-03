@@ -384,7 +384,18 @@ export const handleImageUpload = async (
     onProgress?.({ progress })
   }
 
-  return "/images/tiptap-ui-placeholder-image.jpg"
+  // Return an inline SVG placeholder to avoid 404 on external file
+  return (
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="#f3f4f6"/>
+        <text x="400" y="300" font-family="sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="middle">
+          Image preview
+        </text>
+      </svg>`
+    )
+  )
 }
 
 type ProtocolOptions = {
