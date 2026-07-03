@@ -1,24 +1,14 @@
-"use client";
+import type { Metadata } from "next";
 
-import { AppSidebar } from "@/components/home/navigation/app-sidebar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+export const metadata: Metadata = {
+  title: "Document | Loom Legal",
+  description: "Edit and collaborate on legal documents",
+};
 
 export default function DocumentLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <SidebarProvider
-      defaultOpen={false}
-      style={
-        {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
-        } as React.CSSProperties
-      }
-    >
-      <AppSidebar pathname="/document" variant="inset" />
-      <SidebarInset>{children}</SidebarInset>
-    </SidebarProvider>
-  );
+  return <>{children}</>;
 }

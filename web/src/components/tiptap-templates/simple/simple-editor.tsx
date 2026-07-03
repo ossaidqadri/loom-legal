@@ -67,6 +67,7 @@ import { PageSetup } from "@/components/tiptap-ui/page-setup";
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
 import { useWindowSize } from "@/hooks/use-window-size";
 import { usePaginationConfig } from "@/hooks/use-pagination-config";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
@@ -95,6 +96,12 @@ const MainToolbarContent = ({
   return (
     <>
       <Spacer />
+
+      <ToolbarGroup>
+        <SidebarTrigger />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
 
       <ToolbarGroup>
         <UndoRedoButton action="undo" />

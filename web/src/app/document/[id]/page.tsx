@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
 import { $auth } from "@/state/auth";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/home/navigation/app-sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import "@/components/tiptap-templates/simple/simple-editor.css";
 
 export default function DocumentPage() {
@@ -34,11 +35,17 @@ export default function DocumentPage() {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
-      <div className="absolute top-4 left-4 z-50">
-        <SidebarTrigger />
-      </div>
-      <SimpleEditor />
-    </div>
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 72)",
+        } as React.CSSProperties
+      }
+    >
+      <AppSidebar pathname="/document" variant="inset" />
+      <SidebarInset className="overflow-hidden flex flex-col h-screen">
+        <SimpleEditor />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
