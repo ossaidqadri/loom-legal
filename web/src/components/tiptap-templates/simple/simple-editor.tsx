@@ -271,7 +271,7 @@ export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps)
         pageGap: 50,
         contentMarginTop: 10,
         contentMarginBottom: 10,
-        pageBreakBackground: "#ffffff",
+        pageBreakBackground: "#d4d4d4",
         pageGapBorderColor: "#e5e5e5",
         headerRight: "Page {page}",
         headerLeft: "",

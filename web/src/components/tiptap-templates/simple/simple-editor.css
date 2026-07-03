@@ -64,12 +64,16 @@ body,
   padding: 1.5rem 0; /* py-6 */
 }
 
-/* === White page — matches old PageWrapper shadow-lg === */
+/* === White page — transparent layout container === */
 .tiptap-page {
-  background-color: white;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   position: relative;
   flex-shrink: 0;
+}
+
+/* Each page rendered by PaginationPlus — white bg + shadow */
+.tiptap-page .rm-page {
+  background-color: white;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .simple-editor-wrapper {
