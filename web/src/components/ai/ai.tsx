@@ -1,10 +1,10 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { DefaultChatTransport } from "ai";
 import { Upload } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Attachment,
@@ -29,6 +29,7 @@ import {
   PromptInputActionMenu,
   PromptInputActionMenuContent,
   PromptInputActionMenuTrigger,
+  type PromptInputMessage,
   PromptInputProvider,
   PromptInputSubmit,
   PromptInputTextarea,
@@ -36,7 +37,6 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth, useUser } from "@clerk/nextjs";
 import { createChat, getChat, saveChatThread } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 
@@ -137,22 +137,28 @@ const MessagesSkeleton = () => (
 // Main AI component
 // ============================================================================
 
-export default function AI({ id: chatId }: { id: string | number | undefined }) {
-  const router = useRouter();
+export default function AI({
+  id: chatId,
+}: {
+  id: string | number | undefined;
+}) {
   // useAuth gives us userId; useUser gives us the full user object for display name
   const { userId, isLoaded: authLoaded } = useAuth();
   const { user: clerkUser } = useUser();
-
-  // Track the active chat ID in a ref so onFinish always reads the
-  // latest value — even after a router.push() changes the prop.
-  const activeChatIdRef = useRef<string | undefined>(
-    typeof chatId === "string" ? chatId : undefined
+  const initialChatId = typeof chatId === "string" ? chatId : undefined;
+  const [createdChatId, setCreatedChatId] = useState<string | undefined>(
+    initialChatId,
   );
+  const effectiveChatId = typeof chatId === "string" ? chatId : createdChatId;
+
+  // Track the active chat ID in a ref so onFinish always reads the latest value.
+  const activeChatIdRef = useRef<string | undefined>(initialChatId);
 
   // Keep the ref in sync whenever the prop changes (e.g. after navigation)
   useEffect(() => {
     if (typeof chatId === "string") {
       activeChatIdRef.current = chatId;
+      setCreatedChatId(chatId);
     }
   }, [chatId]);
 
@@ -164,37 +170,38 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
     stop,
   } = useChat({
     // Provide the id so the SDK scopes state per conversation
-    id: typeof chatId === "string" ? chatId : undefined,
+    id: initialChatId,
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onFinish: async ({ messages: finishedMessages }) => {
       // Use the ref — not the prop — to get the correct chatId at
       // finish time (the prop may still be undefined on new chats).
       const id = activeChatIdRef.current;
       if (!id) return;
-      await saveChatThread(id, finishedMessages as Array<{
-        id: string;
-        role: "user" | "assistant";
-        parts: Array<{ type: string; text?: string }>;
-      }>);
+      await saveChatThread(
+        id,
+        finishedMessages as Array<{
+          id: string;
+          role: "user" | "assistant";
+          parts: Array<{ type: string; text?: string }>;
+        }>,
+      );
     },
   });
 
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragCounter, setDragCounter] = useState(0);
+  const [, setDragCounter] = useState(0);
   const [isInitialLoading, setIsInitialLoading] = useState(false);
 
   // Resolve display name from Clerk user (useUser returns firstName/fullName, not displayName)
   const displayName =
-    clerkUser?.firstName ||
-    clerkUser?.fullName?.split(" ")[0] ||
-    "there";
+    clerkUser?.firstName || clerkUser?.fullName?.split(" ")[0] || "there";
 
   // -------------------------------------------------------------------------
   // Load chat from Firestore on mount (for /chat/[id] route)
   // -------------------------------------------------------------------------
 
   useEffect(() => {
-    if (!chatId || typeof chatId !== "string" || !userId) {
+    if (!initialChatId || !userId) {
       setChatMessages([]);
       return;
     }
@@ -202,7 +209,7 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
     let cancelled = false;
     setIsInitialLoading(true);
 
-    getChat(chatId)
+    getChat(initialChatId)
       .then((chat) => {
         if (cancelled) return;
         if (chat?.messages && chat.messages.length > 0) {
@@ -224,7 +231,7 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
     return () => {
       cancelled = true;
     };
-  }, [chatId, userId, setChatMessages]);
+  }, [initialChatId, userId, setChatMessages]);
 
   // -------------------------------------------------------------------------
   // Drag-and-drop handlers (file drop onto chat area)
@@ -267,18 +274,18 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
   // -------------------------------------------------------------------------
 
   const handleSubmit = useCallback(
-    async (message: { text: string; files: Array<{ id: string }> }) => {
+    async (message: PromptInputMessage) => {
       const { text } = message;
       if (!text.trim()) return;
       // Wait for Clerk auth to finish loading before allowing sends
       if (!authLoaded || !userId) return;
 
-      if (!chatId || typeof chatId !== "string") {
+      if (!effectiveChatId) {
         // Brand-new chat — create a Firestore document first, then
         // update the ref so onFinish knows which chat to save to,
-        // and navigate the user to the new chat URL.
+        // and update the URL without remounting the active stream.
         const newChatId = nanoid();
-        await createChat({
+        const createdId = await createChat({
           id: newChatId,
           title: buildChatTitle(text),
           ownerId: userId,
@@ -287,17 +294,20 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
           tags: [],
           sourceFileIds: [],
         });
+        if (!createdId) {
+          throw new Error("Failed to create chat before sending message.");
+        }
         // Persist the new ID in the ref BEFORE sending the message so
         // that onFinish can save the thread to the correct document.
-        activeChatIdRef.current = newChatId;
-        aiSdkSend({ text });
-        // Navigate after sending so the SDK message is already in-flight
-        router.push(`/chat/${newChatId}`);
+        activeChatIdRef.current = createdId;
+        setCreatedChatId(createdId);
+        window.history.pushState(null, "", `/chat/${createdId}`);
+        await aiSdkSend({ text, files: message.files });
       } else {
         if (messages.length === 0) {
           // Existing chat shell with no messages — upsert the title.
-          await createChat({
-            id: chatId,
+          const createdId = await createChat({
+            id: effectiveChatId,
             title: buildChatTitle(text),
             ownerId: userId,
             preview: buildChatPreview(text),
@@ -305,22 +315,25 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
             tags: [],
             sourceFileIds: [],
           });
+          if (!createdId) {
+            throw new Error("Failed to prepare chat before sending message.");
+          }
         }
-        activeChatIdRef.current = chatId;
-        aiSdkSend({ text });
+        activeChatIdRef.current = effectiveChatId;
+        await aiSdkSend({ text, files: message.files });
       }
     },
-    [aiSdkSend, router, userId, authLoaded, chatId, messages.length],
+    [aiSdkSend, userId, authLoaded, effectiveChatId, messages.length],
   );
 
   const handleSuggestionClick = useCallback(
     async (suggestion: string) => {
       if (!authLoaded || !userId) return;
 
-      if (!chatId || typeof chatId !== "string") {
+      if (!effectiveChatId) {
         // Brand-new chat from a suggestion card
         const newId = nanoid();
-        await createChat({
+        const createdId = await createChat({
           id: newId,
           title: buildChatTitle(suggestion),
           ownerId: userId,
@@ -329,15 +342,19 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
           tags: [],
           sourceFileIds: [],
         });
-        activeChatIdRef.current = newId;
-        aiSdkSend({ text: suggestion });
-        router.push(`/chat/${newId}`);
+        if (!createdId) {
+          throw new Error("Failed to create chat before sending suggestion.");
+        }
+        activeChatIdRef.current = createdId;
+        setCreatedChatId(createdId);
+        window.history.pushState(null, "", `/chat/${createdId}`);
+        await aiSdkSend({ text: suggestion });
       } else {
-        activeChatIdRef.current = chatId;
-        aiSdkSend({ text: suggestion });
+        activeChatIdRef.current = effectiveChatId;
+        await aiSdkSend({ text: suggestion });
       }
     },
-    [aiSdkSend, router, userId, authLoaded, chatId],
+    [aiSdkSend, userId, authLoaded, effectiveChatId],
   );
 
   // -------------------------------------------------------------------------
@@ -445,9 +462,7 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
             </ConversationEmptyState>
           ) : (
             <>
-              {isInitialLoading && (
-                <MessagesSkeleton />
-              )}
+              {isInitialLoading && <MessagesSkeleton />}
               {messages.map((message, messageIndex) =>
                 message.parts.map((part, partIndex) => {
                   if (part.type !== "text") return null;

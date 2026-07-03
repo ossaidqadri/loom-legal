@@ -1,25 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useStore } from "@nanostores/react";
-import { $auth } from "@/state/auth";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
+import { $auth } from "@/state/auth";
 import "@/components/tiptap-templates/simple/simple-editor.css";
 
-export default function DocumentPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function DocumentPage() {
   const router = useRouter();
   const authState = useStore($auth);
-  const [documentId, setDocumentId] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
-
-  useEffect(() => {
-    params.then((p) => setDocumentId(p.id));
-  }, [params]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setIsChecking(false), 100);
