@@ -2,8 +2,6 @@
 
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Color } from "@tiptap/extension-color";
-import { Dropcursor } from "@tiptap/extension-dropcursor";
-import { Gapcursor } from "@tiptap/extension-gapcursor";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Image } from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
@@ -221,10 +219,10 @@ export function SimpleEditor() {
     extensions: [
       StarterKit.configure({
         horizontalRule: false,
-        bulletList: false,
-        orderedList: false,
-        listItem: false,
-        listItemKeymap: false,
+        bulletList: true,
+        orderedList: true,
+        listItem: true,
+        listItemKeymap: true,
         link: {
           openOnClick: false,
           enableClickSelection: true,
@@ -246,8 +244,6 @@ export function SimpleEditor() {
       CharacterCount,
       TextStyle,
       Color,
-      Dropcursor,
-      Gapcursor,
       PaginationPlus.configure({
         enabled: true,
         pageHeight: PAGE_SIZES.A4.pageHeight,
