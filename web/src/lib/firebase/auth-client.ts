@@ -48,6 +48,18 @@ export async function ensureFirebaseSession(): Promise<boolean> {
 
       if (!auth.currentUser || auth.currentUser?.uid !== payload.uid) {
         await signInWithCustomToken(auth, payload.token);
+        // signInWithCustomToken resolves before onAuthStateChanged fires.
+        // Wait for auth.currentUser to actually be set before returning.
+        if (!auth.currentUser || auth.currentUser.uid !== payload.uid) {
+          await new Promise<void>((resolve) => {
+            const unsub = onAuthStateChanged(auth, (user) => {
+              if (user?.uid === payload.uid) {
+                unsub();
+                resolve();
+              }
+            });
+          });
+        }
       }
 
       return true;

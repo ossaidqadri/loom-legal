@@ -23,6 +23,7 @@ import { db } from "@/lib/firebase";
 import { toChatConversation } from "@/lib/firebase/converters";
 import type { ChatConversation } from "@/shared-types";
 import { $auth, registerLogoutCleanup } from "./auth";
+import { ensureFirebaseSession } from "@/lib/firebase/auth-client";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -327,10 +328,21 @@ function initializeBreadcrumbsWatcher(): void {
 // Main initialization
 // ---------------------------------------------------------------------------
 
-export function initializeCollectionWatchers(): void {
+export async function initializeCollectionWatchers(): Promise<void> {
   const authState = $auth.get();
 
   if (!authState.user || authState.isLoading || !authState.isAuthenticated) {
+    resetCollections();
+    return;
+  }
+
+  // Ensure Firebase Auth session is established before querying Firestore.
+  // Without this, auth.currentUser can be null if Clerk auth resolved but
+  // signInWithCustomToken hasn't completed yet — causing "insufficient permissions".
+  try {
+    await ensureFirebaseSession();
+  } catch (err) {
+    console.error("[Collections] Firebase session failed:", err);
     resetCollections();
     return;
   }
@@ -410,7 +422,7 @@ function resetCollections(): void {
 
 $auth.subscribe((authState) => {
   if (authState.isAuthenticated && authState.user && !authState.isLoading) {
-    initializeCollectionWatchers();
+    void initializeCollectionWatchers();
   } else {
     cleanupCollectionWatchers();
   }

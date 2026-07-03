@@ -15,7 +15,10 @@ package-lock.json
 CLAUDE.md
 # testing`no mn
 /coverage
-
+.codex
+.remember
+.agents
+.reference
 # next.js
 /.next/
 /out/
@@ -40,6 +43,7 @@ yarn-error.log*
 .env*
 .claude
 .claude.md
+/scripts
 # vercel
 .vercel
 
