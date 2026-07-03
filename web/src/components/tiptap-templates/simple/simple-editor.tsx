@@ -287,6 +287,11 @@ export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps)
     overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
   });
 
+  // Always enforce light theme in the editor
+  useEffect(() => {
+    document.documentElement.classList.remove("dark");
+  }, []);
+
   useEffect(() => {
     if (!isMobile && mobileView !== "main") {
       setMobileView("main");

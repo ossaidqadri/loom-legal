@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
 import { $auth } from "@/state/auth";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import "@/components/tiptap-templates/simple/simple-editor.css";
 
 export default function DocumentPage() {
@@ -33,7 +34,10 @@ export default function DocumentPage() {
   }
 
   return (
-    <div className="simple-editor-wrapper">
+    <div className="relative h-screen w-screen overflow-hidden">
+      <div className="absolute top-4 left-4 z-50">
+        <SidebarTrigger />
+      </div>
       <SimpleEditor />
     </div>
   );

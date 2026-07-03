@@ -410,7 +410,7 @@ export default function AI({
               </div>
 
               {/* Suggested prompts */}
-              <Suggestions>
+              <div className="grid grid-cols-2 gap-2 w-full max-w-sm mt-6">
                 {SUGGESTIONS.map((s) => (
                   <Suggestion
                     key={s.title}
@@ -420,7 +420,7 @@ export default function AI({
                     {s.title}
                   </Suggestion>
                 ))}
-              </Suggestions>
+              </div>
             </div>
           ) : (
               <>
@@ -460,7 +460,7 @@ export default function AI({
 
       {/* Fixed bottom input when conversation has messages */}
       <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-        <div className="max-w-2xl mx-auto px-4 pb-6 group pointer-events-auto">
+        <div className="max-w-2xl mx-auto px-4 pb-8 group pointer-events-auto">
           <PromptInput
             onSubmit={handleSubmit}
             className="relative flex justify-between rounded-md shadow-sm hover:shadow-md transition-all duration-150"
