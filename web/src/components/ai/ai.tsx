@@ -24,6 +24,9 @@ import {
   MessageResponse,
 } from "@/components/ai-elements/message";
 import {
+  MessageAvatar,
+} from "@/components/ui/shadcn-io/ai/message";
+import {
   PromptInput,
   PromptInputActionAddAttachments,
   PromptInputActionMenu,
@@ -437,6 +440,12 @@ export default function AI({
                         key={`${message.id}-${partIndex}`}
                         from={message.role}
                       >
+                        {message.role === "user" && clerkUser?.imageUrl && (
+                          <MessageAvatar
+                            src={clerkUser.imageUrl}
+                            name={displayName}
+                          />
+                        )}
                         <MessageContent>
                           <MessageResponse
                             isAnimating={
