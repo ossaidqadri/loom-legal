@@ -36,7 +36,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { createChat, getChat, saveChatThread } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +139,9 @@ const MessagesSkeleton = () => (
 
 export default function AI({ id: chatId }: { id: string | number | undefined }) {
   const router = useRouter();
-  const { userId, user: clerkUser } = useAuth();
+  // useAuth gives us userId; useUser gives us the full user object for display name
+  const { userId, isLoaded: authLoaded } = useAuth();
+  const { user: clerkUser } = useUser();
 
   // Track the active chat ID in a ref so onFinish always reads the
   // latest value — even after a router.push() changes the prop.
@@ -181,10 +183,10 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
   const [dragCounter, setDragCounter] = useState(0);
   const [isInitialLoading, setIsInitialLoading] = useState(false);
 
-  // Resolve display name from Clerk user
+  // Resolve display name from Clerk user (useUser returns firstName/fullName, not displayName)
   const displayName =
-    clerkUser?.displayName?.split(" ")[0] ||
     clerkUser?.firstName ||
+    clerkUser?.fullName?.split(" ")[0] ||
     "there";
 
   // -------------------------------------------------------------------------
@@ -268,7 +270,8 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
     async (message: { text: string; files: Array<{ id: string }> }) => {
       const { text } = message;
       if (!text.trim()) return;
-      if (!userId) return;
+      // Wait for Clerk auth to finish loading before allowing sends
+      if (!authLoaded || !userId) return;
 
       if (!chatId || typeof chatId !== "string") {
         // Brand-new chat — create a Firestore document first, then
@@ -307,12 +310,12 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
         aiSdkSend({ text });
       }
     },
-    [aiSdkSend, router, userId, chatId, messages.length],
+    [aiSdkSend, router, userId, authLoaded, chatId, messages.length],
   );
 
   const handleSuggestionClick = useCallback(
     async (suggestion: string) => {
-      if (!userId) return;
+      if (!authLoaded || !userId) return;
 
       if (!chatId || typeof chatId !== "string") {
         // Brand-new chat from a suggestion card
@@ -334,7 +337,7 @@ export default function AI({ id: chatId }: { id: string | number | undefined }) 
         aiSdkSend({ text: suggestion });
       }
     },
-    [aiSdkSend, router, userId, chatId],
+    [aiSdkSend, router, userId, authLoaded, chatId],
   );
 
   // -------------------------------------------------------------------------
