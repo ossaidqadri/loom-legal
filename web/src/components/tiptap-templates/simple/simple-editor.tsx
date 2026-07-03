@@ -204,6 +204,10 @@ export function SimpleEditor() {
     extensions: [
       StarterKit.configure({
         horizontalRule: false,
+        bulletList: false,
+        orderedList: false,
+        listItem: false,
+        listItemKeymap: false,
         link: {
           openOnClick: false,
           enableClickSelection: true,
