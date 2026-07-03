@@ -28,7 +28,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { API_CONFIG } from "@/lib/api-config";
 import { cn } from "@/lib/utils";
 
 interface EditorAIChatPanelProps {
@@ -46,7 +45,7 @@ export function EditorAIChatPanel({
   const isOpen = useStore(
     computed(editorUIState, (state) => state.isAIPanelOpen),
   );
-  const { messages, sendMessage: aiSdkSend, status } = useChat({
+  const { messages, sendMessage: aiSdkSend, status, stop } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -58,7 +57,7 @@ export function EditorAIChatPanel({
 
   const handleSubmit = useCallback(
     async (message: { text: string }) => {
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED || status === "streaming" || status === "submitted") return;
+      if (status === "streaming" || status === "submitted") return;
       const { text } = message;
       if (!text.trim()) return;
       aiSdkSend({ text });
@@ -192,13 +191,23 @@ export function EditorAIChatPanel({
                   messages.map((message, messageIndex) =>
                     message.parts.map((part, partIndex) => {
                       if (part.type !== "text") return null;
+                      const isLastAssistantMessage =
+                        message.role === "assistant" &&
+                        messageIndex === messages.length - 1;
                       return (
                         <Message
                           key={`${message.id}-${partIndex}`}
                           from={message.role}
                         >
                           <MessageContent>
-                            <MessageResponse>{part.text}</MessageResponse>
+                            <MessageResponse
+                              isAnimating={
+                                isLastAssistantMessage &&
+                                (status === "streaming" || status === "submitted")
+                              }
+                            >
+                              {part.text}
+                            </MessageResponse>
                           </MessageContent>
                         </Message>
                       );
@@ -239,6 +248,7 @@ export function EditorAIChatPanel({
                   <PromptInputSubmit
                     disabled={status === "streaming" || status === "submitted"}
                     aria-label="Send message"
+                    onStop={stop}
                   >
                     <Sparkles className="h-6 w-6" />
                   </PromptInputSubmit>

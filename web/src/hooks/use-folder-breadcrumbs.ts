@@ -1,9 +1,5 @@
 import { useStore } from "@nanostores/react";
-import type { IFolderItem } from "@shared-types";
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { getFolder } from "@/lib/firestore-service";
 import { $auth } from "@/state/auth";
 import { $collections } from "@/state/collections";
 
@@ -70,21 +66,17 @@ export function useFolderBreadcrumbs(folderId?: string) {
     try {
       setIsLoading(true);
 
-      const currentFolder = await getFolder(folderId);
+      // All folders are already in $collections.folders from the watcher.
+      // Look up from the store instead of a raw Firestore query.
+      const allFolders = $collections.get().folders;
+      const folderMap = new Map(allFolders.map((f) => [f.id, f]));
+      const currentFolder = folderMap.get(folderId);
 
       if (!currentFolder) {
         setBreadcrumbs([]);
         setIsLoading(false);
         return;
       }
-
-      const allFolderIds = [folderId, ...(currentFolder.parents || [])];
-
-      // Fetch related folders to build breadcrumbs
-      const foldersRef = collection(db, "folders");
-      const foldersQuery = query(foldersRef, where("id", "in", allFolderIds));
-      const relatedSnap = await getDocs(foldersQuery);
-      const folderMap = new Map(relatedSnap.docs.map((d) => [d.id, d.data() as IFolderItem]));
 
       const breadcrumbChain: BreadcrumbItem[] = [];
 
@@ -115,7 +107,7 @@ export function useFolderBreadcrumbs(folderId?: string) {
       setBreadcrumbs(breadcrumbChain);
       setIsLoading(false);
     } catch (error) {
-      console.error("Failed to fetch folder breadcrumbs:", error);
+      console.error("Failed to build folder breadcrumbs:", error);
       setBreadcrumbs([]);
       setIsLoading(false);
     }

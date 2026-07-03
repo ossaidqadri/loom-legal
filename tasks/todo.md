@@ -360,3 +360,27 @@ Result:
 - `DialogContent` now owns and strips the `showCloseButton` prop before it
   reaches Radix/DOM, so existing callers such as the share dialog do not leak an
   invalid React DOM attribute.
+
+## Active Bug: Blank Document Spinner After Counter Increment
+
+- [x] Use the screenshot/logs to distinguish template loading from document
+      creation.
+- [x] Check the real Firestore backend for newly-created documents.
+- [x] Identify why the sidebar counter can increment while navigation never
+      happens.
+- [x] Move blank/template document creation to a server command route.
+- [ ] Verify blank creation in the browser after restarting the dev server.
+
+Result:
+
+- The sidebar counter increment was not proof that the document reached the
+  Firestore backend. It came from the browser Firestore SDK local cache/listener
+  seeing a pending write.
+- Real backend inspection showed no persisted documents, so `await setDoc()` in
+  the browser was not completing and `router.push()` never ran.
+- Added `POST /api/documents` and `GET /api/documents/[id]` backed by Firebase
+  Admin and Clerk auth.
+- `createDocument()` now waits for the server route to persist the document
+  before returning an id. `getDocument()` now reads through the server route in
+  the browser, so opening `/document/{id}` is not dependent on browser Firestore
+  read transport.

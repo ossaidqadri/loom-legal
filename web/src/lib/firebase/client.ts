@@ -7,6 +7,7 @@ import {
   connectFirestoreEmulator,
   type Firestore,
   getFirestore,
+  initializeFirestore,
   persistentLocalCache,
 } from "firebase/firestore";
 
@@ -24,10 +25,17 @@ const app: FirebaseApp =
 
 const auth: Auth = getAuth(app);
 
-const db: Firestore = getFirestore(app, {
-  localCache: persistentLocalCache(),
-  cacheSizeBytes: CACHE_SIZE_UNLIMITED,
-});
+const db: Firestore = (() => {
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        cacheSizeBytes: CACHE_SIZE_UNLIMITED,
+      }),
+    });
+  } catch (_error) {
+    return getFirestore(app);
+  }
+})();
 
 let emulatorsConnected = false;
 

@@ -55,7 +55,7 @@ interface User {
 const updateSubscriptionSchema = z.object({
   userId: z.string().min(1, "User is required"),
   plan: z.enum(["free", "pro", "enterprise"], {
-    errorMap: () => ({ message: "Please select a valid plan" }),
+    message: "Please select a valid plan",
   }),
   status: z.string().optional().default("active"),
 });
@@ -72,7 +72,8 @@ export default function AdminUsersPage() {
   const [openUserSelect, setOpenUserSelect] = useState(false);
 
   const form = useForm<UpdateSubscriptionForm>({
-    resolver: zodResolver(updateSubscriptionSchema),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(updateSubscriptionSchema) as any,
     defaultValues: {
       userId: "",
       plan: "free",

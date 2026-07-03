@@ -1,10 +1,11 @@
 "use client";
+
 import { useChat } from "@ai-sdk/react";
-import { useStore } from "@nanostores/react";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { DefaultChatTransport } from "ai";
 import { Upload } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Attachment,
   AttachmentPreview,
@@ -23,6 +24,9 @@ import {
   MessageResponse,
 } from "@/components/ai-elements/message";
 import {
+  MessageAvatar,
+} from "@/components/ui/shadcn-io/ai/message";
+import {
   PromptInput,
   PromptInputActionAddAttachments,
   PromptInputActionMenu,
@@ -36,17 +40,13 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { API_CONFIG } from "@/lib/api-config";
 import { createChat, getChat, saveChatThread } from "@/lib/firestore-service";
 import { cn } from "@/lib/utils";
-import {
-  $currentChatId,
-  $isLoadingChat,
-  aiChatActions,
-} from "@/state/ai-chat";
-import { $auth } from "@/state/auth";
 
-// Get time-based greeting
+// ============================================================================
+// Helpers
+// ============================================================================
+
 const getTimeBasedGreeting = (): string => {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
@@ -54,8 +54,62 @@ const getTimeBasedGreeting = (): string => {
   return "Good evening";
 };
 
-// Loading skeleton for messages
-const _MessagesSkeleton = () => (
+const buildChatPreview = (text: string): string =>
+  text.slice(0, 120) + (text.length > 120 ? "..." : "");
+
+const buildChatTitle = (text: string): string => {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "New Chat";
+  return words.length <= 3 ? text.trim() : `${words.slice(0, 3).join(" ")}...`;
+};
+
+// ============================================================================
+// AttachmentList — lives inside PromptInputProvider context
+// ============================================================================
+
+const AttachmentList = () => {
+  const { files, remove } = usePromptInputAttachments();
+  if (!files.length) return null;
+  return (
+    <Attachments variant="inline">
+      {files.map((file) => (
+        <Attachment key={file.id} data={file} onRemove={() => remove(file.id)}>
+          <AttachmentPreview />
+          <AttachmentRemove />
+        </Attachment>
+      ))}
+    </Attachments>
+  );
+};
+
+// ============================================================================
+// Suggestions
+// ============================================================================
+
+const SUGGESTIONS = [
+  {
+    title: "Contract Review",
+    prompt: "Help me review this employment contract and identify key terms",
+  },
+  {
+    title: "Legal Compliance",
+    prompt: "What are the compliance requirements for GDPR in my business?",
+  },
+  {
+    title: "Business Formation",
+    prompt: "Guide me through incorporating a business in my state",
+  },
+  {
+    title: "Risk Assessment",
+    prompt: "Analyze potential legal risks in this business partnership",
+  },
+];
+
+// ============================================================================
+// Loading skeleton (used during initial Firestore hydration)
+// ============================================================================
+
+const MessagesSkeleton = () => (
   <div className="max-w-3xl mx-auto px-4 py-4 pb-2 space-y-6 animate-in fade-in duration-300">
     {[1, 2, 3].map((i) => (
       <div key={i} className="space-y-4">
@@ -82,46 +136,52 @@ const _MessagesSkeleton = () => (
   </div>
 );
 
-// Attachment list rendered inside the PromptInput area
-const AttachmentList = () => {
-  const { files, remove } = usePromptInputAttachments();
-  if (!files.length) return null;
-  return (
-    <Attachments variant="inline">
-      {files.map((file) => (
-        <Attachment key={file.id} data={file} onRemove={() => remove(file.id)}>
-          <AttachmentPreview />
-          <AttachmentRemove />
-        </Attachment>
-      ))}
-    </Attachments>
+// ============================================================================
+// Main AI component
+// ============================================================================
+
+export default function AI({
+  id: chatId,
+}: {
+  id: string | number | undefined;
+}) {
+  // useAuth gives us userId; useUser gives us the full user object for display name
+  const { userId, isLoaded: authLoaded } = useAuth();
+  const { user: clerkUser } = useUser();
+  const initialChatId = typeof chatId === "string" ? chatId : undefined;
+  const [createdChatId, setCreatedChatId] = useState<string | undefined>(
+    initialChatId,
   );
-};
+  const effectiveChatId = typeof chatId === "string" ? chatId : createdChatId;
 
-const buildChatPreview = (text: string): string =>
-  text.slice(0, 120) + (text.length > 120 ? "..." : "");
+  // Track the active chat ID in a ref so onFinish always reads the latest value.
+  const activeChatIdRef = useRef<string | undefined>(initialChatId);
 
-const buildChatTitle = (text: string): string => {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "New Chat";
-  return words.length <= 3 ? text.trim() : `${words.slice(0, 3).join(" ")}...`;
-};
+  // Keep the ref in sync whenever the prop changes (e.g. after navigation)
+  useEffect(() => {
+    if (typeof chatId === "string") {
+      activeChatIdRef.current = chatId;
+      setCreatedChatId(chatId);
+    }
+  }, [chatId]);
 
-const AI = ({ id: chatId }: { id: string | number | undefined }) => {
-  const { user: currentUser } = useStore($auth);
-  const currentChatId = useStore($currentChatId);
-  const isLoadingChat = useStore($isLoadingChat);
   const {
     sendMessage: aiSdkSend,
-    setMessages,
+    setMessages: setChatMessages,
     messages,
     status,
+    stop,
   } = useChat({
+    // Provide the id so the SDK scopes state per conversation
+    id: initialChatId,
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onFinish: async ({ messages: finishedMessages }) => {
-      if (!currentChatId) return;
+      // Use the ref — not the prop — to get the correct chatId at
+      // finish time (the prop may still be undefined on new chats).
+      const id = activeChatIdRef.current;
+      if (!id) return;
       await saveChatThread(
-        currentChatId,
+        id,
         finishedMessages as Array<{
           id: string;
           role: "user" | "assistant";
@@ -130,127 +190,72 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       );
     },
   });
+
   const [isDragOver, setIsDragOver] = useState(false);
-  const [_dragCounter, setDragCounter] = useState(0);
+  const [, setDragCounter] = useState(0);
+  const [isInitialLoading, setIsInitialLoading] = useState(false);
 
-  // Set currentChatId atom when chatId prop changes
+  // Resolve display name from Clerk user (useUser returns firstName/fullName, not displayName)
+  const displayName =
+    clerkUser?.firstName || clerkUser?.fullName?.split(" ")[0] || "there";
+
+  // -------------------------------------------------------------------------
+  // Load chat from Firestore on mount (for /chat/[id] route)
+  // -------------------------------------------------------------------------
+
   useEffect(() => {
-    if (typeof chatId === "string") {
-      aiChatActions.setCurrentChatId(chatId);
+    if (!initialChatId || !userId) {
+      setChatMessages([]);
+      return;
     }
-  }, [chatId]);
 
-  // Load chat data from Firestore and set into useChat
-  useEffect(() => {
-    let mounted = true;
+    let cancelled = false;
+    setIsInitialLoading(true);
 
-    const loadChatData = async () => {
-      if (!chatId || typeof chatId !== "string" || !currentUser) {
-        setMessages([]);
-        return;
-      }
-
-      try {
-        aiChatActions.setIsLoadingChat(true);
-        setMessages([]);
-        const chat = await getChat(chatId);
-        if (!mounted) return;
-
+    getChat(initialChatId)
+      .then((chat) => {
+        if (cancelled) return;
         if (chat?.messages && chat.messages.length > 0) {
-          const formattedMessages = chat.messages.map((msg) => ({
+          const formatted = chat.messages.map((msg) => ({
             id: msg.id,
             role: msg.role as "user" | "assistant",
             parts: [{ type: "text" as const, text: msg.content }],
           }));
-          setMessages(formattedMessages);
+          setChatMessages(formatted);
         }
-      } catch (_error) {
-        // Silent fail
-        if (mounted) {
-          setMessages([]);
-        }
-      } finally {
-        if (mounted) {
-          aiChatActions.setIsLoadingChat(false);
-        }
-      }
-    };
-
-    loadChatData();
+      })
+      .catch(() => {
+        if (!cancelled) setChatMessages([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIsInitialLoading(false);
+      });
 
     return () => {
-      mounted = false;
+      cancelled = true;
     };
-  }, [chatId, currentUser, setMessages]);
+  }, [initialChatId, userId, setChatMessages]);
 
-  const handleSubmit = useCallback(
-    async (message: PromptInputMessage) => {
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
-      const { text } = message;
-      if (!text.trim()) return;
-      if (!currentUser) return;
-
-      let currentChatId = $currentChatId.get();
-      if (!currentChatId) {
-        currentChatId = nanoid();
-        aiChatActions.setCurrentChatId(currentChatId);
-        await createChat({
-          id: currentChatId,
-          title: "New Chat",
-          ownerId: currentUser.id,
-          preview: buildChatPreview(text),
-          starred: false,
-          tags: [],
-          sourceFileIds: [],
-        });
-      } else if (messages.length === 0) {
-        await createChat({
-          id: currentChatId,
-          title: buildChatTitle(text),
-          ownerId: currentUser.id,
-          preview: buildChatPreview(text),
-          starred: false,
-          tags: [],
-          sourceFileIds: [],
-        });
-      }
-
-      aiSdkSend({ text });
-    },
-    [aiSdkSend, currentUser, messages.length],
-  );
-
-  const _handleRetry = useCallback(
-    (messageIndex: number) => {
-      const userMessage = messages[messageIndex - 1];
-      if (userMessage && userMessage.role === "user") {
-        const trimmedMessages = messages.slice(0, messageIndex);
-        setMessages(trimmedMessages);
-        const textPart = userMessage.parts?.find((p) => p.type === "text");
-        if (textPart && "text" in textPart) {
-          aiSdkSend({ text: textPart.text });
-        }
-      }
-    },
-    [messages, setMessages, aiSdkSend],
-  );
+  // -------------------------------------------------------------------------
+  // Drag-and-drop handlers (file drop onto chat area)
+  // -------------------------------------------------------------------------
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setDragCounter((prev) => prev + 1);
-    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-      setIsDragOver(true);
-    }
+    setDragCounter((prev) => {
+      if (prev === 0) setIsDragOver(true);
+      return prev + 1;
+    });
   }, []);
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragCounter((prev) => {
-      const newCount = prev - 1;
-      if (newCount === 0) setIsDragOver(false);
-      return newCount;
+      const next = prev - 1;
+      if (next === 0) setIsDragOver(false);
+      return next;
     });
   }, []);
 
@@ -259,52 +264,112 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
     e.stopPropagation();
   }, []);
 
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    setDragCounter(0);
+    // File drop is handled by PromptInput's own drop zone — no additional work needed
+  }, []);
+
+  // -------------------------------------------------------------------------
+  // Submit handlers
+  // -------------------------------------------------------------------------
+
+  const handleSubmit = useCallback(
+    async (message: PromptInputMessage) => {
+      const { text } = message;
+      if (!text.trim()) return;
+      // Wait for Clerk auth to finish loading before allowing sends
+      if (!authLoaded || !userId) return;
+
+      if (!effectiveChatId) {
+        // Brand-new chat — create a Firestore document first, then
+        // update the ref so onFinish knows which chat to save to,
+        // and update the URL without remounting the active stream.
+        const newChatId = nanoid();
+        const createdId = await createChat({
+          id: newChatId,
+          title: buildChatTitle(text),
+          ownerId: userId,
+          preview: buildChatPreview(text),
+          starred: false,
+          tags: [],
+          sourceFileIds: [],
+        });
+        if (!createdId) {
+          throw new Error("Failed to create chat before sending message.");
+        }
+        // Persist the new ID in the ref BEFORE sending the message so
+        // that onFinish can save the thread to the correct document.
+        activeChatIdRef.current = createdId;
+        setCreatedChatId(createdId);
+        window.history.pushState(null, "", `/chat/${createdId}`);
+        await aiSdkSend({ text, files: message.files });
+      } else {
+        if (messages.length === 0) {
+          // Existing chat shell with no messages — upsert the title.
+          const createdId = await createChat({
+            id: effectiveChatId,
+            title: buildChatTitle(text),
+            ownerId: userId,
+            preview: buildChatPreview(text),
+            starred: false,
+            tags: [],
+            sourceFileIds: [],
+          });
+          if (!createdId) {
+            throw new Error("Failed to prepare chat before sending message.");
+          }
+        }
+        activeChatIdRef.current = effectiveChatId;
+        await aiSdkSend({ text, files: message.files });
+      }
+    },
+    [aiSdkSend, userId, authLoaded, effectiveChatId, messages.length],
+  );
+
   const handleSuggestionClick = useCallback(
     async (suggestion: string) => {
-      if (!API_CONFIG.FEATURES.AI_CHAT_ENABLED) return;
-      if (!currentUser) return;
+      if (!authLoaded || !userId) return;
 
-      let currentChatId = $currentChatId.get();
-      if (!currentChatId) {
-        currentChatId = nanoid();
-        aiChatActions.setCurrentChatId(currentChatId);
-        await createChat({
-          id: currentChatId,
-          title: "New Chat",
-          ownerId: currentUser.id,
+      if (!effectiveChatId) {
+        // Brand-new chat from a suggestion card
+        const newId = nanoid();
+        const createdId = await createChat({
+          id: newId,
+          title: buildChatTitle(suggestion),
+          ownerId: userId,
           preview: buildChatPreview(suggestion),
           starred: false,
           tags: [],
           sourceFileIds: [],
         });
+        if (!createdId) {
+          throw new Error("Failed to create chat before sending suggestion.");
+        }
+        activeChatIdRef.current = createdId;
+        setCreatedChatId(createdId);
+        window.history.pushState(null, "", `/chat/${createdId}`);
+        await aiSdkSend({ text: suggestion });
+      } else {
+        activeChatIdRef.current = effectiveChatId;
+        await aiSdkSend({ text: suggestion });
       }
-
-      aiSdkSend({ text: suggestion });
     },
-    [aiSdkSend, currentUser],
+    [aiSdkSend, userId, authLoaded, effectiveChatId],
   );
 
-  const suggestions = [
-    {
-      title: "Contract Review",
-      prompt: "Help me review this employment contract and identify key terms",
-    },
-    {
-      title: "Legal Compliance",
-      prompt: "What are the compliance requirements for GDPR in my business?",
-    },
-    {
-      title: "Business Formation",
-      prompt: "Guide me through incorporating a business in my state",
-    },
-    {
-      title: "Risk Assessment",
-      prompt: "Analyze potential legal risks in this business partnership",
-    },
-  ];
+  // -------------------------------------------------------------------------
+  // Derived state
+  // -------------------------------------------------------------------------
 
-  const isDisabled = status === "streaming" || status === "submitted" || isLoadingChat;
-  const isStreaming = status === "streaming" || status === "submitted";
+  const isDisabled = status === "streaming" || status === "submitted";
+  const hasMessages = messages.length > 0;
+
+  // -------------------------------------------------------------------------
+  // Render
+  // -------------------------------------------------------------------------
 
   return (
     <section
@@ -316,8 +381,9 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
+      onDrop={handleDrop}
     >
-      {/* Drag Overlay */}
+      {/* Drag overlay */}
       {isDragOver && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-blue-50/90 backdrop-blur-sm">
           <div className="text-center">
@@ -334,128 +400,106 @@ const AI = ({ id: chatId }: { id: string | number | undefined }) => {
         </div>
       )}
 
-      {/* Conversation with AI Elements */}
+      {/* Conversation area */}
       <Conversation className="flex-1 min-h-0">
         <ConversationContent>
-          {messages.length === 0 ? (
-            <ConversationEmptyState>
-              <PromptInputProvider>
-                <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
-                  <div className="text-center">
-                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-                      {getTimeBasedGreeting()},{" "}
-                      {currentUser?.displayName?.split(" ")[0] || "there"}
-                    </h1>
-                  </div>
+          {!hasMessages ? (
+            <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto px-4">
+              {/* Greeting */}
+              <div className="text-center">
+                <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
+                  {getTimeBasedGreeting()}, {displayName}
+                </h1>
+              </div>
 
-                  <PromptInput
-                    onSubmit={handleSubmit}
-                    className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
+              {/* Suggested prompts */}
+              <div className="grid grid-cols-2 gap-2 w-full max-w-sm mt-6">
+                {SUGGESTIONS.map((s) => (
+                  <Suggestion
+                    key={s.title}
+                    suggestion={s.prompt}
+                    onClick={handleSuggestionClick}
                   >
-                    <PromptInputTextarea
-                      placeholder="Message Loom Legal AI..."
-                      disabled={isDisabled}
-                      className="transition-colors duration-200"
-                    />
-                    <div className="flex items-center gap-x-2 pr-1">
-                      <PromptInputActionMenu>
-                        <PromptInputActionMenuTrigger />
-                        <PromptInputActionMenuContent>
-                          <PromptInputActionAddAttachments />
-                        </PromptInputActionMenuContent>
-                      </PromptInputActionMenu>
-                      <PromptInputSubmit
-                        disabled={isDisabled}
-                        variant={"ghost"}
-                        status={status}
-                      />
-                    </div>
-                  </PromptInput>
-
-                  {/* Attachment list — sibling of PromptInput, inside same provider context */}
-                  <AttachmentList />
-
-                  {/* Suggested Prompts */}
-                  {/* // TODO: apply glass-button-primitive */}
-                  <Suggestions>
-                    {suggestions.map((s) => (
-                      <Suggestion
-                        key={s.title}
-                        suggestion={s.prompt}
-                        onClick={handleSuggestionClick}
-                      >
-                        {s.title}
-                      </Suggestion>
-                    ))}
-                  </Suggestions>
-
-                  {/* Disclaimer text */}
-                  <div className="text-xs text-muted-foreground text-center">
-                    Loom Legal AI can make mistakes. Check important info.
-                  </div>
-                </div>
-              </PromptInputProvider>
-            </ConversationEmptyState>
+                    {s.title}
+                  </Suggestion>
+                ))}
+              </div>
+            </div>
           ) : (
-            messages.map((message, _messageIndex) =>
-              message.parts.map((part, partIndex) => {
-                if (part.type !== "text") return null;
-                return (
-                  <Message
-                    key={`${message.id}-${partIndex}`}
-                    from={message.role}
-                  >
-                    <MessageContent>
-                      <MessageResponse>{part.text}</MessageResponse>
-                    </MessageContent>
-                  </Message>
-                );
-              }),
-            )
+              <>
+              {isInitialLoading && <MessagesSkeleton />}
+              <div className="max-w-2xl mx-auto w-full">
+                {messages.map((message, messageIndex) =>
+                  message.parts.map((part, partIndex) => {
+                    if (part.type !== "text") return null;
+                    const isLastAssistantMessage =
+                      message.role === "assistant" &&
+                      messageIndex === messages.length - 1;
+                    return (
+                      <Message
+                        key={`${message.id}-${partIndex}`}
+                        from={message.role}
+                        className={message.role === "user" ? "flex-row-reverse" : undefined}
+                      >
+                        {message.role === "user" && clerkUser?.imageUrl && (
+                          <MessageAvatar
+                            src={clerkUser.imageUrl}
+                            name={displayName}
+                          />
+                        )}
+                        <MessageContent>
+                          <MessageResponse
+                            isAnimating={
+                              isLastAssistantMessage &&
+                              (status === "streaming" || status === "submitted")
+                            }
+                          >
+                            {part.text}
+                          </MessageResponse>
+                        </MessageContent>
+                      </Message>
+                    );
+                  }),
+                )}
+              </div>
+            </>
           )}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
 
-      {/* Fixed bottom input when messages exist */}
-      {messages.length > 0 && (
-        <PromptInputProvider>
-          <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-            <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
-              <PromptInput
-                onSubmit={handleSubmit}
-                className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
-              >
-                <PromptInputTextarea
-                  placeholder="Message Loom Legal AI..."
-                  disabled={isDisabled}
-                  className="transition-colors duration-200"
-                />
-                <div className="flex items-center gap-x-1 pr-4">
-                  <PromptInputActionMenu>
-                    <PromptInputActionMenuTrigger />
-                    <PromptInputActionMenuContent>
-                      <PromptInputActionAddAttachments />
-                    </PromptInputActionMenuContent>
-                  </PromptInputActionMenu>
-                  <PromptInputSubmit
-                    disabled={isDisabled}
-                    variant={"ghost"}
-                    status={status}
-                  />
-                </div>
-              </PromptInput>
-              <AttachmentList />
-
-              <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
-                Loom Legal AI can make mistakes. Check important info.
-              </div>
+      {/* Fixed bottom input when conversation has messages */}
+      <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
+        <div className="max-w-2xl mx-auto px-4 pb-8 group pointer-events-auto">
+          <PromptInput
+            onSubmit={handleSubmit}
+            className="relative flex justify-between rounded-md shadow-sm hover:shadow-md transition-all duration-150"
+          >
+            <PromptInputTextarea
+              placeholder="Message Loom Legal AI..."
+              disabled={isDisabled}
+              className="rounded-md transition-colors duration-200"
+            />
+            <div className="flex items-center gap-x-1 pr-4">
+              <PromptInputActionMenu>
+                <PromptInputActionMenuTrigger />
+                <PromptInputActionMenuContent>
+                  <PromptInputActionAddAttachments />
+                </PromptInputActionMenuContent>
+              </PromptInputActionMenu>
+              <PromptInputSubmit
+                disabled={isDisabled}
+                variant="ghost"
+                status={status}
+                onStop={stop}
+              />
             </div>
+          </PromptInput>
+          <div className="text-xs text-muted-foreground text-center mt-2">
+            Loom Legal AI can make mistakes. Check important info.
           </div>
-        </PromptInputProvider>
-      )}
+        </div>
+      </div>
     </section>
   );
-};
-
-export default AI;
+}

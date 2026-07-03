@@ -384,7 +384,18 @@ export const handleImageUpload = async (
     onProgress?.({ progress })
   }
 
-  return "/images/tiptap-ui-placeholder-image.jpg"
+  // Return an inline SVG placeholder to avoid 404 on external file
+  return (
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="#f3f4f6"/>
+        <text x="400" y="300" font-family="sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="middle">
+          Image preview
+        </text>
+      </svg>`
+    )
+  )
 }
 
 type ProtocolOptions = {
@@ -556,6 +567,72 @@ export function selectCurrentBlockContent(editor: Editor) {
       }
     }
   }
+}
+
+/**
+ * Extracts all signature marks from a Tiptap editor instance.
+ * @param editor - The Tiptap editor instance
+ * @returns Array of signature mark attributes
+ */
+export function extractSignatureMarksFromEditor(editor: Editor | null): Array<{
+  id: string;
+  type: "signature" | "initial";
+  status: string;
+  assignedTo?: { email: string; name?: string };
+  signature?: unknown;
+}> {
+  if (!editor || editor.isDestroyed) return [];
+
+  const marks: Array<{
+    id: string;
+    type: "signature" | "initial";
+    status: string;
+    assignedTo?: { email: string; name?: string };
+    signature?: unknown;
+  }> = [];
+
+  editor.state.doc.nodesBetween(0, editor.state.doc.content.size, (node) => {
+    if (node.type.name === "signatureMark") {
+      marks.push(node.attrs);
+    }
+  });
+
+  return marks;
+}
+
+/**
+ * Retrieves all block-level nodes from the current selection.
+ * A block node is a direct child of the doc — paragraph, heading, blockquote, etc.
+ * @param editor The Tiptap editor instance
+ * @returns An array of { node, pos } for each block node in the selection
+ */
+export function getSelectedBlockNodes(editor: Editor): NodeWithPos[] {
+  const { state } = editor;
+  const { selection } = state;
+  const results: NodeWithPos[] = [];
+
+  // Empty selection — no blocks selected
+  if (selection.empty) return results;
+
+  // Node selection — the node itself is the selected block
+  if (selection instanceof NodeSelection && selection.node) {
+    if (!selection.node.isText && !selection.node.isInline) {
+      results.push({ node: selection.node, pos: selection.from });
+    }
+    return results;
+  }
+
+  // Text selection — walk all nodes in range and collect top-level blocks
+  state.doc.nodesBetween(selection.from, selection.to, (node, pos) => {
+    // Skip text nodes and inline content
+    if (node.isText || node.isInline) return;
+    // Only include direct children of the document (depth 1 = doc's direct child = block)
+    if (node.type.name === "doc" || node.type.name === "paragraph") return;
+    // Collect block nodes within the selection
+    results.push({ node, pos });
+  });
+
+  return results;
 }
 
 /**

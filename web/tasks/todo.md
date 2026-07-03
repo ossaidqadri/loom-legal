@@ -1,19 +1,213 @@
-# Reintroduce Glassmorphism Design
+# Plan: Chat UI AI Elements + Streamdown Audit
 
-## Plan
+## Context
+User reports AI responses are getting "sidewalled" on the chat page. Goal for this turn is to inspect and report back first: determine whether the chat page is properly composed with AI Elements and Streamdown, identify layout/markdown causes, and recommend the smallest correct fix.
 
-- [x] Review current git status and recent migration commits.
-- [x] Inspect old glassmorphism commit and current migrated UI files.
-- [ ] Restore the glass visual system without reverting migration logic.
-- [ ] Reapply glass classes to current search, editor, AI, list/folder, signature, and loading surfaces.
-- [ ] Run verification with Bun and document results.
-
-## Scope Guard
-
-- Only visual classes, CSS, and the shared SVG filter should change.
-- Do not restore old CloudStore/auth/onboarding behavior from historical commits.
-- Do not replay old commits directly because the last ten commits include Firestore, Clerk, static output, and branding migrations.
+## Checklist
+- [x] Inspect installed package versions and chat route/component wiring
+- [x] Verify current AI Elements message/conversation/response guidance
+- [x] Verify Streamdown usage against current docs
+- [x] Inspect layout/CSS constraints that could sidewall assistant output
+- [x] Report findings, root cause, and focused fix path
 
 ## Review
+Static audit complete. The chat page uses the correct high-level AI Elements chain, and Streamdown styles/plugins are present. The likely sidewall bug is local layout: assistant messages inherit `max-w-[95%]` and `w-fit` bubble sizing, while the chat shell can also reserve a fixed `w-80` right panel. Assistant content should be full-width inside a centered readable column, while only user content should shrink-wrap as a bubble. Visual/browser verification was not run in an authenticated session during this report-first pass.
 
-- Pending.
+# Plan: Print-Ready Editor — Pagination + DOCX Export/Import
+
+## Context
+`SimpleEditor` at `src/components/tiptap-templates/simple/simple-editor.tsx` is a fully-featured rich text editor. User wants print-ready pages (A4 paginated layout with headers/footers) and DOCX round-trip — using RomikMakavana's open-source `tiptap-pagination-plus` instead of paid Tiptap Pro.
+
+**Key finding**: `tiptap-pagination-plus@^3.1.0` is publicly on npm (MIT license) — it IS the open-source Pages equivalent. DOCX export/import is not in Romik's repos; will use `docx` library for browser-side export.
+
+---
+
+## Step 1: Install `tiptap-pagination-plus`
+
+```bash
+bun add tiptap-pagination-plus
+```
+
+Package is MIT-licensed, publicly available — no private registry needed.
+
+Also add `docx` for browser-side DOCX generation:
+```bash
+bun add docx
+```
+
+---
+
+## Step 2: Add PaginationPlus to SimpleEditor
+
+**File**: `src/components/tiptap-templates/simple/simple-editor.tsx`
+
+Import:
+```ts
+import { PaginationPlus, PAGE_SIZES } from 'tiptap-pagination-plus'
+import type { PageSize } from 'tiptap-pagination-plus'
+```
+
+Add to extensions array (order matters — after StarterKit):
+```ts
+PaginationPlus.configure({
+  enabled: true,
+  pageHeight: PAGE_SIZES.A4.pageHeight,       // 1123
+  pageWidth: PAGE_SIZES.A4.pageWidth,       // 794
+  marginTop: 76,
+  marginBottom: 76,
+  marginLeft: 76,
+  marginRight: 76,
+  pageGap: 50,
+  contentMarginTop: 10,
+  contentMarginBottom: 10,
+  pageBreakBackground: '#ffffff',
+  pageGapBorderColor: '#e5e5e5',
+  headerRight: 'Page {page}',
+  headerLeft: '',
+  footerRight: '',
+  footerLeft: '',
+}),
+```
+
+---
+
+## Step 3: Add Pagination Controls to Toolbar
+
+**New files**:
+- `src/components/tiptap-ui/pagination-switch.tsx` — toggle ON/OFF switch
+- `src/components/tiptap-ui/page-size-select.tsx` — A4/A3/Letter dropdown
+- `src/components/tiptap-ui/header-footer-dialog.tsx` — dialog to edit header/footer content (based on Romik's `header-footer.tsx`)
+
+**Add to `MainToolbarContent`**:
+- Page size dropdown select
+- Pagination toggle switch
+- Header/Footer settings button (opens dialog)
+
+**Toolbar button components** already in the project:
+- Use existing `Button` component
+- Use existing `Spacer`, `ToolbarGroup`, `ToolbarSeparator`
+
+---
+
+## Step 4: Header/Footer Dialog
+
+**File**: `src/components/tiptap-ui/header-footer-dialog.tsx` (new)
+
+Based on Romik's `header-footer.tsx`:
+- Dialog with 4 mini-editors: header-left, header-right, footer-left, footer-right
+- Each mini-editor uses StarterKit + Underline + TextStyle + Color
+- `{page}` token replaced with `<span class="rm-page-number">` in footer / `rm-page-number-plus` in header
+- Calls `editor.commands.updateHeaderContent()` and `editor.commands.updateFooterContent()`
+- Per-page custom headers/footers via `pageNumber` param
+
+---
+
+## Step 5: CSS for Pagination Layout
+
+**File**: `src/components/tiptap-templates/simple/simple-editor.css`
+
+PaginationPlus injects its own CSS. Update wrapper to not conflict:
+```css
+.simple-editor-wrapper {
+  overflow: hidden;
+}
+
+.simple-editor-content {
+  overflow: auto;  /* Let PaginationPlus handle its own scroll */
+}
+```
+
+PaginationPlus styles (injected via ProseMirror plugin) use CSS counters for page numbers — no extra CSS needed from us.
+
+---
+
+## Step 6: DOCX Export (Browser-Side)
+
+**File**: `src/components/tiptap-ui/docx-export-button.tsx` (new)
+
+Use `docx` library to generate `.docx` from Tiptap JSON:
+```ts
+import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx'
+import { Editor } from '@tiptap/core'
+
+function exportToDocx(editor: Editor) {
+  const json = editor.getJSON()
+  // Convert json.content → docx Paragraphs
+  const doc = new Document({ sections: [{ children: tiptapToDocx(json.content) }] })
+  const blob = await Packer.toBlob(doc)
+  // Trigger download
+}
+```
+
+**Tiptap JSON → docx mapping**:
+- `paragraph` → `Paragraph` with `TextRun`s
+- `heading` → `Paragraph` with `HeadingLevel`
+- `bold` mark → `TextRun({ bold: true })`
+- `italic` mark → `TextRun({ italics: true })`
+- etc.
+
+**Note**: Full DOCX fidelity (tables, images, lists, styles) is complex — start with text-level export and iterate.
+
+---
+
+## Step 7: DOCX Import (Browser-Side)
+
+**File**: `src/components/tiptap-ui/docx-import-button.tsx` (new)
+
+Use `mammoth` library for DOCX → HTML → Tiptap JSON:
+```bash
+bun add mammoth
+```
+
+```ts
+import { extractRawText } from 'mammoth'
+import { Editor } from '@tiptap/core'
+
+async function importDocx(file: File, editor: Editor) {
+  const arrayBuffer = await file.arrayBuffer()
+  const { value } = await mammoth.convertToArray({ arrayBuffer })
+  // Convert HTML to Tiptap JSON using generateHTML from @tiptap/html
+  const html = value
+  editor.commands.setContent(html)
+}
+```
+
+**Note**: `mammoth` preserves headings/lists/tables but loses marks. A full DOCX→Tiptap converter needs a custom transform — stub with basic import first.
+
+---
+
+## Step 8: Add Export/Import Buttons to Toolbar
+
+**Add to `MainToolbarContent`**:
+- Export DOCX button (download icon)
+- Import DOCX button (upload icon)
+
+Use existing icon components or lucide-react icons (`Download`, `Upload`).
+
+---
+
+## Step 9: Verify
+
+1. `bun run build` — no type errors
+2. `bun run lint --cache` — no new lint errors
+3. Open document page — pagination view renders with A4 pages
+4. Header/footer dialog updates page numbers
+5. Export DOCX — file downloads
+6. Import DOCX — file loads into editor
+
+---
+
+## Files to Modify / Create
+
+| File | Change |
+|------|--------|
+| `package.json` | Add `tiptap-pagination-plus`, `docx` |
+| `src/components/tiptap-templates/simple/simple-editor.tsx` | Add PaginationPlus extension + toolbar buttons |
+| `src/components/tiptap-templates/simple/simple-editor.css` | Pagination overflow handling |
+| `src/components/tiptap-ui/pagination-switch.tsx` | **New** — toggle switch |
+| `src/components/tiptap-ui/page-size-select.tsx` | **New** — page format dropdown |
+| `src/components/tiptap-ui/header-footer-dialog.tsx` | **New** — header/footer editor dialog |
+| `src/components/tiptap-ui/docx-export-button.tsx` | **New** — export DOCX |
+| `src/components/tiptap-ui/docx-import-button.tsx` | **New** — import DOCX |
+| `src/lib/tiptap-utils.ts` | Fix placeholder image 404 |
+| `src/app/document/[id]/page.tsx` | Page title |

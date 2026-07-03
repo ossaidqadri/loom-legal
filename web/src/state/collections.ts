@@ -16,13 +16,19 @@ import {
   orderBy,
   query,
   type Unsubscribe,
-  where,
 } from "firebase/firestore";
 import { map } from "nanostores";
-import { db } from "@/lib/firebase";
+import {
+  userDocumentsQuery,
+  userFoldersQuery,
+  userChatsQuery,
+  userAnalysesQuery,
+} from "@/lib/firebase/paths";
 import { toChatConversation } from "@/lib/firebase/converters";
 import type { ChatConversation } from "@/shared-types";
 import { $auth, registerLogoutCleanup } from "./auth";
+import { ensureFirebaseSession } from "@/lib/firebase/auth-client";
+import { db } from "@/lib/firebase/client";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -175,11 +181,7 @@ function setError(key: keyof CollectionsState["errors"], error: string | null) {
 function initializeDocumentsWatcher(userId: string): void {
   if (documentsUnsubscribe) documentsUnsubscribe();
 
-  const q = query(
-    collection(db, "documents"),
-    where("owner", "==", userId),
-    orderBy("updatedAt", "desc"),
-  );
+  const q = userDocumentsQuery(userId);
 
   documentsUnsubscribe = onSnapshot(
     q,
@@ -202,11 +204,7 @@ function initializeDocumentsWatcher(userId: string): void {
 function initializeFoldersWatcher(userId: string): void {
   if (foldersUnsubscribe) foldersUnsubscribe();
 
-  const q = query(
-    collection(db, "folders"),
-    where("permissions.owner", "==", userId),
-    orderBy("timestamp.updatedAt", "desc"),
-  );
+  const q = userFoldersQuery(userId);
 
   foldersUnsubscribe = onSnapshot(
     q,
@@ -229,11 +227,7 @@ function initializeFoldersWatcher(userId: string): void {
 function initializeChatsWatcher(userId: string): void {
   if (chatsUnsubscribe) chatsUnsubscribe();
 
-  const q = query(
-    collection(db, "chats"),
-    where("ownerId", "==", userId),
-    orderBy("updatedAt", "desc"),
-  );
+  const q = userChatsQuery(userId);
 
   chatsUnsubscribe = onSnapshot(
     q,
@@ -282,11 +276,7 @@ function initializeCommentsWatcher(): void {
 function initializeAnalysesWatcher(userId: string): void {
   if (analysesUnsubscribe) analysesUnsubscribe();
 
-  const q = query(
-    collection(db, "analyses"),
-    where("owner", "==", userId),
-    orderBy("timestamp.createdAt", "desc"),
-  );
+  const q = userAnalysesQuery(userId);
 
   analysesUnsubscribe = onSnapshot(
     q,
@@ -327,10 +317,21 @@ function initializeBreadcrumbsWatcher(): void {
 // Main initialization
 // ---------------------------------------------------------------------------
 
-export function initializeCollectionWatchers(): void {
+export async function initializeCollectionWatchers(): Promise<void> {
   const authState = $auth.get();
 
   if (!authState.user || authState.isLoading || !authState.isAuthenticated) {
+    resetCollections();
+    return;
+  }
+
+  // Ensure Firebase Auth session is established before querying Firestore.
+  // Without this, auth.currentUser can be null if Clerk auth resolved but
+  // signInWithCustomToken hasn't completed yet — causing "insufficient permissions".
+  try {
+    await ensureFirebaseSession();
+  } catch (err) {
+    console.error("[Collections] Firebase session failed:", err);
     resetCollections();
     return;
   }
@@ -410,7 +411,7 @@ function resetCollections(): void {
 
 $auth.subscribe((authState) => {
   if (authState.isAuthenticated && authState.user && !authState.isLoading) {
-    initializeCollectionWatchers();
+    void initializeCollectionWatchers();
   } else {
     cleanupCollectionWatchers();
   }

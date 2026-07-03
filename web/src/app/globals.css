@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "../styles/_variables.scss";
 @import "../styles/_keyframe-animations.scss";
+@import "../styles/_variables.css";
+@import "../styles/_keyframe-animations.css";
 @import "katex/dist/katex.min.css";
 @import "streamdown/styles.css";
 

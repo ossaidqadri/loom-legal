@@ -33,9 +33,11 @@ import {
 import { nanoid } from "nanoid";
 import { toChatMessage } from "@/lib/firebase/converters";
 import {
-  chatDocRef,
-  chatMessagesCollectionRef,
-  chatMessagesQuery,
+  userDocumentsRef,
+  userFoldersRef,
+  userChatsRef,
+  userChatMessagesRef,
+  userAnalysesRef,
 } from "@/lib/firebase/paths";
 import type { ChatConversation } from "@/shared-types";
 import { db } from "./firebase";
@@ -54,6 +56,19 @@ function snapToDoc<T extends DocumentData>(
   return { _id: snap.id, ...snap.data() } as T & { _id: string };
 }
 
+async function requireFirebaseUser(): Promise<string> {
+  if (typeof window !== "undefined" && !auth.currentUser) {
+    await ensureFirebaseSession();
+  }
+
+  const uid = auth.currentUser?.uid;
+  if (!uid) {
+    throw new Error("Cannot access Firestore before Firebase Auth is ready");
+  }
+
+  return uid;
+}
+
 /** Convert a Firestore query snapshot to a typed array with doc ids. */
 // ---------------------------------------------------------------------------
 // Document operations
@@ -65,7 +80,25 @@ function snapToDoc<T extends DocumentData>(
  */
 export async function getDocument(id: string): Promise<Document | null> {
   try {
-    const snap = await getDoc(doc(db, "documents", id));
+    if (typeof window !== "undefined") {
+      const response = await fetch(`/api/documents/${id}`, {
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const payload = (await response.json()) as {
+        success?: boolean;
+        data?: Document;
+      };
+
+      return payload.success && payload.data ? payload.data : null;
+    }
+
+    const uid = await requireFirebaseUser();
+    const snap = await getDoc(userDocumentsRef(uid, id));
     return snapToDoc<Document>(snap);
   } catch (error) {
     console.error("[Firestore] getDocument error:", error);
@@ -91,80 +124,25 @@ export async function createDocument(
   data: CreateDocumentInput,
 ): Promise<string | null> {
   try {
-    if (!auth.currentUser) {
-      await ensureFirebaseSession();
-    }
-
-    const owner = data.owner ?? auth.currentUser?.uid;
-    if (!owner) {
-      throw new Error("Cannot create document before Firebase Auth is ready");
-    }
-
-    const id = data._id || nanoid();
-    const now = new Date().toISOString();
-    const parentFolder = data.location ?? data.folderId ?? owner;
-    const parents = data.parents?.length ? data.parents : [parentFolder];
-    const {
-      folderId: _folderId,
-      format: _format,
-      initialContent: _initialContent,
-      ...documentData
-    } = data;
-
-    // Build pages array from initialContent — Firestore requires pages field
-    const pageId = nanoid();
-    const rawContent = data.initialContent ?? "";
-    const textContent = String(rawContent)
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const wordCount = textContent
-      ? textContent.split(/\s+/).filter(Boolean).length
-      : 0;
-
-    const pages = [
-      {
-        id: pageId,
-        content: rawContent || "",
-        format: data.format ?? "docx",
-        pageNumber: 1,
+    const response = await fetch("/api/documents", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
       },
-    ];
-
-    await setDoc(doc(db, "documents", id), {
-      ...documentData,
-      _id: id,
-      owner,
-      pages,
-      currentPage: 1,
-      wordCount,
-      sharing: data.sharing ?? {
-        isShared: false,
-        sharedWith: [],
-        settings: {
-          allowEditorsShare: false,
-          editorsCanDownload: false,
-          viewersCanDownload: false,
-        },
-      },
-      permissions: data.permissions ?? {
-        canRead: true,
-        canWrite: true,
-        canDelete: true,
-        canShare: true,
-      },
-      location: parentFolder,
-      parents,
-      tags: data.tags ?? [],
-      meta: data.meta ?? {
-        type: { mime: "application/octet-stream", extension: "docx" },
-        size: 0,
-      },
-      createdAt: now,
-      updatedAt: now,
-      lastSaved: now,
+      body: JSON.stringify(data),
     });
-    return id;
+
+    if (!response.ok) {
+      throw new Error(`Failed to create document: ${response.status}`);
+    }
+
+    const payload = (await response.json()) as {
+      success?: boolean;
+      id?: string;
+    };
+
+    return payload.success && payload.id ? payload.id : null;
   } catch (error) {
     console.error("[Firestore] createDocument error:", error);
     return null;
@@ -180,7 +158,8 @@ export async function updateDocument(
   updates: Partial<Document>,
 ): Promise<boolean> {
   try {
-    await updateDoc(doc(db, "documents", id), {
+    const uid = await requireFirebaseUser();
+    await updateDoc(userDocumentsRef(uid, id), {
       ...updates,
       updatedAt: new Date().toISOString(),
     });
@@ -197,7 +176,8 @@ export async function updateDocument(
  */
 export async function deleteDocument(id: string): Promise<boolean> {
   try {
-    await deleteDoc(doc(db, "documents", id));
+    const uid = await requireFirebaseUser();
+    await deleteDoc(userDocumentsRef(uid, id));
     return true;
   } catch (error) {
     console.error("[Firestore] deleteDocument error:", error);
@@ -214,12 +194,13 @@ export async function duplicateDocument(
   newTitle?: string,
 ): Promise<string | null> {
   try {
+    const uid = await requireFirebaseUser();
     const original = await getDocument(originalId);
     if (!original) return null;
 
     const newId = nanoid();
     const now = new Date().toISOString();
-    await setDoc(doc(db, "documents", newId), {
+    await setDoc(userDocumentsRef(uid, newId), {
       ...original,
       _id: newId,
       title: newTitle ?? `${original.title} (Copy)`,
@@ -240,7 +221,8 @@ export async function duplicateDocument(
 
 export async function getFolder(id: string): Promise<IFolderItem | null> {
   try {
-    const snap = await getDoc(doc(db, "folders", id));
+    const uid = await requireFirebaseUser();
+    const snap = await getDoc(userFoldersRef(uid, id));
     return snapToDoc<IFolderItem>(snap);
   } catch (error) {
     console.error("[Firestore] getFolder error:", error);
@@ -259,20 +241,12 @@ export async function createFolder(
   data: CreateFolderInput,
 ): Promise<string | null> {
   try {
-    if (!auth.currentUser) {
-      await ensureFirebaseSession();
-    }
-
-    const owner = data.permissions?.owner ?? auth.currentUser?.uid;
-    if (!owner) {
-      throw new Error("Cannot create folder before Firebase Auth is ready");
-    }
-
+    const owner = await requireFirebaseUser();
     const id = data.id || nanoid();
     const now = new Date().toISOString();
     const parentFolder = data.folderId ?? data.parents?.at(-1) ?? owner;
     const { folderId: _folderId, ...folderData } = data;
-    await setDoc(doc(db, "folders", id), {
+    await setDoc(userFoldersRef(owner, id), {
       ...folderData,
       id,
       parents: data.parents?.length ? data.parents : [parentFolder],
@@ -306,7 +280,8 @@ export async function updateFolder(
   updates: Partial<IFolderItem>,
 ): Promise<boolean> {
   try {
-    await updateDoc(doc(db, "folders", id), {
+    const uid = await requireFirebaseUser();
+    await updateDoc(userFoldersRef(uid, id), {
       ...updates,
       "timestamp.updatedAt": new Date().toISOString(),
     });
@@ -319,7 +294,8 @@ export async function updateFolder(
 
 export async function deleteFolder(id: string): Promise<boolean> {
   try {
-    await deleteDoc(doc(db, "folders", id));
+    const uid = await requireFirebaseUser();
+    await deleteDoc(userFoldersRef(uid, id));
     return true;
   } catch (error) {
     console.error("[Firestore] deleteFolder error:", error);
@@ -332,12 +308,13 @@ export async function duplicateFolder(
   newName?: string,
 ): Promise<string | null> {
   try {
+    const uid = await requireFirebaseUser();
     const original = await getFolder(originalId);
     if (!original) return null;
 
     const newId = nanoid();
     const now = new Date().toISOString();
-    await setDoc(doc(db, "folders", newId), {
+    await setDoc(userFoldersRef(uid, newId), {
       ...original,
       id: newId,
       name: newName ?? `${original.name} (Copy)`,
@@ -356,9 +333,11 @@ export async function duplicateFolder(
 
 export async function getChat(id: string): Promise<ChatConversation | null> {
   try {
+    const uid = await requireFirebaseUser();
+
     const [chatSnap, messagesSnap] = await Promise.all([
-      getDoc(chatDocRef(id)),
-      getDocs(chatMessagesQuery(id)),
+      getDoc(userChatsRef(uid, id)),
+      getDocs(userChatMessagesRef(uid, id)),
     ]);
 
     if (!chatSnap.exists()) return null;
@@ -407,10 +386,15 @@ export async function createChat(
     },
 ): Promise<string | null> {
   try {
+    const uid = await requireFirebaseUser();
+    if (data.ownerId !== uid) {
+      throw new Error("Cannot create a chat for a different Firebase user");
+    }
+
     const id = data.id || nanoid();
-    await setDoc(chatDocRef(id), {
+    await setDoc(userChatsRef(uid, id), {
       title: data.title,
-      ownerId: data.ownerId,
+      ownerId: uid,
       preview: data.preview ?? "",
       starred: data.starred ?? false,
       tags: data.tags ?? [],
@@ -434,7 +418,9 @@ export async function updateChat(
   >,
 ): Promise<boolean> {
   try {
-    await updateDoc(chatDocRef(id), {
+    const uid = await requireFirebaseUser();
+
+    await updateDoc(userChatsRef(uid, id), {
       ...updates,
       updatedAt: serverTimestamp(),
     });
@@ -447,14 +433,16 @@ export async function updateChat(
 
 export async function deleteChat(id: string): Promise<boolean> {
   try {
-    const existingMessages = await getDocs(chatMessagesQuery(id));
+    const uid = await requireFirebaseUser();
+
+    const existingMessages = await getDocs(userChatMessagesRef(uid, id));
     const batch = writeBatch(db);
 
     existingMessages.docs.forEach((messageSnap) => {
       batch.delete(messageSnap.ref);
     });
 
-    batch.delete(chatDocRef(id));
+    batch.delete(userChatsRef(uid, id));
     await batch.commit();
     return true;
   } catch (error) {
@@ -479,15 +467,17 @@ export async function saveChatThread(
   messages: ChatThreadMessageInput[],
 ): Promise<boolean> {
   try {
+    const uid = await requireFirebaseUser();
+
     const batch = writeBatch(db);
-    const existingMessages = await getDocs(chatMessagesQuery(chatId));
+    const existingMessages = await getDocs(userChatMessagesRef(uid, chatId));
 
     existingMessages.docs.forEach((messageSnap) => {
       batch.delete(messageSnap.ref);
     });
 
     messages.forEach((message, index) => {
-      const messageRef = doc(chatMessagesCollectionRef(chatId), message.id);
+      const messageRef = doc(userChatMessagesRef(uid, chatId), message.id);
       batch.set(messageRef, {
         chatId,
         role: message.role,
@@ -515,7 +505,7 @@ export async function saveChatThread(
       firstText.slice(0, 120) + (firstText.length > 120 ? "..." : "");
 
     batch.set(
-      chatDocRef(chatId),
+      userChatsRef(uid, chatId),
       {
         title,
         preview,
@@ -680,7 +670,7 @@ export async function createAnalysis(
       timestamp: { createdAt: timestamp },
     };
 
-    await setDoc(doc(db, "analyses", id), newAnalysis);
+    await setDoc(userAnalysesRef(userId, id), newAnalysis);
     return id;
   } catch (error) {
     console.error("[Firestore] createAnalysis error:", error);
@@ -690,7 +680,8 @@ export async function createAnalysis(
 
 export async function deleteAnalysis(id: string): Promise<boolean> {
   try {
-    await deleteDoc(doc(db, "analyses", id));
+    const uid = await requireFirebaseUser();
+    await deleteDoc(userAnalysesRef(uid, id));
     return true;
   } catch (error) {
     console.error("[Firestore] deleteAnalysis error:", error);
