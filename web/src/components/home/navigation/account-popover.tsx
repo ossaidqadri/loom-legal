@@ -1,3 +1,4 @@
+import { useClerk } from "@clerk/nextjs";
 import { useStore } from "@nanostores/react";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -28,6 +29,19 @@ import currentUser from "@/data/users/user.json";
 import { $auth, auth } from "@/state/auth";
 import { $settingsState } from "@/state/settings-dialog";
 
+type AccountDetails = {
+  "@meta"?: {
+    plan?: string;
+  };
+  subscription?: {
+    plan?: string;
+  };
+  organization?: {
+    role?: string;
+    name?: string;
+  };
+};
+
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 Bytes";
   const k = 1024;
@@ -38,12 +52,14 @@ function formatBytes(bytes: number): string {
 
 export function AccountPopover() {
   const [open, setOpen] = useState(false);
+  const { signOut } = useClerk();
   const { user } = useStore($auth);
   const settings = useStore($settingsState);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   // Use auth store user data if available, fallback to static data
   const userData = user || currentUser;
+  const accountDetails = userData as AccountDetails;
 
   // Helper to get display name consistently
   const getDisplayName = (): string => {
@@ -121,10 +137,8 @@ export function AccountPopover() {
                 <h3 className="font-semibold truncate">{getDisplayName()}</h3>
                 <Badge variant="secondary" className="text-xs">
                   {(
-                    ("@meta" in userData ? userData["@meta"]?.plan : null) ||
-                    ("subscription" in userData
-                      ? (userData.subscription as any)?.plan
-                      : null) ||
+                    accountDetails["@meta"]?.plan ||
+                    accountDetails.subscription?.plan ||
                     "free"
                   ).toUpperCase()}
                 </Badge>
@@ -133,13 +147,8 @@ export function AccountPopover() {
                 {userData.email}
               </p>
               <p className="text-xs text-muted-foreground">
-                {("organization" in userData
-                  ? (userData.organization as any)?.role
-                  : null) || "Member"}{" "}
-                at{" "}
-                {("organization" in userData
-                  ? (userData.organization as any)?.name
-                  : null) || "Individual"}
+                {accountDetails.organization?.role || "Member"} at{" "}
+                {accountDetails.organization?.name || "Individual"}
               </p>
             </div>
           </div>
@@ -237,6 +246,7 @@ export function AccountPopover() {
             onClick={async () => {
               setOpen(false);
               await auth.logout();
+              await signOut({ redirectUrl: "/auth/login" });
             }}
           >
             <LogOut className="h-4 w-4 mr-2" />

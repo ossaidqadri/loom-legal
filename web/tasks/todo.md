@@ -244,3 +244,19 @@ User supplied `D:\download\lexa-ui-log-export-2026-07-03T12-38-42.json` and expl
 The export showed repeated `/__clerk/npm/@clerk/...` requests failing as 307 redirects to `/auth/login` and earlier 404s. Current Clerk docs confirm `/__clerk/(.*)` should remain in the matcher for Clerk frontend API/proxy routes, so the fix is to allow that internal Clerk path through the custom public-route guard instead of redirecting it as an app page. Patched `src/proxy.ts` by adding `/__clerk/(.*)` to `isPublic`.
 
 Verification: `bun run build` passed. `bunx biome check src\proxy.ts` passed after formatting that file. Repo-wide `bun run lint` still fails on existing unrelated Biome issues across many files.
+
+# Plan: Clerk/Firebase Production Follow-Up
+
+## Context
+User confirmed `.env.production` is gitignored and should keep its own Clerk tokens, but production Firebase Admin vars must match the working local Firebase bridge so `/api/firebase/custom-token` does not fall back to Google default credentials.
+
+## Checklist
+- [x] Keep `.env.production` Clerk values unchanged
+- [x] Copy only Firebase Admin server keys from `.env.local` to `.env.production`
+- [x] Replace auth recovery pages using `UserProfile` with Clerk sign-in flow
+- [x] Move Clerk `useClerk()` usage out of the global auth store and into a React component
+- [x] Align the Clerk proxy static-file matcher with current docs
+- [x] Run focused Biome checks and production build
+
+## Review
+`.env.production` now has `FIREBASE_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL`, and `FIREBASE_ADMIN_PRIVATE_KEY` set. The deployed Vercel error still requires those same keys to exist in Vercel project environment variables, because the local gitignored `.env.production` file is not committed. Source verification passed with `bunx biome check` on the edited files and `bun run build`.
