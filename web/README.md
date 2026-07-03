@@ -1,10 +1,10 @@
-# Lexa Web Application
+# Loom Legal Web Application
 
-A modern legal document collaboration platform built with Next.js 15, React 19, and TypeScript. Lexa enables legal professionals to draft, review, and sign documents with real-time collaboration capabilities.
+A modern legal document collaboration platform built with Next.js 15, React 19, and TypeScript. Loom Legal enables legal professionals to draft, review, and sign documents with real-time collaboration capabilities.
 
 ## Overview
 
-Lexa is a comprehensive legal document management system designed for law firms and legal departments. The platform provides real-time collaborative editing, secure e-signature workflows, and comprehensive document organization tools.
+Loom Legal is a comprehensive legal document management system designed for law firms and legal departments. The platform provides real-time collaborative editing, secure e-signature workflows, and comprehensive document organization tools.
 
 ## Tech Stack
 
@@ -74,7 +74,7 @@ web/
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd lexa/web
+cd loom-legal/web
 
 # Install dependencies
 bun install
@@ -227,7 +227,7 @@ SESSION_SECRET=your-super-secure-session-secret-minimum-32-characters
 
 # Database (if needed)
 MONGODB_URI=mongodb://your-mongodb-connection-string
-MONGODB_DB_NAME=lexa-database
+MONGODB_DB_NAME=loom-legal-database
 
 # OAuth secrets
 AUTH_GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
