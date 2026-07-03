@@ -332,7 +332,10 @@ export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps)
         </Toolbar>
 
         <div className="tiptap-page-wrapper">
-          <div className="tiptap-page">
+          <div
+            className="tiptap-page"
+            style={{ width: paginationConfig.pageWidth }}
+          >
             <Tiptap.Content className="simple-editor-content" />
           </div>
         </div>
