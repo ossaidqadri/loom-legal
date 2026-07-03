@@ -439,6 +439,7 @@ export default function AI({
                       <Message
                         key={`${message.id}-${partIndex}`}
                         from={message.role}
+                        className={message.role === "user" ? "flex-row-reverse" : undefined}
                       >
                         {message.role === "user" && clerkUser?.imageUrl && (
                           <MessageAvatar
