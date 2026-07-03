@@ -590,6 +590,41 @@ export function extractSignatureMarksFromEditor(editor: Editor | null): Array<{
 }
 
 /**
+ * Retrieves all block-level nodes from the current selection.
+ * A block node is a direct child of the doc — paragraph, heading, blockquote, etc.
+ * @param editor The Tiptap editor instance
+ * @returns An array of { node, pos } for each block node in the selection
+ */
+export function getSelectedBlockNodes(editor: Editor): NodeWithPos[] {
+  const { state } = editor;
+  const { selection } = state;
+  const results: NodeWithPos[] = [];
+
+  // Empty selection — no blocks selected
+  if (selection.empty) return results;
+
+  // Node selection — the node itself is the selected block
+  if (selection instanceof NodeSelection && selection.node) {
+    if (!selection.node.isText && !selection.node.isInline) {
+      results.push({ node: selection.node, pos: selection.from });
+    }
+    return results;
+  }
+
+  // Text selection — walk all nodes in range and collect top-level blocks
+  state.doc.nodesBetween(selection.from, selection.to, (node, pos) => {
+    // Skip text nodes and inline content
+    if (node.isText || node.isInline) return;
+    // Only include direct children of the document (depth 1 = doc's direct child = block)
+    if (node.type.name === "doc" || node.type.name === "paragraph") return;
+    // Collect block nodes within the selection
+    results.push({ node, pos });
+  });
+
+  return results;
+}
+
+/**
  * Retrieves all nodes of specified types from the current selection.
  * @param selection The current editor selection
  * @param allowedNodeTypes An array of node type names to look for (e.g., ["image", "table"])
