@@ -6,7 +6,6 @@ const isPublic = createRouteMatcher([
   "/auth/onboard",
   "/auth/forgot-password",
   "/auth/reset-password",
-  "/api/chat",
   "/api/templates(.*)",
   "/offline",
 ]);
@@ -20,8 +19,13 @@ const isAuthPage = createRouteMatcher([
 
 export default clerkMiddleware(async (auth, req) => {
   const { isAuthenticated, redirectToSignIn } = await auth();
+  const isApiRoute = req.nextUrl.pathname.startsWith("/api/");
 
   if (!isAuthenticated && !isPublic(req)) {
+    if (isApiRoute) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     return redirectToSignIn({ returnBackUrl: req.url });
   }
 

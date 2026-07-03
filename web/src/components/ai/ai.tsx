@@ -401,67 +401,29 @@ export default function AI({
       <Conversation className="flex-1 min-h-0">
         <ConversationContent>
           {!hasMessages ? (
-            <ConversationEmptyState>
-              <PromptInputProvider>
-                <div className="flex flex-col items-center justify-center gap-y-6 w-full max-w-2xl px-4">
-                  {/* Greeting */}
-                  <div className="text-center">
-                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-                      {getTimeBasedGreeting()}, {displayName}
-                    </h1>
-                  </div>
+            <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto px-4">
+              {/* Greeting */}
+              <div className="text-center">
+                <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
+                  {getTimeBasedGreeting()}, {displayName}
+                </h1>
+              </div>
 
-                  {/* Prompt input */}
-                  <PromptInput
-                    onSubmit={handleSubmit}
-                    className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150 w-full max-w-2xl"
+              {/* Suggested prompts */}
+              <Suggestions>
+                {SUGGESTIONS.map((s) => (
+                  <Suggestion
+                    key={s.title}
+                    suggestion={s.prompt}
+                    onClick={handleSuggestionClick}
                   >
-                    <PromptInputTextarea
-                      placeholder="Message Loom Legal AI..."
-                      disabled={isDisabled}
-                      className="transition-colors duration-200"
-                    />
-                    <div className="flex items-center gap-x-2 pr-1">
-                      <PromptInputActionMenu>
-                        <PromptInputActionMenuTrigger />
-                        <PromptInputActionMenuContent>
-                          <PromptInputActionAddAttachments />
-                        </PromptInputActionMenuContent>
-                      </PromptInputActionMenu>
-                      <PromptInputSubmit
-                        disabled={isDisabled}
-                        variant="ghost"
-                        status={status}
-                        onStop={stop}
-                      />
-                    </div>
-                  </PromptInput>
-
-                  {/* Attachments inside same provider */}
-                  <AttachmentList />
-
-                  {/* Suggested prompts */}
-                  <Suggestions>
-                    {SUGGESTIONS.map((s) => (
-                      <Suggestion
-                        key={s.title}
-                        suggestion={s.prompt}
-                        onClick={handleSuggestionClick}
-                      >
-                        {s.title}
-                      </Suggestion>
-                    ))}
-                  </Suggestions>
-
-                  {/* Disclaimer */}
-                  <div className="text-xs text-muted-foreground text-center">
-                    Loom Legal AI can make mistakes. Check important info.
-                  </div>
-                </div>
-              </PromptInputProvider>
-            </ConversationEmptyState>
+                    {s.title}
+                  </Suggestion>
+                ))}
+              </Suggestions>
+            </div>
           ) : (
-            <>
+              <>
               {isInitialLoading && <MessagesSkeleton />}
               <div className="max-w-2xl mx-auto w-full">
                 {messages.map((message, messageIndex) =>
@@ -497,42 +459,37 @@ export default function AI({
       </Conversation>
 
       {/* Fixed bottom input when conversation has messages */}
-      {hasMessages && (
-        <PromptInputProvider>
-          <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-            <div className="max-w-2xl mx-auto px-4 pb-6 group pointer-events-auto">
-              <PromptInput
-                onSubmit={handleSubmit}
-                className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
-              >
-                <PromptInputTextarea
-                  placeholder="Message Loom Legal AI..."
-                  disabled={isDisabled}
-                  className="transition-colors duration-200"
-                />
-                <div className="flex items-center gap-x-1 pr-4">
-                  <PromptInputActionMenu>
-                    <PromptInputActionMenuTrigger />
-                    <PromptInputActionMenuContent>
-                      <PromptInputActionAddAttachments />
-                    </PromptInputActionMenuContent>
-                  </PromptInputActionMenu>
-                  <PromptInputSubmit
-                    disabled={isDisabled}
-                    variant="ghost"
-                    status={status}
-                    onStop={stop}
-                  />
-                </div>
-              </PromptInput>
-              <AttachmentList />
-              <div className="flex items-center justify-center mt-3 mb-2 text-xs text-muted-foreground transition-opacity duration-200 group-hover:opacity-80">
-                Loom Legal AI can make mistakes. Check important info.
-              </div>
+      <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
+        <div className="max-w-2xl mx-auto px-4 pb-6 group pointer-events-auto">
+          <PromptInput
+            onSubmit={handleSubmit}
+            className="relative flex justify-between rounded-md shadow-sm hover:shadow-md transition-all duration-150"
+          >
+            <PromptInputTextarea
+              placeholder="Message Loom Legal AI..."
+              disabled={isDisabled}
+              className="rounded-md transition-colors duration-200"
+            />
+            <div className="flex items-center gap-x-1 pr-4">
+              <PromptInputActionMenu>
+                <PromptInputActionMenuTrigger />
+                <PromptInputActionMenuContent>
+                  <PromptInputActionAddAttachments />
+                </PromptInputActionMenuContent>
+              </PromptInputActionMenu>
+              <PromptInputSubmit
+                disabled={isDisabled}
+                variant="ghost"
+                status={status}
+                onStop={stop}
+              />
             </div>
+          </PromptInput>
+          <div className="text-xs text-muted-foreground text-center mt-2">
+            Loom Legal AI can make mistakes. Check important info.
           </div>
-        </PromptInputProvider>
-      )}
+        </div>
+      </div>
     </section>
   );
 }

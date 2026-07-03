@@ -39,7 +39,6 @@ import { ArrowLeftIcon } from "@/components/tiptap-icons/arrow-left-icon";
 import { HighlighterIcon } from "@/components/tiptap-icons/highlighter-icon";
 import { LinkIcon } from "@/components/tiptap-icons/link-icon";
 // --- Components ---
-import { ThemeToggle } from "@/components/tiptap-templates/simple/theme-toggle";
 import { BlockquoteButton } from "@/components/tiptap-ui/blockquote-button";
 import { CodeBlockButton } from "@/components/tiptap-ui/code-block-button";
 import {
@@ -169,12 +168,6 @@ const MainToolbarContent = ({
       </ToolbarGroup>
 
       <Spacer />
-
-      {isMobile && <ToolbarSeparator />}
-
-      <ToolbarGroup>
-        <ThemeToggle />
-      </ToolbarGroup>
     </>
   );
 };
@@ -271,7 +264,7 @@ export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps)
         pageGap: 50,
         contentMarginTop: 10,
         contentMarginBottom: 10,
-        pageBreakBackground: "#d4d4d4",
+        pageBreakBackground: "transparent", // "#d4d4d4"
         pageGapBorderColor: "#e5e5e5",
         headerRight: "Page {page}",
         headerLeft: "",
