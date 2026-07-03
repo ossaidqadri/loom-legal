@@ -109,13 +109,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Loom Legal - Legal Document Management",
     description: "Professional legal document management and collaboration platform",
-    images: ["/logo-new.svg"],
+    images: ["/otherdev-chat-logo-32.webp"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Loom Legal - Legal Document Management",
     description: "Professional legal document management and collaboration platform",
-    images: ["/logo-new.svg"],
+    images: ["/otherdev-chat-logo-32.webp"],
   },
   manifest: "/manifest.json",
   appleWebApp: {
@@ -128,7 +128,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/logo-new.svg", sizes: "any", type: "image/svg+xml" },
+      { url: "/otherdev-chat-logo-32.webp", sizes: "32x32", type: "image/webp" },
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" }
     ],
@@ -160,7 +160,7 @@ export default function RootLayout({
       className={`${roboto.variable} ${openSans.variable} ${lato.variable} ${montserrat.variable} ${playfairDisplay.variable} ${robotoMono.variable} ${merriweather.variable} ${ptSerif.variable} ${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${libreBaskerville.variable} ${inconsolata.variable}`}
     >
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/webp" href="/otherdev-chat-logo-32.webp" />
       </head>
       <body>
         <ClerkProvider appearance={{ theme: shadcn }}>

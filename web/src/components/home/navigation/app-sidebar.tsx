@@ -249,7 +249,7 @@ export function AppSidebar({
                   }
                 }}
               >
-                <img src="/logo-new.svg" alt="Loom Legal" className="h-6 w-auto" />
+                <img src="/otherdev-chat-logo-32.webp" alt="Loom Legal" className="h-6 w-auto" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

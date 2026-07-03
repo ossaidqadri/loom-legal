@@ -11,7 +11,7 @@ export default function LoginPage() {
     <div className="flex min-h-svh items-center justify-center bg-muted p-4 relative">
       <div className="absolute top-4 left-4 md:top-6 md:left-6">
         <a href="/" className="flex items-center gap-2">
-          <img src="/logo-new.svg" alt="Loom Legal" className="h-6 w-auto" />
+          <img src="/otherdev-chat-logo-32.webp" alt="Loom Legal" className="h-6 w-auto" />
         </a>
       </div>
       <SignIn />

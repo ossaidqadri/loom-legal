@@ -13,6 +13,22 @@ User reports AI responses are getting "sidewalled" on the chat page. Goal for th
 ## Review
 Static audit complete. The chat page uses the correct high-level AI Elements chain, and Streamdown styles/plugins are present. The likely sidewall bug is local layout: assistant messages inherit `max-w-[95%]` and `w-fit` bubble sizing, while the chat shell can also reserve a fixed `w-80` right panel. Assistant content should be full-width inside a centered readable column, while only user content should shrink-wrap as a bubble. Visual/browser verification was not run in an authenticated session during this report-first pass.
 
+# Plan: Replace App Logo with Supplied WebP Asset
+
+## Context
+User wants the existing logo stripped and replaced with the supplied `D:\work\otherdev-web-v2\web\public\otherdev-chat-logo-32.webp` asset.
+
+## Checklist
+- [x] Locate current logo references in the app
+- [x] Locate the supplied logo asset in the source project
+- [x] Add the supplied WebP logo asset to this app
+- [x] Update logo references and metadata MIME types
+- [x] Remove the old shared SVG logo asset from active source
+- [ ] Verify references/build do not break
+
+## Review
+Correction captured: `loom-avatar.svg` was the wrong inferred asset. Use `otherdev-chat-logo-32.webp`, matching the user-supplied image.
+
 # Plan: Print-Ready Editor — Pagination + DOCX Export/Import
 
 ## Context
