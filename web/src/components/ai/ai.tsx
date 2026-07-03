@@ -463,31 +463,33 @@ export default function AI({
           ) : (
             <>
               {isInitialLoading && <MessagesSkeleton />}
-              {messages.map((message, messageIndex) =>
-                message.parts.map((part, partIndex) => {
-                  if (part.type !== "text") return null;
-                  const isLastAssistantMessage =
-                    message.role === "assistant" &&
-                    messageIndex === messages.length - 1;
-                  return (
-                    <Message
-                      key={`${message.id}-${partIndex}`}
-                      from={message.role}
-                    >
-                      <MessageContent>
-                        <MessageResponse
-                          isAnimating={
-                            isLastAssistantMessage &&
-                            (status === "streaming" || status === "submitted")
-                          }
-                        >
-                          {part.text}
-                        </MessageResponse>
-                      </MessageContent>
-                    </Message>
-                  );
-                }),
-              )}
+              <div className="max-w-2xl mx-auto w-full">
+                {messages.map((message, messageIndex) =>
+                  message.parts.map((part, partIndex) => {
+                    if (part.type !== "text") return null;
+                    const isLastAssistantMessage =
+                      message.role === "assistant" &&
+                      messageIndex === messages.length - 1;
+                    return (
+                      <Message
+                        key={`${message.id}-${partIndex}`}
+                        from={message.role}
+                      >
+                        <MessageContent>
+                          <MessageResponse
+                            isAnimating={
+                              isLastAssistantMessage &&
+                              (status === "streaming" || status === "submitted")
+                            }
+                          >
+                            {part.text}
+                          </MessageResponse>
+                        </MessageContent>
+                      </Message>
+                    );
+                  }),
+                )}
+              </div>
             </>
           )}
         </ConversationContent>
@@ -498,7 +500,7 @@ export default function AI({
       {hasMessages && (
         <PromptInputProvider>
           <div className="flex-shrink-0 absolute bottom-0 left-0 right-0 pointer-events-none">
-            <div className="max-w-3xl mx-auto px-4 pb-6 group pointer-events-auto">
+            <div className="max-w-2xl mx-auto px-4 pb-6 group pointer-events-auto">
               <PromptInput
                 onSubmit={handleSubmit}
                 className="relative flex justify-between border border-border shadow-sm hover:shadow-md transition-all duration-150"
