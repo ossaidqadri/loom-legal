@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShareDialog } from "@/components/editor/share-dialog";
+import { ShareDocumentDialog } from "@/components/share/share-document-dialog";
 import { PiInfo } from "react-icons/pi";
 import {
   Collapsible,
@@ -746,7 +746,7 @@ export function FoldersView({
         )}
 
         {enableShare && shareDialog.document && (
-          <ShareDialog
+          <ShareDocumentDialog
             open={shareDialog.open}
             onOpenChange={(open) => setShareDialog({ open })}
             document={shareDialog.document}
