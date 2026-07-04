@@ -3,10 +3,10 @@
 import { useStore } from "@nanostores/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { $auth } from "@/state/auth";
-import type { Document } from "@shared-types";
 import { $collections } from "@/state/collections";
+import { getDocuments } from "@/lib/firestore-service";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -18,10 +18,10 @@ const ReactHome = dynamic(() => import("@/components/home"), {
   ),
 });
 
-const LiveListView = dynamic(
+const ListView = dynamic(
   () =>
-    import("@/components/shared/ui/live-list-view").then((m) => ({
-      default: m.LiveListView,
+    import("@/components/shared/ui/list-view").then((m) => ({
+      default: m.ListView,
     })),
   { ssr: false },
 );
@@ -49,7 +49,43 @@ export default function FolderPage({
 }) {
   const router = useRouter();
   const authState = useStore($auth);
+  const collections = useStore($collections);
   const [folderId, setFolderId] = React.useState<string | null>(null);
+  const [allDocuments, setAllDocuments] = useState<any[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  // Seed from the real-time watcher store
+  useEffect(() => {
+    if (collections.documents.length > 0) {
+      setAllDocuments(collections.documents);
+      setHasMore(collections.pagination.documents.hasMore);
+    }
+  }, [collections.documents, collections.pagination.documents.hasMore]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (!authState.user || !folderId || isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    try {
+      const lastDoc = collections.pagination.documents.lastDoc;
+      const result = await getDocuments({
+        orderBy: "updatedAt",
+        orderDirection: "desc",
+        limit: 20,
+        cursor: lastDoc ?? undefined,
+      });
+      setAllDocuments((prev) => {
+        const existingIds = new Set(prev.map((d) => d._id));
+        const newDocs = result.documents.filter((d: any) => !existingIds.has(d._id));
+        return [...prev, ...newDocs];
+      });
+      setHasMore(result.hasMore);
+    } catch (err) {
+      console.error("[Folder] load more error:", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [authState.user, folderId, isLoadingMore, hasMore, collections.pagination.documents.lastDoc]);
 
   React.useEffect(() => {
     params.then((p) => {
@@ -114,10 +150,29 @@ export default function FolderPage({
             </div>
           </div>
 
-          <LiveListView
-            parent={folderId}
+          <ListView
+            items={allDocuments.filter(
+              (doc) =>
+                doc.parents?.includes(folderId) ||
+                (doc.parents?.at(-1) || doc.location) === folderId,
+            )}
             showHeadline={false}
-            mode="folder-contents"
+            isLoading={collections.isLoading.documents}
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={handleLoadMore}
+            enableContextMenu={true}
+            enableDropdownMenu={true}
+            enableOpen={true}
+            enableOpenNewTab={true}
+            enableDetails={true}
+            enableRename={true}
+            enableShare={true}
+            enableCopy={false}
+            enableDownload={true}
+            enableDelete={true}
+            enableSorting={true}
+            enableBulkSelection={true}
           />
         </div>
       </div>

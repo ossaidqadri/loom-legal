@@ -21,13 +21,20 @@ import type {
 import {
   type DocumentData,
   type DocumentSnapshot,
+  type QueryConstraint,
+  type QueryDocumentSnapshot,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
+  limit,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
 import { nanoid } from "nanoid";
@@ -183,6 +190,162 @@ export async function deleteDocument(id: string): Promise<boolean> {
     console.error("[Firestore] deleteDocument error:", error);
     return false;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Paginated document queries
+// ---------------------------------------------------------------------------
+
+export interface DocumentQueryOptions {
+  /** Filter to documents at a specific parent folder (location field). */
+  parentId?: string;
+  /** Filter to documents owned by a specific user (defaults to current user). */
+  ownerId?: string;
+  /** Sort field. Defaults to "updatedAt". */
+  orderBy?: "updatedAt" | "name" | "createdAt";
+  /** Sort direction. Defaults to "desc". */
+  orderDirection?: "asc" | "desc";
+  /** Number of documents per page. Defaults to 20. */
+  limit?: number;
+  /** Cursor — pass the last known DocumentSnapshot to startAfter for pagination. */
+  cursor?: QueryDocumentSnapshot<DocumentData>;
+}
+
+export interface PaginatedDocumentsResult {
+  documents: Document[];
+  lastDoc: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+}
+
+/**
+ * Fetch documents with cursor-based pagination.
+ * All filtering/sorting happens at Firestore level — no client-side filtering.
+ *
+ * @example
+ * const { documents, lastDoc, hasMore } = await getDocuments({ parentId: userId, limit: 20 });
+ * // Next page:
+ * const next = await getDocuments({ parentId: userId, limit: 20, cursor: lastDoc });
+ */
+export async function getDocuments(
+  options: DocumentQueryOptions = {},
+): Promise<PaginatedDocumentsResult> {
+  const uid = await requireFirebaseUser();
+  const constraints: QueryConstraint[] = [];
+
+  if (options.ownerId !== undefined) {
+    constraints.push(where("owner", "==", options.ownerId));
+  } else {
+    constraints.push(where("owner", "==", uid));
+  }
+
+  if (options.parentId !== undefined) {
+    constraints.push(where("location", "==", options.parentId));
+  }
+
+  const orderField = options.orderBy ?? "updatedAt";
+  const orderDir = options.orderDirection ?? "desc";
+  constraints.push(orderBy(orderField, orderDir));
+
+  const pageLimit = options.limit ?? 20;
+  constraints.push(limit(pageLimit + 1)); // Fetch one extra to determine hasMore
+
+  if (options.cursor) {
+    constraints.push(startAfter(options.cursor));
+  }
+
+  const q = query(userDocumentsCollectionRef(uid), ...constraints);
+  const snapshot = await getDocs(q);
+  const docs = snapshot.docs;
+
+  const hasMore = docs.length > pageLimit;
+  if (hasMore) docs.pop(); // Remove the extra item
+
+  return {
+    documents: docs.map((d) => ({ _id: d.id, ...d.data() } as Document)),
+    lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+    hasMore,
+  };
+}
+
+/**
+ * Fetch recent documents for a user. Convenience method for Quick Access.
+ * Returns all recent docs sorted by updatedAt desc, limited to `limit`.
+ */
+export async function getRecentDocuments(
+  limitCount: number = 20,
+): Promise<Document[]> {
+  const result = await getDocuments({ limit: limitCount });
+  return result.documents;
+}
+
+// ---------------------------------------------------------------------------
+// Paginated folder queries
+// ---------------------------------------------------------------------------
+
+export interface FolderQueryOptions {
+  /** Filter to folders that are direct children of this parent (parents array contains parentId). */
+  parentId?: string;
+  /** Filter to folders owned by a specific user (defaults to current user). */
+  ownerId?: string;
+  /** Sort field. Defaults to "timestamp.updatedAt". */
+  orderBy?: "timestamp.updatedAt" | "name";
+  /** Sort direction. Defaults to "desc". */
+  orderDirection?: "asc" | "desc";
+  /** Number of folders per page. Defaults to 20. */
+  limit?: number;
+  /** Cursor for pagination. */
+  cursor?: QueryDocumentSnapshot<DocumentData>;
+}
+
+export interface PaginatedFoldersResult {
+  folders: IFolderItem[];
+  lastDoc: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+}
+
+/**
+ * Fetch folders with cursor-based pagination.
+ * All filtering/sorting happens at Firestore level.
+ */
+export async function getFolders(
+  options: FolderQueryOptions = {},
+): Promise<PaginatedFoldersResult> {
+  const uid = await requireFirebaseUser();
+  const constraints: QueryConstraint[] = [];
+
+  if (options.ownerId !== undefined) {
+    constraints.push(where("permissions.owner", "==", options.ownerId));
+  } else {
+    constraints.push(where("permissions.owner", "==", uid));
+  }
+
+  if (options.parentId !== undefined) {
+    constraints.push(where("parents", "array-contains", options.parentId));
+  }
+
+  const orderField = options.orderBy ?? "timestamp.updatedAt";
+  const orderDir = options.orderDirection ?? "desc";
+  constraints.push(orderBy(orderField, orderDir));
+
+  const pageLimit = options.limit ?? 20;
+  constraints.push(limit(pageLimit + 1));
+
+  if (options.cursor) {
+    constraints.push(startAfter(options.cursor));
+  }
+
+  const q = query(userFoldersCollectionRef(uid), ...constraints);
+  const snapshot = await getDocs(q);
+  const docs = snapshot.docs;
+
+  const hasMore = docs.length > pageLimit;
+  if (hasMore) docs.pop();
+
+  return {
+    folders: docs.map((d) => ({ id: d.id, ...d.data() } as IFolderItem)),
+    lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+    hasMore,
+  };
 }
 
 /**

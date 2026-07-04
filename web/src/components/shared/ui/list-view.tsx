@@ -19,6 +19,7 @@ import {
   ExternalLink,
   FileText,
   Folder,
+  Loader2,
   MoreVertical,
   Share,
   Trash,
@@ -136,6 +137,10 @@ export interface IListViewProps {
   defaultSortField?: SortField;
   defaultSortDirection?: SortDirection;
   enableBulkSelection?: boolean;
+  /** Pagination — show "Load More" when hasMore is true */
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 function getFileIcon(fileName: string) {
@@ -173,6 +178,9 @@ export const ListView = React.memo(function ListView({
   defaultSortField = "name",
   defaultSortDirection = "asc",
   enableBulkSelection = false,
+  hasMore,
+  isLoadingMore = false,
+  onLoadMore,
 }: IListViewProps) {
   const { user } = useStore($auth);
   const settings = useStore($settingsState);
@@ -1180,6 +1188,25 @@ export const ListView = React.memo(function ListView({
           )}
         </TableBody>
       </Table>
+      {hasMore && (
+        <div className="flex justify-center py-4">
+          <Button
+            variant="outline"
+            onClick={onLoadMore}
+            disabled={isLoadingMore}
+            className="min-w-[120px]"
+          >
+            {isLoadingMore ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Loading…
+              </>
+            ) : (
+              "Load More"
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 

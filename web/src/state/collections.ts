@@ -12,15 +12,16 @@
 import type { Document, IFolderItem } from "@shared-types";
 import {
   collection,
+  limit,
   onSnapshot,
   orderBy,
   query,
+  type QueryDocumentSnapshot,
   type Unsubscribe,
+  where,
 } from "firebase/firestore";
 import { map } from "nanostores";
 import {
-  userDocumentsQuery,
-  userFoldersQuery,
   userChatsQuery,
   userAnalysesQuery,
 } from "@/lib/firebase/paths";
@@ -117,6 +118,16 @@ export interface CollectionsState {
     sharedWithMe: string | null;
     breadcrumbs: string | null;
   };
+  pagination: {
+    documents: {
+      lastDoc: QueryDocumentSnapshot | null;
+      hasMore: boolean;
+    };
+    folders: {
+      lastDoc: QueryDocumentSnapshot | null;
+      hasMore: boolean;
+    };
+  };
 }
 
 export const $collections = map<CollectionsState>({
@@ -144,6 +155,10 @@ export const $collections = map<CollectionsState>({
     analyses: null,
     sharedWithMe: null,
     breadcrumbs: null,
+  },
+  pagination: {
+    documents: { lastDoc: null, hasMore: false },
+    folders: { lastDoc: null, hasMore: false },
   },
 });
 
@@ -181,15 +196,33 @@ function setError(key: keyof CollectionsState["errors"], error: string | null) {
 function initializeDocumentsWatcher(userId: string): void {
   if (documentsUnsubscribe) documentsUnsubscribe();
 
-  const q = userDocumentsQuery(userId);
+  // Use limit(21) — fetch one extra to determine if there's a next page
+  const PAGE_SIZE = 20;
+  const q = query(
+    collection(db, "users", userId, "documents"),
+    where("owner", "==", userId),
+    orderBy("updatedAt", "desc"),
+    limit(PAGE_SIZE + 1),
+  );
 
   documentsUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const docs = snapshot.docs.map(
+      const docs = snapshot.docs;
+      const hasMore = docs.length > PAGE_SIZE;
+      if (hasMore) docs.pop();
+
+      const items = docs.map(
         (d) => ({ _id: d.id, ...d.data() }) as Document,
       );
-      $collections.setKey("documents", docs);
+      $collections.setKey("documents", items);
+      $collections.setKey("pagination", {
+        ...$collections.get().pagination,
+        documents: {
+          lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+          hasMore,
+        },
+      });
       setLoading("documents", false);
       setError("documents", null);
     },
@@ -204,15 +237,32 @@ function initializeDocumentsWatcher(userId: string): void {
 function initializeFoldersWatcher(userId: string): void {
   if (foldersUnsubscribe) foldersUnsubscribe();
 
-  const q = userFoldersQuery(userId);
+  const PAGE_SIZE = 20;
+  const q = query(
+    collection(db, "users", userId, "folders"),
+    where("permissions.owner", "==", userId),
+    orderBy("timestamp.updatedAt", "desc"),
+    limit(PAGE_SIZE + 1),
+  );
 
   foldersUnsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      const folders = snapshot.docs.map(
+      const docs = snapshot.docs;
+      const hasMore = docs.length > PAGE_SIZE;
+      if (hasMore) docs.pop();
+
+      const folders = docs.map(
         (d) => ({ id: d.id, ...d.data() }) as IFolderItem,
       );
       $collections.setKey("folders", folders);
+      $collections.setKey("pagination", {
+        ...$collections.get().pagination,
+        folders: {
+          lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+          hasMore,
+        },
+      });
       setLoading("folders", false);
       setError("folders", null);
     },
@@ -401,6 +451,10 @@ function resetCollections(): void {
       analyses: null,
       sharedWithMe: null,
       breadcrumbs: null,
+    },
+    pagination: {
+      documents: { lastDoc: null, hasMore: false },
+      folders: { lastDoc: null, hasMore: false },
     },
   });
 }

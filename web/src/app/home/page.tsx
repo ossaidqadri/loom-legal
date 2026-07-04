@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils";
 import { onboardingActions } from "@/state/onboarding";
 import { onboardingToasts } from "@/lib/onboarding-toasts";
 import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
 import { searchActions } from "@/state/search";
+import { getDocuments } from "@/lib/firestore-service";
 
 // Lazy load heavy components
 const ReactHome = dynamic(() => import("@/components/home"), {
@@ -30,10 +32,10 @@ const LiveFoldersView = dynamic(
   { ssr: false },
 );
 
-const LiveListView = dynamic(
+const ListView = dynamic(
   () =>
-    import("@/components/shared/ui/live-list-view").then((m) => ({
-      default: m.LiveListView,
+    import("@/components/shared/ui/list-view").then((m) => ({
+      default: m.ListView,
     })),
   { ssr: false },
 );
@@ -52,6 +54,42 @@ function HomePageContent() {
   const [isDragOver, setIsDragOver] = useState(false);
   const [_dragCounter, setDragCounter] = useState(0);
   const { uploadFiles, isUploading, uploadingFiles } = useDocumentUpload();
+  const collections = useStore($collections);
+  const [allDocuments, setAllDocuments] = useState<any[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  // Seed documents from the real-time watcher store
+  useEffect(() => {
+    if (collections.documents.length > 0) {
+      setAllDocuments(collections.documents);
+      setHasMore(collections.pagination.documents.hasMore);
+    }
+  }, [collections.documents, collections.pagination.documents.hasMore]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (!authState.user || isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    try {
+      const lastDoc = collections.pagination.documents.lastDoc;
+      const result = await getDocuments({
+        orderBy: "updatedAt",
+        orderDirection: "desc",
+        limit: 20,
+        cursor: lastDoc ?? undefined,
+      });
+      setAllDocuments((prev) => {
+        const existingIds = new Set(prev.map((d) => d._id));
+        const newDocs = result.documents.filter((d: any) => !existingIds.has(d._id));
+        return [...prev, ...newDocs];
+      });
+      setHasMore(result.hasMore);
+    } catch (err) {
+      console.error("[Home] load more error:", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [authState.user, isLoadingMore, hasMore, collections.pagination.documents.lastDoc]);
 
   useEffect(() => {
     // Give auth state time to initialize
@@ -254,14 +292,29 @@ function HomePageContent() {
             collapsible={true}
             sortable={true}
           />
-          <LiveListView
+          <ListView
             headlineText="Quick Access"
+            items={allDocuments}
             showHeadline={true}
             defaultSortField="modified"
             defaultSortDirection="desc"
             collapsible={true}
-            sortable={true}
-            mode="recent-files"
+            isLoading={collections.isLoading.documents}
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={handleLoadMore}
+            enableContextMenu={true}
+            enableDropdownMenu={true}
+            enableOpen={true}
+            enableOpenNewTab={true}
+            enableDetails={true}
+            enableRename={true}
+            enableShare={true}
+            enableCopy={false}
+            enableDownload={true}
+            enableDelete={true}
+            enableSorting={true}
+            enableBulkSelection={true}
           />
         </div>
       </div>

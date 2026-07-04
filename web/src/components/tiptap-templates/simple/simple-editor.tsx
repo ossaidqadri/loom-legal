@@ -35,7 +35,7 @@ import "@/components/tiptap-node/image-node/image-node.css";
 import "@/components/tiptap-node/heading-node/heading-node.css";
 import "@/components/tiptap-node/paragraph-node/paragraph-node.css";
 
-import { cn } from "@/lib/utils";
+import { cn, debounce } from "@/lib/utils";
 import { showToast } from "@/lib/toast";
 import { updateDocument } from "@/lib/firestore-service";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
@@ -390,9 +390,6 @@ interface SimpleEditorProps {
   onShareClick?: () => void;
   onAIClick?: () => void;
   onCommentsClick?: () => void;
-  saveStatus?: "idle" | "saving" | "saved" | "error";
-  lastSaved?: Date | null;
-  hasUnsavedChanges?: boolean;
 }
 
 export function SimpleEditor({
@@ -404,9 +401,6 @@ export function SimpleEditor({
   onShareClick,
   onAIClick,
   onCommentsClick,
-  saveStatus = "idle",
-  lastSaved = null,
-  hasUnsavedChanges = false,
 }: SimpleEditorProps) {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
@@ -415,11 +409,24 @@ export function SimpleEditor({
     "main",
   );
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
 
   const handleAIClick = () => onAIClick?.();
   const handleCommentsClick = () =>
     onCommentsClick ? onCommentsClick() : setIsCommentsOpen((o) => !o);
+
+  // Autosave: debounced Firestore write on content change
+  const saveContent = debounce(async (content: object) => {
+    if (!documentId) return;
+    setSaveStatus("saving");
+    const ok = await updateDocument(documentId, { content: JSON.stringify(content) });
+    setSaveStatus(ok ? "saved" : "error");
+    setLastSaved(ok ? new Date() : null);
+    setHasUnsavedChanges(false);
+  }, 2000);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -487,8 +494,30 @@ export function SimpleEditor({
       }),
     ],
     content,
-    onUpdate: () => {},
+    onUpdate: ({ editor }) => {
+      setHasUnsavedChanges(true);
+      saveContent(editor.getJSON());
+    },
   });
+
+  // Ctrl+S: immediate save
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+        e.preventDefault();
+        if (editor && documentId) {
+          setSaveStatus("saving");
+          updateDocument(documentId, { content: JSON.stringify(editor.getJSON()) }).then((ok) => {
+            setSaveStatus(ok ? "saved" : "error");
+            setLastSaved(ok ? new Date() : null);
+            setHasUnsavedChanges(false);
+          });
+        }
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [editor, documentId]);
 
   const rect = useCursorVisibility({
     editor: editor ?? undefined,
