@@ -1027,14 +1027,14 @@ export const ListView = React.memo(function ListView({
         </TableRow>
       );
 
-      return enableContextMenu ? (
-        <ContextMenu key={item.id}>
+      const node = enableContextMenu ? (
+        <ContextMenu>
           <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
           <ContextMenuContent>{renderMenuItems(item, true)}</ContextMenuContent>
         </ContextMenu>
-      ) : (
-        <React.Fragment key={item.id}>{row}</React.Fragment>
-      );
+      ) : row;
+
+      return <React.Fragment key={item.id}>{node}</React.Fragment>;
     },
     [
       isProcessing,
