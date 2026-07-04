@@ -36,6 +36,7 @@ import {
   updateDoc,
   where,
   writeBatch,
+  collectionGroup,
 } from "firebase/firestore";
 import { nanoid } from "nanoid";
 import { toChatMessage } from "@/lib/firebase/converters";
@@ -182,9 +183,11 @@ export async function updateDocument(
  * Returns true on success.
  */
 export async function deleteDocument(id: string): Promise<boolean> {
+  if (!id) return false;
   try {
-    const uid = await requireFirebaseUser();
-    await deleteDoc(userDocumentsRef(uid, id));
+    const snap = await getDocs(query(collectionGroup(db, "documents"), where("__name__", "==", id), limit(1)));
+    if (snap.empty) return false;
+    await deleteDoc(snap.docs[0].ref);
     return true;
   } catch (error) {
     console.error("[Firestore] deleteDocument error:", error);
@@ -456,9 +459,11 @@ export async function updateFolder(
 }
 
 export async function deleteFolder(id: string): Promise<boolean> {
+  if (!id) return false;
   try {
-    const uid = await requireFirebaseUser();
-    await deleteDoc(userFoldersRef(uid, id));
+    const snap = await getDocs(query(collectionGroup(db, "folders"), where("__name__", "==", id), limit(1)));
+    if (snap.empty) return false;
+    await deleteDoc(snap.docs[0].ref);
     return true;
   } catch (error) {
     console.error("[Firestore] deleteFolder error:", error);
