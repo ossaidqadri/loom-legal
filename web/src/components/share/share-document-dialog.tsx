@@ -59,6 +59,7 @@ import {
 import { updateDocument } from "@/lib/firestore-service";
 import { $auth, getAuthHeader } from "@/state/auth";
 import { BASE_URLS } from "@/lib/endpoints";
+import { showToast } from "@/lib/toast";
 
 interface ShareDocumentDialogProps {
   open: boolean;
@@ -134,6 +135,7 @@ export function ShareDocumentDialog({
   // Security check
   useEffect(() => {
     if (open && !isOwner) {
+      showToast.error("Only the document owner can share this document");
       onOpenChange(false);
     }
   }, [open, isOwner, onOpenChange]);
