@@ -163,7 +163,15 @@ export default function RootLayout({
         <link rel="icon" type="image/webp" href="/otherdev-chat-logo-32.webp" />
       </head>
       <body>
-        <ClerkProvider appearance={{ theme: shadcn }}>
+        <ClerkProvider
+          appearance={{
+            theme: shadcn,
+            options: {
+              logoImageUrl: '/TheOtherDevLogo.jpeg',
+              logoLinkUrl: '/',
+            },
+          }}
+        >
           <Providers>{children}</Providers>
         </ClerkProvider>
         <svg aria-hidden="true" focusable="false" style={{ display: "none" }}>
