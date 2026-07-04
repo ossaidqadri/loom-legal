@@ -117,7 +117,7 @@ export async function POST(request: Request) {
       timestamp: { createdAt: now, updatedAt: now },
     };
 
-    await adminDb.collection("documents").doc(id).set(document);
+    await adminDb.collection("users").doc(userId).collection("documents").doc(id).set(document);
 
     return NextResponse.json(
       { success: true, id, data: document },

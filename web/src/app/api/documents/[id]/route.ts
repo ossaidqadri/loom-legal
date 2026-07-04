@@ -34,16 +34,17 @@ export async function GET(
     }
 
     const { id } = await params;
-    const snap = await adminDb.collection("documents").doc(id).get();
+    const snap = await adminDb.collectionGroup("documents").where("__name__", "==", id).limit(1).get();
 
-    if (!snap.exists) {
+    if (snap.empty) {
       return NextResponse.json(
         { success: false, error: "Document not found" },
         { status: 404 },
       );
     }
 
-    const document = { _id: snap.id, ...snap.data() };
+    const docSnap = snap.docs[0];
+    const document = { _id: docSnap.id, ...docSnap.data() };
     const email =
       typeof sessionClaims?.email === "string" ? sessionClaims.email : null;
 

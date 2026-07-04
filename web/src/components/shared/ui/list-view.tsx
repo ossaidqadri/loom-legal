@@ -501,8 +501,8 @@ export const ListView = React.memo(function ListView({
           bValue = b.name.toLowerCase();
           break;
         case "modified":
-          aValue = new Date(a.timestamp.createdAt).getTime();
-          bValue = new Date(b.timestamp.createdAt).getTime();
+          aValue = new Date(a.timestamp.updatedAt).getTime();
+          bValue = new Date(b.timestamp.updatedAt).getTime();
           break;
         case "owner":
           aValue = getUserName(a.owner);
