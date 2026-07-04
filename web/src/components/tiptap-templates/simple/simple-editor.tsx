@@ -185,6 +185,10 @@ const MainToolbarContent = ({
 
   return (
     <>
+      <SidebarTrigger />
+
+      <ToolbarSeparator />
+
       {/* ── TEXT MENUS (FAR LEFT) ── */}
       <ToolbarGroup>
         <FileMenu />
@@ -193,10 +197,6 @@ const MainToolbarContent = ({
         <InsertMenu />
         <ToolsMenu />
       </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <SidebarTrigger />
 
       <ToolbarSeparator />
 
