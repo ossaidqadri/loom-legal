@@ -37,7 +37,7 @@ import React, {
 import { useRouter } from "next/navigation";
 import { PiFilePdf, PiFileText, PiInfo } from "react-icons/pi";
 import { PAGE_SIZES, type PageSizeId } from "@/lib/page-config";
-import { ShareDialog } from "@/components/editor/share-dialog";
+import { ShareDocumentDialog } from "@/components/share/share-document-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -1033,7 +1033,7 @@ export const ListView = React.memo(function ListView({
           <ContextMenuContent>{renderMenuItems(item, true)}</ContextMenuContent>
         </ContextMenu>
       ) : (
-        row
+        <React.Fragment key={item.id}>{row}</React.Fragment>
       );
     },
     [
@@ -1246,7 +1246,7 @@ export const ListView = React.memo(function ListView({
         />
       )}
       {enableShare && shareDialog.document && (
-        <ShareDialog
+        <ShareDocumentDialog
           open={shareDialog.open}
           onOpenChange={(open) => setShareDialog({ open })}
           document={shareDialog.document}
