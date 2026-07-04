@@ -2,15 +2,15 @@
 
 import { useStore } from "@nanostores/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useCallback, useMemo } from "react";
-import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
-import { $auth } from "@/state/auth";
-import { $collections } from "@/state/collections";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppSidebar } from "@/components/home/navigation/app-sidebar";
+import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useDocumentLoader } from "@/hooks/use-document-loader";
 import { updateDocument } from "@/lib/firestore-service";
 import { showToast } from "@/lib/toast";
+import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
 import "@/components/tiptap-templates/simple/simple-editor.css";
 
 export default function DocumentPage({
@@ -22,7 +22,9 @@ export default function DocumentPage({
   const authState = useStore($auth);
   const collections = useStore($collections);
   const [isChecking, setIsChecking] = useState(true);
-  const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(null);
+  const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(
+    null,
+  );
 
   // Resolve params (Next.js 15+)
   useEffect(() => {
@@ -37,7 +39,9 @@ export default function DocumentPage({
 
   // Get live document from collections store (auto-updates via Firestore watcher)
   const liveDocument = useMemo(() => {
-    return collections?.documents?.find((d) => d._id === resolvedParams?.id) ?? null;
+    return (
+      collections?.documents?.find((d) => d._id === resolvedParams?.id) ?? null
+    );
   }, [collections?.documents, resolvedParams?.id]);
 
   useEffect(() => {
@@ -56,7 +60,9 @@ export default function DocumentPage({
     async (newTitle: string) => {
       if (!resolvedParams?.id) return;
       try {
-        const success = await updateDocument(resolvedParams.id, { title: newTitle });
+        const success = await updateDocument(resolvedParams.id, {
+          title: newTitle,
+        });
         if (!success) {
           showToast.error("Failed to update title");
         }
@@ -65,7 +71,7 @@ export default function DocumentPage({
         showToast.error("Failed to update title");
       }
     },
-    [resolvedParams?.id]
+    [resolvedParams?.id],
   );
 
   if (isChecking || authState.isLoading || !authState.user || !resolvedParams) {

@@ -11,8 +11,7 @@ import { Superscript } from "@tiptap/extension-superscript";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Typography } from "@tiptap/extension-typography";
-import { Tiptap, useEditor, type Editor } from "@tiptap/react";
-import { Input } from "@/components/ui/input";
+import { type Editor, Tiptap, useEditor, useEditorState } from "@tiptap/react";
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
@@ -27,6 +26,7 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
 } from "@/components/tiptap-ui-primitive/toolbar";
+import { Input } from "@/components/ui/input";
 import "@/components/tiptap-node/blockquote-node/blockquote-node.css";
 import "@/components/tiptap-node/code-block-node/code-block-node.css";
 import "@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node.css";
@@ -35,6 +35,13 @@ import "@/components/tiptap-node/image-node/image-node.css";
 import "@/components/tiptap-node/heading-node/heading-node.css";
 import "@/components/tiptap-node/paragraph-node/paragraph-node.css";
 
+import { useStore } from "@nanostores/react";
+import { MessagesSquare, Share, Sparkles } from "lucide-react";
+import { computed } from "nanostores";
+// --- Pagination ---
+import { PaginationPlus } from "tiptap-pagination-plus";
+import { CommentsSidebar } from "@/components/editor/comments/comments-sidebar";
+import { EditorAIChatPanel } from "@/components/editor/editor-ai-chat-panel";
 // --- Icons ---
 import { ArrowLeftIcon } from "@/components/tiptap-icons/arrow-left-icon";
 import { HighlighterIcon } from "@/components/tiptap-icons/highlighter-icon";
@@ -47,6 +54,7 @@ import {
   ColorHighlightPopoverButton,
   ColorHighlightPopoverContent,
 } from "@/components/tiptap-ui/color-highlight-popover";
+import { HeaderFooterDialog } from "@/components/tiptap-ui/header-footer-dialog";
 // --- Tiptap UI ---
 import { HeadingDropdownMenu } from "@/components/tiptap-ui/heading-dropdown-menu";
 import { ImageUploadButton } from "@/components/tiptap-ui/image-upload-button";
@@ -57,24 +65,21 @@ import {
 } from "@/components/tiptap-ui/link-popover";
 import { ListDropdownMenu } from "@/components/tiptap-ui/list-dropdown-menu";
 import { MarkButton } from "@/components/tiptap-ui/mark-button";
-import { TextAlignButton } from "@/components/tiptap-ui/text-align-button";
-import { UndoRedoButton } from "@/components/tiptap-ui/undo-redo-button";
-import { useCursorVisibility } from "@/hooks/use-cursor-visibility";
+import { PageSetup } from "@/components/tiptap-ui/page-setup";
 // --- Pagination UI ---
 import { PageSizeSelect } from "@/components/tiptap-ui/page-size-select";
-import { HeaderFooterDialog } from "@/components/tiptap-ui/header-footer-dialog";
-import { PageSetup } from "@/components/tiptap-ui/page-setup";
+import { TextAlignButton } from "@/components/tiptap-ui/text-align-button";
+import { UndoRedoButton } from "@/components/tiptap-ui/undo-redo-button";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useCursorVisibility } from "@/hooks/use-cursor-visibility";
 // --- Hooks ---
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
-import { useWindowSize } from "@/hooks/use-window-size";
 import { usePaginationConfig } from "@/hooks/use-pagination-config";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useWindowSize } from "@/hooks/use-window-size";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
-
-// --- Pagination ---
-import { PaginationPlus, PAGE_SIZES } from "tiptap-pagination-plus";
+import { editorUIState } from "@/state/editor";
 
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.css";
@@ -88,6 +93,9 @@ const MainToolbarContent = ({
   editor,
   title,
   onTitleChange,
+  onShareClick,
+  onAIClick,
+  onCommentsClick,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
@@ -95,10 +103,29 @@ const MainToolbarContent = ({
   editor: Editor;
   title: string;
   onTitleChange?: (newTitle: string) => void;
+  onShareClick?: () => void;
+  onAIClick?: () => void;
+  onCommentsClick?: () => void;
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Subscribe to editor UI state for save status
+  const editorUI = useStore(editorUIState);
+  const { saveStatus, lastSaved } = editorUI;
+
+  // Subscribe to word/character count via useEditorState for performance
+  const { wordCount, characterCount } = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      const storage = editor.storage.characterCount;
+      return {
+        wordCount: storage?.words() ?? 0,
+        characterCount: storage?.characters() ?? 0,
+      };
+    },
+  });
 
   useEffect(() => {
     setLocalTitle(title);
@@ -130,8 +157,16 @@ const MainToolbarContent = ({
       setIsEditing(false);
     }
   };
+
+  // Format last saved time
+  const formatLastSaved = (date: Date | null) => {
+    if (!date) return null;
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+
   return (
     <>
+      {/* ── FAR LEFT ── */}
       <Spacer />
 
       <ToolbarGroup>
@@ -140,71 +175,7 @@ const MainToolbarContent = ({
 
       <ToolbarSeparator />
 
-      <ToolbarGroup>
-        <UndoRedoButton action="undo" />
-        <UndoRedoButton action="redo" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <HeadingDropdownMenu modal={false} levels={[1, 2, 3, 4]} />
-        <ListDropdownMenu
-          modal={false}
-          types={["bulletList", "orderedList", "taskList"]}
-        />
-        <BlockquoteButton />
-        <CodeBlockButton />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <MarkButton type="bold" />
-        <MarkButton type="italic" />
-        <MarkButton type="strike" />
-        <MarkButton type="code" />
-        <MarkButton type="underline" />
-        {!isMobile ? (
-          <ColorHighlightPopover />
-        ) : (
-          <ColorHighlightPopoverButton onClick={onHighlighterClick} />
-        )}
-        {!isMobile ? <LinkPopover /> : <LinkButton onClick={onLinkClick} />}
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <MarkButton type="superscript" />
-        <MarkButton type="subscript" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <TextAlignButton align="left" />
-        <TextAlignButton align="center" />
-        <TextAlignButton align="right" />
-        <TextAlignButton align="justify" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <ImageUploadButton text="Add" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <PageSizeSelect editor={editor} />
-        <PageSetup />
-        <HeaderFooterDialog editor={editor} />
-      </ToolbarGroup>
-
-      <Spacer />
-
+      {/* ── TITLE (LEFT ZONE) ── */}
       <ToolbarGroup>
         {isEditing ? (
           <Input
@@ -227,6 +198,140 @@ const MainToolbarContent = ({
             {title}
           </button>
         )}
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── UNDO/REDO ── */}
+      <ToolbarGroup>
+        <UndoRedoButton action="undo" />
+        <UndoRedoButton action="redo" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── HEADINGS/LISTS/BLOCKS ── */}
+      <ToolbarGroup>
+        <HeadingDropdownMenu modal={false} levels={[1, 2, 3, 4]} />
+        <ListDropdownMenu
+          modal={false}
+          types={["bulletList", "orderedList", "taskList"]}
+        />
+        <BlockquoteButton />
+        <CodeBlockButton />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── MARKS (BOLD/ITALIC/ETC) ── */}
+      <ToolbarGroup>
+        <MarkButton type="bold" />
+        <MarkButton type="italic" />
+        <MarkButton type="strike" />
+        <MarkButton type="code" />
+        <MarkButton type="underline" />
+        {!isMobile ? (
+          <ColorHighlightPopover />
+        ) : (
+          <ColorHighlightPopoverButton onClick={onHighlighterClick} />
+        )}
+        {!isMobile ? <LinkPopover /> : <LinkButton onClick={onLinkClick} />}
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── SUPER/SUBSCRIPT ── */}
+      <ToolbarGroup>
+        <MarkButton type="superscript" />
+        <MarkButton type="subscript" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── TEXT ALIGN ── */}
+      <ToolbarGroup>
+        <TextAlignButton align="left" />
+        <TextAlignButton align="center" />
+        <TextAlignButton align="right" />
+        <TextAlignButton align="justify" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── IMAGE ── */}
+      <ToolbarGroup>
+        <ImageUploadButton text="Add" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── PAGINATION CONTROLS ── */}
+      <ToolbarGroup>
+        <PageSizeSelect editor={editor} />
+        <PageSetup />
+        <HeaderFooterDialog editor={editor} />
+      </ToolbarGroup>
+
+      {/* ── PUSH ACTIONS TO RIGHT ── */}
+      <Spacer />
+
+      {/* ── SAVE STATUS ── */}
+      <ToolbarGroup>
+        {saveStatus === "saving" && (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground px-2">
+            <div className="w-2.5 h-2.5 border-[1.5px] border-primary border-t-transparent rounded-full animate-spin" />
+            <span>Saving…</span>
+          </div>
+        )}
+        {saveStatus === "saved" && lastSaved && (
+          <span className="text-xs text-muted-foreground px-2 whitespace-nowrap">
+            Saved {formatLastSaved(lastSaved)}
+          </span>
+        )}
+        {saveStatus === "error" && (
+          <span className="text-xs text-destructive px-2">Save failed</span>
+        )}
+        {saveStatus === "idle" && (
+          <span className="text-xs text-muted-foreground px-2">Editing</span>
+        )}
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      {/* ── ACTION BUTTONS (RIGHT ZONE) ── */}
+      <ToolbarGroup>
+        {/* Share */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onShareClick}
+          className="h-8 w-8 p-0"
+          title="Share"
+        >
+          <Share className="w-4 h-4" />
+        </Button>
+
+        {/* AI */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onAIClick}
+          className="h-8 w-8 p-0"
+          title="AI Assistant"
+        >
+          <Sparkles className="w-4 h-4" />
+        </Button>
+
+        {/* Comments */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onCommentsClick}
+          className="h-8 w-8 p-0 relative"
+          title="Comments"
+        >
+          <MessagesSquare className="w-4 h-4" />
+        </Button>
       </ToolbarGroup>
 
       <Spacer />
@@ -267,12 +372,18 @@ interface SimpleEditorProps {
   title?: string;
   documentId?: string;
   onTitleChange?: (newTitle: string) => void;
+  onShareClick?: () => void;
+  onAIClick?: () => void;
+  onCommentsClick?: () => void;
 }
 
 export function SimpleEditor({
   title = "Untitled Document",
   documentId,
-  onTitleChange
+  onTitleChange,
+  onShareClick,
+  onAIClick,
+  onCommentsClick,
 }: SimpleEditorProps) {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
@@ -389,6 +500,9 @@ export function SimpleEditor({
               editor={editor}
               title={title}
               onTitleChange={onTitleChange}
+              onShareClick={onShareClick}
+              onAIClick={onAIClick}
+              onCommentsClick={onCommentsClick}
             />
           ) : (
             <MobileToolbarContent
@@ -398,6 +512,7 @@ export function SimpleEditor({
           )}
         </Toolbar>
 
+        {/* Page content */}
         <div className="tiptap-page-wrapper">
           <div
             className="tiptap-page"
@@ -406,7 +521,99 @@ export function SimpleEditor({
             <Tiptap.Content className="simple-editor-content" />
           </div>
         </div>
+
+        {/* Status bar */}
+        <SimpleEditorStatusBar editor={editor} />
       </Tiptap>
+
+      {/* Side panels */}
+      <EditorAIChatPanel />
+      {documentId && <SimpleEditorCommentsPanel documentId={documentId} />}
     </div>
+  );
+}
+
+// ── Status Bar ────────────────────────────────────────────────────────────────
+function SimpleEditorStatusBar({ editor }: { editor: Editor }) {
+  const { wordCount, characterCount } = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      const storage = editor.storage.characterCount;
+      return {
+        wordCount: storage?.words() ?? 0,
+        characterCount: storage?.characters() ?? 0,
+      };
+    },
+  });
+
+  const paginationState = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      const storage = editor.storage.paginationPlus;
+      return {
+        totalPages: storage?.totalPages ?? 1,
+      };
+    },
+  });
+
+  return (
+    <div className="flex items-center justify-between px-4 py-2 text-xs text-muted-foreground border-t bg-muted/10">
+      <div className="flex items-center gap-4">
+        <span>Words: {wordCount}</span>
+        <span>Characters: {characterCount}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span>Pages: {paginationState.totalPages}</span>
+      </div>
+    </div>
+  );
+}
+
+// ── Comments Panel ─────────────────────────────────────────────────────────────
+function SimpleEditorCommentsPanel({ documentId }: { documentId: string }) {
+  const isOpen = useStore(
+    // @ts-expect-error — using same key as old editor for compatibility
+    computed(editorUIState, (state) => state.isCommentsSidebarOpen),
+  );
+  const editorUI = useStore(editorUIState);
+
+  const handleClose = () =>
+    editorUIState.setKey("isCommentsSidebarOpen", false);
+
+  const handleCommentClick = (commentId: string) => {
+    console.log("Comment clicked:", commentId);
+  };
+
+  const handleResolve = (commentId: string) => {
+    console.log("Resolve comment:", commentId);
+  };
+
+  const handleDelete = (commentId: string) => {
+    console.log("Delete comment:", commentId);
+  };
+
+  const handleEdit = (commentId: string, content: string) => {
+    console.log("Edit comment:", commentId, content);
+  };
+
+  const handleReply = (commentId: string, content: string) => {
+    console.log("Reply to comment:", commentId, content);
+  };
+
+  const comments = []; // Will be populated from $collections store
+
+  return (
+    <CommentsSidebar
+      comments={comments}
+      isOpen={isOpen}
+      onClose={handleClose}
+      onCommentClick={handleCommentClick}
+      onResolve={handleResolve}
+      onDelete={handleDelete}
+      onEdit={handleEdit}
+      onReply={handleReply}
+      currentUserId=""
+      activeCommentId={null}
+    />
   );
 }
