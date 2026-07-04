@@ -144,6 +144,7 @@ export interface IListViewProps {
 }
 
 function getFileIcon(fileName: string) {
+  if (!fileName) return PiFileText;
   const extension = fileName.split(".").pop()?.toLowerCase();
   switch (extension) {
     case "pdf":
@@ -478,12 +479,15 @@ export const ListView = React.memo(function ListView({
 
   const itemsWithFormattedDates = useMemo(
     () =>
-      items.map((item) => ({
-        ...item,
-        formattedDate: formatDistanceToNow(new Date(item.timestamp.updatedAt), {
-          addSuffix: true,
-        }),
-      })),
+      items.map((item) => {
+        const date = item.timestamp?.updatedAt ?? item.updatedAt;
+        return {
+          ...item,
+          formattedDate: date
+            ? formatDistanceToNow(new Date(date), { addSuffix: true })
+            : "Unknown",
+        };
+      }),
     [items],
   );
 
@@ -936,7 +940,7 @@ export const ListView = React.memo(function ListView({
                   className: "h-5 w-5 flex-shrink-0",
                 })
               )}
-              <span className="truncate">{item.name}</span>
+              <span className="truncate">{item.name || "Untitled"}</span>
               {item.sharing?.isShared && (
                 <Users className="h-4 w-4 flex-shrink-0" />
               )}

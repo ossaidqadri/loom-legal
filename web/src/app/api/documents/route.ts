@@ -114,6 +114,7 @@ export async function POST(request: Request) {
       createdAt: now,
       updatedAt: now,
       lastSaved: now,
+      timestamp: { createdAt: now, updatedAt: now },
     };
 
     await adminDb.collection("documents").doc(id).set(document);
