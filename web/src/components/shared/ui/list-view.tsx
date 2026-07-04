@@ -1113,12 +1113,9 @@ export const ListView = React.memo(function ListView({
                   }
                   onCheckedChange={toggleSelectAll}
                   className="border border-border"
-                  // @ts-expect-error - indeterminate prop not in types
                   indeterminate={
                     selectedItems.size > 0 &&
                     selectedItems.size < sortedItems.length
-                      ? true
-                      : undefined
                   }
                 />
               </TableHead>
