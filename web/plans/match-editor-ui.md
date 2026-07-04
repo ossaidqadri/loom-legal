@@ -21,12 +21,12 @@ The new Tiptap-based editor (`src/components/tiptap-templates/simple/`) was buil
 
 ## Step 1 — CSS: Teal brand + sharp corners (cascade override)
 
-**File:** `src/app/globals.css`
+**File:** `src/styles/global.css`
 
 Add at the end of the file, AFTER all `@import` statements. The tiptap runtime CSS is loaded via `@import "../styles/_variables.css"` which declares `--tt-brand-color-500: rgba(98,41,255,1)` in `:root`. Our later `:root` declaration in the same cascade wins naturally — no `!important` needed.
 
 ```css
-/* globals.css — teal brand + sharp corners (cascade override) */
+/* global.css — teal brand + sharp corners (cascade override) */
 :root {
   --tt-brand-color-500: #1d6360;  /* teal — replaces purple */
   --tt-brand-color-400: #1a5553;
@@ -215,7 +215,7 @@ Out of scope for this session.
 
 | File | Change |
 |---|---|
-| `src/app/globals.css` | Add `:root` cascade overrides for teal brand + zero radius |
+| `src/styles/global.css` | Add `:root` cascade overrides for teal brand + zero radius |
 | `src/components/tiptap-templates/simple/simple-editor.tsx` | Canvas wrapper, unsaved wire, RoleBadge, BookmarkButton, unsaved indicator, text menus, AIFab |
 | `src/components/editor/file-menu.tsx` | Read-only source — import menus into new toolbar |
 
