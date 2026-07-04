@@ -99,11 +99,7 @@ import "@/components/tiptap-templates/simple/simple-editor.css";
 
 import content from "@/components/tiptap-templates/simple/data/content.json";
 
-const MainToolbarContent = ({
-  onHighlighterClick,
-  onLinkClick,
-  isMobile,
-  editor,
+const EditorHeaderBar = ({
   title,
   onTitleChange,
   onShareClick,
@@ -113,10 +109,6 @@ const MainToolbarContent = ({
   liveDocument,
   authUser,
 }: {
-  onHighlighterClick: () => void;
-  onLinkClick: () => void;
-  isMobile: boolean;
-  editor: Editor;
   title: string;
   onTitleChange?: (newTitle: string) => void;
   onShareClick?: () => void;
@@ -133,18 +125,6 @@ const MainToolbarContent = ({
   // Subscribe to editor UI state for save status
   const editorUI = useStore(editorUIState);
   const { saveStatus, lastSaved, hasUnsavedChanges } = editorUI;
-
-  // Subscribe to word/character count via useEditorState for performance
-  const { wordCount, characterCount } = useEditorState({
-    editor,
-    selector: ({ editor }) => {
-      const storage = editor.storage.characterCount;
-      return {
-        wordCount: storage?.words() ?? 0,
-        characterCount: storage?.characters() ?? 0,
-      };
-    },
-  });
 
   useEffect(() => {
     setLocalTitle(title);
@@ -184,24 +164,10 @@ const MainToolbarContent = ({
   };
 
   return (
-    <>
-      <SidebarTrigger />
+    <div className="flex min-h-12 shrink-0 items-center gap-2 border-b bg-sidebar px-3 py-2">
+      <SidebarTrigger className="h-8 w-8 shrink-0 rounded-full" />
 
-      <ToolbarSeparator />
-
-      {/* ── TEXT MENUS (FAR LEFT) ── */}
-      <ToolbarGroup>
-        <FileMenu />
-        <EditMenu />
-        <ViewMenu />
-        <InsertMenu />
-        <ToolsMenu />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── TITLE (LEFT ZONE) ── */}
-      <ToolbarGroup>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {isEditing ? (
           <Input
             ref={inputRef}
@@ -209,7 +175,7 @@ const MainToolbarContent = ({
             onChange={(e) => setLocalTitle(e.target.value)}
             onKeyDown={handleKeyDown}
             onBlur={handleSave}
-            className="h-7 text-sm font-medium max-w-[200px]"
+            className="h-8 max-w-[280px] text-sm font-medium"
             maxLength={100}
           />
         ) : (
@@ -218,100 +184,21 @@ const MainToolbarContent = ({
               setLocalTitle(title);
               setIsEditing(true);
             }}
-            className="text-sm font-medium text-foreground/70 px-2 truncate max-w-[200px] hover:text-foreground transition-colors"
+            className="min-w-0 max-w-[320px] truncate rounded-md px-2 py-1 text-left text-sm font-semibold text-foreground/80 transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             {title}
           </button>
         )}
-      </ToolbarGroup>
+      </div>
 
-      <ToolbarSeparator />
-
-      {/* ── UNDO/REDO ── */}
-      <ToolbarGroup>
-        <UndoRedoButton action="undo" />
-        <UndoRedoButton action="redo" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── HEADINGS/LISTS/BLOCKS ── */}
-      <ToolbarGroup>
-        <HeadingDropdownMenu modal={false} levels={[1, 2, 3, 4]} />
-        <ListDropdownMenu
-          modal={false}
-          types={["bulletList", "orderedList", "taskList"]}
-        />
-        <BlockquoteButton />
-        <CodeBlockButton />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── MARKS (BOLD/ITALIC/ETC) ── */}
-      <ToolbarGroup>
-        <MarkButton type="bold" />
-        <MarkButton type="italic" />
-        <MarkButton type="strike" />
-        <MarkButton type="code" />
-        <MarkButton type="underline" />
-        {!isMobile ? (
-          <ColorHighlightPopover />
-        ) : (
-          <ColorHighlightPopoverButton onClick={onHighlighterClick} />
-        )}
-        {!isMobile ? <LinkPopover /> : <LinkButton onClick={onLinkClick} />}
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── SUPER/SUBSCRIPT ── */}
-      <ToolbarGroup>
-        <MarkButton type="superscript" />
-        <MarkButton type="subscript" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── TEXT ALIGN ── */}
-      <ToolbarGroup>
-        <TextAlignButton align="left" />
-        <TextAlignButton align="center" />
-        <TextAlignButton align="right" />
-        <TextAlignButton align="justify" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── IMAGE ── */}
-      <ToolbarGroup>
-        <ImageUploadButton text="Add" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── PAGINATION CONTROLS ── */}
-      <ToolbarGroup>
-        <PageSizeSelect editor={editor} />
-        <PageSetup />
-        <HeaderFooterDialog editor={editor} />
-      </ToolbarGroup>
-
-      {/* ── PUSH ACTIONS TO RIGHT ── */}
-      <Spacer />
-
-      {/* ── UNSAVED INDICATOR ── */}
-      {hasUnsavedChanges && saveStatus !== "saving" && (
-        <ToolbarGroup>
-          <div className="flex items-center gap-1.5">
+      <div className="hidden items-center gap-3 md:flex">
+        {hasUnsavedChanges && saveStatus !== "saving" && (
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
             <div className="w-2 h-2 bg-yellow-500 rounded-full" />
             <span className="text-xs text-yellow-600">Unsaved changes</span>
           </div>
-        </ToolbarGroup>
-      )}
+        )}
 
-      {/* ── SAVE STATUS ── */}
-      <ToolbarGroup>
         {saveStatus === "saving" && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground px-2">
             <div className="w-2.5 h-2.5 border-[1.5px] border-primary border-t-transparent rounded-full animate-spin" />
@@ -329,26 +216,18 @@ const MainToolbarContent = ({
         {saveStatus === "idle" && !hasUnsavedChanges && (
           <span className="text-xs text-muted-foreground px-2">Editing</span>
         )}
-      </ToolbarGroup>
 
-      {/* ── ROLE BADGE ── */}
-      {liveDocument && authUser && (
-        <RoleBadge document={liveDocument} user={authUser} />
-      )}
+        {liveDocument && authUser && (
+          <RoleBadge document={liveDocument} user={authUser} />
+        )}
+      </div>
 
-      {/* ── BOOKMARK TOGGLE ── */}
-      <ToolbarGroup>
+      <div className="flex shrink-0 items-center gap-1">
         <BookmarkButton
           documentId={documentId}
           // @ts-expect-error — isStarred not in Document type but stored in Firestore
           isStarred={liveDocument?.isStarred ?? false}
         />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      {/* ── ACTION BUTTONS (RIGHT ZONE) ── */}
-      <ToolbarGroup>
         <Button
           variant="ghost"
           size="sm"
@@ -378,9 +257,96 @@ const MainToolbarContent = ({
         >
           <MessagesSquare className="w-4 h-4" />
         </Button>
+      </div>
+    </div>
+  );
+};
+
+const MainToolbarContent = ({
+  onHighlighterClick,
+  onLinkClick,
+  isMobile,
+  editor,
+}: {
+  onHighlighterClick: () => void;
+  onLinkClick: () => void;
+  isMobile: boolean;
+  editor: Editor;
+}) => {
+  return (
+    <>
+      <ToolbarGroup>
+        <FileMenu />
+        <EditMenu />
+        <ViewMenu />
+        <InsertMenu />
+        <ToolsMenu />
       </ToolbarGroup>
 
-      {/* TODO(collab-avatars): Requires @tiptap/extension-collaboration + Yjs + Hocuspocus/TiptapCollabProvider */}
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <UndoRedoButton action="undo" />
+        <UndoRedoButton action="redo" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <HeadingDropdownMenu modal={false} levels={[1, 2, 3, 4]} />
+        <ListDropdownMenu
+          modal={false}
+          types={["bulletList", "orderedList", "taskList"]}
+        />
+        <BlockquoteButton />
+        <CodeBlockButton />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <MarkButton type="bold" />
+        <MarkButton type="italic" />
+        <MarkButton type="strike" />
+        <MarkButton type="code" />
+        <MarkButton type="underline" />
+        {!isMobile ? (
+          <ColorHighlightPopover />
+        ) : (
+          <ColorHighlightPopoverButton onClick={onHighlighterClick} />
+        )}
+        {!isMobile ? <LinkPopover /> : <LinkButton onClick={onLinkClick} />}
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <MarkButton type="superscript" />
+        <MarkButton type="subscript" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <TextAlignButton align="left" />
+        <TextAlignButton align="center" />
+        <TextAlignButton align="right" />
+        <TextAlignButton align="justify" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <ImageUploadButton text="Add" />
+      </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <ToolbarGroup>
+        <PageSizeSelect editor={editor} />
+        <PageSetup />
+        <HeaderFooterDialog editor={editor} />
+      </ToolbarGroup>
 
       <Spacer />
     </>
@@ -444,6 +410,23 @@ export function SimpleEditor({
     "main",
   );
   const toolbarRef = useRef<HTMLDivElement>(null);
+
+  const handleAIClick = () => {
+    if (onAIClick) {
+      onAIClick();
+      return;
+    }
+    editorActions.setAIPanelOpen(true);
+  };
+
+  const handleCommentsClick = () => {
+    if (onCommentsClick) {
+      onCommentsClick();
+      return;
+    }
+    const current = editorUIState.get();
+    editorActions.setCommentsSidebarOpen(!current.isCommentsSidebarOpen);
+  };
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -537,6 +520,17 @@ export function SimpleEditor({
   return (
     <div className="simple-editor-wrapper">
       <Tiptap editor={editor}>
+        <EditorHeaderBar
+          title={title}
+          onTitleChange={onTitleChange}
+          onShareClick={onShareClick}
+          onAIClick={handleAIClick}
+          onCommentsClick={handleCommentsClick}
+          documentId={documentId}
+          liveDocument={liveDocument}
+          authUser={authUser}
+        />
+
         <Toolbar
           ref={toolbarRef}
           style={{
@@ -553,14 +547,6 @@ export function SimpleEditor({
               onLinkClick={() => setMobileView("link")}
               isMobile={isMobile}
               editor={editor}
-              title={title}
-              onTitleChange={onTitleChange}
-              onShareClick={onShareClick}
-              onAIClick={onAIClick}
-              onCommentsClick={onCommentsClick}
-              documentId={documentId}
-              liveDocument={liveDocument}
-              authUser={authUser}
             />
           ) : (
             <MobileToolbarContent

@@ -2,6 +2,7 @@
 
 - When the user points out an available domain skill, load that skill before touching the related code and record the correction immediately.
 - Do not run formatters, type checks, or build checks unless the user explicitly asks for them in that turn.
+- When restoring old editor UX, treat legacy editor files as visual/reference material only unless the user explicitly asks to reuse them; rebuild on the new SimpleEditor/Tiptap path to avoid carrying deletable code debt.
 - For editor header ordering issues, verify the visible Tiptap toolbar (`simple-editor.tsx`) before changing the shared app header; `File/Edit/View` means the toolbar menu group is the active surface.
 - When a style fix does not affect runtime, verify the actual imported stylesheet and generator config before adding more local CSS.
 - When both the prompt bar and suggestion pills fail, diagnose the shared send path first. For chat, verify route middleware, API response shape, and stream lifecycle before changing button or input behavior.

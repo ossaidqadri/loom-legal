@@ -1,3 +1,20 @@
+# Plan: Selective New SimpleEditor UI Restoration
+
+## Context
+User wants the new SimpleEditor UI to selectively regain useful old-editor layout qualities without inheriting legacy editor code debt. Legacy `Editor`, `EditorControls`, and old shell wiring should be treated as visual/reference material only because the legacy editor will be deleted soon. Keep implementation Tiptap-native and Tailwind utility-first.
+
+## Checklist
+- [x] Confirm the old editor route used `HomePage`/`SiteHeader` with the app sidebar collapsed by default on editor pages.
+- [x] Confirm the old `EditorControls` component depends on the legacy global editor state and should not be pasted wholesale into SimpleEditor.
+- [x] Keep the document route on the new SimpleEditor path; do not reintroduce legacy route/header composition.
+- [x] Split SimpleEditor into a clean two-zone new shell: document/header actions row plus formatting toolbar row.
+- [x] Keep a compatible Tiptap-native formatting toolbar for File/Edit/View/Insert/Tools, undo/redo, blocks, marks, alignment, image, and page controls.
+- [x] Use Tailwind utilities for layout and only minimal component-scoped CSS where the Tiptap primitive requires it.
+- [x] Verify by read-only diff/status only; do not run formatter, typecheck, lint, or build unless asked.
+
+## Review
+Implemented on the new SimpleEditor path only. `src/app/document/[id]/page.tsx` still renders `SimpleEditor` directly and only sets the app sidebar collapsed by default. `simple-editor.tsx` now has a Tailwind utility-based top document/action bar plus a separate Tiptap-native formatting toolbar. Legacy `EditorHeaderContent`, `EditorControls`, and old editor route composition were not reused. Verification was limited to read-only `rg`, `git diff`, and `git status` per user instruction; no formatter, typecheck, lint, or build was run.
+
 # Plan: Chat UI AI Elements + Streamdown Audit
 
 ## Context
