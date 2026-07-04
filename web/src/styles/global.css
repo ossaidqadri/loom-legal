@@ -2,8 +2,18 @@
 @import "@clerk/ui/themes/shadcn.css";
 @import "tw-animate-css";
 @import "tailwindcss/utilities";
+@import "./_variables.css";
+@import "./_keyframe-animations.css";
 @import "./voice.css";
 @import "../components/ui/button.css";
+@import "katex/dist/katex.min.css";
+@import "streamdown/styles.css";
+
+@source "../../node_modules/streamdown/dist/*.js";
+@source "../../node_modules/@streamdown/code/dist/*.js";
+@source "../../node_modules/@streamdown/math/dist/*.js";
+@source "../../node_modules/@streamdown/mermaid/dist/*.js";
+@source "../../node_modules/@streamdown/cjk/dist/*.js";
 
 /* Reference directive for Tailwind v4 - makes utilities available in CSS */
 @reference;
@@ -86,6 +96,18 @@
 
 :root {
   --lexa-primary: #1d6360;
+
+  --tt-brand-color-500: #1d6360;
+  --tt-brand-color-400: #1a5553;
+  --tt-brand-color-600: #174d4b;
+  --tt-brand-color-100: rgba(29, 99, 96, 0.1);
+  --tt-brand-color-200: rgba(29, 99, 96, 0.2);
+  --tt-brand-color-900: rgba(29, 99, 96, 0.9);
+
+  --tt-radius-lg: 0px;
+  --tt-radius-md: 0px;
+  --tt-radius-sm: 0px;
+
   --radius: .8rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.14 0 0);
@@ -789,3 +811,4 @@ body {
   transform: translate(-60%, -50%);
   white-space: nowrap;
 }
+

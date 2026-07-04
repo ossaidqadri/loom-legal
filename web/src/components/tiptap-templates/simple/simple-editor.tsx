@@ -570,8 +570,8 @@ export function SimpleEditor({
           )}
         </Toolbar>
 
-        {/* Page content — gray canvas with centered white page */}
-        <div className="bg-muted/30 p-6">
+        {/* Page content — scrollable gray canvas with centered white page */}
+        <div className="tiptap-page-wrapper bg-muted/30 px-6 py-6">
           <div
             className="tiptap-page bg-white shadow-lg"
             style={{ width: paginationConfig.pageWidth }}
