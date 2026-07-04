@@ -35,7 +35,6 @@ import "@/components/tiptap-node/image-node/image-node.css";
 import "@/components/tiptap-node/heading-node/heading-node.css";
 import "@/components/tiptap-node/paragraph-node/paragraph-node.css";
 
-import { useStore } from "@nanostores/react";
 import { cn } from "@/lib/utils";
 import { showToast } from "@/lib/toast";
 import { updateDocument } from "@/lib/firestore-service";
@@ -50,7 +49,6 @@ import {
 import { AIFab } from "@/components/editor/ai-fab";
 import { MessagesSquare, Share, Sparkles, Star } from "lucide-react";
 import type { AuthState } from "@/state/auth";
-import { computed } from "nanostores";
 // --- Pagination ---
 import { PaginationPlus } from "tiptap-pagination-plus";
 import { CommentsSidebar } from "@/components/editor/comments/comments-sidebar";
@@ -92,7 +90,6 @@ import { useWindowSize } from "@/hooks/use-window-size";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
-import { editorActions, editorUIState } from "@/state/editor";
 
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.css";
@@ -108,6 +105,9 @@ const EditorHeaderBar = ({
   documentId,
   liveDocument,
   authUser,
+  saveStatus = "idle",
+  lastSaved = null,
+  hasUnsavedChanges = false,
 }: {
   title: string;
   onTitleChange?: (newTitle: string) => void;
@@ -117,14 +117,13 @@ const EditorHeaderBar = ({
   documentId?: string;
   liveDocument?: import("@shared-types").Document | null;
   authUser?: AuthState["user"];
+  saveStatus?: "idle" | "saving" | "saved" | "error";
+  lastSaved?: Date | null;
+  hasUnsavedChanges?: boolean;
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // Subscribe to editor UI state for save status
-  const editorUI = useStore(editorUIState);
-  const { saveStatus, lastSaved, hasUnsavedChanges } = editorUI;
 
   useEffect(() => {
     setLocalTitle(title);
@@ -391,6 +390,9 @@ interface SimpleEditorProps {
   onShareClick?: () => void;
   onAIClick?: () => void;
   onCommentsClick?: () => void;
+  saveStatus?: "idle" | "saving" | "saved" | "error";
+  lastSaved?: Date | null;
+  hasUnsavedChanges?: boolean;
 }
 
 export function SimpleEditor({
@@ -402,6 +404,9 @@ export function SimpleEditor({
   onShareClick,
   onAIClick,
   onCommentsClick,
+  saveStatus = "idle",
+  lastSaved = null,
+  hasUnsavedChanges = false,
 }: SimpleEditorProps) {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
@@ -409,24 +414,12 @@ export function SimpleEditor({
   const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">(
     "main",
   );
+  const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
 
-  const handleAIClick = () => {
-    if (onAIClick) {
-      onAIClick();
-      return;
-    }
-    editorActions.setAIPanelOpen(true);
-  };
-
-  const handleCommentsClick = () => {
-    if (onCommentsClick) {
-      onCommentsClick();
-      return;
-    }
-    const current = editorUIState.get();
-    editorActions.setCommentsSidebarOpen(!current.isCommentsSidebarOpen);
-  };
+  const handleAIClick = () => onAIClick?.();
+  const handleCommentsClick = () =>
+    onCommentsClick ? onCommentsClick() : setIsCommentsOpen((o) => !o);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -494,9 +487,7 @@ export function SimpleEditor({
       }),
     ],
     content,
-    onUpdate: () => {
-      editorActions.markAsChanged();
-    },
+    onUpdate: () => {},
   });
 
   const rect = useCursorVisibility({
@@ -531,6 +522,9 @@ export function SimpleEditor({
         documentId={documentId}
         liveDocument={liveDocument}
         authUser={authUser}
+        saveStatus={saveStatus}
+        lastSaved={lastSaved}
+        hasUnsavedChanges={hasUnsavedChanges}
       />
 
       <Tiptap editor={editor}>
@@ -579,7 +573,13 @@ export function SimpleEditor({
       {/* Side panels */}
       <EditorAIChatPanel />
       <AIFab />
-      {documentId && <SimpleEditorCommentsPanel documentId={documentId} />}
+      {documentId && (
+        <SimpleEditorCommentsPanel
+          documentId={documentId}
+          isOpen={isCommentsOpen}
+          onClose={() => setIsCommentsOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -621,17 +621,16 @@ function SimpleEditorStatusBar({ editor }: { editor: Editor }) {
 }
 
 // ── Comments Panel ─────────────────────────────────────────────────────────────
-function SimpleEditorCommentsPanel({ documentId }: { documentId: string }) {
-  const isOpen = useStore(
-    // @ts-expect-error — using same key as old editor for compatibility
-    computed(editorUIState, (state) => state.isCommentsSidebarOpen),
-  );
-  const editorUI = useStore(editorUIState);
-
-  const handleClose = () => {
-    const current = editorUIState.get();
-    editorUIState.set({ ...current, isCommentsSidebarOpen: false });
-  };
+function SimpleEditorCommentsPanel({
+  documentId,
+  isOpen,
+  onClose,
+}: {
+  documentId: string;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const handleClose = onClose;
 
   const handleCommentClick = (commentId: string) => {
     console.log("Comment clicked:", commentId);
