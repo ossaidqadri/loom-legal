@@ -12,6 +12,7 @@ import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Typography } from "@tiptap/extension-typography";
 import { Tiptap, useEditor, type Editor } from "@tiptap/react";
+import { Input } from "@/components/ui/input";
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
@@ -86,13 +87,49 @@ const MainToolbarContent = ({
   isMobile,
   editor,
   title,
+  onTitleChange,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
   editor: Editor;
   title: string;
+  onTitleChange?: (newTitle: string) => void;
 }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [localTitle, setLocalTitle] = useState(title);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setLocalTitle(title);
+  }, [title]);
+
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  const handleSave = () => {
+    const trimmed = localTitle.trim();
+    if (trimmed && trimmed !== title) {
+      onTitleChange?.(trimmed);
+    } else {
+      setLocalTitle(title);
+    }
+    setIsEditing(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSave();
+    } else if (e.key === "Escape") {
+      setLocalTitle(title);
+      setIsEditing(false);
+    }
+  };
   return (
     <>
       <Spacer />
@@ -169,9 +206,27 @@ const MainToolbarContent = ({
       <Spacer />
 
       <ToolbarGroup>
-        <span className="text-sm font-medium text-foreground/70 px-2 truncate max-w-[200px]">
-          {title}
-        </span>
+        {isEditing ? (
+          <Input
+            ref={inputRef}
+            value={localTitle}
+            onChange={(e) => setLocalTitle(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={handleSave}
+            className="h-7 text-sm font-medium max-w-[200px]"
+            maxLength={100}
+          />
+        ) : (
+          <button
+            onClick={() => {
+              setLocalTitle(title);
+              setIsEditing(true);
+            }}
+            className="text-sm font-medium text-foreground/70 px-2 truncate max-w-[200px] hover:text-foreground transition-colors"
+          >
+            {title}
+          </button>
+        )}
       </ToolbarGroup>
 
       <Spacer />
@@ -210,9 +265,15 @@ const MobileToolbarContent = ({
 
 interface SimpleEditorProps {
   title?: string;
+  documentId?: string;
+  onTitleChange?: (newTitle: string) => void;
 }
 
-export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps) {
+export function SimpleEditor({
+  title = "Untitled Document",
+  documentId,
+  onTitleChange
+}: SimpleEditorProps) {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
   const paginationConfig = usePaginationConfig();
@@ -327,6 +388,7 @@ export function SimpleEditor({ title = "Untitled Document" }: SimpleEditorProps)
               isMobile={isMobile}
               editor={editor}
               title={title}
+              onTitleChange={onTitleChange}
             />
           ) : (
             <MobileToolbarContent

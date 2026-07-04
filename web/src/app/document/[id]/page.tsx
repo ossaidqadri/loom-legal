@@ -2,17 +2,43 @@
 
 import { useStore } from "@nanostores/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
 import { $auth } from "@/state/auth";
+import { $collections } from "@/state/collections";
 import { AppSidebar } from "@/components/home/navigation/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { useDocumentLoader } from "@/hooks/use-document-loader";
+import { updateDocument } from "@/lib/firestore-service";
+import { showToast } from "@/lib/toast";
 import "@/components/tiptap-templates/simple/simple-editor.css";
 
-export default function DocumentPage() {
+export default function DocumentPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const router = useRouter();
   const authState = useStore($auth);
+  const collections = useStore($collections);
   const [isChecking, setIsChecking] = useState(true);
+  const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(null);
+
+  // Resolve params (Next.js 15+)
+  useEffect(() => {
+    params.then(setResolvedParams);
+  }, [params]);
+
+  const { error } = useDocumentLoader({
+    documentId: resolvedParams?.id ?? "",
+    currentUserId: authState.user?.id,
+    currentUserEmail: authState.user?.email,
+  });
+
+  // Get live document from collections store (auto-updates via Firestore watcher)
+  const liveDocument = useMemo(() => {
+    return collections?.documents?.find((d) => d._id === resolvedParams?.id) ?? null;
+  }, [collections?.documents, resolvedParams?.id]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setIsChecking(false), 100);
@@ -26,7 +52,48 @@ export default function DocumentPage() {
     }
   }, [authState.user, authState.isLoading, isChecking, router]);
 
-  if (isChecking || authState.isLoading || !authState.user) {
+  const handleTitleChange = useCallback(
+    async (newTitle: string) => {
+      if (!resolvedParams?.id) return;
+      try {
+        const success = await updateDocument(resolvedParams.id, { title: newTitle });
+        if (!success) {
+          showToast.error("Failed to update title");
+        }
+      } catch (err) {
+        console.error("Title update error:", err);
+        showToast.error("Failed to update title");
+      }
+    },
+    [resolvedParams?.id]
+  );
+
+  if (isChecking || authState.isLoading || !authState.user || !resolvedParams) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <p className="text-destructive">{error}</p>
+          <button
+            onClick={() => router.push("/home")}
+            className="mt-4 text-primary hover:underline"
+          >
+            Go to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading while waiting for live document from Firestore
+  if (!liveDocument) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
@@ -44,7 +111,11 @@ export default function DocumentPage() {
     >
       <AppSidebar pathname="/document" variant="inset" />
       <SidebarInset className="overflow-hidden flex flex-col h-screen">
-        <SimpleEditor />
+        <SimpleEditor
+          title={liveDocument.title}
+          documentId={resolvedParams.id}
+          onTitleChange={handleTitleChange}
+        />
       </SidebarInset>
     </SidebarProvider>
   );
