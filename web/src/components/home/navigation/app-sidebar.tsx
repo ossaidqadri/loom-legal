@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useStore } from "@nanostores/react";
 import { $auth } from "@repo/shadcn-ui/state/auth";
 import {
@@ -249,7 +250,7 @@ export function AppSidebar({
                   }
                 }}
               >
-                <img src="/otherdev-chat-logo-32.webp" alt="Loom Legal" className="h-6 w-auto" />
+                <Image src="/TheOtherDevLogo.jpeg" alt="Loom Legal" width={24} height={24} className="h-6 w-auto object-contain" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

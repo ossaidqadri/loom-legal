@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Home, MessageSquare, Plus, Settings, User } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,7 @@ export function SettingsAppSidebar({
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <a href="#">
-                <span className="text-lg font-semibold">Loom Legal</span>
+                <Image src="/TheOtherDevLogo.jpeg" alt="Loom Legal" width={24} height={24} className="h-6 w-auto object-contain" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
