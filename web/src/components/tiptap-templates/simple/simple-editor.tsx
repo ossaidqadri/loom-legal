@@ -36,7 +36,20 @@ import "@/components/tiptap-node/heading-node/heading-node.css";
 import "@/components/tiptap-node/paragraph-node/paragraph-node.css";
 
 import { useStore } from "@nanostores/react";
-import { MessagesSquare, Share, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { showToast } from "@/lib/toast";
+import { updateDocument } from "@/lib/firestore-service";
+import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import {
+  FileMenu,
+  EditMenu,
+  ViewMenu,
+  InsertMenu,
+  ToolsMenu,
+} from "@/components/editor/file-menu";
+import { AIFab } from "@/components/editor/ai-fab";
+import { MessagesSquare, Share, Sparkles, Star } from "lucide-react";
+import type { AuthState } from "@/state/auth";
 import { computed } from "nanostores";
 // --- Pagination ---
 import { PaginationPlus } from "tiptap-pagination-plus";
@@ -79,7 +92,7 @@ import { useWindowSize } from "@/hooks/use-window-size";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
-import { editorUIState } from "@/state/editor";
+import { editorActions, editorUIState } from "@/state/editor";
 
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.css";
@@ -96,6 +109,9 @@ const MainToolbarContent = ({
   onShareClick,
   onAIClick,
   onCommentsClick,
+  documentId,
+  liveDocument,
+  authUser,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
@@ -106,6 +122,9 @@ const MainToolbarContent = ({
   onShareClick?: () => void;
   onAIClick?: () => void;
   onCommentsClick?: () => void;
+  documentId?: string;
+  liveDocument?: import("@shared-types").Document | null;
+  authUser?: AuthState["user"];
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
@@ -113,7 +132,7 @@ const MainToolbarContent = ({
 
   // Subscribe to editor UI state for save status
   const editorUI = useStore(editorUIState);
-  const { saveStatus, lastSaved } = editorUI;
+  const { saveStatus, lastSaved, hasUnsavedChanges } = editorUI;
 
   // Subscribe to word/character count via useEditorState for performance
   const { wordCount, characterCount } = useEditorState({
@@ -166,12 +185,18 @@ const MainToolbarContent = ({
 
   return (
     <>
-      {/* ── FAR LEFT ── */}
-      <Spacer />
-
+      {/* ── TEXT MENUS (FAR LEFT) ── */}
       <ToolbarGroup>
-        <SidebarTrigger />
+        <FileMenu />
+        <EditMenu />
+        <ViewMenu />
+        <InsertMenu />
+        <ToolsMenu />
       </ToolbarGroup>
+
+      <ToolbarSeparator />
+
+      <SidebarTrigger />
 
       <ToolbarSeparator />
 
@@ -275,6 +300,16 @@ const MainToolbarContent = ({
       {/* ── PUSH ACTIONS TO RIGHT ── */}
       <Spacer />
 
+      {/* ── UNSAVED INDICATOR ── */}
+      {hasUnsavedChanges && saveStatus !== "saving" && (
+        <ToolbarGroup>
+          <div className="flex items-center gap-1.5">
+            <div className="w-2 h-2 bg-yellow-500 rounded-full" />
+            <span className="text-xs text-yellow-600">Unsaved changes</span>
+          </div>
+        </ToolbarGroup>
+      )}
+
       {/* ── SAVE STATUS ── */}
       <ToolbarGroup>
         {saveStatus === "saving" && (
@@ -291,16 +326,29 @@ const MainToolbarContent = ({
         {saveStatus === "error" && (
           <span className="text-xs text-destructive px-2">Save failed</span>
         )}
-        {saveStatus === "idle" && (
+        {saveStatus === "idle" && !hasUnsavedChanges && (
           <span className="text-xs text-muted-foreground px-2">Editing</span>
         )}
+      </ToolbarGroup>
+
+      {/* ── ROLE BADGE ── */}
+      {liveDocument && authUser && (
+        <RoleBadge document={liveDocument} user={authUser} />
+      )}
+
+      {/* ── BOOKMARK TOGGLE ── */}
+      <ToolbarGroup>
+        <BookmarkButton
+          documentId={documentId}
+          // @ts-expect-error — isStarred not in Document type but stored in Firestore
+          isStarred={liveDocument?.isStarred ?? false}
+        />
       </ToolbarGroup>
 
       <ToolbarSeparator />
 
       {/* ── ACTION BUTTONS (RIGHT ZONE) ── */}
       <ToolbarGroup>
-        {/* Share */}
         <Button
           variant="ghost"
           size="sm"
@@ -311,7 +359,6 @@ const MainToolbarContent = ({
           <Share className="w-4 h-4" />
         </Button>
 
-        {/* AI */}
         <Button
           variant="ghost"
           size="sm"
@@ -322,7 +369,6 @@ const MainToolbarContent = ({
           <Sparkles className="w-4 h-4" />
         </Button>
 
-        {/* Comments */}
         <Button
           variant="ghost"
           size="sm"
@@ -333,6 +379,8 @@ const MainToolbarContent = ({
           <MessagesSquare className="w-4 h-4" />
         </Button>
       </ToolbarGroup>
+
+      {/* TODO(collab-avatars): Requires @tiptap/extension-collaboration + Yjs + Hocuspocus/TiptapCollabProvider */}
 
       <Spacer />
     </>
@@ -371,6 +419,8 @@ const MobileToolbarContent = ({
 interface SimpleEditorProps {
   title?: string;
   documentId?: string;
+  liveDocument?: import("@shared-types").Document | null;
+  authUser?: AuthState["user"];
   onTitleChange?: (newTitle: string) => void;
   onShareClick?: () => void;
   onAIClick?: () => void;
@@ -380,6 +430,8 @@ interface SimpleEditorProps {
 export function SimpleEditor({
   title = "Untitled Document",
   documentId,
+  liveDocument,
+  authUser,
   onTitleChange,
   onShareClick,
   onAIClick,
@@ -459,6 +511,9 @@ export function SimpleEditor({
       }),
     ],
     content,
+    onUpdate: () => {
+      editorActions.markAsChanged();
+    },
   });
 
   const rect = useCursorVisibility({
@@ -503,6 +558,9 @@ export function SimpleEditor({
               onShareClick={onShareClick}
               onAIClick={onAIClick}
               onCommentsClick={onCommentsClick}
+              documentId={documentId}
+              liveDocument={liveDocument}
+              authUser={authUser}
             />
           ) : (
             <MobileToolbarContent
@@ -512,10 +570,10 @@ export function SimpleEditor({
           )}
         </Toolbar>
 
-        {/* Page content */}
-        <div className="tiptap-page-wrapper">
+        {/* Page content — gray canvas with centered white page */}
+        <div className="bg-muted/30 p-6">
           <div
-            className="tiptap-page"
+            className="tiptap-page bg-white shadow-lg"
             style={{ width: paginationConfig.pageWidth }}
           >
             <Tiptap.Content className="simple-editor-content" />
@@ -528,6 +586,7 @@ export function SimpleEditor({
 
       {/* Side panels */}
       <EditorAIChatPanel />
+      <AIFab />
       {documentId && <SimpleEditorCommentsPanel documentId={documentId} />}
     </div>
   );
@@ -577,8 +636,10 @@ function SimpleEditorCommentsPanel({ documentId }: { documentId: string }) {
   );
   const editorUI = useStore(editorUIState);
 
-  const handleClose = () =>
-    editorUIState.setKey("isCommentsSidebarOpen", false);
+  const handleClose = () => {
+    const current = editorUIState.get();
+    editorUIState.set({ ...current, isCommentsSidebarOpen: false });
+  };
 
   const handleCommentClick = (commentId: string) => {
     console.log("Comment clicked:", commentId);
@@ -600,7 +661,7 @@ function SimpleEditorCommentsPanel({ documentId }: { documentId: string }) {
     console.log("Reply to comment:", commentId, content);
   };
 
-  const comments = []; // Will be populated from $collections store
+  const comments: any[] = []; // Will be populated from $collections store
 
   return (
     <CommentsSidebar
@@ -615,5 +676,79 @@ function SimpleEditorCommentsPanel({ documentId }: { documentId: string }) {
       currentUserId=""
       activeCommentId={null}
     />
+  );
+}
+
+// ── Role Badge ─────────────────────────────────────────────────────────────────
+function RoleBadge({
+  document,
+  user,
+}: {
+  document: import("@shared-types").Document;
+  user: NonNullable<AuthState["user"]>;
+}) {
+  const { accessLevel } = useDocumentPermissions(document);
+
+  const colors: Record<string, string> = {
+    owner: "text-purple-300 border-purple-500/50",
+    editor: "text-blue-300 border-blue-500/50",
+    viewer: "text-gray-300 border-gray-500/50",
+    signer: "text-pink-300 border-pink-500/50",
+  };
+  const dotColor: Record<string, string> = {
+    owner: "bg-purple-400",
+    editor: "bg-blue-400",
+    viewer: "bg-gray-400",
+    signer: "bg-pink-400",
+  };
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border cursor-help bg-transparent h-8",
+        colors[accessLevel ?? "viewer"],
+      )}
+      title={`You are viewing as ${accessLevel}`}
+    >
+      <div
+        className={cn("w-1.5 h-1.5 rounded-full", dotColor[accessLevel ?? "viewer"])}
+      />
+      {accessLevel}
+    </div>
+  );
+}
+
+// ── Bookmark Toggle ─────────────────────────────────────────────────────────────
+function BookmarkButton({
+  documentId,
+  isStarred,
+}: {
+  documentId?: string;
+  isStarred: boolean;
+}) {
+  const handleClick = async () => {
+    if (!documentId) return;
+    // @ts-expect-error — isStarred not in Document type but stored in Firestore
+    const success = await updateDocument(documentId, { isStarred: !isStarred });
+    if (!success) showToast.error("Failed to update bookmark");
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={handleClick}
+      className="h-8 w-8 p-0"
+      title="Bookmark"
+    >
+      <Star
+        className={cn(
+          "w-4 h-4",
+          isStarred
+            ? "fill-yellow-400 text-yellow-500"
+            : "text-muted-foreground",
+        )}
+      />
+    </Button>
   );
 }

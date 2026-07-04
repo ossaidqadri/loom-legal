@@ -155,7 +155,9 @@ select {
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   border: 1px solid hsl(var(--border)) !important;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important;
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1) !important;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -163,4 +165,18 @@ select {
     background: hsl(var(--background) / 0.8) !important;
     border: 1px solid hsl(var(--border)) !important;
   }
+}
+
+/* ── Step 1: Teal brand + sharp corners (cascade override, no !important) ── */
+:root {
+  --tt-brand-color-500: #1d6360;
+  --tt-brand-color-400: #1a5553;
+  --tt-brand-color-600: #174d4b;
+  --tt-brand-color-100: rgba(29, 99, 96, 0.1);
+  --tt-brand-color-200: rgba(29, 99, 96, 0.2);
+  --tt-brand-color-900: rgba(29, 99, 96, 0.9);
+
+  --tt-radius-lg: 0px;
+  --tt-radius-md: 0px;
+  --tt-radius-sm: 0px;
 }

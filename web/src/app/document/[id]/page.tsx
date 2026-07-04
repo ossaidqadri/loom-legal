@@ -120,6 +120,8 @@ export default function DocumentPage({
         <SimpleEditor
           title={liveDocument.title}
           documentId={resolvedParams.id}
+          liveDocument={liveDocument}
+          authUser={authState.user ?? undefined}
           onTitleChange={handleTitleChange}
         />
       </SidebarInset>
