@@ -164,7 +164,7 @@ const EditorHeaderBar = ({
   };
 
   return (
-    <div className="flex min-h-12 shrink-0 items-center gap-2 border-b bg-sidebar px-3 py-2">
+    <div className="sticky top-0 z-[60] flex h-14 shrink-0 items-center gap-2 border-b bg-sidebar px-3 py-2">
       <SidebarTrigger className="h-8 w-8 shrink-0 rounded-full" />
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -518,19 +518,22 @@ export function SimpleEditor({
   if (!editor) return null;
 
   return (
-    <div className="simple-editor-wrapper">
-      <Tiptap editor={editor}>
-        <EditorHeaderBar
-          title={title}
-          onTitleChange={onTitleChange}
-          onShareClick={onShareClick}
-          onAIClick={handleAIClick}
-          onCommentsClick={handleCommentsClick}
-          documentId={documentId}
-          liveDocument={liveDocument}
-          authUser={authUser}
-        />
+    <div
+      className="simple-editor-wrapper"
+      style={{ "--editor-header-height": "3.5rem" } as React.CSSProperties}
+    >
+      <EditorHeaderBar
+        title={title}
+        onTitleChange={onTitleChange}
+        onShareClick={onShareClick}
+        onAIClick={handleAIClick}
+        onCommentsClick={handleCommentsClick}
+        documentId={documentId}
+        liveDocument={liveDocument}
+        authUser={authUser}
+      />
 
+      <Tiptap editor={editor}>
         <Toolbar
           ref={toolbarRef}
           style={{
@@ -538,8 +541,11 @@ export function SimpleEditor({
               ? {
                   bottom: `calc(100% - ${height - rect.y}px)`,
                 }
-              : {}),
+              : {
+                  top: "var(--editor-header-height)",
+                }),
           }}
+          className="z-[50]"
         >
           {mobileView === "main" ? (
             <MainToolbarContent
