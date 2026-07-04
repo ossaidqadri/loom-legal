@@ -3,6 +3,7 @@
 import { useStore } from "@nanostores/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ShareDocumentDialog } from "@/components/share/share-document-dialog";
 import { AppSidebar } from "@/components/home/navigation/app-sidebar";
 import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -22,6 +23,7 @@ export default function DocumentPage({
   const authState = useStore($auth);
   const collections = useStore($collections);
   const [isChecking, setIsChecking] = useState(true);
+  const [showShareDialog, setShowShareDialog] = useState(false);
   const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(
     null,
   );
@@ -124,6 +126,12 @@ export default function DocumentPage({
           liveDocument={liveDocument}
           authUser={authState.user ?? undefined}
           onTitleChange={handleTitleChange}
+          onShareClick={() => setShowShareDialog(true)}
+        />
+        <ShareDocumentDialog
+          open={showShareDialog}
+          onOpenChange={setShowShareDialog}
+          document={liveDocument}
         />
       </SidebarInset>
     </SidebarProvider>
