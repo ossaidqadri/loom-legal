@@ -1,16 +1,5 @@
 import { NextResponse } from "next/server";
-import templatesData from "@/data/templates.json";
-
-export interface Template {
-  id: string;
-  name: string;
-  description: string;
-  content: string;
-  group: string;
-  tags: string[];
-  isPublic: boolean;
-  createdAt: string;
-}
+import { getTemplateById } from "@/lib/templates/catalog";
 
 // GET /api/templates/:id
 export async function GET(
@@ -19,8 +8,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const templates = templatesData as Template[];
-    const template = templates.find((t) => t.id === id);
+    const template = getTemplateById(id);
 
     if (!template) {
       return NextResponse.json(
@@ -32,10 +20,13 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      data: template,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: template,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     console.error("Error fetching template:", error);
     return NextResponse.json(

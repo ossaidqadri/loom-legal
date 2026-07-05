@@ -1,3 +1,22 @@
+# Plan: Best-Practice Template to SimpleEditor Refactor
+
+## Context
+User wants the complete template-to-document-to-new-editor flow refactored to current best practices for Tiptap, Firebase, Next.js, and Vercel. Premium template features are dropped. Legacy editor code must not define the solution. Use deterministic conversion, server-owned document creation, and canonical Tiptap JSON persistence.
+
+## Checklist
+- [ ] Inspect current template APIs, UI, types, document creation, and SimpleEditor load/save behavior.
+- [ ] Remove premium template tier/access/upgrade code from active template flow.
+- [ ] Split template list metadata from full template content.
+- [ ] Add deterministic HTML-to-Tiptap JSON conversion tooling using the app's Tiptap schema/extensions.
+- [ ] Convert static template source to Tiptap JSON content.
+- [ ] Add server-owned create-from-template route that accepts only a template id and writes trusted template content.
+- [ ] Update template UI to fetch metadata for listing, fetch content for preview, and create documents by template id.
+- [ ] Update SimpleEditor to load and save only `pages[0].content` as canonical Tiptap JSON.
+- [ ] Verify conversion, API behavior, editor rendering, autosave persistence, build, and lint.
+
+## Review
+Pending.
+
 # Plan: Selective New SimpleEditor UI Restoration
 
 ## Context

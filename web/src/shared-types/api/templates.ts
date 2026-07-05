@@ -1,38 +1,48 @@
 /**
  * Template System Types
- * Defines template tiers, user plans, and template interfaces
+ * App-owned legal template catalog types.
  */
 
-export type TemplateTier = "free" | "pro" | "enterprise";
-export type UserPlan = "free" | "pro" | "enterprise";
+export interface TiptapJsonNode {
+  type: string;
+  attrs?: Record<string, unknown> | null;
+  content?: TiptapJsonNode[];
+  marks?: Array<{
+    type: string;
+    attrs?: Record<string, unknown> | null;
+  }>;
+  text?: string;
+}
+
+export interface TiptapJsonDocument {
+  type: "doc";
+  content?: TiptapJsonNode[];
+}
 
 export interface ITemplate {
   id: string;
   name: string;
   description: string;
-  content: string;
+  content: TiptapJsonDocument;
   group: string;
   tags: string[];
   isPublic: boolean;
   createdAt: string;
-  tier?: TemplateTier; // "free", "pro", "enterprise", or undefined (defaults to "pro")
 }
 
-export interface ITemplateAccessResponse {
+export type ITemplateSummary = Omit<ITemplate, "content">;
+
+export interface ITemplateAPIResponse {
   success: boolean;
-  hasAccess: boolean;
-  userPlan: UserPlan;
-  templateTier: TemplateTier;
-  upgradeRequired: boolean;
+  data: ITemplate;
 }
 
 export interface ITemplatesAPIResponse {
   success: boolean;
-  data: ITemplate[];
+  data: ITemplateSummary[];
   count: number; // Templates returned on current page
   total: number; // Total templates matching filters
   page: number;
   limit: number;
   allTags: string[];
-  userPlan?: UserPlan; // Included for client-side edge case handling
 }

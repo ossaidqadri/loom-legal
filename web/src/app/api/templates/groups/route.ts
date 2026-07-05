@@ -1,22 +1,10 @@
 import { NextResponse } from "next/server";
-import templatesData from "@/data/templates.json";
-
-export interface Template {
-  id: string;
-  name: string;
-  description: string;
-  content: string;
-  group: string;
-  tags: string[];
-  isPublic: boolean;
-  createdAt: string;
-}
+import { getTemplateGroups } from "@/lib/templates/catalog";
 
 // GET /api/templates/groups
 export async function GET() {
   try {
-    const templates = templatesData as Template[];
-    const groups = [...new Set(templates.map((t) => t.group))].sort();
+    const groups = getTemplateGroups();
 
     return NextResponse.json({
       success: true,

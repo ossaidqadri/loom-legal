@@ -1,11 +1,4 @@
 import { useStore } from "@nanostores/react";
-import Color from "@tiptap/extension-color";
-import ListItem from "@tiptap/extension-list-item";
-import TextAlign from "@tiptap/extension-text-align";
-import { FontSize, TextStyle } from "@tiptap/extension-text-style";
-import Underline from "@tiptap/extension-underline";
-import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +32,6 @@ import {
   PiGraduationCap,
   PiHandshake,
   PiHouse,
-  PiLock,
   PiMegaphone,
   PiNote,
   PiPackage,
@@ -65,7 +57,10 @@ import {
   PiX,
 } from "react-icons/pi";
 import { TemplatePreviewModal } from "@/components/create/template-preview-modal";
-import { TableKit } from "@/components/tiptap-node/table-node/extensions/table-node-extension";
+import type {
+  ITemplate,
+  ITemplateSummary,
+} from "@shared-types/api/templates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -77,7 +72,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createDocument } from "@/lib/firestore-service";
+import {
+  createDocument,
+  createDocumentFromTemplate,
+} from "@/lib/firestore-service";
 import { onboardingToasts } from "@/lib/onboarding-toasts";
 import { showToast } from "@/lib/toast";
 import { $auth } from "@/state/auth";
@@ -89,21 +87,7 @@ interface TemplateCardProps {
   description: string;
   category: string;
   tags: string[];
-  content: string;
-  tier?: "free" | "pro" | "enterprise";
   onClick?: () => void;
-}
-
-interface Template {
-  id: string;
-  name: string;
-  description: string;
-  group: string;
-  tags: string[];
-  content: string;
-  isPublic: boolean;
-  createdAt: string;
-  tier?: "free" | "pro" | "enterprise";
 }
 
 // Map template categories to appropriate icons
@@ -199,7 +183,7 @@ const _getTemplateIcon = (category: string, title: string): IconType => {
   if (categoryLower.includes("master services")) return PiBriefcase;
 
   // Industry Specific
-  if (categoryLower.includes("cybersecurity")) return PiLock;
+  if (categoryLower.includes("cybersecurity")) return PiShield;
   if (
     categoryLower.includes("software") ||
     categoryLower.includes("technology transfer") ||
@@ -304,68 +288,10 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   title,
   description,
   category,
-  content,
-  tier,
   onClick,
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isInView, setIsInView] = useState(false);
-
-  // Intersection Observer to detect when card enters viewport
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setIsInView(true);
-        }
-      },
-      {
-        rootMargin: "100px", // Start loading 100px before card enters viewport
-        threshold: 0.01,
-      },
-    );
-
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  // Only initialize editor when card is in/near viewport
-  const previewEditor = useEditor(
-    {
-      immediatelyRender: false,
-      extensions: [
-        StarterKit.configure({
-          heading: false,
-        }),
-        Underline,
-        TextStyle,
-        FontSize,
-        Color,
-        ListItem,
-        TextAlign.configure({
-          types: ["heading", "paragraph"],
-          alignments: ["left", "center", "right", "justify"],
-          defaultAlignment: "left",
-        }),
-        TableKit,
-      ],
-      content: content || "",
-      editable: false,
-      editorProps: {
-        attributes: {
-          class: "text-xs leading-tight",
-        },
-      },
-    },
-    isInView ? [content] : undefined, // undefined prevents editor creation until in view
-  );
-
   return (
     <Card
-      ref={cardRef}
       className="w-full group cursor-pointer transition-all border-none duration-200 hover:shadow-md hover:border-accent disabled:opacity-50"
       style={{
         animation: "fade-in 0.25s ease-in-out",
@@ -374,28 +300,15 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
     >
       <CardContent className="p-0">
         <div className="aspect-[3/4] group-hover:shadow-xl group-hover:outline outline-muted bg-transparent group-hover:bg-muted duration-150 transition-all rounded-md mb-3 overflow-hidden relative">
-          {tier && tier !== "free" && (
-            <div className="absolute top-2 right-2 z-10">
-              <Badge
-                variant={tier === "enterprise" ? "default" : "secondary"}
-                className="text-[10px] px-2 py-0.5 font-semibold uppercase"
-              >
-                <PiLock className="w-2.5 h-2.5 mr-1" />
-                {tier}
-              </Badge>
+          <div className="absolute inset-0 flex flex-col gap-3 p-5 text-muted-foreground">
+            <div className="h-3 w-2/3 rounded-full bg-muted-foreground/20" />
+            <div className="h-2 w-full rounded-full bg-muted-foreground/15" />
+            <div className="h-2 w-11/12 rounded-full bg-muted-foreground/15" />
+            <div className="h-2 w-4/5 rounded-full bg-muted-foreground/15" />
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="h-2 rounded-full bg-muted-foreground/10" />
+              <div className="h-2 rounded-full bg-muted-foreground/10" />
             </div>
-          )}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {isInView && previewEditor ? (
-              <EditorContent
-                editor={previewEditor}
-                className="px-4 text-[0.5rem] leading-tight line-clamp-[20] opacity-70 [&_h1]:text-[0.65rem] [&_h1]:font-semibold [&_h1]:mb-1 [&_h2]:text-[0.55rem] [&_h2]:font-medium [&_h2]:mb-0.5 [&_h3]:text-[0.5rem] [&_h3]:font-medium"
-              />
-            ) : (
-              <div className="text-[0.5rem] leading-tight opacity-30 text-muted-foreground">
-                {/* Subtle placeholder while editor loads */}
-              </div>
-            )}
           </div>
         </div>
 
@@ -458,12 +371,12 @@ export function Templates({
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(
     null,
   );
-  const [templates, setTemplates] = useState<Template[]>([]);
+  const [templates, setTemplates] = useState<ITemplateSummary[]>([]);
   const [totalTemplates, setTotalTemplates] = useState(0);
   const [allTags, setAllTags] = useState<string[]>([]);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
-  const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
+  const [previewTemplate, setPreviewTemplate] = useState<ITemplate | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isCreatingFromPreview, setIsCreatingFromPreview] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -522,7 +435,7 @@ export function Templates({
             selectedTag ? `filtered by tag: ${selectedTag}` : "",
             ")",
           );
-          setTemplates(result.data);
+          setTemplates(result.data as ITemplateSummary[]);
           setTotalTemplates(result.total);
           setAllTags(result.allTags || []);
         } else {
@@ -557,7 +470,7 @@ export function Templates({
 
         if (result.success && result.data) {
           openedTemplateIdRef.current = templateId;
-          setPreviewTemplate(result.data);
+          setPreviewTemplate(result.data as ITemplate);
           setIsPreviewOpen(true);
         } else {
           console.error(
@@ -573,12 +486,30 @@ export function Templates({
     fetchAndOpenTemplate();
   }, [templateId]);
 
-  const handleTemplateCardClick = (template: Template) => {
-    setPreviewTemplate(template);
-    setIsPreviewOpen(true);
+  const handleTemplateCardClick = async (template: ITemplateSummary) => {
+    try {
+      setLoadingTemplateId(template.id);
+      const response = await fetch(`/api/templates/${template.id}`);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch template: ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (!result.success || !result.data) {
+        throw new Error(result.error || "Template not found");
+      }
+
+      setPreviewTemplate(result.data as ITemplate);
+      setIsPreviewOpen(true);
+    } catch (error) {
+      console.error("[Templates] Failed to open template:", error);
+      showToast.error("Template preview failed", "Please try again.");
+    } finally {
+      setLoadingTemplateId(null);
+    }
   };
 
-  const handleUseTemplate = async (template: Template) => {
+  const handleUseTemplate = async (template: ITemplate) => {
     setIsCreatingFromPreview(true);
 
     try {
@@ -586,14 +517,9 @@ export function Templates({
         "[Templates] Creating document from template:",
         template.name,
       );
-      const parentFolder = folderId || authState.user?.id;
-
-      const docId = await createDocument({
-        folderId: parentFolder,
-        title: template.name,
-        initialContent:
-          template.content ||
-          `<h1>${template.name}</h1><p>Content for ${template.name} goes here...</p>`,
+      const docId = await createDocumentFromTemplate({
+        templateId: template.id,
+        folderId: folderId || authState.user?.id,
       });
 
       if (docId) {
@@ -774,8 +700,6 @@ export function Templates({
               description={template.description}
               category={template.group}
               tags={template.tags}
-              content={template.content}
-              tier={template.tier}
               onClick={() => handleTemplateCardClick(template)}
             />
           ))}

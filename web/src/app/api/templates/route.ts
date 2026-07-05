@@ -1,23 +1,8 @@
-import { NextResponse, NextRequest } from "next/server";
-import { auth } from "@clerk/nextjs/server";
-import templatesData from "@/data/templates.json";
+import { type NextRequest, NextResponse } from "next/server";
 import {
-  canAccessTemplate,
-  filterTemplatesByPlan,
-} from "@/lib/templates/access-control";
-import type { TemplateTier, UserPlan } from "@shared-types/api/templates";
-
-export interface Template {
-  id: string;
-  name: string;
-  description: string;
-  content: string;
-  group: string;
-  tags: string[];
-  isPublic: boolean;
-  createdAt: string;
-  tier?: TemplateTier;
-}
+  getTemplateSummaries,
+  getTemplateTags,
+} from "@/lib/templates/catalog";
 
 // GET /api/templates
 export async function GET(request: NextRequest) {
@@ -30,13 +15,7 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
 
-    // Get user plan from Clerk session claims
-    const { sessionClaims } = await auth();
-    const userPlan: UserPlan = (sessionClaims?.publicMetadata?.plan as UserPlan) || 'free';
-
-    // Return ALL templates to all users - access control happens when they try to USE them
-    // This allows free users to see premium templates and get prompted to upgrade
-    let templates = templatesData as Template[];
+    let templates = getTemplateSummaries();
 
     // Filter by group if provided
     if (group) {
@@ -76,7 +55,7 @@ export async function GET(request: NextRequest) {
     // Extract all unique tags for filtering UI
     const allTags = Array.from(
       new Set(
-        (templatesData as Template[]).flatMap((template) => template.tags),
+        getTemplateTags(),
       ),
     ).sort();
 
@@ -89,7 +68,6 @@ export async function GET(request: NextRequest) {
         page: page ? parseInt(page, 10) : 1,
         limit: limit ? parseInt(limit, 10) : totalCount,
         allTags,
-        userPlan, // Include for client-side edge case handling
       },
       {
         // Opt out of caching with Cache-Control header

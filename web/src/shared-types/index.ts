@@ -30,10 +30,11 @@ export type {
 } from "./api/document";
 export type {
   ITemplate,
-  ITemplateAccessResponse,
+  ITemplateAPIResponse,
+  ITemplateSummary,
   ITemplatesAPIResponse,
-  TemplateTier,
-  UserPlan,
+  TiptapJsonDocument,
+  TiptapJsonNode,
 } from "./api/templates";
 export type {
   IAnalysis,

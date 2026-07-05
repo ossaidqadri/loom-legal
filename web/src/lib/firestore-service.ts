@@ -157,6 +157,36 @@ export async function createDocument(
   }
 }
 
+export async function createDocumentFromTemplate(data: {
+  templateId: string;
+  folderId?: string | null;
+}): Promise<string | null> {
+  try {
+    const response = await fetch("/api/documents/from-template", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to create document from template: ${response.status}`);
+    }
+
+    const payload = (await response.json()) as {
+      success?: boolean;
+      id?: string;
+    };
+
+    return payload.success && payload.id ? payload.id : null;
+  } catch (error) {
+    console.error("[Firestore] createDocumentFromTemplate error:", error);
+    return null;
+  }
+}
+
 /**
  * Update an existing document. Merges fields.
  * Returns true on success.

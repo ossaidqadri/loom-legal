@@ -1,21 +1,9 @@
 "use client";
 
 import { CharacterCount } from "@tiptap/extension-character-count";
-import { Color } from "@tiptap/extension-color";
-import { Highlight } from "@tiptap/extension-highlight";
-import { Image } from "@tiptap/extension-image";
-import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { Subscript } from "@tiptap/extension-subscript";
-import { Superscript } from "@tiptap/extension-superscript";
-import { TextAlign } from "@tiptap/extension-text-align";
-import { TextStyle } from "@tiptap/extension-text-style";
-import { Typography } from "@tiptap/extension-typography";
 import { type Editor, Tiptap, useEditor, useEditorState } from "@tiptap/react";
-// --- Tiptap Core Extensions ---
-import { StarterKit } from "@tiptap/starter-kit";
-import { useEffect, useRef, useState } from "react";
-import { HorizontalRule } from "@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node-extension";
+import { useEffect, useMemo, useRef, useState } from "react";
 // --- Tiptap Node ---
 import { ImageUploadNode } from "@/components/tiptap-node/image-upload-node/image-upload-node-extension";
 // --- UI Primitives ---
@@ -39,6 +27,8 @@ import { cn, debounce } from "@/lib/utils";
 import { showToast } from "@/lib/toast";
 import { updateDocument } from "@/lib/firestore-service";
 import { useDocumentPermissions } from "@/hooks/use-document-permissions";
+import { createTemplateTiptapExtensions } from "@/lib/tiptap-template-extensions";
+import type { TiptapJsonDocument } from "@shared-types/api/templates";
 import {
   FileMenu,
   EditMenu,
@@ -95,6 +85,42 @@ import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
 import "@/components/tiptap-templates/simple/simple-editor.css";
 
 import content from "@/components/tiptap-templates/simple/data/content.json";
+
+const EMPTY_DOCUMENT: TiptapJsonDocument = {
+  type: "doc",
+  content: [
+    {
+      type: "paragraph",
+    },
+  ],
+};
+
+function isTiptapDocument(value: unknown): value is TiptapJsonDocument {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    (value as { type?: unknown }).type === "doc"
+  );
+}
+
+function parseDocumentContent(value: unknown): TiptapJsonDocument | string | null {
+  if (!value) return null;
+  if (isTiptapDocument(value)) return value;
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+
+    try {
+      const parsed = JSON.parse(trimmed) as unknown;
+      return isTiptapDocument(parsed) ? parsed : trimmed;
+    } catch {
+      return trimmed;
+    }
+  }
+
+  return null;
+}
 
 const EditorHeaderBar = ({
   title,
@@ -386,6 +412,9 @@ interface SimpleEditorProps {
   documentId?: string;
   liveDocument?: import("@shared-types").Document | null;
   authUser?: AuthState["user"];
+  initialContent?: TiptapJsonDocument | string;
+  previewMode?: boolean;
+  editable?: boolean;
   onTitleChange?: (newTitle: string) => void;
   onShareClick?: () => void;
   onAIClick?: () => void;
@@ -397,6 +426,9 @@ export function SimpleEditor({
   documentId,
   liveDocument,
   authUser,
+  initialContent,
+  previewMode = false,
+  editable = true,
   onTitleChange,
   onShareClick,
   onAIClick,
@@ -413,6 +445,13 @@ export function SimpleEditor({
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const editorContent = useMemo(() => {
+    return (
+      parseDocumentContent(initialContent) ??
+      parseDocumentContent(liveDocument?.pages?.[0]?.content) ??
+      (documentId ? EMPTY_DOCUMENT : (content as TiptapJsonDocument))
+    );
+  }, [documentId, initialContent, liveDocument?.pages]);
 
   const handleAIClick = () => onAIClick?.();
   const handleCommentsClick = () =>
@@ -420,9 +459,20 @@ export function SimpleEditor({
 
   // Autosave: debounced Firestore write on content change
   const saveContent = debounce(async (content: object) => {
-    if (!documentId) return;
+    if (!documentId || previewMode) return;
     setSaveStatus("saving");
-    const ok = await updateDocument(documentId, { content: JSON.stringify(content) });
+    const currentPage = liveDocument?.pages?.[0];
+    const ok = await updateDocument(documentId, {
+      pages: [
+        {
+          id: currentPage?.id ?? "1",
+          format: "tiptap-json",
+          pageNumber: currentPage?.pageNumber ?? 1,
+          content,
+        },
+      ],
+      wordCount: editor?.storage.characterCount?.words?.() ?? 0,
+    });
     setSaveStatus(ok ? "saved" : "error");
     setLastSaved(ok ? new Date() : null);
     setHasUnsavedChanges(false);
@@ -440,33 +490,12 @@ export function SimpleEditor({
       },
     },
     extensions: [
-      StarterKit.configure({
-        horizontalRule: false,
-        bulletList: true,
-        orderedList: true,
-        listItem: true,
-        listItemKeymap: true,
-        link: {
-          openOnClick: false,
-          enableClickSelection: true,
-        },
-      }),
-      HorizontalRule,
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Highlight.configure({ multicolor: true }),
-      Image,
-      Typography,
-      Superscript,
-      Subscript,
+      ...createTemplateTiptapExtensions(),
       Placeholder.configure({
         placeholder: "Start typing…",
         includeChildren: true,
       }),
       CharacterCount,
-      TextStyle,
-      Color,
       PaginationPlus.configure({
         enabled: true,
         pageHeight: paginationConfig.pageHeight,
@@ -493,8 +522,10 @@ export function SimpleEditor({
         onError: (error) => console.error("Upload failed:", error),
       }),
     ],
-    content,
+    editable: previewMode ? false : editable,
+    content: editorContent,
     onUpdate: ({ editor }) => {
+      if (previewMode) return;
       setHasUnsavedChanges(true);
       saveContent(editor.getJSON());
     },
@@ -505,9 +536,20 @@ export function SimpleEditor({
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
-        if (editor && documentId) {
+        if (editor && documentId && !previewMode) {
           setSaveStatus("saving");
-          updateDocument(documentId, { content: JSON.stringify(editor.getJSON()) }).then((ok) => {
+          const currentPage = liveDocument?.pages?.[0];
+          updateDocument(documentId, {
+            pages: [
+              {
+                id: currentPage?.id ?? "1",
+                format: "tiptap-json",
+                pageNumber: currentPage?.pageNumber ?? 1,
+                content: editor.getJSON(),
+              },
+            ],
+            wordCount: editor.storage.characterCount?.words?.() ?? 0,
+          }).then((ok) => {
             setSaveStatus(ok ? "saved" : "error");
             setLastSaved(ok ? new Date() : null);
             setHasUnsavedChanges(false);
@@ -517,7 +559,7 @@ export function SimpleEditor({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [editor, documentId]);
+  }, [editor, documentId, liveDocument?.pages, previewMode]);
 
   const rect = useCursorVisibility({
     editor: editor ?? undefined,
